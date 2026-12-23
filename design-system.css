@@ -357,3 +357,16 @@ button.sh-stripe:active{transform:scale(.94)}
 .cardacts{flex:0 0 auto}
 .note-card .grow{overflow:hidden}
 [data-theme=dark] .sh-stripe{filter:brightness(1.12) saturate(1.1)}
+
+/* ---------- 13. FAB DE MODOS SEMPRE VISÍVEL (1.17) ---------- */
+.modefab{position:fixed!important;z-index:96!important;display:grid!important;
+  place-items:center;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;touch-action:none;width:44px;height:44px;
+  cursor:grab;-webkit-tap-highlight-color:transparent}
+.modefab:active{cursor:grabbing}
+.fabmenu{z-index:97!important}
+
+/* ---------- 14. SEM BARRA INFERIOR (1.17) ---------- */
+.bottomnav{display:none!important}
+#side{padding-bottom:calc(28px + var(--sab))!important}
+.paper{padding-bottom:calc(72px + var(--sab))!important}

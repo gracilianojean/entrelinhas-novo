@@ -203,6 +203,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  <div class="topbox glass">
   <div class="row"><label class="search">${ic('search')}<input id="q" placeholder="Buscar…" value="${esc(filter.q)}"></label>
   <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button>
+  <button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}</button>
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button></div>
  </div>
@@ -215,8 +216,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
 </div>`;
  bindSide();renderNav()}
-function renderNav(){$("#bottomnav").innerHTML=[["escrever","notebookPen","Escrever"],["list","book","Notas"],["graph","network","Grafo"]].map(([v,icn,lb])=>`<button data-nav="${v}" class="${view===v||(v==="list"&&view==="list")?"on":""}"><span class="ic">${ic(icn)}</span>${lb}</button>`).join("");
- $$("#bottomnav [data-nav]").forEach(b=>b.onclick=()=>{const v=b.dataset.nav;if(v==="escrever")newNote();else if(v==="graph")showGraph();else{view="list";document.body.dataset.view="list";renderSide()}})}
+function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
 function dragChips(row,sel,onDrop){if(!row)return;
  row.querySelectorAll(sel).forEach(ch=>{let sx=0,sy=0,drag=false,pid=null;
   ch.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;drag=false;pid=e.pointerId;
@@ -253,6 +253,7 @@ function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
 function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
  $("#apoieBtn").onclick=showApoie;
+ const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
@@ -917,23 +918,31 @@ async function syncPull(){if(!FB||!DB.user)return;try{const token=await fbToken(
 /* ---------- início ---------- */
 function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;
  document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
+function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");fab.setAttribute("data-menu","");document.body.appendChild(fab)}
+ if(fab.parentNode!==document.body)document.body.appendChild(fab);
+ fab.style.display="grid";fab.style.visibility="visible";fab.style.opacity="1";fab.style.pointerEvents="auto";
  fab.innerHTML=ic('grid');
- const pos=DB.prefs.fab;if(!pos){fab.style.left="8px";fab.style.top=Math.round(innerHeight*.62)+"px";fab.style.right="auto";fab.style.bottom="auto"}if(pos){fab.style.left=Math.max(6,Math.min(innerWidth-52,pos.x))+"px";fab.style.top=Math.max(6,Math.min(innerHeight-52,pos.y))+"px";fab.style.right="auto";fab.style.bottom="auto"}
+ let pos=DB.prefs.fab;if(!pos||!isFinite(pos.x)||!isFinite(pos.y))pos=null;
+ const c=pos?fabClamp(pos.x,pos.y):fabClamp(8,Math.round(innerHeight*.62));
+ fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";
+ if(pos&&(pos.x!==c.x||pos.y!==c.y)){DB.prefs.fab=c;save()}
  let sx=0,sy=0,ox=0,oy=0,drag=false;
- fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;fab.setPointerCapture(e.pointerId)};
+ fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}};
  fab.onpointermove=e=>{if(!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12)drag=true;
-  if(drag){fab.style.left=Math.max(6,Math.min(innerWidth-56,ox+dx))+"px";fab.style.top=Math.max(6,Math.min(innerHeight-56,oy+dy))+"px";fab.style.right="auto";fab.style.bottom="auto"}};
- fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab={x:r.left,y:r.top};save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
+  if(drag){const c2=fabClamp(ox+dx,oy+dy);fab.style.left=c2.x+"px";fab.style.top=c2.y+"px";fab.style.right="auto";fab.style.bottom="auto"}};
+ fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
  fab.onpointercancel=()=>{sx=0;drag=false};
  fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;
-  const m=menu(fab,`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
+  const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button></div><div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`);m.classList.add("fabmenu");
   m.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const k=b.dataset.fm;closeMenus();
-   if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
+   if(k==="escrever"){newNote()}else if(k==="notas"){view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
    else if(k==="lereditar"){if(cur){mode=mode==="editar"?"ler":"editar";renderNote()}}
    else{DB.prefs.format=k;save();view="list";document.body.dataset.view="list";renderSide()}})}}
+addEventListener("resize",()=>renderFab());
+addEventListener("orientationchange",()=>setTimeout(renderFab,60));
 applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
