@@ -120,7 +120,7 @@ function setShow(n,k,v){n.cardShow={preview:effShow(n,"preview"),checklist:effSh
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  return`<article class="note-card ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i)}<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>
- ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:`<span class="initial">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span>`}
+ ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${effShow(n,"preview")&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}${effShow(n,"tags")&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
@@ -572,8 +572,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   ${checkCardHTML(n)}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
-  ${mode==="editar"?attachCardsHTML(n)+`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>
-  <div class="toolsbar glass" id="toolsbar"></div>`
+  ${mode==="editar"?attachCardsHTML(n)+`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>`
   :`<div id="reader" style="font-size:${DB.prefs.font}px">${mdHTML(n)||''}</div>`}
   ${outline.length?`<div class="side-sec"><h4>Índice</h4>${outline.map(o=>`<button class="rel" data-outline="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
   ${related.length?`<div class="side-sec"><h4>Relacionadas</h4>${DB.prefs.linkGallery?`<div class="gallery">${related.map(galleryCardHTML).join("")}</div>`:related.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
@@ -617,8 +616,6 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{mode="editar";renderNote();const ed=$("#editor");const i=ed.value.indexOf(b.dataset.outline);ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
  if(mode==="editar")bindEditor(n);
- else{const bar=$("#toolsbar");if(bar){bar.innerHTML=[["clip","Arquivo · 8 MB","file"],["download","Exportar .md","md"],["edit","Desenho","draw"],["book","Livro","book"]].map(([i,l,k])=>`<button class="tool wide" data-ltool="${k}">${ic(i)}<span>${l}</span></button>`).join("");
-  bar.querySelectorAll("[data-ltool]").forEach(b=>b.onclick=()=>({file:()=>pickFile(n),md:()=>download((n.title||"nota")+".md",n.body,"text/markdown"),draw:()=>showDraw(n),book:()=>showBook([n])})[b.dataset.ltool]())}}
 }
 function goList(){view="list";document.body.dataset.view="list";renderSide()}
 function insertText(n,text){const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
@@ -634,15 +631,9 @@ function bindEditor(n){const ed=$("#editor");const grow=()=>{ed.style.height="au
   else{const ins="\n- [ ] ";ed.value=ed.value.slice(0,pos)+ins+ed.value.slice(ed.selectionEnd);ed.setSelectionRange(pos+ins.length,pos+ins.length)}
   n.body=mergeCheck(n,ed.value);grow();touch(n);clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();renderSide()},900)};
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
- const bar=$("#toolsbar");
- const tools=[["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]];
- if(!toolsOpen){bar.innerHTML=`<button class="tools-open" id="toolsOpen">+ Ferramentas</button>`;$("#toolsOpen").onclick=()=>{toolsOpen=true;bindEditor(n)};return}
- bar.innerHTML=tools.map(([ic,lb],i)=>`<button class="tool" data-menu data-tool="${i}">${ic}<span class="tip">${lb}</span></button>`).join("")+`<button class="tool" id="toolsClose">✕<span class="tip">Fechar</span></button>`;
- bar.querySelectorAll("[data-tool]").forEach(b=>b.onclick=e=>{const t=tools[+b.dataset.tool];
-  if(t[1]==="Marca-texto"){const m=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
-   m.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{const s=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(s,en)||"texto";ed.value=ed.value.slice(0,s)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value);snapshot(n);touch(n);closeMenus()});return}
-  t[2]&&t[2](b)});
- $("#toolsClose").onclick=()=>{toolsOpen=false;bindEditor(n)}}
+}
+
+function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]]}
 function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
  const wiki=before.match(/\[\[([^\]]*)$/),slash=before.match(/(?:^|\n)\/(\w*)$/);
  closeMenus();
@@ -720,13 +711,13 @@ function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
 function coverStyle(n){return n.cover==="gen"?`background-color:${coverTone(n)}`:n.cover?`background-image:url(${n.cover})`:""}
 function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  const m=modal(`<div class="covermodal"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
- <div class="covpreview cov-${pat}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
+ <div class="covpreview cov-${pat}${["#a8cba0","#c9d8c2"].includes(tone)?" light":""}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
  <div class="lab">Tom de verde</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Tom ${t}"></button>`).join("")}</div>
  <div class="lab">Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
- ${n.cover?`<button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button>`:""}<button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
+ <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
- const upd=()=>{prev.className=`covpreview cov-${pat}`;prev.style.backgroundColor=tone;
+ const upd=()=>{prev.className=`covpreview cov-${pat}`+(["#a8cba0","#c9d8c2"].includes(tone)?" light":"");prev.style.backgroundColor=tone;
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
   m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;upd()});
@@ -818,7 +809,7 @@ function showStats(){const days=[...Array(14)].map((_,i)=>{const d=new Date(Date
  <div class="row" style="justify-content:space-between;color:var(--muted);font-size:12px"><span>${days[0].lb}</span><span>${days[13].lb}</span></div>
  <p style="font-family:var(--serif);font-size:19px">${live().length} notas · ${live().reduce((s,n)=>s+counts(n).words,0)} palavras no total</p>`)}
 function showBox(kind){const ns=DB.notes.filter(n=>kind==="lixeira"?n.trashed:n.archived);
- showPanel(`<div class="sec-lab">${kind==="lixeira"?"Lixeira":"Arquivadas"}</div>`+(ns.length?ns.map(n=>`<article class="note-card"><span class="initial">${esc((n.title||"?")[0]).toUpperCase()}</span><div class="grow"><div class="nc-title">${esc(n.title)}</div><div class="nc-meta">${effShow(n,"date")?fmtDate(n.updated):""}</div></div>
+ showPanel(`<div class="sec-lab">${kind==="lixeira"?"Lixeira":"Arquivadas"}</div>`+(ns.length?ns.map(n=>`<article class="note-card"><div class="grow"><div class="nc-title">${esc(n.title)}</div><div class="nc-meta">${effShow(n,"date")?fmtDate(n.updated):""}</div></div>
  <button class="chip" data-restore="${n.id}">Restaurar</button>${kind==="lixeira"?`<button class="chip" data-del="${n.id}" style="color:var(--danger)">Excluir</button>`:""}</article>`).join(""):'<div class="empty">Vazio.</div>')
  +(kind==="lixeira"&&ns.length?`<button class="btn danger" id="emptyTrash">Esvaziar lixeira</button>`:""));
  $$("[data-restore]").forEach(b=>b.onclick=()=>{const n=note(b.dataset.restore);n.trashed=false;n.archived=false;touch(n);showBox(kind);renderSide()});
@@ -976,7 +967,12 @@ function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=doc
  fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button></div><div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
-   +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`);m.classList.add("fabmenu");
+   +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
+   +(cur&&note(cur)?`<div class="lab">Ferramentas</div><div class="fabtools">`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:""));m.classList.add("fabmenu");
+  m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
+   if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
+    mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{if(ed&&mode==="editar"){const st=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(st,en)||"texto";ed.value=ed.value.slice(0,st)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value)}else n.body=(n.body||"")+`<mark style="background:${h.dataset.hl}">texto</mark>`;snapshot(n);touch(n);closeMenus()});return}
+   closeMenus();t[2]&&t[2](b)});
   m.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const k=b.dataset.fm;closeMenus();
    if(k==="escrever"){newNote()}else if(k==="notas"){view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
    else if(k==="lereditar"){if(cur){mode=mode==="editar"?"ler":"editar";renderNote()}}

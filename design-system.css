@@ -679,3 +679,49 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
 .cov-listras{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 8px,transparent 8px 18px)}
 .cov-grade{background-image:linear-gradient(rgba(255,255,255,.25) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(255,255,255,.25) 1.5px,transparent 1.5px);background-size:24px 24px}
 .cov-circulos{background-image:radial-gradient(circle,transparent 58%,rgba(255,255,255,.3) 60%,transparent 68%);background-size:42px 42px}
+
+/* ---------- 28. MODAL CAPA igual ao Space (1.26) ----------
+   Menor e centrado, título da capa legível, tons numa linha,
+   desenho em pílulas com selecionado verde, ações na mesma
+   disposição do Space e FAB nunca por cima do modal. */
+.modal-bg{z-index:120!important}
+.modal:has(.covermodal){position:relative;width:min(340px,calc(100vw - 52px));
+  max-width:min(340px,calc(100vw - 52px));padding:18px 18px 20px;
+  border-radius:26px;border:1.5px solid var(--ds-border-color)}
+.modal:has(.covermodal)::before{content:"";position:absolute;top:-7px;left:50%;
+  transform:translateX(-50%) rotate(-2deg);width:54px;height:15px;border-radius:2px;
+  background:repeating-linear-gradient(45deg,rgba(127,174,143,.55) 0 6px,rgba(185,214,168,.55) 6px 12px);
+  pointer-events:none}
+.covermodal h3{font-size:20px}
+.covermodal .accountbtn{width:30px;height:30px;flex-basis:30px;font-size:13px}
+.covermodal .lab{margin:12px 0 7px;font-size:10.5px;letter-spacing:.08em}
+.covpreview{height:132px;border-radius:18px;margin-top:12px}
+.covpreview span{font-size:26px;color:#f8f5ee;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.covpreview.light span{color:#173d2b;text-shadow:none}
+.covtones{flex-wrap:nowrap;gap:7px;justify-content:space-between}
+.covtone{width:calc((100% - 49px)/8);max-width:34px;height:auto;aspect-ratio:1;flex:0 1 auto}
+.covtone.on{outline-width:2.5px;outline-offset:1.5px;transform:scale(1.06)}
+.covpats{gap:7px}
+.covpats .chip{flex:0 0 auto;height:30px;min-height:30px;padding:0 13px;
+  font-size:10px;background:var(--ds-soft);border-color:var(--ds-border-color)}
+.covpats .chip.on{background:var(--ds-accent);color:var(--ds-on-accent);border-color:transparent}
+.covacts{gap:6px;margin-top:16px}
+.covacts .btn{min-height:40px;padding:4px 8px;font-size:10.5px;font-weight:var(--ds-weight-black);
+  letter-spacing:.04em;line-height:1.15;white-space:normal;text-align:center}
+.covacts #covSave{flex:0 1 88px}
+.covacts #covUpload{flex:1 1 104px;background:var(--ds-soft)}
+.covacts #covDel{flex:1 1 96px;background:#f3ddd6;color:#a33b2a;
+  border:1.5px solid #e3c4ba}
+.covacts #covCancel{flex:0 1 104px;background:var(--ds-soft)}
+[data-theme=dark] .covacts #covDel{background:rgba(179,64,46,.22);color:#f0a08e;border-color:rgba(240,160,142,.4)}
+.cov-folhas{background-image:radial-gradient(ellipse 14px 6px at 20% 30%,rgba(255,255,255,.13) 60%,transparent 62%),radial-gradient(ellipse 14px 6px at 75% 65%,rgba(0,0,0,.07) 60%,transparent 62%);background-size:56px 56px}
+
+/* ---------- 29. FERRAMENTAS NO ÍCONE MÓVEL + SEM INICIAL (1.26) ---------- */
+.toolsbar{display:none!important}
+.fabmenu{max-height:min(78dvh,640px);overflow-y:auto}
+.fabtools{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.fabtools button{display:flex;align-items:center;gap:7px;min-height:34px;
+  padding:6px 10px;border-radius:var(--ds-radius-pill);color:var(--ds-ink);
+  font-size:var(--ds-text-sm);font-weight:var(--ds-weight-bold);text-align:left}
+.fabtools button:hover{background:var(--ds-soft-2)}
+.fabtools .icn{width:16px;height:16px;flex:0 0 16px}
