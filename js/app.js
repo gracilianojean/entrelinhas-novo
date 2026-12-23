@@ -75,6 +75,11 @@ function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""}};const t=tpls[tpl]||tpls["Em branco"];
  const n={id:uid(),title:t.title,body:t.body,folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};
  DB.notes.unshift(n);save();openNote(n.id,"editar");return n}
+function subpagesOf(n){return live().filter(o=>o.parentId===n.id).sort((a,b)=>a.created-b.created)}
+function createSubpage(n){promptBox("Nome da subpágina","Nova subpágina",title=>{if(!title)return;
+ const child={id:uid(),title,body:"",folder:n.folder||null,collections:[...(n.collections||[])],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false,parentId:n.id};
+ DB.notes.unshift(child);if(!linksOf(n).includes(title))n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"[["+title+"]]\n";
+ touch(n);save();openNote(child.id,"editar");toast("Subpágina criada")})}
 function touch(n){n.updated=Date.now();save()}
 function snapshot(n){n.versions=n.versions||[];const last=n.versions[0];if(last&&last.body===n.body&&last.title===n.title)return;n.versions.unshift({t:Date.now(),title:n.title,body:n.body});n.versions=n.versions.slice(0,50)}
 /* ---------- IndexedDB p/ arquivos ---------- */
@@ -114,11 +119,13 @@ const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros"
 const STICKERS=[["","Sem adesivo"],["★","Estrela"],["♥","Coração"],["❧","Folha"],["✿","Flor"],["☾","Lua"],["●","Círculo"],["✦","Brilho"],["◆","Losango"],["▲","Triângulo"],["■","Quadrado"],["✚","Cruz"],["☀","Sol"],["☁","Nuvem"],["♣","Trevo"],["♠","Espada"],["♦","Diamante"],["❀","Florzinha"],["✧","Estrelinha"],["☘","Trevo da sorte"],["⚘","Flor do campo"]];
 let curFmt="lista";
 function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return mode==="grade"?n.tapeGrade!==false:n.tape!==false}
-function washi(n,i,mode){if(!tapeOn(n,mode))return"";if(n.sticker)return`<span class="sticker" aria-hidden="true">${esc(n.sticker)}</span>`;
+function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(0,Math.min(100,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(100,p.y)):0}}
+function washi(n,i,mode){if(!tapeOn(n,mode))return"";const pos=tapePos(n),st=`left:${pos.x}%;top:${pos.y}%`;
+ if(n.sticker)return`<span class="sticker" data-tape="${n.id}" title="Arrasta para qualquer lado" style="${st}">${esc(n.sticker)}</span>`;
  if(n.tape===false)return"";
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
  const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
- return`<span class="washi tape-${pat}" style="background-color:${cor};transform:translateX(-50%) rotate(${h%2?2.5:-2.5}deg)"></span>`}
+ return`<span class="washi tape-${pat}" data-tape="${n.id}" title="Arrasta para qualquer lado" style="background-color:${cor};${st};--tape-rot:${h%2?2.5:-2.5}deg"></span>`}
 function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
 function showStore(n,mode){return mode==="grade"?n.cardShowGrade:n.cardShow}
@@ -567,6 +574,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}" id="coverEl" style="${coverStyle(n)}" title="Mudar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<div class="coverwrap notewashi">${washi(n,0)}</div><button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
+  ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
   ${(n.props.estado||n.props.tipo||n.props.autor)?`<div class="props">
    <div><span>Criado em</span><b>${new Date(n.created).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b></div>
    ${tagsOf(n).length?`<div><span>Tags</span><b>${tagsOf(n).map(t=>"#"+esc(t)).join(" ")}</b></div>`:""}
@@ -582,6 +590,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    const order=(DB.prefs.noteChipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
    return order.map(k=>defs[k]).join("")})()}
   </div>
+  ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join(""):`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
   ${checkCardHTML(n)}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
@@ -604,6 +613,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#checkBtn").onclick=()=>{if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";snapshot(n);touch(n);renderNote();renderSide()}if(n.checkCollapsed){n.checkCollapsed=false;touch(n);renderNote()}const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
+ main.querySelectorAll("[data-subopen]").forEach(b=>b.onclick=()=>openNote(b.dataset.subopen));
+ main.querySelectorAll("[data-parent]").forEach(b=>b.onclick=()=>openNote(b.dataset.parent));
+ {const sb=main.querySelector("[data-subnew]");if(sb)sb.onclick=()=>createSubpage(n)}
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
  const ce=$("#coverEl");if(ce)ce.onclick=()=>coverModal(n);
  {const _b=$("#bookBtn");if(_b)_b.onclick=()=>showBook([n])}
@@ -650,7 +662,7 @@ function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
 }
 
-function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]]}
+function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("layers"),"Nova subpágina",()=>createSubpage(n)],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]]}
 function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
  const wiki=before.match(/\[\[([^\]]*)$/),slash=before.match(/(?:^|\n)\/(\w*)$/);
  closeMenus();
@@ -720,21 +732,22 @@ async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior q
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
 
-const COVER_TONES=["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419"];
-const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"]];
+const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES])];
+const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"],["lisa","Lisa"],["zigzag","Zigzag"],["losangos","Losangos"],["brilho","Brilho"],["quadros","Quadros"],["xadrez","Xadrez"],["estrelas","Estrelas"],["diagonal","Diagonal"],["confete","Confete"],["listrasv","Listras V"],["gradefina","Grade fina"],["meialua","Meia-lua"],["flores","Flores"],["arcos","Arcos"],["nuvens","Nuvens"],["montanhas","Montanhas"],["rio","Rio"],["sol","Sol"],["lua","Lua"],["coracoes","Corações"]];
 function coverTone(n){return COVER_TONES.includes(n.coverTone)?n.coverTone:"#a8cba0"}
 function coverPat(n){return COVER_PAT.some(x=>x[0]===n.coverPattern)?n.coverPattern:"folhas"}
 function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
+function isLightTone(t){const c=parseInt(t.slice(1),16);return ((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150}
 function coverStyle(n){return n.cover==="gen"?`background-color:${coverTone(n)}`:n.cover?`background-image:url(${n.cover})`:""}
 function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  const m=modal(`<div class="covermodal"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
- <div class="covpreview cov-${pat}${["#a8cba0","#c9d8c2"].includes(tone)?" light":""}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
+ <div class="covpreview cov-${pat}${isLightTone(tone)?" light":""}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
  <div class="lab">Tom de verde</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Tom ${t}"></button>`).join("")}</div>
  <div class="lab">Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
- const upd=()=>{prev.className=`covpreview cov-${pat}`+(["#a8cba0","#c9d8c2"].includes(tone)?" light":"");prev.style.backgroundColor=tone;
+ const upd=()=>{prev.className=`covpreview cov-${pat}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
   m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;upd()});
@@ -1026,6 +1039,16 @@ function ensureFabVisible(){const fab=document.getElementById("modeFab");if(!fab
 setInterval(ensureFabVisible,1500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)ensureFabVisible()});
 addEventListener("focus",ensureFabVisible);
+document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest("[data-tape]");if(!el)return;
+ const parent=el.parentElement;if(!parent)return;const n=note(el.dataset.tape);if(!n)return;
+ e.preventDefault();e.stopPropagation();const r=parent.getBoundingClientRect();let moved=false;
+ el.classList.add("tape-dragging");try{el.setPointerCapture(e.pointerId)}catch(_){}
+ const move=ev=>{moved=true;const x=Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100)),y=Math.max(0,Math.min(100,(ev.clientY-r.top)/r.height*100));
+  el.style.left=x+"%";el.style.top=y+"%";n.tapePos={x:Math.round(x*10)/10,y:Math.round(y*10)/10}};
+ const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
+  el.classList.remove("tape-dragging");el.classList.add("tape-dropped");setTimeout(()=>el.classList.remove("tape-dropped"),450);
+  if(moved){save();const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",sup,true),350)}};
+ el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
 applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
