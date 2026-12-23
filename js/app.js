@@ -243,6 +243,7 @@ function mdHTML(n){const lines=(n.body||"").split("\n");let out="",i=0,inList=fa
   if(task){i++;continue}
   if(/^\|.*\|$/.test(L)&&i+1<lines.length&&/^\|[\s:|-]+\|$/.test(lines[i+1])){const head=L.split("|").slice(1,-1);out+="<table><tr>"+head.map(c=>`<th>${inline(c.trim(),n)}</th>`).join("")+"</tr>";i+=2;
    while(i<lines.length&&/^\|.*\|$/.test(lines[i])){out+="<tr>"+lines[i].split("|").slice(1,-1).map(c=>`<td>${inline(c.trim(),n)}</td>`).join("")+"</tr>";i++}out+="</table>";continue}
+  if(/^```valores/.test(L)){i++;while(i<lines.length&&!/^```/.test(lines[i]))i++;i++;continue}
   if(/^```/.test(L)){let code="";i++;while(i<lines.length&&!/^```/.test(lines[i]))code+=lines[i++]+"\n";i++;out+=`<pre>${esc(code)}</pre>`;continue}
   const call=L.match(/^> \[!(\w+)\]\s*(.*)$/);if(call){out+=`<div class="callout"><b>${esc(call[1])}</b> ${inline(call[2],n)}</div>`;i++;continue}
   if(/^> /.test(L)){out+=`<blockquote>${inline(L.slice(2),n)}</blockquote>`;i++;continue}
@@ -278,6 +279,32 @@ function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
   items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><span class="tt">${inline(txt,n)}${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</span></div>`});
  return`<section class="checkcard"><div class="checkhead"><span>${ic('checkSq')} Checklist · ${ci.done}/${ci.total} feito</span><span>falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>${items}</section>`}
+function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").trim();if(!t)return 0;
+ if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(/\s/g,"");
+ const v=parseFloat(t);return isNaN(v)?0:v}
+function fmtVal(v){const r=Math.round(v*100)/100;return Number.isInteger(r)?r.toLocaleString("pt-BR"):r.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function valuesBlock(n){const m=(n.body||"").match(/```valores\n([\s\S]*?)```/);if(!m)return null;
+ const rows=m[1].split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const p=s.split("|");return{label:(p[0]||"").trim(),value:parseVal(p[1]),raw:(p[1]||"").trim()}});
+ return{rows,total:rows.reduce((a,r)=>a+r.value,0)}}
+function writeValues(n,rows){const block="```valores\n"+rows.map(r=>`${r.label} | ${fmtVal(r.value)}`).join("\n")+"\n```";
+ if(/```valores\n[\s\S]*?```/.test(n.body||""))n.body=n.body.replace(/```valores\n[\s\S]*?```/,block);
+ else n.body=((n.body||"").trim()?n.body.trim()+"\n\n":"")+block;
+ snapshot(n);touch(n);renderNote();renderSide()}
+function valuesCardHTML(n){const vb=valuesBlock(n);if(!vb)return"";
+ const max=Math.max(1,...vb.rows.map(r=>Math.abs(r.value)));
+ return`<section class="valcard"><div class="valhead"><span>${ic('calendar')} Data</span><span>Valor</span></div>
+ ${vb.rows.map((r,i)=>`<button class="valrow" data-valrow="${i}"><span class="vallab">${esc(r.label)}</span><span class="valnum">${fmtVal(r.value)}</span><span class="valbar"><i style="width:${Math.round(Math.abs(r.value)/max*100)}%"></i></span></button>`).join("")}
+ <button class="valadd" id="valAdd">+ Nova linha</button>
+ <div class="valfoot"><span>SOMA</span><b>${fmtVal(vb.total)}</b></div></section>`}
+function editValRow(n,i){const vb=valuesBlock(n);if(!vb)return;const r=i>=0?vb.rows[i]:{label:new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"short"}).replace(". de ",". ").replace(" de ",". "),value:0};
+ const m=modal(`<h3>${i>=0?"Editar linha":"Nova linha"}</h3><label class="lab2">Data / nome</label><input type="text" id="vLab" value="${esc(r.label)}">
+ <label class="lab2">Valor</label><input type="text" inputmode="decimal" id="vVal" value="${i>=0?fmtVal(r.value):""}" placeholder="0">
+ <div class="row" style="justify-content:flex-end;margin-top:12px">${i>=0?`<button class="btn danger" id="vDel" style="margin-right:auto">Apagar</button>`:""}<button class="btn ghost" id="vNo">Voltar</button><button class="btn" id="vYes">Guardar</button></div>`);
+ m.querySelector("#vNo").onclick=closeModal;
+ const del=m.querySelector("#vDel");if(del)del.onclick=()=>{vb.rows.splice(i,1);closeModal();writeValues(n,vb.rows)};
+ m.querySelector("#vYes").onclick=()=>{const row={label:m.querySelector("#vLab").value.trim()||"—",value:parseVal(m.querySelector("#vVal").value)};
+  if(i>=0)vb.rows[i]=row;else vb.rows.push(row);closeModal();writeValues(n,vb.rows)};
+ setTimeout(()=>m.querySelector("#vVal").focus(),80)}
 function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerHTML="";return}
  if(n.locked&&!unlocked.has(n.id)){main.innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${ic('lock')} ${esc(n.title)}</b></div>
  <div class="paper"><div class="modal" style="margin:40px auto"><h3>Nota trancada</h3><input type="password" id="lockPw" placeholder="Senha"><button class="btn" id="lockGo" style="width:100%">Abrir</button></div></div>`;
@@ -304,11 +331,13 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    <button class="chip" data-menu id="linkBtn">${ic('link')} Interligar</button>
    <button class="chip" id="fileBtn">${ic('clip')} Arquivo · 8 MB</button>
    <button class="chip" id="checkBtn">${ic('checkSq')} Checklist</button>
+   <button class="chip" id="valBtn">${ic('table')} Valores</button>
    <button class="chip" id="bookBtn">${ic('book')} Livro</button>
    <button class="chip" id="drawBtn">${ic('edit')} Desenho</button>
    <button class="chip" id="mdBtn">${ic('download')} Exportar .md</button>
   </div>
   ${checkCardHTML(n)}
+  ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
   ${mode==="editar"?`<textarea id="editor" style="font-size:${DB.prefs.font}px" placeholder="Escreve…">${esc(n.body)}</textarea>
   <div class="toolsbar glass" id="toolsbar"></div>`
@@ -328,10 +357,13 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#linkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  $("#fileBtn").onclick=()=>pickFile(n);
  $("#checkBtn").onclick=()=>{insertText(n,"\n- [ ] ");mode="editar";renderNote();const ed=$("#editor");ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)};
+ $("#valBtn").onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}};
  $("#bookBtn").onclick=()=>showBook([n]);
  $("#drawBtn").onclick=()=>showDraw(n);
  $("#mdBtn").onclick=()=>download((n.title||"nota")+".md",n.body,"text/markdown");
  $("#noteMenuBtn").onclick=e=>noteMenu(e.currentTarget,n);
+ main.querySelectorAll("[data-valrow]").forEach(b=>b.onclick=()=>editValRow(n,+b.dataset.valrow));
+ const va=$("#valAdd");if(va)va.onclick=()=>editValRow(n,-1);
  bindCards(main);
  main.querySelectorAll("[data-wiki]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const o=findByTitle(a.dataset.wiki);if(o)openNote(o.id);else{const nn=newNote();nn.title=a.dataset.wiki;touch(nn);openNote(nn.id,"editar")}});
  main.querySelectorAll("[data-taglink]").forEach(a=>a.onclick=ev=>{ev.preventDefault();filter.tag=a.dataset.taglink;goList()});
@@ -370,7 +402,7 @@ function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
   const s=document.createElement("div");s.className="suggest";s.innerHTML=opts.map(o=>`<button>${esc(o.title)}</button>`).join("");
   const r=ed.getBoundingClientRect();s.style.left=(r.left+16)+"px";s.style.top=Math.min(r.top+120,innerHeight-260)+"px";document.body.appendChild(s);
   s.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{const pos=ed.selectionStart;ed.value=ed.value.slice(0,pos-wiki[1].length)+opts[i].title+"]]"+ed.value.slice(pos);n.body=ed.value;snapshot(n);touch(n);closeMenus();ed.focus()});return}
- if(slash){const cmds=[["checklist","- [ ] "],["tabela","| A | B |\n|---|---|\n|  |  |"],["titulo","## "],["citacao","> "],["aviso","> [!nota] "],["codigo","```\n\n```"],["linha","---"]];
+ if(slash){const cmds=[["checklist","- [ ] "],["tabela","| A | B |\n|---|---|\n|  |  |"],["titulo","## "],["citacao","> "],["aviso","> [!nota] "],["codigo","```\n\n```"],["linha","---"],["valores","```valores\n| 0\n```"]];
   const s=document.createElement("div");s.className="suggest";s.innerHTML=cmds.filter(c=>c[0].startsWith(slash[1])).map(c=>`<button data-c="${c[0]}">/${c[0]}</button>`).join("");
   const r=ed.getBoundingClientRect();s.style.left=(r.left+16)+"px";s.style.top=Math.min(r.top+120,innerHeight-320)+"px";document.body.appendChild(s);
   s.querySelectorAll("button").forEach(b=>b.onclick=()=>{const pos=ed.selectionStart;const ins=cmds.find(c=>c[0]===b.dataset.c)[1];ed.value=ed.value.slice(0,pos-slash[1].length-1)+ins+ed.value.slice(pos);n.body=ed.value;snapshot(n);touch(n);closeMenus();ed.focus()})}}
