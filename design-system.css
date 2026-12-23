@@ -1,0 +1,226 @@
+/* ============================================================
+   ENTRELINHAS — DESIGN SYSTEM CENTRALIZADO (1.15)
+   ------------------------------------------------------------
+   Fonte única da identidade visual do Space, site e APK.
+   Para mudar fonte, cor, chip, botão, card, menu ou campo no
+   futuro: altere SÓ os tokens/componentes deste ficheiro.
+   Não criar cores/tamanhos soltos nas telas.
+   Identidade preservada: claro creme/verde-escuro,
+   escuro fundo escuro/verde-turquesa, EB Garamond + sistema.
+   ============================================================ */
+
+/* ---------- 1. TOKENS: cores (um único sistema) ---------- */
+:root{
+  --ds-bg:#f8f5ee; --ds-panel:#f3efe4; --ds-card:#fffefa;
+  --ds-ink:#17402c; --ds-ink-2:#435f4e; --ds-muted:#58705f;
+  --ds-accent:#35654a; --ds-accent-2:#2f5d45; --ds-on-accent:#fffefa;
+  --ds-border:#d9d2bf; --ds-soft:#e0ead4; --ds-soft-2:#edf2e4;
+  --ds-danger:#b3402e; --ds-glass:rgba(255,254,250,.82);
+  --ds-shadow-card:0 6px 18px rgba(23,64,44,.08);
+  --ds-shadow-pop:0 14px 34px rgba(23,64,44,.18);
+  --ds-shadow-hard:2px 2px 0 var(--ds-ink);
+}
+[data-theme=dark]{
+  --ds-bg:#0b0f16; --ds-panel:#121a24; --ds-card:#161d28;
+  --ds-ink:#f4f7fa; --ds-ink-2:#c9d4df; --ds-muted:#9fb0c0;
+  --ds-accent:#2af5c8; --ds-accent-2:#2af5c8; --ds-on-accent:#06231c;
+  --ds-border:#26303f; --ds-soft:#1d2531; --ds-soft-2:#1d2531;
+  --ds-danger:#ff8a76; --ds-glass:rgba(22,29,40,.88);
+  --ds-shadow-card:0 6px 18px rgba(0,0,0,.35);
+  --ds-shadow-pop:0 14px 34px rgba(0,0,0,.5);
+  --ds-shadow-hard:2px 2px 0 var(--ds-accent);
+}
+/* aliases legados: todo o CSS antigo passa a ler os tokens */
+:root{
+  --bg:var(--ds-bg); --panel:var(--ds-panel); --card:var(--ds-card);
+  --ink:var(--ds-ink); --ink2:var(--ds-ink-2); --muted:var(--ds-muted);
+  --accent:var(--ds-accent); --accent2:var(--ds-accent-2);
+  --border:var(--ds-border); --soft:var(--ds-soft); --soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger); --glass:var(--ds-glass);
+  --shadow:var(--ds-shadow-pop);
+}
+
+/* ---------- 2. TOKENS: tipografia ---------- */
+:root{
+  --ds-font-serif:"EB Garamond",Georgia,serif;
+  --ds-font-sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:var(--ds-font-serif); --sans:var(--ds-font-sans);
+  --ds-text-xs:10px; --ds-text-sm:11px; --ds-text-md:13px;
+  --ds-text-base:15px; --ds-text-lg:17px; --ds-text-xl:23px;
+  --ds-weight-normal:400; --ds-weight-medium:600;
+  --ds-weight-bold:800; --ds-weight-black:900;
+  --ds-leading-tight:1.2; --ds-leading-body:1.45;
+  --ds-tracking-label:.06em; --ds-tracking-chip:.04em;
+}
+
+/* ---------- 3. TOKENS: espaçamento, bordas, raios ---------- */
+:root{
+  --ds-space-1:4px; --ds-space-2:8px; --ds-space-3:12px;
+  --ds-space-4:16px; --ds-space-5:20px; --ds-space-6:24px;
+  --ds-radius-sm:10px; --ds-radius-md:16px; --ds-radius-lg:18px;
+  --ds-radius-xl:20px; --ds-radius-sheet:26px; --ds-radius-pill:999px;
+  --ds-border-width:1px; --ds-border-width-strong:1.5px;
+  --ds-border-color:color-mix(in srgb,var(--ds-border) 70%,transparent);
+  --ds-chip-h:32px; --ds-chip-pad-x:10px; --ds-chip-gap:6px;
+  --ds-btn-h:44px; --ds-icon-btn:32px; --ds-field-h:36px;
+  --ds-icon:18px; --ds-icon-sm:14px; --ds-icon-lg:22px;
+  --ds-icon-stroke:1.9;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+
+/* ---------- 4. BASE / hierarquia tipográfica ---------- */
+body{font-family:var(--ds-font-sans);font-size:var(--ds-text-base);
+  line-height:var(--ds-leading-body);background:var(--ds-bg);color:var(--ds-ink)}
+button,input,textarea,select{font-family:inherit}
+.nc-title,.gtitle,.notetitle,#noteTitle,.sheet-title,.sp-name{
+  font-family:var(--ds-font-serif);color:var(--ds-ink)}
+.nc-title{font-size:var(--ds-text-lg);font-weight:var(--ds-weight-bold);
+  line-height:var(--ds-leading-tight)}
+.nc-prev,.gprev{font-family:var(--ds-font-serif);font-size:14px;
+  line-height:1.35;color:var(--ds-ink-2)}
+.nc-meta,.meta,.gdate{font-size:10.5px;line-height:1.35;color:var(--ds-muted)}
+.notetitle,#noteTitle{font-size:var(--ds-text-xl);font-weight:700;
+  line-height:var(--ds-leading-tight)}
+.sec-lab,.lab,.lab2{font-size:var(--ds-text-xs);font-weight:var(--ds-weight-black);
+  letter-spacing:var(--ds-tracking-label);text-transform:uppercase;color:var(--ds-muted)}
+.hint{font-size:var(--ds-text-sm);color:var(--ds-muted)}
+
+/* ---------- 5. ÍCONES: uma família, um traço ---------- */
+.icn{width:var(--ds-icon);height:var(--ds-icon);flex:0 0 auto;display:block;
+  stroke-width:var(--ds-icon-stroke)}
+.chip .icn,.notechips .chip .icn,.menu .icn{width:var(--ds-icon-sm);height:var(--ds-icon-sm)}
+.bottomnav .icn{width:16px;height:16px}
+.tool .icn{width:var(--ds-icon-lg);height:var(--ds-icon-lg)}
+.iconbtn .icn,.circle .icn,.accountbtn .icn{width:16px;height:16px}
+
+/* ---------- 6. CHIPS E ETIQUETAS: um só padrão ---------- */
+.chip,.tagchip,.tagmini,.colchip,.minichip,.notechips .chip,
+.panelchips .chip,.hiddenpill,.tagpill{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:var(--ds-chip-gap);height:var(--ds-chip-h);min-height:var(--ds-chip-h);
+  padding:0 var(--ds-chip-pad-x);border-radius:var(--ds-radius-pill);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);
+  background:var(--ds-glass);color:var(--ds-ink);
+  font-family:var(--ds-font-sans);font-size:var(--ds-text-xs);
+  font-weight:var(--ds-weight-black);letter-spacing:var(--ds-tracking-chip);
+  text-transform:uppercase;white-space:nowrap;line-height:1}
+.chip.on,.tagchip.on,.colchip.on,.notechips .chip.on{
+  background:var(--ds-soft);border-color:var(--ds-accent);color:var(--ds-ink)}
+[data-theme=dark] .chip.on,[data-theme=dark] .tagchip.on,
+[data-theme=dark] .colchip.on,[data-theme=dark] .notechips .chip.on{
+  background:var(--ds-accent);color:var(--ds-on-accent)}
+.chips,.panelchips{gap:var(--ds-chip-gap)}
+.notechips .chip{flex:1 1 auto;min-width:0;padding:0 var(--ds-space-2)}
+.maischip{flex:0 0 var(--ds-chip-h);width:var(--ds-chip-h);padding:0}
+.hiddenpill,.tagpill{height:auto;min-height:0;padding:2px var(--ds-space-2);
+  text-transform:none;letter-spacing:0;font-weight:var(--ds-weight-bold)}
+
+/* ---------- 7. BOTÕES: um só padrão ---------- */
+.btn,.bigbtn{display:inline-flex;align-items:center;justify-content:center;
+  gap:var(--ds-space-2);min-height:var(--ds-btn-h);padding:0 var(--ds-space-5);
+  border-radius:var(--ds-radius-pill);border:0;background:var(--ds-accent);
+  color:var(--ds-on-accent);font-size:var(--ds-text-base);
+  font-weight:var(--ds-weight-bold);line-height:1}
+.btn.ghost,.bigbtn.ghost{background:none;color:var(--ds-ink);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color)}
+.btn.danger,.bigbtn.danger{background:var(--ds-danger);color:#fff}
+.nova-main{height:var(--ds-chip-h);border-radius:var(--ds-radius-pill);
+  background:var(--ds-accent);color:var(--ds-on-accent);
+  font-size:var(--ds-text-xs);font-weight:var(--ds-weight-black);
+  letter-spacing:var(--ds-tracking-label)}
+.apoie{height:var(--ds-chip-h);border-radius:var(--ds-radius-pill);
+  border:2px solid var(--ds-ink);background:var(--ds-card);color:var(--ds-ink);
+  box-shadow:var(--ds-shadow-hard);font-size:var(--ds-text-xs);
+  font-weight:var(--ds-weight-black)}
+[data-theme=dark] .apoie{border-color:var(--ds-accent)}
+.iconbtn,.accountbtn{width:var(--ds-icon-btn);height:var(--ds-icon-btn);
+  flex:0 0 var(--ds-icon-btn);border-radius:50%;display:grid;place-items:center;
+  border:var(--ds-border-width) solid var(--ds-border-color);
+  background:var(--ds-glass);color:var(--ds-ink-2)}
+.circle{width:36px;height:36px;flex:0 0 36px;border-radius:50%;
+  display:grid;place-items:center;background:var(--ds-card);color:var(--ds-ink);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color)}
+.circle.on,.seg button.on{background:var(--ds-accent);color:var(--ds-on-accent)}
+.seg{border-radius:var(--ds-radius-pill);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);padding:3px}
+.seg button{border-radius:var(--ds-radius-pill);color:var(--ds-ink);
+  font-size:var(--ds-text-md);font-weight:var(--ds-weight-bold)}
+.createcover{height:28px;border-radius:var(--ds-radius-pill);
+  font-size:10.5px;font-weight:var(--ds-weight-black);
+  letter-spacing:var(--ds-tracking-chip);text-transform:uppercase;color:var(--ds-ink)}
+.chip:active,.btn:active,.bigbtn:active,.iconbtn:active,.circle:active{
+  transform:scale(.95)}
+
+/* ---------- 8. CARDS, PAINÉIS, MENUS ---------- */
+.note-card,.gcard,.colcard,.foldercard,.checkcard,.valcard,.ccard{
+  background:var(--ds-card);color:var(--ds-ink);
+  border:var(--ds-border-width) solid var(--ds-border-color);
+  border-radius:var(--ds-radius-lg);box-shadow:var(--ds-shadow-card)}
+.note-card{padding:var(--ds-space-2);margin:0 0 10px;gap:var(--ds-space-2)}
+.checkcard,.valcard{padding:var(--ds-space-3) 14px;border-radius:var(--ds-radius-xl)}
+.topbox,.inlinepanel{border-radius:var(--ds-radius-xl);box-shadow:var(--ds-shadow-card)}
+.menu,.fabmenu,.fmtmenu{background:var(--ds-card);color:var(--ds-ink);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);
+  border-radius:var(--ds-radius-md);box-shadow:var(--ds-shadow-pop);
+  padding:var(--ds-space-1)}
+.menu button,.menu .mi,.fabgrid button{min-height:var(--ds-chip-h);
+  border-radius:var(--ds-radius-pill);padding:6px 10px;color:var(--ds-ink);
+  font-size:var(--ds-text-sm);font-weight:var(--ds-weight-bold)}
+.menu button:hover,.fabgrid button:hover{background:var(--ds-soft-2)}
+.menu button.on,.fabgrid button.on{background:var(--ds-accent);color:var(--ds-on-accent)}
+.sheet{background:var(--ds-card);color:var(--ds-ink);
+  border-radius:var(--ds-radius-sheet) var(--ds-radius-sheet) 0 0;
+  box-shadow:var(--ds-shadow-pop)}
+.sheet>button{font-size:var(--ds-text-base);color:var(--ds-ink)}
+.modal{background:var(--ds-card);color:var(--ds-ink);
+  border-radius:var(--ds-radius-xl);box-shadow:var(--ds-shadow-pop);
+  padding:var(--ds-space-5) 18px}
+.cover{border-radius:var(--ds-radius-xl);
+  border:2px solid var(--ds-border-color);box-shadow:var(--ds-shadow-card)}
+.initial,.cardthumb{background:var(--ds-accent);color:var(--ds-on-accent);
+  border-radius:var(--ds-radius-sm);font-family:var(--ds-font-serif)}
+.glass{background:var(--ds-glass);
+  border:var(--ds-border-width) solid var(--ds-border-color)}
+
+/* ---------- 9. CAMPOS ---------- */
+.search{height:var(--ds-field-h);border-radius:var(--ds-radius-pill);
+  background:var(--ds-card);color:var(--ds-muted);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);
+  padding:0 var(--ds-space-3);gap:7px}
+.search input{font-size:var(--ds-text-base);color:var(--ds-ink)}
+.search input::placeholder{color:var(--ds-muted)}
+.menu input,.menu select,.ttin{border-radius:var(--ds-radius-sm);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);
+  background:var(--ds-bg);color:var(--ds-ink);font-size:var(--ds-text-base)}
+input,textarea,select{color:var(--ds-ink)}
+
+/* ---------- 10. NAVEGAÇÃO, FAB, FERRAMENTAS ---------- */
+.bottomnav{background:var(--ds-glass);color:var(--ds-ink);
+  border:var(--ds-border-width) solid var(--ds-border-color);
+  border-radius:var(--ds-radius-pill);box-shadow:var(--ds-shadow-pop);
+  bottom:calc(10px + var(--sab))}
+.bottomnav button{font-size:var(--ds-text-xs);font-weight:var(--ds-weight-medium);
+  color:var(--ds-ink-2);min-height:36px}
+.bottomnav button.on{color:var(--ds-ink);font-weight:var(--ds-weight-bold)}
+.modefab{background:var(--ds-glass);color:var(--ds-ink);
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);
+  border-radius:50%;box-shadow:var(--ds-shadow-pop)}
+.toolsbar{background:var(--ds-glass);color:var(--ds-ink);
+  border:var(--ds-border-width) solid var(--ds-border-color);
+  border-radius:var(--ds-radius-pill);box-shadow:var(--ds-shadow-pop)}
+.tool{width:52px;height:52px;flex:0 0 52px;color:var(--ds-ink)}
+.toast{background:var(--ds-ink);color:var(--ds-bg);
+  border-radius:var(--ds-radius-pill);font-size:var(--ds-text-md);
+  font-weight:var(--ds-weight-bold);box-shadow:var(--ds-shadow-pop)}
+[data-theme=dark] .toast{background:var(--ds-accent);color:var(--ds-on-accent)}
+
+/* ---------- 11. ESPAÇAMENTOS CONSISTENTES ---------- */
+#side{padding-left:14px;padding-right:14px}
+.row{gap:7px}
+.chips{padding-top:10px;padding-bottom:var(--ds-space-1)}
+.paper{padding-bottom:calc(120px + var(--sab))}
+@media(max-width:430px){
+  .chip,.notechips .chip{font-size:9px;padding:0 7px}
+  .maischip{padding:0}
+}
