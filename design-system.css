@@ -1428,3 +1428,9 @@ html,body{max-width:100%;overflow-x:clip}
 .grid2.packed>.note-card.adj-lado-dir,.mixedgrid.packed>.note-card.adj-lado-dir{grid-column:2}
 .grid2.packed>.note-card.view-lista.adj-lado-esq,.mixedgrid.packed>.note-card.view-lista.adj-lado-esq,
 .grid2.packed>.note-card.view-lista.adj-lado-dir,.mixedgrid.packed>.note-card.view-lista.adj-lado-dir{grid-column:1/-1}
+
+/* ---------- 54. TODAS AS CORES DA CAPA + CHECKLIST 1 CLIQUE (1.51) ---------- */
+.covermodal .covtones{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important}
+.covermodal .covcustom{flex:0 0 auto;display:inline-flex;align-items:center;scroll-snap-align:start;cursor:pointer}
+.covermodal .covtone{flex:0 0 20px!important;width:20px!important;height:20px!important}
+.notechips .chip.on{box-shadow:inset 0 0 0 1px currentColor}

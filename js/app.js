@@ -665,7 +665,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    ${n.props.autor?`<div><span>Autor</span><b>${esc(n.props.autor)}</b></div>`:""}
   </div>`:""}
   <div class="notechips">${(()=>{const defs={
-   checklist:`<button class="chip" data-nchip="checklist" id="checkBtn">${ic('checkSq')} Checklist</button>`,
+   checklist:`<button class="chip${checkInfo(n)&&!n.checkCollapsed?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${checkInfo(n)&&!n.checkCollapsed?"true":"false"}" title="${checkInfo(n)&&!n.checkCollapsed?"Recolher checklist e escrever":"Abrir checklist"}">${ic('checkSq')} Checklist</button>`,
    lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>`,
    interligar:`<button class="chip" data-menu data-nchip="interligar" id="linkBtn">${ic('link')} Interligar</button>`,
    fontes:`<button class="chip" data-nchip="fontes" id="fontBtn">${ic('type')} Fontes</button>`};
@@ -692,7 +692,11 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  $("#linkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
- $("#checkBtn").onclick=()=>{if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";snapshot(n);touch(n);renderNote();renderSide()}if(n.checkCollapsed){n.checkCollapsed=false;touch(n);renderNote()}const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}};
+ $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);
+  if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";n.checkCollapsed=false;snapshot(n);touch(n);renderNote();renderSide();const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}return}
+  n.checkCollapsed=!n.checkCollapsed;touch(n);
+  if(n.checkCollapsed){mode="editar";renderNote();const ed=$("#editor");if(ed){ed.scrollIntoView({behavior:"smooth",block:"center"});ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}}
+  else{renderNote();const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}}};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
  main.querySelectorAll("[data-subopen]").forEach(b=>b.onclick=()=>openNote(b.dataset.subopen));
@@ -813,7 +817,7 @@ async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior q
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
 
-const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419","#365314","#4d7c0f","#65a30d","#84cc16","#134e4a","#0f766e","#2e7d5b","#57a773","#8fbc94","#b7d3a8","#dcebd2","#40513b",...TAPE_CORES])]; /* 1.50: só tons de verde */
+const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES,"#8c1717","#cc1919","#ef3939","#ea8686","#eec4c4","#8c2e17","#cc3d19","#ef5d39","#ea9a86","#eeccc4","#8c4617","#cc6119","#ef8239","#eaae86","#eed5c4","#8c5d17","#cc8519","#efa639","#eac286","#eeddc4","#8c7517","#cca819","#efcb39","#ead686","#eee5c4","#8c8c17","#cccc19","#efef39","#eaea86","#eeeec4","#658c17","#91cc19","#b2ef39","#c8ea86","#e0eec4","#3e8c17","#55cc19","#76ef39","#a7ea86","#d2eec4","#178c17","#19cc19","#39ef39","#86ea86","#c4eec4","#178c48","#19cc64","#39ef85","#86eaaf","#c4eed5","#178c6f","#19cca0","#39efc1","#86ead1","#c4eee3","#17838c","#19bdcc","#39e0ef","#86e1ea","#c4eaee","#175b8c","#1982cc","#39a3ef","#86c0ea","#c4dcee","#17348c","#1946cc","#3966ef","#869fea","#c4ceee","#21178c","#2819cc","#4839ef","#8e86ea","#c7c4ee","#48178c","#6419cc","#8539ef","#af86ea","#d5c4ee","#6f178c","#a019cc","#c139ef","#d186ea","#e3c4ee","#8c1783","#cc19bd","#ef39e0","#ea86e1","#eec4ea","#8c175b","#cc1982","#ef39a3","#ea86c0","#eec4dc","#8c1734","#cc1946","#ef3966","#ea869f","#eec4ce","#000000","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#d1d5db","#f3f4f6","#ffffff","#f8f5ee","#78350f","#92400e","#b45309","#d97706","#f59e0b"])]; /* 1.51: todas as cores, fila rolável */
 const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"],["lisa","Lisa"],["zigzag","Zigzag"],["losangos","Losangos"],["brilho","Brilho"],["quadros","Quadros"],["xadrez","Xadrez"],["estrelas","Estrelas"],["diagonal","Diagonal"],["confete","Confete"],["listrasv","Listras V"],["gradefina","Grade fina"],["meialua","Meia-lua"],["flores","Flores"],["arcos","Arcos"],["nuvens","Nuvens"],["montanhas","Montanhas"],["rio","Rio"],["sol","Sol"],["lua","Lua"],["coracoes","Corações"]];
 function coverTone(n){return /^#[0-9a-f]{6}$/i.test(n.coverTone||"")?n.coverTone:"#a8cba0"}
 function coverPat(n){return COVER_PAT.some(x=>x[0]===n.coverPattern)?n.coverPattern:"folhas"}
@@ -824,11 +828,11 @@ function coverTextColor(n){if(/^#[0-9a-f]{6}$/i.test(n.coverText||""))return n.c
  return n.cover==="gen"?(isLightTone(coverTone(n))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
 function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
  return n.cover==="gen"?`background-color:${coverTone(n)}${tx}`:n.cover?`background-image:url(${n.cover})${tx}`:""}
-function coverModal(n){closeMenus();let tone=COVER_TONES.includes(coverTone(n))?coverTone(n):"#a8cba0",pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
+function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
  const foto=n.cover&&n.cover!=="gen"?n.cover:"";
  const m=modal(`<div class="covermodal"><div class="row covhead"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
  <div class="covpreview cov-${pat}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?`background-image:url(${foto})`:`background-color:${tone}`}"><span>${esc(n.title||"Sem título")}</span></div>
- <section class="covsec"><div class="sh-lab">${ic('palette')} Cor da capa</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div></section>
+ <section class="covsec"><div class="sh-lab">${ic('palette')} Cor da capa</div><div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('type')} Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('image')} Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div></section>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
@@ -839,7 +843,8 @@ function coverModal(n){closeMenus();let tone=COVER_TONES.includes(coverTone(n))?
   m.querySelectorAll("[data-ctext]").forEach(b=>b.classList.toggle("on",b.dataset.ctext===txt));
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
   m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
- m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";upd()});
+ m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";const any=m.querySelector("#covAny");if(any)any.value=tone;upd()});
+ {const any=m.querySelector("#covAny");if(any)any.oninput=()=>{tone=any.value;prev.style.backgroundImage="none";upd()}}
  m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;prev.style.backgroundImage="none";upd()});
  m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
  [".covtones",".covtexts",".covpats"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
