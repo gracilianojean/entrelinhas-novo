@@ -370,3 +370,11 @@ button.sh-stripe:active{transform:scale(.94)}
 .bottomnav{display:none!important}
 #side{padding-bottom:calc(28px + var(--sab))!important}
 .paper{padding-bottom:calc(72px + var(--sab))!important}
+
+/* ---------- 15. BARRA INICIAL NO TOPO (1.18) ----------
+   Respiro do topo contado UMA vez: safe-area + 8px.
+   Antes somava padding do #side (18+sat) + margem da .topbox
+   (12+sat) + inset do contentor Android = barra muito pra baixo. */
+#side{padding-top:calc(8px + var(--sat))!important}
+.topbox{margin-top:0!important}
+.notebar{margin-top:calc(8px + var(--sat))!important;top:calc(8px + var(--sat))}
