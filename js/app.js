@@ -207,6 +207,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}</button>
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button></div>
+  ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${["grade","galeria"].includes(DB.prefs.format)?"Desliza o card para a direita para ver as opções":DB.prefs.format==="kanban"?"Arrasta uma nota pela alça para outra coluna (coleção).":"⋮⋮ arrasta para mover · desliza o card → opções · arrasta os chips para onde quiseres"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
@@ -214,7 +215,6 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  ${DB.prefs.chipsAfter?chipsHTML():""}
 
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
- ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
 </div>`;
  bindSide();renderNav()}

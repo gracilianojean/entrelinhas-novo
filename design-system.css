@@ -633,8 +633,8 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
 #main{padding-top:0!important}
 .notebar{margin-top:2px!important;top:2px!important}
 
-/* ---------- 25. BAIXAR APP (1.22) ---------- */
-.dlappwrap{display:flex;justify-content:center;margin:18px 0 2px}
+/* ---------- 25. BAIXAR APP (1.22; no começo desde 1.23) ---------- */
+.dlappwrap{display:flex;justify-content:center;margin:8px 0 0}
 .dlapp{display:inline-flex;align-items:center;gap:var(--ds-space-2);
   height:var(--ds-chip-h);padding:0 var(--ds-space-5);
   border-radius:var(--ds-radius-pill);
