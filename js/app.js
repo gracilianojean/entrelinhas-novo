@@ -153,7 +153,7 @@ function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return mode==="gra
 function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(0,Math.min(100,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(100,p.y)):0}}
 function washi(n,i,mode){if(!tapeOn(n,mode))return"";const pos=tapePos(n),st=`left:${pos.x}%;top:${pos.y}%`;
  if(n.sticker)return`<span class="sticker" data-tape="${n.id}" title="Arrasta para qualquer lado" style="${st}">${esc(n.sticker)}</span>`;
- if(n.tape===false)return"";
+ if(mode!=="grade"&&n.tape===false)return"";
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
  const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
  return`<span class="washi tape-${pat}" data-tape="${n.id}" title="Arrasta para qualquer lado" style="background-color:${cor};${st};--tape-rot:${h%2?2.5:-2.5}deg"></span>`}
@@ -161,11 +161,15 @@ function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
 function showStore(n,mode){return mode==="grade"?n.cardShowGrade:n.cardShow}
 function effShow(n,k,mode){mode=mode||curFmt;const st=showStore(n,mode);if(st&&k in st)return!!st[k];
- if(mode==="grade"&&n.cardShow&&k in n.cardShow)return!!n.cardShow[k];
+ if(mode==="grade"&&n.cardShow&&k in n.cardShow&&!n.cardShowGrade)return!!n.cardShow[k];
  if(k==="preview")return effCardView(n)!=="titulo";if(k==="checklist")return effCardView(n)!=="titulo";if(k==="date")return!effHideDate(n);return true}
-function setShow(n,k,v,mode){mode=mode||curFmt;const cur={preview:effShow(n,"preview",mode),checklist:effShow(n,"checklist",mode),date:effShow(n,"date",mode),tags:effShow(n,"tags",mode),cover:effShow(n,"cover",mode)};cur[k]=v;
+function showState(n,mode){return{preview:effShow(n,"preview",mode),checklist:effShow(n,"checklist",mode),date:effShow(n,"date",mode),tags:effShow(n,"tags",mode),cover:effShow(n,"cover",mode)}}
+function setShow(n,k,v,mode){mode=mode==="grade"?"grade":"lista";
+ const other=mode==="grade"?"lista":"grade";
+ if(!showStore(n,other)){const frozen=showState(n,other);if(other==="grade")n.cardShowGrade=frozen;else n.cardShow=frozen}
+ const cur=showState(n,mode);cur[k]=v;
  if(mode==="grade"){n.cardShowGrade=cur;return}
- n.cardShow=cur;n.hideDate=!cur.date;n.cardView=!cur.preview&&!cur.checklist?"titulo":cur.preview?"preview":"checklist"}
+ n.cardShow=cur}
 function effFmt(n){return(curFmt==="lista"||curFmt==="grade")&&(n.viewMode==="lista"||n.viewMode==="grade")?n.viewMode:curFmt}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
@@ -376,7 +380,7 @@ function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.i
  let lo=i,hi=i;while(lo>0&&!!ns[lo-1].pinned===!!n.pinned)lo--;while(hi<ns.length-1&&!!ns[hi+1].pinned===!!n.pinned)hi++;
  const j=Math.max(lo,Math.min(hi,to));if(j===i)return false;
  ns.splice(i,1);ns.splice(j,0,n);ns.forEach((x,k)=>x.order=k);DB.prefs.sort="manual";save();return true}
-function noteOptions(n,keepScroll){
+function noteOptions(n,keepScroll,instant){
  const PAT_LABEL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos"};
  const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
  const shMode=(DB.prefs.format==="lista"||DB.prefs.format==="grade")?(n.viewMode||DB.prefs.format):"lista";const shList=DB.prefs.format==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
@@ -434,25 +438,26 @@ function noteOptions(n,keepScroll){
   <div class="sh-colors">${["",...HL].map(c=>`<button class="sh-color ${(n.color||"")===c?"on":""}" data-ocolor="${c}" style="background:${c||"var(--ds-card)"}" title="Cor do card" aria-label="Cor do card"></button>`).join("")}</div>
  </div></div>`;
  const bg=o.querySelector(".sheet-bg"),sheet=o.querySelector(".sheet");
+ if(instant){bg.classList.add("in","noanim");sheet.classList.add("noanim")}
  if(keepScroll)sheet.scrollTop=keepScroll;
- requestAnimationFrame(()=>bg.classList.add("in"));
+ if(!instant)requestAnimationFrame(()=>bg.classList.add("in"));
  const close=()=>{bg.classList.remove("in");setTimeout(closeModal,260)};
- const again=()=>{const st=sheet.scrollTop;renderSide();noteOptions(n,st)};
+ const again=()=>{const st=sheet.scrollTop;renderSide();noteOptions(n,st,true)};
  bg.addEventListener("click",e=>{if(e.target===bg)close()});
  bg.querySelector("[data-oclose]").onclick=close;
  bg.querySelectorAll("[data-omove]").forEach(b=>b.onclick=()=>{const v=b.dataset.omove;const to=v==="start"?-1e9:v==="end"?1e9:shIdx+ +v;
   if(moveNoteTo(n,to)){if(navigator.vibrate)navigator.vibrate(6);again()}else toast("Já está no limite")});
- bg.querySelectorAll("[data-oshow]").forEach(b=>b.onclick=()=>{setShow(n,b.dataset.oshow,!effShow(n,b.dataset.oshow,shMode),shMode);touch(n);again()});
- bg.querySelectorAll("[data-oview]").forEach(b=>b.onclick=()=>{if(b.dataset.oview)n.viewMode=b.dataset.oview;else delete n.viewMode;if(navigator.vibrate)navigator.vibrate(6);touch(n);again()});
- bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;if(shMode==="grade"){delete n.cardShowGrade;delete n.tapeGrade}else{delete n.cardShow;delete n.cardView;delete n.hideDate}touch(n);again()};
+ bg.querySelectorAll("[data-oshow]").forEach(b=>b.onclick=()=>{setShow(n,b.dataset.oshow,!effShow(n,b.dataset.oshow,shMode),shMode);save();again()});
+ bg.querySelectorAll("[data-oview]").forEach(b=>b.onclick=()=>{if(b.dataset.oview)n.viewMode=b.dataset.oview;else delete n.viewMode;if(navigator.vibrate)navigator.vibrate(6);save();again()});
+ bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;if(shMode==="grade"){delete n.cardShowGrade;delete n.tapeGrade}else{delete n.cardShow;delete n.cardView;delete n.hideDate}save();again()};
  bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>{const t=bg.querySelector("#shFita");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
  bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);touch(n);again()});
  bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{if(b.dataset.ocover==="foto"){close();pickCover(n)}else{n.cover=b.dataset.ocover==="gen"?"gen":"";touch(n);renderSide();if(cur===n.id)renderNote();toast(n.cover?"Capa criada":"Capa apagada");again()}});
- bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{if(shMode==="grade"){n.tapeGrade=n.tapeGrade===false?true:false}else{n.tape=n.tape===false?true:false;if(n.tape)n.sticker=""}touch(n);again()});
- bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n.tape=true;n.sticker="";touch(n);again()});
- bg.querySelectorAll("[data-otapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.otapep;n.tape=true;n.sticker="";touch(n);again()});
- bg.querySelectorAll("[data-ostick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.ostick?"":b.dataset.ostick;touch(n);again()});
- bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;touch(n);again()});
+ bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{if(shMode==="grade"){n.tapeGrade=n.tapeGrade===false?true:false}else{n.tape=n.tape===false?true:false;if(n.tape)n.sticker=""}save();again()});
+ bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n.tape=true;if(shMode==="grade")n.tapeGrade=true;n.sticker="";save();again()});
+ bg.querySelectorAll("[data-otapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.otapep;n.tape=true;if(shMode==="grade")n.tapeGrade=true;n.sticker="";save();again()});
+ bg.querySelectorAll("[data-ostick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.ostick?"":b.dataset.ostick;save();again()});
+ bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;save();again()});
  bg.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;
   if(k==="capa"){const t=bg.querySelector("#shCapa");if(t){t.scrollIntoView({behavior:"smooth",block:"start"});t.classList.remove("sh-flash");void t.offsetWidth;t.classList.add("sh-flash")}return}
   close();

@@ -1162,3 +1162,13 @@ button{position:relative;overflow:hidden}
   width:24px;height:auto;color:var(--ds-muted);touch-action:none;cursor:grab;background:none}
 .grid2 .view-lista .prog{flex-wrap:nowrap}
 .grid2 .view-lista .prog .bar{flex:0 0 46px}
+
+/* ---------- 42. ESCONDER COISAS DO CARD sem bug + chips pequenos (1.44) ---------- */
+.sheet-bg.noanim,.sheet-bg.noanim .sheet{transition:none!important}
+.sheet-space.noanim,.sheet-space.noanim *{animation:none!important}
+.sh-togs{gap:5px}
+.sh-togs .shtog{height:28px;min-height:28px;padding:0 9px;gap:4px;
+  font-size:11px;font-weight:700}
+.sh-togs .shtog .icn{width:11px;height:11px;flex:0 0 11px}
+.sh-togs .shtog .sh-swatch{width:18px;height:11px}
+.sh-move .shtog{height:28px;min-height:28px;padding:0 9px;font-size:11px}
