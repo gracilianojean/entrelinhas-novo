@@ -53,11 +53,11 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fmtDate=t=>new Date(t).toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"});
 let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
-if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20},user:null};
-DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20},DB.prefs);
+if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false},user:null};
+DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false},DB.prefs);
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
-let cur=null,mode="ler",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo"},selMode=false,selected=new Set(),foldersOpen=false,toolsOpen=false,unlocked=new Set(),bookPage=0;
+let cur=null,mode="ler",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo"},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
 const note=id=>DB.notes.find(n=>n.id===id);
 const live=()=>DB.notes.filter(n=>!n.trashed&&!n.archived);
 function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
@@ -108,9 +108,9 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:10px">`:`<span class="initial">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span>`}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</div>
-  ${preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}
-  ${ci?`<div class="prog"><span>${ic('checkSq')}</span><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; falta ${ci.falta}%</span></div>`:""}
-  <div class="nc-meta">${fmtDate(n.updated)}${tags.length?" &nbsp;#"+esc(tags[0]):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
+  ${DB.prefs.cardView!=="titulo"&&DB.prefs.cardView!=="checklist"&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}
+  ${ci&&DB.prefs.cardView!=="titulo"?`<div class="prog"><span>${ic('checkSq')}</span><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; falta ${ci.falta}%</span></div>`:""}
+  <div class="nc-meta">${DB.prefs.hideDate?"":fmtDate(n.updated)}${tags.length?" &nbsp;#"+esc(tags[0]):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
  <button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button>
  <button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></article>`}
@@ -118,7 +118,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  const fmt=DB.prefs.format;let listHTML="";
  if(!ns.length)listHTML=`<div class="empty"></div>`;
  else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardHTML).join("")}</div>`;
- else if(fmt==="kanban"){const cols=[{id:null,name:"Sem pasta"},...DB.folders];listHTML=`<div class="kanban">${cols.map(c=>`<div class="kcol" data-kcol="${c.id||""}"><div class="sec-lab">${esc(c.name)}</div>${ns.filter(n=>(n.folder||null)===c.id).map(cardHTML).join("")||''}</div>`).join("")}</div>`}
+ else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>`<div class="kcol" data-kcol="${c.id||""}"><div class="sec-lab">${esc(c.name)}</div>${ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length).map(cardHTML).join("")||''}</div>`).join("")}</div>`}
  else if(fmt==="calendario"){const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
   let cells="";for(let i=0;i<first;i++)cells+="<div></div>";
   for(let d=1;d<=days;d++){const has=ns.some(n=>{const t=new Date(n.updated);return t.getFullYear()===y&&t.getMonth()===mo&&t.getDate()===d});cells+=`<div class="${has?"dot":""} ${d===now.getDate()?"today":""}" data-calday="${d}">${d}</div>`}
@@ -132,32 +132,25 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row"><label class="search">${ic('search')}<input id="q" placeholder="Buscar..." value="${esc(filter.q)}"></label>
   <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button>
-  <button class="circle" id="novaPasta" title="Nova pasta">${ic('folderPlus')}</button>
+  <button class="circle" id="novaPasta" title="Nova coleção">${ic('layers')}</button>
   <button class="circle" id="themeBtn" title="Tema">${ic(DB.prefs.theme==='dark'?'sun':'moon')}</button>
   <button class="circle" id="graphBtn" title="Grafo">${ic('graph')}</button>
   <button class="circle" id="quickBtn" title="Busca rápida">${ic('command')}</button></div>
  </div>
  <div class="chips">
   <button class="chip" data-menu id="maisBtn">Mais ›</button>
-  <button class="chip ${foldersOpen?"on":""}" id="pastasBtn">${ic('folder')} Pastas ${DB.folders.length} ›</button>
+  <button class="chip ${colsOpen?"on":""}" id="pastasBtn">${ic('layers')} Coleções ${DB.collections.length} ›</button>
   <button class="chip" data-menu id="fmtBtn">${ic('grid')} ${fmt} ›</button>
   <button class="chip" data-menu id="sortBtn">Ordenar ›</button>
   ${filter.tag?`<button class="chip on" id="clearTag">#${esc(filter.tag)} ✕</button>`:""}
   ${filter.col?`<button class="chip on" id="clearCol">${esc((DB.collections.find(c=>c.id===filter.col)||{}).name||"")} ✕</button>`:""}
  </div>
- ${foldersOpen?`<div class="foldercard glass">
-   <button class="folderrow" data-folder=""><b>Todas as notas</b><span class="cnt">${live().length}</span></button>
-   <button class="folderrow" data-folder="sem">Sem pasta<span class="cnt">${live().filter(n=>!n.folder).length}</span></button>
-   ${DB.folders.map(f=>`<div class="row"><button class="folderrow grow" data-folder="${f.id}">${ic('folder')} ${esc(f.name)}<span class="cnt">${live().filter(n=>n.folder===f.id).length}</span></button><button class="iconbtn" data-renfolder="${f.id}">${ic('edit')}</button><button class="iconbtn" data-delfolder="${f.id}">${ic('trash')}</button></div>`).join("")}
- </div>`:""}
+ ${colsOpen?`<div class="colrow"><button class="colchip ${!filter.col?"on":""}" data-col="">Todas</button>${DB.collections.map(c=>`<button class="colchip ${filter.col===c.id?"on":""}" data-col="${c.id}">${esc(c.name)} <span class="cnt">${live().filter(n=>(n.collections||[]).includes(c.id)).length}</span></button>`).join("")}<button class="colchip add" id="novaCol2">+ Nova</button></div>`:""}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${allTags.length?`<div class="sec-lab">${ic('tag')} Tags</div><div class="chips" style="padding-top:0">${allTags.map(t=>`<button class="tagchip" data-tag="${esc(t)}">#${esc(t)} ${live().filter(n=>tagsOf(n).includes(t)).length}</button>`).join("")}</div>`:""}
- <div class="sec-lab">${ic('layers')} Coleções</div>
- <div class="chips" style="padding-top:0"><button class="circle" id="novaCol" style="width:34px;height:34px;flex-basis:34px;background:var(--accent);color:#fff">+</button>
- ${DB.collections.length?DB.collections.map(c=>`<button class="colchip" data-col="${c.id}">${esc(c.name)}</button>`).join(""):`<span class="colchip">Sem coleções ainda</span>`}</div>
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
- <div class="sec-lab" style="margin-top:22px">${live().length} notas · ${DB.folders.length} pastas</div>
+ <div class="sec-lab" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
  <div><button class="loginlink" id="loginBtn">${ic('user')} ${DB.user?esc(DB.user.email):"Entrar"}</button></div>
 </div>`;
  bindSide();renderNav()}
@@ -167,41 +160,64 @@ function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
  $("#apoieBtn").onclick=showApoie;
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
- $("#novaPasta").onclick=()=>promptBox("Nome da pasta","",v=>{if(v){DB.folders.push({id:uid(),name:v});save();foldersOpen=true;renderSide()}});
+ $("#novaPasta").onclick=()=>promptBox("Nome da coleção","",v=>{if(v){DB.collections.push({id:uid(),name:v});save();colsOpen=true;renderSide()}});
  $("#themeBtn").onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  $("#graphBtn").onclick=showGraph;$("#quickBtn").onclick=quickSearch;
- $("#pastasBtn").onclick=()=>{foldersOpen=!foldersOpen;renderSide()};
+ $("#pastasBtn").onclick=()=>{colsOpen=!colsOpen;renderSide()};
  $("#maisBtn").onclick=e=>{const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('grid')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('list')} Selecionar`],["arquivadas",`${ic('archive')} Arquivadas`],["lixeira",`${ic('trash')} Lixeira`],["importar",`${ic('upload')} Importar`],["backup",`${ic('save')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Linha do tempo"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.format===k?"●":"○"} ${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()})};
  $("#sortBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Ordenar</div>`+[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.sort===k?"●":"○"} ${l}</button>`).join("")+`<div class="lab">Período</div>`+[["tudo","Tudo"],["hoje","Hoje"],["semana","Esta semana"]].map(([k,l])=>`<button data-p="${k}">${filter.period===k?"●":"○"} ${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.sort=b.dataset.k;save();closeMenus();renderSide()});
-  m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.p;closeMenus();renderSide()})};
- $$("[data-folder]").forEach(b=>b.onclick=()=>{filter.folder=b.dataset.folder||null;renderSide()});
- $$("[data-renfolder]").forEach(b=>b.onclick=()=>{const f=DB.folders.find(x=>x.id===b.dataset.renfolder);promptBox("Renomear pasta",f.name,v=>{if(v){f.name=v;save();renderSide()}})});
- $$("[data-delfolder]").forEach(b=>b.onclick=()=>confirmBox("Apagar a pasta? As notas ficam.","Apagar",()=>{DB.notes.forEach(n=>{if(n.folder===b.dataset.delfolder)n.folder=null});DB.folders=DB.folders.filter(f=>f.id!==b.dataset.delfolder);save();renderSide()}));
+  m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.p;closeMenus();renderSide()});
+  const cv=document.createElement("div");cv.innerHTML=`<div class="lab">Nos cards</div>`+[["titulo","Só o título"],["preview","Título + preview do texto"],["checklist","Título + porcentagem do checklist"]].map(([k,l])=>`<button data-cv="${k}">${DB.prefs.cardView===k?"●":"○"} ${l}</button>`).join("");m.appendChild(cv);
+  const hd=document.createElement("button");hd.textContent=(DB.prefs.hideDate?"●":"○")+" Ocultar data da nota";hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};cv.appendChild(hd);
+  cv.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()})};
  $$("[data-tag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.tag;renderSide()});
  const ct=$("#clearTag");if(ct)ct.onclick=()=>{filter.tag=null;renderSide()};
  const cc=$("#clearCol");if(cc)cc.onclick=()=>{filter.col=null;renderSide()};
- $$("[data-col]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.col;renderSide()});
- $("#novaCol").onclick=()=>promptBox("Nome da coleção","",v=>{if(v){DB.collections.push({id:uid(),name:v});save();renderSide()}});
+ $$("[data-col]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.col||null;renderSide()});
+ const nc2=$("#novaCol2");if(nc2)nc2.onclick=()=>promptBox("Nome da coleção","",v=>{if(v){DB.collections.push({id:uid(),name:v});save();renderSide()}});
  $("#loginBtn").onclick=showLogin;
  if(selMode){$("#selDone").onclick=()=>{selMode=false;selected.clear();renderSide()};
   $("#selTrash").onclick=()=>{selected.forEach(id=>{const n=note(id);if(n)n.trashed=true});selected.clear();selMode=false;save();renderSide();toast("Na lixeira")};
   $("#selBook").onclick=()=>showBook([...selected].map(note).filter(Boolean));
-  $("#selMove").onclick=e=>{const m=menu(e.currentTarget,`<button data-f="">Sem pasta</button>`+DB.folders.map(f=>`<button data-f="${f.id}">${esc(f.name)}</button>`).join(""));m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{selected.forEach(id=>{const n=note(id);if(n)n.folder=b.dataset.f||null});save();closeMenus();renderSide()})};
+  $("#selMove").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Coleção</div>`+DB.collections.map(c=>`<button data-f="${c.id}">${esc(c.name)}</button>`).join(""));m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{selected.forEach(id=>{const n=note(id);if(n){n.collections=n.collections||[];if(!n.collections.includes(b.dataset.f))n.collections.push(b.dataset.f)}});save();closeMenus();renderSide()})};
   $$("[data-sel]").forEach(c=>c.onchange=()=>c.checked?selected.add(c.dataset.sel):selected.delete(c.dataset.sel))}
  bindCards($("#side"));
  $$("[data-calday]").forEach(d=>d.onclick=()=>{const now=new Date();const day=+d.dataset.calday;$("#calList").innerHTML=filtered().filter(n=>{const t=new Date(n.updated);return t.getFullYear()===now.getFullYear()&&t.getMonth()===now.getMonth()&&t.getDate()===day}).map(cardHTML).join("")||'';bindCards($("#calList"))});
 }
+function noteOptions(n){const o=$("#overlay");o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet"><div class="sheet-title">${esc(n.title||"Sem título")}</div>
+ <button data-o="abrir">${ic('book')} Abrir</button><button data-o="pin">${ic('pin')} ${n.pinned?"Desafixar":"Fixar"}</button>
+ <button data-o="dup">${ic('copy')} Duplicar</button><button data-o="arq">${ic('archive')} Arquivar</button>
+ <div class="lab">Coleções</div>${DB.collections.map(c=>`<button data-ocol="${c.id}">${(n.collections||[]).includes(c.id)?"●":"○"} ${esc(c.name)}</button>`).join("")}
+ <div class="lab">Cor</div><div class="hlcolors">${["",...HL].map(c=>`<button data-ocolor="${c}" style="background:${c||"#fff"}"></button>`).join("")}</div>
+ <button data-o="lixo" style="color:var(--danger)">${ic('trash')} Lixeira</button></div></div>`;
+ const bg=o.querySelector(".sheet-bg");requestAnimationFrame(()=>bg.classList.add("in"));
+ const close=()=>{bg.classList.remove("in");setTimeout(closeModal,260)};
+ bg.addEventListener("click",e=>{if(e.target===bg)close()});
+ bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);touch(n);close();renderSide()});
+ bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;touch(n);close();renderSide()});
+ bg.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;close();
+  if(k==="abrir")openNote(n.id);else if(k==="pin"){n.pinned=!n.pinned;touch(n);renderSide()}
+  else if(k==="dup"){const c=JSON.parse(JSON.stringify(n));c.id=uid();c.title=n.title+" (cópia)";c.created=c.updated=Date.now();DB.notes.unshift(c);save();renderSide();toast("Duplicada")}
+  else if(k==="arq"){n.archived=true;touch(n);renderSide();toast("Arquivada")}
+  else if(k==="lixo"){n.trashed=true;touch(n);renderSide();toast("Na lixeira")}})}
 function bindCards(root){if(!root)return;
- root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>openNote(el.dataset.open));
+ root.querySelectorAll(".note-card").forEach(card=>{let timer=null,sx=0,sy=0;
+  card.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,.handle"))return;sx=e.clientX;sy=e.clientY;
+   timer=setTimeout(()=>{longPressed=true;card.classList.add("pressing");setTimeout(()=>card.classList.remove("pressing"),350);const n=note(card.dataset.id);if(n)noteOptions(n);if(navigator.vibrate)navigator.vibrate(12)},480)});
+  const cancel=()=>clearTimeout(timer);
+  card.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)cancel()});
+  card.addEventListener("pointerup",cancel);card.addEventListener("pointercancel",cancel);card.addEventListener("pointerleave",cancel);
+  card.addEventListener("contextmenu",e=>e.preventDefault())});
+ root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{if(longPressed){longPressed=false;return}openNote(el.dataset.open)});
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);renderSide();toast(n.pinned?"Fixada":"Desafixada")});
  root.querySelectorAll("[data-trash]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.trash);n.trashed=true;touch(n);if(cur===n.id){cur=null;$("#main").innerHTML=""}renderSide();toast("Na lixeira")});
  root.querySelectorAll("[data-drag]").forEach(h=>{h.addEventListener("pointerdown",ev=>{ev.preventDefault();const card=h.closest(".note-card");card.style.opacity=.6;card.style.zIndex=5;
    const move=e2=>{const el=document.elementFromPoint(e2.clientX,e2.clientY);const over=el&&el.closest?el.closest(".note-card"):null;const kcol=el&&el.closest?el.closest("[data-kcol]"):null;
-     if(kcol&&DB.prefs.format==="kanban"){const n=note(h.dataset.drag);n.folder=kcol.dataset.kcol||null}
+     if(kcol&&DB.prefs.format==="kanban"){const n=note(h.dataset.drag);n.collections=kcol.dataset.kcol?[kcol.dataset.kcol]:[]}
      if(over&&over!==card){const r=over.getBoundingClientRect();over.parentNode.insertBefore(card,e2.clientY<r.top+r.height/2?over:over.nextSibling)}};
    const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);card.style.opacity="";
      $$("#noteList .note-card").forEach((c,i)=>{const n=note(c.dataset.id);if(n)n.order=i});save();renderSide()};
@@ -221,13 +237,10 @@ function inline(s,n){s=esc(s);
  s=s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
  return s}
 function mdHTML(n){const lines=(n.body||"").split("\n");let out="",i=0,inList=false,inOl=false;
- const ci=checkInfo(n);
- if(ci)out+=`<div class="checkhead"><span>${ci.done}/${ci.total} feito</span><span>falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>`;
  while(i<lines.length){let L=lines[i];
   const att=L.match(/^\[\[arquivo:([^\]]+)\]\]$/);if(att){out+=`<div class="attach" data-att="${att[1]}"></div>`;i++;continue}
   const task=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);
-  if(task){const done=task[1].toLowerCase()==="x";const due=(task[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=task[2].replace(/\s*📅.*$/,"");
-   out+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}">${done?"✓":""}</button><span class="tt">${inline(txt,n)}${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</span></div>`;i++;continue}
+  if(task){i++;continue}
   if(/^\|.*\|$/.test(L)&&i+1<lines.length&&/^\|[\s:|-]+\|$/.test(lines[i+1])){const head=L.split("|").slice(1,-1);out+="<table><tr>"+head.map(c=>`<th>${inline(c.trim(),n)}</th>`).join("")+"</tr>";i+=2;
    while(i<lines.length&&/^\|.*\|$/.test(lines[i])){out+="<tr>"+lines[i].split("|").slice(1,-1).map(c=>`<td>${inline(c.trim(),n)}</td>`).join("")+"</tr>";i++}out+="</table>";continue}
   if(/^```/.test(L)){let code="";i++;while(i<lines.length&&!/^```/.test(lines[i]))code+=lines[i++]+"\n";i++;out+=`<pre>${esc(code)}</pre>`;continue}
@@ -260,6 +273,11 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
 /* ---------- nota aberta ---------- */
 function openNote(id,m){cur=id;if(m)mode=m;view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0}
 function counts(n){const b=n.body||"";return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
+function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
+ const lines=(n.body||"").split("\n");let items="";
+ lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
+  items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><span class="tt">${inline(txt,n)}${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</span></div>`});
+ return`<section class="checkcard"><div class="checkhead"><span>${ic('checkSq')} Checklist · ${ci.done}/${ci.total} feito</span><span>falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>${items}</section>`}
 function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerHTML="";return}
  if(n.locked&&!unlocked.has(n.id)){main.innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${ic('lock')} ${esc(n.title)}</b></div>
  <div class="paper"><div class="modal" style="margin:40px auto"><h3>Nota trancada</h3><input type="password" id="lockPw" placeholder="Senha"><button class="btn" id="lockGo" style="width:100%">Abrir</button></div></div>`;
@@ -271,7 +289,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.innerHTML=`
  <div class="notebar glass">
   <button class="iconbtn" id="backBtn">${ic('back')}</button>
-  <select class="folder-sel" id="folderSel"><option value="">Sem pasta</option>${DB.folders.map(f=>`<option value="${f.id}" ${n.folder===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+  <select class="folder-sel" id="folderSel"><option value="">Coleções</option>${DB.collections.map(c=>`<option value="${c.id}">${(n.collections||[]).includes(c.id)?"● ":""}${esc(c.name)}</option>`).join("")}</select>
   <span class="grow"></span>
   <div class="seg"><button id="mEdit" class="${mode==="editar"?"on":""}">${ic('edit')} Editar</button><button id="mRead" class="${mode==="ler"?"on":""}">${ic('book')} Ler</button></div>
   <button class="iconbtn" id="focusBtn" title="Modo foco">${ic('expand')}</button>
@@ -290,6 +308,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    <button class="chip" id="drawBtn">${ic('edit')} Desenho</button>
    <button class="chip" id="mdBtn">${ic('download')} Exportar .md</button>
   </div>
+  ${checkCardHTML(n)}
   <div id="linkPreviews"></div>
   ${mode==="editar"?`<textarea id="editor" style="font-size:${DB.prefs.font}px" placeholder="Escreve…">${esc(n.body)}</textarea>
   <div class="toolsbar glass" id="toolsbar"></div>`
@@ -302,7 +321,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#backBtn").onclick=goList;
  $("#mEdit").onclick=()=>{mode="editar";renderNote();const e=$("#editor");e.focus();e.setSelectionRange(e.value.length,e.value.length)};
  $("#mRead").onclick=()=>{mode="ler";renderNote()};
- $("#folderSel").onchange=e=>{n.folder=e.target.value||null;touch(n);renderSide()};
+ $("#folderSel").onchange=e=>{const v=e.target.value;if(v){n.collections=n.collections||[];const i=n.collections.indexOf(v);i>=0?n.collections.splice(i,1):n.collections.push(v);touch(n);renderSide();renderNote()}};
  $("#focusBtn").onclick=()=>{document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});mode="editar";renderNote();$("#editor").focus()};
  const title=$("#noteTitle");title.oninput=()=>{n.title=title.value;touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
@@ -329,6 +348,11 @@ function bindEditor(n){const ed=$("#editor");const grow=()=>{ed.style.height="au
   const w=(n.body.match(/\S+/g)||[]).length;if(w>statBase){DB.stats[today()]=(DB.stats[today()]||0)+(w-statBase);statBase=w}
   clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();renderSide()},900);
   suggestCheck(n,ed)};
+ ed.onkeydown=e=>{if(e.key!=="Enter")return;const pos=ed.selectionStart;const before=ed.value.slice(0,pos);const line=before.slice(before.lastIndexOf("\n")+1);
+  const t=line.match(/^(\s*[-*] \[(?: |x|X)\] )(.*)$/);if(!t)return;e.preventDefault();
+  if(!t[2].trim()){const start=pos-line.length;ed.value=ed.value.slice(0,start)+ed.value.slice(pos);ed.setSelectionRange(start,start)}
+  else{const ins="\n- [ ] ";ed.value=ed.value.slice(0,pos)+ins+ed.value.slice(ed.selectionEnd);ed.setSelectionRange(pos+ins.length,pos+ins.length)}
+  n.body=ed.value;grow();touch(n);clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();renderSide()},900)};
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
  const bar=$("#toolsbar");
  const tools=[["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo",()=>pickFile(n)],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]];
@@ -360,7 +384,6 @@ function linkMenu(anchor,n){const m=menu(anchor,`<div class="lab">Interligar</di
  render("");m.querySelector("#linkQ").oninput=e=>render(e.target.value);m.querySelector("#linkQ").focus()}
 function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="foco">${ic('expand')} Modo foco</button>
- <div class="lab">Pasta</div><select id="nmFolder"><option value="">Sem pasta</option>${DB.folders.map(f=>`<option value="${f.id}" ${n.folder===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
  <button data-k="dup">${ic('copy')} Duplicar</button><button data-k="arq">${ic('archive')} Arquivar</button>
  <button data-k="hist">↺ Histórico de versões</button>
  <button data-k="img">${ic('image')} Imagem do poema</button><button data-k="pdf">${ic('download')} Exportar PDF</button><button data-k="md">${ic('download')} Exportar .md</button>
@@ -378,7 +401,6 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="lembrete">${ic('bell')} Lembrete</button>
  <div class="lab">Coleções</div>${DB.collections.map(c=>`<button data-coltog="${c.id}">${(n.collections||[]).includes(c.id)?"●":"○"} ${esc(c.name)}</button>`).join("")||''}
  <button data-k="lixo" style="color:var(--danger)">${ic('trash')} Lixeira</button>`);
- m.querySelector("#nmFolder").onchange=e=>{n.folder=e.target.value||null;touch(n);renderSide()};
  ["Estado","Tipo","Autor"].forEach(k=>m.querySelector("#pr"+k).onchange=e=>{n.props[k.toLowerCase()]=e.target.value;touch(n)});
  m.querySelector("#prAlias").onchange=e=>{n.aliases=e.target.value.split(",").map(s=>s.trim()).filter(Boolean);touch(n)};
  m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();closeMenus()});
@@ -475,7 +497,7 @@ function showStats(){const days=[...Array(14)].map((_,i)=>{const d=new Date(Date
  <div class="row" style="justify-content:space-between;color:var(--muted);font-size:12px"><span>${days[0].lb}</span><span>${days[13].lb}</span></div>
  <p style="font-family:var(--serif);font-size:19px">${live().length} notas · ${live().reduce((s,n)=>s+counts(n).words,0)} palavras no total</p>`)}
 function showBox(kind){const ns=DB.notes.filter(n=>kind==="lixeira"?n.trashed:n.archived);
- showPanel(`<div class="sec-lab">${kind==="lixeira"?"Lixeira":"Arquivadas"}</div>`+(ns.length?ns.map(n=>`<article class="note-card"><span class="initial">${esc((n.title||"?")[0]).toUpperCase()}</span><div class="grow"><div class="nc-title">${esc(n.title)}</div><div class="nc-meta">${fmtDate(n.updated)}</div></div>
+ showPanel(`<div class="sec-lab">${kind==="lixeira"?"Lixeira":"Arquivadas"}</div>`+(ns.length?ns.map(n=>`<article class="note-card"><span class="initial">${esc((n.title||"?")[0]).toUpperCase()}</span><div class="grow"><div class="nc-title">${esc(n.title)}</div><div class="nc-meta">${DB.prefs.hideDate?"":fmtDate(n.updated)}</div></div>
  <button class="chip" data-restore="${n.id}">Restaurar</button>${kind==="lixeira"?`<button class="chip" data-del="${n.id}" style="color:var(--danger)">Excluir</button>`:""}</article>`).join(""):'<div class="empty">Vazio.</div>')
  +(kind==="lixeira"&&ns.length?`<button class="btn danger" id="emptyTrash">Esvaziar lixeira</button>`:""));
  $$("[data-restore]").forEach(b=>b.onclick=()=>{const n=note(b.dataset.restore);n.trashed=false;n.archived=false;touch(n);showBox(kind);renderSide()});

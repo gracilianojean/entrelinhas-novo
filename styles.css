@@ -178,3 +178,60 @@ h3 .icn{display:inline-block;vertical-align:-3px;width:20px;height:20px}
 @keyframes spLine{to{width:120px}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash{animation-duration:.01s;animation-delay:.05s}}
+
+/* 1.3 — layout da captura do Jean + pedidos novos */
+/* cards na mesma cor do fundo do app */
+.note-card{background:var(--bg);border:1px solid color-mix(in srgb,var(--border) 32%,transparent);box-shadow:0 3px 12px rgba(23,64,44,.06)}
+[data-theme=dark] .note-card{background:var(--bg)}
+/* fixar/lixeira menores e discretos */
+.note-card .iconbtn{width:27px;height:27px;flex-basis:27px;opacity:.75;background:transparent;border-color:color-mix(in srgb,var(--border) 28%,transparent);transition:opacity .25s,transform .25s,background .25s}
+.note-card .iconbtn .icn{width:14px;height:14px}
+.note-card:hover .iconbtn,.note-card:active .iconbtn{opacity:1}
+.note-card .iconbtn.on{opacity:1;color:var(--accent2);background:var(--soft2)}
+.handle{opacity:.45;transition:opacity .25s}.note-card:hover .handle{opacity:.9}
+/* grade/kanban: ações no cantinho, sem roubar espaço */
+.grid2 .note-card,.kanban .note-card{padding:12px 12px 10px}
+.grid2 .iconbtn,.kanban .iconbtn{top:7px;width:24px;height:24px;flex-basis:24px;opacity:.55;background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.grid2 [data-pin],.kanban [data-pin]{right:35px}.grid2 [data-trash],.kanban [data-trash]{right:7px}
+.grid2 .handle{display:none}
+.grid2 .nc-title,.kanban .nc-title{padding-right:52px}
+.grid2 .initial,.kanban .initial{width:32px;height:32px;flex-basis:32px;font-size:16px;border-radius:10px}
+/* coleções na linha abaixo dos chips */
+.colrow{display:flex;gap:6px;overflow-x:auto;padding:7px 2px 2px;scrollbar-width:none;animation:slideDown .35s cubic-bezier(.2,.9,.25,1)}
+.colrow::-webkit-scrollbar{display:none}
+.colchip{border-style:solid;border-color:color-mix(in srgb,var(--border) 55%,transparent);background:var(--bg);font-size:13px;padding:5px 12px;white-space:nowrap;transition:transform .18s,background .25s,color .25s}
+.colchip:active{transform:scale(.96)}
+.colchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme=dark] .colchip.on{color:#06231c}
+.colchip .cnt{opacity:.75;font-size:12px}
+.colchip.add{border-style:dashed;color:var(--accent2);font-weight:700}
+/* checklist primeiro card dentro da nota */
+.checkcard{background:var(--bg);border:1.5px solid color-mix(in srgb,var(--border) 45%,transparent);border-radius:18px;padding:12px 16px 10px;margin:4px 0 14px;box-shadow:0 3px 12px rgba(23,64,44,.06);animation:cardIn .4s cubic-bezier(.2,.9,.25,1) both}
+.checkcard .checkhead{margin:0 0 5px;align-items:center}
+.checkcard .checkhead .icn{display:inline-block;vertical-align:-3px;width:15px;height:15px}
+.checkcard .task{font-family:var(--serif);font-size:17px}
+/* pressionar nota: folha de opções, transição incrível */
+.note-card.pressing{transform:scale(.965);transition:transform .18s cubic-bezier(.2,.9,.3,1.4)}
+.sheet-bg{align-items:flex-end;background:rgba(23,64,44,0);backdrop-filter:blur(0);transition:background .3s,backdrop-filter .3s}
+.sheet-bg.in{background:rgba(23,64,44,.34);backdrop-filter:blur(5px)}
+.sheet{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(23,64,44,.3);transform:translateY(105%) scale(.98);opacity:.6;transition:transform .42s cubic-bezier(.16,1.08,.24,1),opacity .3s;max-height:82dvh;overflow-y:auto}
+.sheet-bg.in .sheet{transform:none;opacity:1}
+.sheet-title{font-family:var(--serif);font-weight:700;font-size:21px;color:var(--ink);padding:2px 10px 10px;text-align:center}
+.sheet>button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;text-align:left;font-size:16px;font-weight:600;color:var(--ink);padding:11px 10px;border-radius:13px;transition:background .2s,transform .15s}
+.sheet>button:active{background:var(--soft2);transform:scale(.985)}
+.sheet .icn{width:19px;height:19px;color:var(--ink2)}
+.sheet .lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 10px 2px}
+/* fluidez e mais animações suaves */
+#side{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.note-card{will-change:transform;transition:transform .28s cubic-bezier(.2,.9,.25,1),box-shadow .28s}
+.note-card:hover{transform:translateY(-1.5px);box-shadow:0 8px 22px rgba(23,64,44,.1)}
+.chip,.circle,.nova-main,.apoie,.tagchip{transition:transform .2s cubic-bezier(.2,.9,.3,1.3),background .25s,color .25s,box-shadow .25s}
+.chip:active,.circle:active,.nova-main:active,.tagchip:active{transform:scale(.94)}
+#main{animation:noteIn .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes noteIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.bottomnav button{transition:transform .2s,color .25s}.bottomnav button:active{transform:scale(.92)}
+.menu{transform-origin:top center}
+.task .box:active{transform:scale(.85)}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.sheet-bg{display:flex;align-items:flex-end;justify-content:center;padding:0;animation:none}
+.nc-prev{-webkit-line-clamp:3}
