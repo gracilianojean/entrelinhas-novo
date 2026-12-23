@@ -518,8 +518,8 @@ function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
   items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" placeholder="Novo item" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
- return`<section class="checkcard"><span class="washi tape-listras" style="background-color:#93bd8b"></span><div class="checkhead"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>${items}
- <div class="task newtask"><span class="box"></span><input class="ttin" id="checkNew" placeholder="Novo item… Enter junta o quadradinho"><button class="checkadd" id="checkAdd" aria-label="Adicionar item">+</button></div></section>`}
+ return`<section class="checkcard${n.checkCollapsed?" collapsed":""}" aria-expanded="${n.checkCollapsed?"false":"true"}"><span class="washi tape-listras" style="background-color:#93bd8b"></span><div class="checkhead" title="Clica duas vezes para recolher/expandir"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span><span class="checkchev">${ic('chev')}</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div><div class="checkbody"><div class="checkbody-in">${items}
+ <div class="task newtask"><span class="box"></span><input class="ttin" id="checkNew" placeholder="Novo item… Enter junta o quadradinho"><button class="checkadd" id="checkAdd" aria-label="Adicionar item">+</button></div></div></div></section>`}
 function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").trim();if(!t)return 0;
  if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(/\s/g,"");
  const v=parseFloat(t);return isNaN(v)?0:v}
@@ -601,7 +601,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  $("#linkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
- $("#checkBtn").onclick=()=>{if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";snapshot(n);touch(n);renderNote();renderSide()}const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}};
+ $("#checkBtn").onclick=()=>{if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";snapshot(n);touch(n);renderNote();renderSide()}if(n.checkCollapsed){n.checkCollapsed=false;touch(n);renderNote()}const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
@@ -625,6 +625,10 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   ls.splice(last+1,0,"- [ ] "+cn.value.trim());n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const nn=$("#checkNew");if(nn)nn.focus()};
  const cn=$("#checkNew");if(cn)cn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addCheck()}};
  const ca=$("#checkAdd");if(ca)ca.onclick=addCheck;
+ {const cc=main.querySelector(".checkcard"),hd=cc&&cc.querySelector(".checkhead");
+  if(cc&&hd){const toggleCheck=()=>{n.checkCollapsed=!n.checkCollapsed;cc.classList.toggle("collapsed",!!n.checkCollapsed);cc.setAttribute("aria-expanded",n.checkCollapsed?"false":"true");touch(n)};
+   hd.ondblclick=e=>{e.preventDefault();toggleCheck()};
+   let lastTap=0;hd.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")return;const now=Date.now();if(now-lastTap<380){e.preventDefault();toggleCheck();lastTap=0}else lastTap=now})}}
  main.querySelectorAll("[data-taskline]").forEach(b=>b.onclick=()=>{const ls=n.body.split("\n");const i=+b.dataset.taskline;ls[i]=ls[i].includes("[x]")||ls[i].includes("[X]")?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide()});
  main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{mode="editar";renderNote();const ed=$("#editor");const i=ed.value.indexOf(b.dataset.outline);ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
@@ -997,11 +1001,13 @@ function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=doc
  fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabPos="livre";fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
  fab.onpointercancel=()=>{fab.style.transform="";sx=0;drag=false};
  fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
-  const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button></div><div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
+  const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button></div>`
+   +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
+   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
    +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos">`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div>`
-   +(cur&&note(cur)?`<button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:""));m.classList.add("fabmenu");
+   );m.classList.add("fabmenu");
   m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":"Ícone fixado")});
   const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
@@ -1014,6 +1020,12 @@ function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=doc
    else{DB.prefs.format=k;save();view="list";document.body.dataset.view="list";renderSide()}})}}
 addEventListener("resize",()=>renderFab());
 addEventListener("orientationchange",()=>setTimeout(renderFab,60));
+function ensureFabVisible(){const fab=document.getElementById("modeFab");if(!fab||!fab.isConnected){renderFab();return}
+ const r=fab.getBoundingClientRect(),cs=getComputedStyle(fab);
+ if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0||r.width===0||r.right<8||r.bottom<8||r.left>innerWidth-8||r.top>innerHeight-8){DB.prefs.fab=fabClamp(8,Math.round(innerHeight*.62));if(DB.prefs.fabPos&&!fabPosXY(DB.prefs.fabPos))DB.prefs.fabPos="livre";save();renderFab()}}
+setInterval(ensureFabVisible,1500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)ensureFabVisible()});
+addEventListener("focus",ensureFabVisible);
 applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();

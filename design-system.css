@@ -886,3 +886,18 @@ button{position:relative;overflow:hidden}
 .modefab{transition:left .38s cubic-bezier(.2,.9,.3,1.2),top .38s cubic-bezier(.2,.9,.3,1.2),box-shadow .25s,background .25s,opacity .25s}
 .fabpos button{font-size:11.5px}
 @media(prefers-reduced-motion:reduce){.modefab{transition:none}}
+
+/* 1.33 Ferramentas ao lado de Grafo + icone movel recuperavel */
+.fabgrid .fabtools-toggle{width:auto;min-height:var(--ds-chip-h);padding:6px 8px;gap:5px;font-size:12px;white-space:nowrap}
+.fabgrid .fabtools-toggle .ft-chev{margin-left:0}
+.fabgrid .fabtools-toggle .ft-chev .icn{width:12px;height:12px}
+.fabtools-empty{margin:4px 2px 8px;font-size:12px;color:var(--ds-muted);line-height:1.35}
+.checkhead{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.checkchev{display:grid;place-items:center;margin-left:2px;transition:transform .38s var(--ds-ease)}
+.checkchev .icn{width:14px;height:14px}
+.checkcard.collapsed .checkchev{transform:rotate(-90deg)}
+.checkbody{display:grid;grid-template-rows:1fr;opacity:1;transform:translateY(0);transition:grid-template-rows .42s var(--ds-ease),opacity .3s ease,transform .42s var(--ds-ease)}
+.checkbody-in{overflow:hidden;min-height:0}
+.checkcard.collapsed .checkbody{grid-template-rows:0fr;opacity:0;transform:translateY(-6px);pointer-events:none}
+.checkcard{transition:padding .42s var(--ds-ease)}
+@media(prefers-reduced-motion:reduce){.checkbody,.checkchev{transition:none!important}}
