@@ -648,3 +648,15 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
   transition:transform .18s ease}
 .dlapp:active{transform:scale(.95)}
 .dlapp:disabled{opacity:.6}
+
+/* ---------- 26. MENU ORDENAR igual ao Space (1.24) ---------- */
+.menu.sortmenu{width:216px;min-width:0;padding:10px 8px;border-radius:18px}
+.menu.sortmenu .lab{padding:4px 10px 6px}
+.menu.sortmenu>button{border-radius:var(--ds-radius-pill);text-transform:uppercase}
+.periodchips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px}
+.menu.sortmenu .periodchip{min-height:32px;padding:0 14px;border-radius:var(--ds-radius-pill);
+  border:var(--ds-border-width) solid var(--ds-border-color);background:var(--ds-soft);
+  font-size:var(--ds-text-sm);text-transform:none}
+.menu.sortmenu .periodchip.on{background:var(--ds-accent);color:var(--ds-on-accent);border-color:transparent}
+.sorthint{padding:6px 10px;font-size:var(--ds-text-sm);color:var(--ds-muted)}
+.menu.sortmenu .move-parts{text-transform:uppercase}

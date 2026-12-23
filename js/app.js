@@ -96,8 +96,10 @@ function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
  if(filter.col==="sem")ns=ns.filter(n=>!(n.collections||[]).length);else if(filter.col)ns=ns.filter(n=>(n.collections||[]).includes(filter.col));
  if(filter.period==="hoje")ns=ns.filter(n=>new Date(n.updated).toDateString()===new Date().toDateString());
  if(filter.period==="semana")ns=ns.filter(n=>Date.now()-n.updated<7*864e5);
+ if(filter.period==="mes")ns=ns.filter(n=>Date.now()-n.updated<30*864e5);
  if(filter.q){let q=filter.q.toLowerCase();
    if(q.startsWith("tag:"))ns=ns.filter(n=>tagsOf(n).some(t=>t.toLowerCase().includes(q.slice(4))));
+   else if(q.startsWith("colecao:")){const c=DB.collections.find(c=>c.name.toLowerCase().includes(q.slice(8)));ns=c?ns.filter(n=>(n.collections||[]).includes(c.id)):[]}
    else if(q.startsWith("pasta:")){const f=DB.folders.find(f=>f.name.toLowerCase().includes(q.slice(6)));ns=f?ns.filter(n=>n.folder===f.id):[]}
    else ns=ns.filter(n=>(n.title+" "+(n.locked?"":n.body)+" "+(n.aliases||[]).join(" ")).toLowerCase().includes(q))}
  const s=DB.prefs.sort;
@@ -283,12 +285,18 @@ function bindSide(){
   m.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()});
   const hd=m.querySelector("[data-hd]");if(hd)hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};
   m.classList.add("fmtmenu");m.style.left=Math.max(8,innerWidth-m.offsetWidth-8)+"px";const tp=m.querySelector("[data-tape]");if(tp)tp.onclick=()=>{DB.prefs.tape=DB.prefs.tape===false?true:false;save();closeMenus();renderSide()}};
- $("#sortBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Ordenar</div>`+[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.sort===k?"●":"○"} ${l}</button>`).join("")+`<div class="lab">Período</div>`+[["tudo","Tudo"],["hoje","Hoje"],["semana","Esta semana"]].map(([k,l])=>`<button data-p="${k}">${filter.period===k?"●":"○"} ${l}</button>`).join(""));
+ $("#sortBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}
+  const m=menu(e.currentTarget,`<div class="lab">Ordenar por</div>`
+  +[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join("")
+  +`<div class="lab">Período</div><div class="periodchips">`
+  +[["tudo","Tudo"],["hoje","Hoje"],["semana","7 dias"],["mes","30 dias"]].map(([k,l])=>`<button data-p="${k}" class="periodchip ${filter.period===k?"on":""}">${l}</button>`).join("")
+  +`</div><div class="sorthint">Na busca: tag:poema · colecao:Nome</div>`
+  +`<button data-move="1" class="move-parts">⋮⋮ Mover partes</button>`);
+  m.classList.add("sortmenu");
+  m.style.left=Math.max(8,Math.min(e.currentTarget.getBoundingClientRect().right-m.offsetWidth,innerWidth-m.offsetWidth-8))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.sort=b.dataset.k;save();closeMenus();renderSide()});
   m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.p;closeMenus();renderSide()});
-  const cv=document.createElement("div");cv.innerHTML=`<div class="lab">Nos cards</div>`+[["titulo","Só o título"],["preview","Título + preview do texto"],["checklist","Título + porcentagem do checklist"]].map(([k,l])=>`<button data-cv="${k}">${DB.prefs.cardView===k?"●":"○"} ${l}</button>`).join("");m.appendChild(cv);
-  const hd=document.createElement("button");hd.textContent=(DB.prefs.hideDate?"●":"○")+" Ocultar data da nota";hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};cv.appendChild(hd);
-  cv.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()})};
+  m.querySelector("[data-move]").onclick=()=>{DB.prefs.chipsAfter=!DB.prefs.chipsAfter;save();closeMenus();renderSide();toast(DB.prefs.chipsAfter?"Partes depois das notas — arrasta os chips":"Partes no começo — arrasta os chips")}};
  $$("[data-tag]").forEach(b=>b.onclick=()=>{filter.tag=filter.tag===b.dataset.tag?null:b.dataset.tag;renderSide()});
  const atb=$("#allTagsBtn");if(atb)atb.onclick=allTagsModal;
  const ct=$("#clearTag");if(ct)ct.onclick=()=>{filter.tag=null;renderSide()};
