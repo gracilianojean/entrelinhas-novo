@@ -166,15 +166,16 @@ function effShow(n,k,mode){mode=mode||curFmt;const st=showStore(n,mode);if(st&&k
 function setShow(n,k,v,mode){mode=mode||curFmt;const cur={preview:effShow(n,"preview",mode),checklist:effShow(n,"checklist",mode),date:effShow(n,"date",mode),tags:effShow(n,"tags",mode),cover:effShow(n,"cover",mode)};cur[k]=v;
  if(mode==="grade"){n.cardShowGrade=cur;return}
  n.cardShow=cur;n.hideDate=!cur.date;n.cardView=!cur.preview&&!cur.checklist?"titulo":cur.preview?"preview":"checklist"}
-function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
- return`<article class="note-card ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
- ${washi(n,i,curFmt)}${curFmt==="grade"?"":`<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>`}
- ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover")?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
+function effFmt(n){return(curFmt==="lista"||curFmt==="grade")&&(n.viewMode==="lista"||n.viewMode==="grade")?n.viewMode:curFmt}
+function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
+ return`<article class="note-card view-${fmt} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
+ ${washi(n,i,fmt)}${fmt==="grade"?"":`<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>`}
+ ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
-  ${effShow(n,"preview")&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}${effShow(n,"tags")&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
-  ${ci&&effShow(n,"checklist")?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
-  <div class="nc-meta">${effShow(n,"date")?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
+  ${effShow(n,"preview",fmt)&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}${effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
+  ${ci&&effShow(n,"checklist",fmt)?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
+  <div class="nc-meta">${effShow(n,"date",fmt)?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
@@ -253,7 +254,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   listHTML=`<div class="calhead"><button class="iconbtn" data-calnav="-1" aria-label="Mês anterior">${ic('back')}</button><div class="grow"><div class="caltitle">${base.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</div><small>${inMonth.length} ${inMonth.length===1?"nota":"notas"} neste mês</small></div>${calOffset!==0?`<button class="chip" data-caltoday>Hoje</button>`:""}<button class="iconbtn calnext" data-calnav="1" aria-label="Mês seguinte">${ic('back')}</button></div><div class="calweek">${["dom","seg","ter","qua","qui","sex","sáb"].map(d=>`<span>${d}</span>`).join("")}</div><div class="cal">${cells}</div><div class="sec-lab callab">${sel} de ${base.toLocaleDateString("pt-BR",{month:"long"})} · ${dayNotes.length} ${dayNotes.length===1?"nota":"notas"}</div><div id="calList">${dayNotes.map(cardHTML).join("")||'<div class="viewempty small"><span>Nenhuma nota neste dia.</span></div>'}</div>`}
  else if(fmt==="tempo"){const startToday=new Date();startToday.setHours(0,0,0,0);const buckets=[["Hoje",startToday.getTime()],["Ontem",startToday.getTime()-864e5],["Últimos 7 dias",startToday.getTime()-7*864e5],["Últimos 30 dias",startToday.getTime()-30*864e5],["Mais antigas",-Infinity]];
   const used=new Set();listHTML='<div class="tempo-wrap">'+buckets.map(([label,from],bi)=>{const to=bi===0?Infinity:buckets[bi-1][1];const items=ns.filter(n=>!used.has(n.id)&&n.updated>=from&&n.updated<to);items.forEach(n=>used.add(n.id));return items.length?`<section class="tempo-group"><div class="tempo-head"><span class="tempo-dot"></span><span>${label}</span><small>${items.length}</small></div>${items.map(cardHTML).join("")}</section>`:""}).join("")+'</div>'}
- else listHTML=ns.map(cardHTML).join("");
+ else listHTML=`<div class="mixedgrid">${ns.map(cardHTML).join("")}</div>`;
  listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
  $("#side").innerHTML=`
@@ -378,7 +379,7 @@ function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.i
 function noteOptions(n,keepScroll){
  const PAT_LABEL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos"};
  const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
- const shMode=DB.prefs.format==="grade"?"grade":"lista";const shList=shMode==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
+ const shMode=(DB.prefs.format==="lista"||DB.prefs.format==="grade")?(n.viewMode||DB.prefs.format):"lista";const shList=DB.prefs.format==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
  const act=(k,icon,label,cls)=>`<button class="shact ${cls||""}" data-o="${k}">${ic(icon)}<span>${label}</span></button>`;
  const o=$("#overlay");
  o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet sheet-space" role="dialog" aria-label="Opções da nota">
@@ -395,7 +396,7 @@ function noteOptions(n,keepScroll){
    ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette","Criar capa")}
    ${act("lixo","trash","Lixeira","danger")}
   </div>
-  ${shMode==="grade"&&shIdx>=0?`<div class="sh-lab">${ic('dots')} Mover nota · Grade <span class="sh-movepos">${shIdx+1} de ${shList.length}</span></div>
+  ${DB.prefs.format==="grade"&&shIdx>=0?`<div class="sh-lab">${ic('dots')} Mover nota · Grade <span class="sh-movepos">${shIdx+1} de ${shList.length}</span></div>
   <div class="sh-move">
    <button class="shtog" data-omove="start" ${shIdx===0?"disabled":""}>⇤ Início</button>
    <button class="shtog" data-omove="-2" ${shIdx<2?"disabled":""}>↑ Linha acima</button>
@@ -405,6 +406,9 @@ function noteOptions(n,keepScroll){
    <button class="shtog" data-omove="end" ${shIdx>=shList.length-1?"disabled":""}>Fim ⇥</button>
   </div>
   <p class="sh-hint">Mover fica aqui dentro do ⋯ — na grade já não há botão de mover no card.</p>`:""}
+  <div class="sh-lab">${ic('grid')} Formato desta nota</div>
+  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["grade","Grade"]].map(([k,l])=>`<button class="shtog ${(n.viewMode||"")===k?"on":""}" data-oview="${k}">${(n.viewMode||"")===k?ic('check'):""}${l}</button>`).join("")}</div>
+  <p class="sh-hint">Só esta nota muda — as outras ficam como estão. Lista ocupa a largura toda; grade ocupa meia largura, mesmo no modo lista.</p>
   <div class="sh-lab">${ic('eye')} No card desta nota · ${shMode==="grade"?"Grade":"Lista"}</div>
   <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}${tog("cover","Capa")}
    <button class="shtog ${tapeOn(n,shMode)?"on":""}" data-otape="toggle">${tapeOn(n,shMode)?ic('check'):""}Fita</button>
@@ -439,7 +443,8 @@ function noteOptions(n,keepScroll){
  bg.querySelectorAll("[data-omove]").forEach(b=>b.onclick=()=>{const v=b.dataset.omove;const to=v==="start"?-1e9:v==="end"?1e9:shIdx+ +v;
   if(moveNoteTo(n,to)){if(navigator.vibrate)navigator.vibrate(6);again()}else toast("Já está no limite")});
  bg.querySelectorAll("[data-oshow]").forEach(b=>b.onclick=()=>{setShow(n,b.dataset.oshow,!effShow(n,b.dataset.oshow,shMode),shMode);touch(n);again()});
- bg.querySelector("[data-oreset]").onclick=()=>{if(shMode==="grade"){delete n.cardShowGrade;delete n.tapeGrade}else{delete n.cardShow;delete n.cardView;delete n.hideDate}touch(n);again()};
+ bg.querySelectorAll("[data-oview]").forEach(b=>b.onclick=()=>{if(b.dataset.oview)n.viewMode=b.dataset.oview;else delete n.viewMode;if(navigator.vibrate)navigator.vibrate(6);touch(n);again()});
+ bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;if(shMode==="grade"){delete n.cardShowGrade;delete n.tapeGrade}else{delete n.cardShow;delete n.cardView;delete n.hideDate}touch(n);again()};
  bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>{const t=bg.querySelector("#shFita");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
  bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);touch(n);again()});
  bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{if(b.dataset.ocover==="foto"){close();pickCover(n)}else{n.cover=b.dataset.ocover==="gen"?"gen":"";touch(n);renderSide();if(cur===n.id)renderNote();toast(n.cover?"Capa criada":"Capa apagada");again()}});

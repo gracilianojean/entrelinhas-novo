@@ -1123,3 +1123,42 @@ button{position:relative;overflow:hidden}
   border-radius:999px;background:var(--ds-soft);color:var(--ds-ink);font-size:11px}
 @media(prefers-reduced-motion:reduce){#side:not(.noenter) #noteList{animation:none}
   .cal .calday{transition:none}}
+
+
+/* ---------- 41. CADA NOTA INDEPENDENTE: lista ou grade (1.43) ----------
+   Formato por nota (Automático/Lista/Grade nas opções):
+   lista = largura toda, grade = meia largura, misturadas
+   no mesmo ecrã. Opções visuais (preview/checklist/data/
+   tags/capa/fita) já eram por nota e por modo. */
+.mixedgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.mixedgrid .note-card{margin:0}
+.mixedgrid .view-lista{grid-column:1/-1}
+.mixedgrid .view-grade,.grid2 .view-grade{flex-direction:column;align-items:stretch;
+  position:relative;padding:12px 12px 40px;min-height:150px}
+.mixedgrid .view-grade .grow,.grid2 .view-grade .grow{margin-top:8px;min-width:0}
+.mixedgrid .view-grade .nc-title{font-size:16px;line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mixedgrid .view-grade .nc-prev{font-size:13px;-webkit-line-clamp:3}
+.mixedgrid .view-grade .cardthumb{width:100%;height:72px;flex:none;border-radius:14px}
+.mixedgrid .view-grade .cardacts{position:absolute;right:8px;bottom:7px;display:flex;gap:2px;
+  padding:2px 4px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-card) 82%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid color-mix(in srgb,var(--ds-border) 35%,transparent);
+  box-shadow:0 6px 18px rgba(23,64,44,.14)}
+.mixedgrid .view-grade .cardacts .iconbtn{width:26px;height:26px;flex-basis:26px}
+.mixedgrid .view-grade .prog{flex-wrap:wrap;font-size:10.5px}
+.mixedgrid .view-grade .prog .bar{flex:1 1 100%}
+/* nota em lista dentro do modo grade: largura toda, formato lista */
+.grid2 .view-lista{grid-column:1/-1;flex-direction:row;align-items:flex-start;
+  padding:11px 10px 11px 6px;min-height:0}
+.grid2 .view-lista .grow{margin-top:0}
+.grid2 .view-lista .nc-title{font-size:19px;-webkit-line-clamp:unset;display:block}
+.grid2 .view-lista .nc-prev{font-size:15px;-webkit-line-clamp:2}
+.grid2 .view-lista .cardthumb{width:54px;height:54px;flex-basis:54px}
+.grid2 .view-lista .cardacts{position:static;background:none;border:0;box-shadow:none;
+  backdrop-filter:none;padding:0}
+.grid2 .view-lista .handle{display:grid!important;place-items:center;position:static;
+  width:24px;height:auto;color:var(--ds-muted);touch-action:none;cursor:grab;background:none}
+.grid2 .view-lista .prog{flex-wrap:nowrap}
+.grid2 .view-lista .prog .bar{flex:0 0 46px}
