@@ -214,6 +214,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  ${DB.prefs.chipsAfter?chipsHTML():""}
 
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
+ ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
 </div>`;
  bindSide();renderNav()}
@@ -254,6 +255,7 @@ function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
 function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
  $("#apoieBtn").onclick=showApoie;
+ const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
