@@ -796,22 +796,33 @@ async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior q
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
 
-const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES])];
+const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",
+"#7f1d1d","#b91c1c","#dc2626","#ef4444","#f87171","#fecaca","#9f1239","#be123c","#e11d48","#f43f5e","#fda4af","#ffe4e6",
+"#7c2d12","#c2410c","#ea580c","#f97316","#fb923c","#fed7aa","#92400e","#b45309","#d97706","#f59e0b","#fbbf24","#fde68a",
+"#713f12","#a16207","#ca8a04","#eab308","#facc15","#fef08a","#365314","#4d7c0f","#65a30d","#84cc16","#a3e635","#d9f99d",
+"#134e4a","#0f766e","#14b8a6","#2dd4bf","#5eead4","#99f6e4","#164e63","#155e75","#0891b2","#06b6d4","#22d3ee","#a5f3fc",
+"#1e3a8a","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#bfdbfe","#312e81","#4338ca","#4f46e5","#6366f1","#818cf8","#c7d2fe",
+"#581c87","#7e22ce","#9333ea","#a855f7","#c084fc","#e9d5ff","#701a75","#a21caf","#c026d3","#d946ef","#e879f9","#f5d0fe",
+"#831843","#be185d","#db2777","#ec4899","#f472b6","#fbcfe8","#451a03","#78350f","#92400e","#b45309","#d6a05a","#e7c9a9",
+"#111827","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#d1d5db","#e5e7eb","#f8f5ee","#ffffff","#000000",
+...TAPE_CORES])];
 const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"],["lisa","Lisa"],["zigzag","Zigzag"],["losangos","Losangos"],["brilho","Brilho"],["quadros","Quadros"],["xadrez","Xadrez"],["estrelas","Estrelas"],["diagonal","Diagonal"],["confete","Confete"],["listrasv","Listras V"],["gradefina","Grade fina"],["meialua","Meia-lua"],["flores","Flores"],["arcos","Arcos"],["nuvens","Nuvens"],["montanhas","Montanhas"],["rio","Rio"],["sol","Sol"],["lua","Lua"],["coracoes","Corações"]];
-function coverTone(n){return COVER_TONES.includes(n.coverTone)?n.coverTone:"#a8cba0"}
+function coverTone(n){return /^#[0-9a-f]{6}$/i.test(n.coverTone||"")?n.coverTone:"#a8cba0"}
 function coverPat(n){return COVER_PAT.some(x=>x[0]===n.coverPattern)?n.coverPattern:"folhas"}
 function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
 function isLightTone(t){const c=parseInt(t.slice(1),16);return ((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150}
 const COVER_TEXT=[["auto","Automática"],["#f8f5ee","Creme"],["#ffffff","Branco"],["#173d2c","Verde escuro"],["#0d2419","Verde noite"],["#2f6b4f","Verde"],["#4e8563","Folha"],["#6d9c7f","Sálvia"],["#a8cba0","Verde claro"],["#d7e8c8","Palha"],["#f2e3b3","Areia"],["#000000","Preto"]];
-function coverTextColor(n){if(n.coverText&&COVER_TEXT.some(x=>x[0]===n.coverText))return n.coverText;
+function coverTextColor(n){if(/^#[0-9a-f]{6}$/i.test(n.coverText||""))return n.coverText;
  return n.cover==="gen"?(isLightTone(coverTone(n))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
 function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
  return n.cover==="gen"?`background-color:${coverTone(n)}${tx}`:n.cover?`background-image:url(${n.cover})${tx}`:""}
-function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=n.coverText&&COVER_TEXT.some(x=>x[0]===n.coverText)?n.coverText:"auto";
+function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
  const m=modal(`<div class="covermodal"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
  <div class="covpreview cov-${pat}${isLightTone(tone)?" light":""}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
- <div class="lab">Tom de verde</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Tom ${t}"></button>`).join("")}</div>
- <div class="lab">Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div>
+ <div class="lab">Cor da capa · qualquer cor</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div>
+ <label class="covcustom"><input type="color" id="covCustom" value="${tone}"><span>Escolher qualquer cor</span><b id="covCustomHex">${tone}</b></label>
+ <div class="lab">Cor da letra · qualquer cor</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div>
+ <label class="covcustom small"><input type="color" id="covTextCustom" value="${txt==="auto"?"#173d2c":txt}"><span>Letra em qualquer cor</span></label>
  <div class="lab">Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
@@ -820,8 +831,12 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=n.
   prev.querySelector("span").style.color=txt==="auto"?(isLightTone(tone)?"#173d2c":"#f8f5ee"):txt;
   m.querySelectorAll("[data-ctext]").forEach(b=>b.classList.toggle("on",b.dataset.ctext===txt));
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
-  m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
+  m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat));
+  const cc=m.querySelector("#covCustom");if(cc&&cc.value!==tone)cc.value=tone;
+  const hx=m.querySelector("#covCustomHex");if(hx)hx.textContent=tone};
  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;upd()});
+ m.querySelector("#covCustom").oninput=e=>{tone=e.target.value;upd()};
+ m.querySelector("#covTextCustom").oninput=e=>{txt=e.target.value;upd()};
  m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;upd()});
  m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
