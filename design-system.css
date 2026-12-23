@@ -743,3 +743,7 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
   box-shadow:0 6px 18px rgba(23,64,44,.16)!important}
 .modefab .icn{width:16px;height:16px}
 .modefab:active,.modefab:hover{opacity:1!important}
+
+/* ---------- 31. FERRAMENTAS EM LISTA no ícone móvel (1.28) ---------- */
+.fabtools{grid-template-columns:1fr}
+.fabtools button{min-height:36px;font-size:13px}
