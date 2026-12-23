@@ -167,3 +167,14 @@ h3 .icn{display:inline-block;vertical-align:-3px;width:20px;height:20px}
 .handle .icn{width:12px;height:18px}
 .loginlink{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700;padding:6px 2px;display:inline-flex;align-items:center;gap:6px}
 .loginlink .icn{width:14px;height:14px}
+
+/* abertura */
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;animation:spOut .55s ease 1.05s forwards}
+.sp-in{text-align:center;animation:spIn .8s cubic-bezier(.2,.9,.25,1) both}
+.sp-e{width:92px;height:92px;margin:0 auto 14px;border-radius:26px;background:#17402c;color:#f8f5ee;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:56px;box-shadow:inset 0 0 0 2px rgba(248,245,238,.9),inset 0 0 0 5px #17402c,inset 0 0 0 6.5px rgba(127,174,143,.85),0 14px 34px rgba(23,64,44,.28)}
+.sp-name{font-family:var(--serif);font-weight:700;font-size:34px;color:var(--ink);letter-spacing:.01em}
+.sp-line{height:3px;width:0;margin:12px auto 0;border-radius:99px;background:var(--accent2);animation:spLine .8s cubic-bezier(.2,.9,.25,1) .25s forwards}
+@keyframes spIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spLine{to{width:120px}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{animation-duration:.01s;animation-delay:.05s}}

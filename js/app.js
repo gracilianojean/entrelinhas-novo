@@ -1,4 +1,5 @@
 "use strict";
+setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},1750);
 /* Entrelinhas (novo) — igual ao espaço de teste aprovado.
    Sem conta: tudo local (localStorage + IndexedDB p/ arquivos).
    Login opcional: sincroniza via Firebase, mesclando sem perder notas. */
