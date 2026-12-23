@@ -1,4 +1,4 @@
-const C="entrelinhas-novo-v11";
+const C="entrelinhas-novo-v12";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll([".","index.html","styles.css","js/app.js","js/pix.js","js/config.js","assets/icon.svg"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;

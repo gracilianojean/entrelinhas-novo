@@ -54,17 +54,17 @@ const fmtDate=t=>new Date(t).toLocaleDateString("pt-BR",{day:"numeric",month:"sh
 let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
 if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false,fontFamily:"garamond"},user:null};
-DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,chipOrder:["mais","colecoes","tags","lista","ordenar"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;
+DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
-let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
+let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,panelOpen=null,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
 const note=id=>DB.notes.find(n=>n.id===id);
 const live=()=>DB.notes.filter(n=>!n.trashed&&!n.archived);
 function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
 function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
 function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] (.+)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text)}}
-function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/```valores\n[\s\S]*?```/g,"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
+function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/```valores\n[\s\S]*?```/g,"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/(?:^|\s)#[\p{L}\p{N}_\/-]+/gu," ").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""}};const t=tpls[tpl]||tpls["Em branco"];
@@ -92,7 +92,7 @@ function promptBox(title,val,fn){const m=modal(`<h3>${esc(title)}</h3><input typ
 function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
  if(filter.folder==="sem")ns=ns.filter(n=>!n.folder);else if(filter.folder)ns=ns.filter(n=>n.folder===filter.folder);
  if(filter.tag)ns=ns.filter(n=>tagsOf(n).includes(filter.tag));
- if(filter.col)ns=ns.filter(n=>(n.collections||[]).includes(filter.col));
+ if(filter.col==="sem")ns=ns.filter(n=>!(n.collections||[]).length);else if(filter.col)ns=ns.filter(n=>(n.collections||[]).includes(filter.col));
  if(filter.period==="hoje")ns=ns.filter(n=>new Date(n.updated).toDateString()===new Date().toDateString());
  if(filter.period==="semana")ns=ns.filter(n=>Date.now()-n.updated<7*864e5);
  if(filter.q){let q=filter.q.toLowerCase();
@@ -105,7 +105,7 @@ function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
 const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#a8c3a0","#7fae8f","#c4d8b8","#5f8f6e","#93b89a","#b5cfae","#6d9c7f","#d3e2c6","#8fbc94","#527a5a","#cfe3bd","#3e7a5c"];
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez"];
 const STICKERS=[["","Sem adesivo"],["★","Estrela"],["♥","Coração"],["❧","Folha"],["✿","Flor"],["☾","Lua"],["●","Círculo"]];
-function washi(n,i){if(n.sticker)return`<span class="sticker" aria-hidden="true">${esc(n.sticker)}</span>`;
+function washi(n,i){if(DB.prefs.tape===false||n.tape===false)return"";if(n.sticker)return`<span class="sticker" aria-hidden="true">${esc(n.sticker)}</span>`;
  if(n.tape===false)return"";
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
  const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
@@ -119,17 +119,17 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</div>
   ${effCardView(n)!=="titulo"&&effCardView(n)!=="checklist"&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}
-  ${ci&&effCardView(n)!=="titulo"?`<div class="prog"><span>${ic('checkSq')}</span><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; falta ${ci.falta}%</span></div>`:""}
+  ${ci&&effCardView(n)!=="titulo"?`<div class="prog"><span>${ic('checkSq')}</span><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effHideDate(n)?"":fmtDate(n.updated)}${tags.length?" &nbsp;#"+esc(tags[0]):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);
- const cover=n.cover?`<div class="gcover" data-coverdel="${n.id}" title="Apagar capa" style="background-image:url(${n.cover})"></div>`
+ const cover=n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Apagar capa" style="background-image:url(${n.cover})"></div>`
   :`<div class="gcover gen"><span class="ginit">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span><span class="glines"><i></i><i></i></span></div>`;
  return`<article class="note-card gcard" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
  ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gic">${ic('graph')}</span><span class="gtitle">${esc(n.title||"Sem título")}</span>
- ${ci&&effCardView(n)!=="titulo"?`<span class="gprog">${ci.done}/${ci.total} · falta ${ci.falta}%</span>`:""}
+ ${ci&&effCardView(n)!=="titulo"?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effHideDate(n)?"":`<span class="gdate">${fmtDate(n.updated)}</span>`}</div></div>
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function newCollection(){let style="normal";
@@ -157,12 +157,26 @@ function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS
 function chipsHTML(){const fmtLabel={lista:"Lista",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
  const nTags=new Set(live().filter(n=>!n.hidden).flatMap(tagsOf)).size;
  const defs={mais:`<button class="chip maischip" data-menu data-chip="mais" id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span></button>`,
- colecoes:`<button class="chip ${filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length}</button>`,
- tags:`<button class="chip ${filter.tag?"on":""}" data-chip="tags" id="tagsChip">${ic('tag')} Tags ${nTags}</button>`,
- lista:`<button class="chip" data-menu data-chip="lista" id="fmtBtn">${ic('grid')} ${fmtLabel} ›</button>`,
- ordenar:`<button class="chip" data-menu data-chip="ordenar" id="sortBtn">Ordenar ›</button>`};
+ colecoes:`<button class="chip ${panelOpen==="colecoes"||filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length}</button>`,
+ tags:`<button class="chip ${panelOpen==="tags"||filter.tag?"on":""}" data-chip="tags" id="tagsChip">${ic('tag')} Tags ${nTags}</button>`,
+ lista:`<button class="chip" data-menu data-chip="lista" id="fmtBtn">${ic('grid')} ${fmtLabel}</button>`,
+ ordenar:`<button class="chip" data-menu data-chip="ordenar" id="sortBtn">Ordenar</button>`};
  const order=(DB.prefs.chipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
  return`<div class="chips" id="chipsRow" title="Arrasta os chips para mover">${order.map(k=>defs[k]).join("")}</div>`}
+function panelHTML(){if(!panelOpen)return"";
+ if(panelOpen==="tags"){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).includes(t)).length;
+  const tags=[...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))].sort((a,b)=>cnt(b)-cnt(a));
+  return`<div class="inlinepanel"><input type="text" id="tagQ2" placeholder="Buscar tag..."><div class="tagcloud" id="tagCloud2">${tags.map(t=>`<button class="tagmini ${filter.tag===t?"on":""}" data-ptag="${esc(t)}">#${esc(t)} <span>${cnt(t)}</span></button>`).join("")||'<p class="muted">Nenhuma tag.</p>'}</div></div>`}
+ const cnt=c=>live().filter(n=>!n.hidden&&(n.collections||[]).includes(c.id)).length;
+ const sem=live().filter(n=>!n.hidden&&!(n.collections||[]).length).length;
+ return`<div class="inlinepanel"><div class="chips panelchips">
+  <button class="chip ${!filter.col?"on":""}" data-pcol="">Todas ${live().filter(n=>!n.hidden).length}</button>
+  <button class="chip ${filter.col==="sem"?"on":""}" data-pcol="sem">Sem coleção ${sem}</button>
+  <button class="chip on" id="panelNewCol">+ Nova coleção</button></div>
+  <div class="colgrid">${DB.collections.map(c=>`<div class="colcard ${filter.col===c.id?"on":""}">
+   ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Apagar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
+   <button class="colopen" data-pcol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
+   <span class="row" style="gap:6px"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
  const fmt=(colObj&&colObj.style==="galeria")?"galeria":DB.prefs.format;let listHTML="";
@@ -188,7 +202,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('user')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button></div>
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">⋮⋮ arrasta para mover · desliza o card → opções · arrasta os chips para onde quiseres</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -218,13 +232,28 @@ function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
  $("#apoieBtn").onclick=showApoie;
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
- const cc2=$("#colsChip");if(cc2)cc2.onclick=allColsModal;
- const tc2=$("#tagsChip");if(tc2)tc2.onclick=allTagsModal;
+ const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
+ const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
+ $$("[data-pcol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.pcol||null;renderSide()});
+ $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=filter.tag===b.dataset.ptag?null:b.dataset.ptag;renderSide()});
+ const pnc=$("#panelNewCol");if(pnc)pnc.onclick=newCollection;
+ const tq2=$("#tagQ2");if(tq2)tq2.oninput=()=>{const q=tq2.value.toLowerCase();$$("#tagCloud2 .tagmini").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"":"none")};
+ $$(".inlinepanel [data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>{DB.collections=DB.collections.filter(c=>c.id!==b.dataset.coldel);DB.notes.forEach(n=>n.collections=(n.collections||[]).filter(x=>x!==b.dataset.coldel));if(filter.col===b.dataset.coldel)filter.col=null;save();renderSide();toast("Coleção apagada")}));
+ $$(".inlinepanel [data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=720;cv.height=420;const x=cv.getContext("2d");const sc=Math.max(720/img.width,420/img.height);x.drawImage(img,(720-img.width*sc)/2,(420-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.82);save();renderSide()};img.src=URL.createObjectURL(f)};i.click()});
+ $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";save();renderSide();toast("Capa apagada")})});
  bindChipDrag();
  $("#maisBtn").onclick=e=>{const m=menu(e.currentTarget,[["busca",`${ic('command')} Busca rápida`],["novacol",`${ic('layers')} Nova coleção`],["tema",`${ic('moon')} Noturno / claro`],["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('grid')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('list')} Selecionar`],["arquivadas",`${ic('archive')} Arquivadas`],["escondidas",`${ic('eye')} Notas escondidas${live().filter(n=>n.hidden).length?" ("+live().filter(n=>n.hidden).length+")":""}`],["lixeira",`${ic('trash')} Lixeira`],["importar",`${ic('upload')} Importar`],["backup",`${ic('save')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({busca:quickSearch,novacol:newCollection,tema:()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()},tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
- $("#fmtBtn").onclick=e=>{const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Linha do tempo"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.format===k?"●":"○"} ${l}</button>`).join(""));
-  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()})};
+ $("#fmtBtn").onclick=e=>{const icons={lista:"list",grade:"grid",galeria:"image",kanban:"table",calendario:"calendar",tempo:"bell"};
+  const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["galeria","Galeria (capa grande)"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Tempo"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icons[k])} ${l}</button>`).join("")
+  +`<div class="lab">Nos cards</div>`
+  +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
+  +`<button data-hd="1" class="${DB.prefs.hideDate?"on":""}">${ic('eye')} Ocultar data</button>`
+  +`<button data-tape="1" class="${DB.prefs.tape===false?"":"on"}">✦ Fitinha verde</button>`);
+  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()});
+  m.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()});
+  const hd=m.querySelector("[data-hd]");if(hd)hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};
+  const tp=m.querySelector("[data-tape]");if(tp)tp.onclick=()=>{DB.prefs.tape=DB.prefs.tape===false?true:false;save();closeMenus();renderSide()}};
  $("#sortBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Ordenar</div>`+[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.sort===k?"●":"○"} ${l}</button>`).join("")+`<div class="lab">Período</div>`+[["tudo","Tudo"],["hoje","Hoje"],["semana","Esta semana"]].map(([k,l])=>`<button data-p="${k}">${filter.period===k?"●":"○"} ${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.sort=b.dataset.k;save();closeMenus();renderSide()});
   m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.p;closeMenus();renderSide()});
@@ -402,8 +431,8 @@ function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
   items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
- return`<section class="checkcard"><div class="checkhead"><span>${ic('checkSq')} Checklist · ${ci.done}/${ci.total} feito</span><span>falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>${items}
- <div class="task newtask"><span class="box ghost"></span><input class="ttin" id="checkNew" placeholder="+ novo item, Enter"></div></section>`}
+ return`<section class="checkcard"><div class="checkhead"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>${items}
+ <div class="task newtask"><span class="box ghost"></span><input class="ttin" id="checkNew" placeholder="Novo item... Enter junta o quadradinho"></div></section>`}
 function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").trim();if(!t)return 0;
  if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(/\s/g,"");
  const v=parseFloat(t);return isNaN(v)?0:v}
@@ -448,10 +477,10 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap"><div class="cover" id="coverEl" style="background-image:url(${n.cover})" title="Apagar capa"></div></div>`:""}
+  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover" id="coverEl" ${n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""} title="Apagar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<button class="createcover" id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
-  ${(n.cover||n.props.estado||n.props.tipo||n.props.autor||tagsOf(n).length)?`<div class="props">
+  ${(n.props.estado||n.props.tipo||n.props.autor||tagsOf(n).length)?`<div class="props">
    <div><span>Criado em</span><b>${new Date(n.created).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b></div>
    ${tagsOf(n).length?`<div><span>Tags</span><b>${tagsOf(n).map(t=>"#"+esc(t)).join(" ")}</b></div>`:""}
    ${n.props.estado?`<div><span>Estado</span><b>${esc(n.props.estado)}</b></div>`:""}
@@ -487,6 +516,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#checkBtn").onclick=()=>{insertText(n,"\n- [ ] ");mode="editar";renderNote();const ed=$("#editor");ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
+ const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
  const ce=$("#coverEl");if(ce)ce.onclick=()=>confirmBox("Apagar capa?","Apagar capa",()=>{n.cover="";touch(n);renderNote();renderSide();toast("Capa apagada")});
  {const _b=$("#bookBtn");if(_b)_b.onclick=()=>showBook([n])}
  {const _b=$("#drawBtn");if(_b)_b.onclick=()=>showDraw(n)}
@@ -603,10 +633,11 @@ async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior q
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
 function coverMenu(anchor,n){const m=menu(anchor,`<div class="lab">Capa da nota</div>
- <button data-cv2="foto">${ic('image')} ${n.cover?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>
+ <button data-cv2="gen">${ic('image')} Capa verde da nota</button>
+ <button data-cv2="foto">${ic('image')} ${n.cover&&n.cover!=="gen"?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>
  ${n.cover?`<button data-cv2="remover" style="color:var(--danger)">${ic('trash')} Remover capa</button>`:""}`);
  m.querySelectorAll("[data-cv2]").forEach(b=>b.onclick=()=>{closeMenus();
-  if(b.dataset.cv2==="foto")pickCover(n);else{n.cover="";touch(n);renderNote();renderSide()}})}
+  if(b.dataset.cv2==="foto")pickCover(n);else if(b.dataset.cv2==="gen"){n.cover="gen";touch(n);renderNote();renderSide()}else{n.cover="";touch(n);renderNote();renderSide()}})}
 function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=540;const x=c.getContext("2d");const sc=Math.max(1080/img.width,540/img.height);x.drawImage(img,(1080-img.width*sc)/2,(540-img.height*sc)/2,img.width*sc,img.height*sc);n.cover=c.toDataURL("image/jpeg",.8);touch(n);renderNote()};img.src=URL.createObjectURL(f)};i.click()}
 async function showPDF(id){const blob=await getFile(id);if(!blob)return;const url=URL.createObjectURL(blob);let zoom=1;
  const m=modal(`<h3>${esc((fileMeta[id]||{}).name||"PDF")}</h3><div class="row"><button class="chip" id="pzOut">−</button><span id="pzLab">100%</span><button class="chip" id="pzIn">+</button><span class="grow"></span><button class="btn ghost" onclick="closeModal()">Fechar</button></div>
