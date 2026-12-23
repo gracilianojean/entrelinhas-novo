@@ -1014,3 +1014,29 @@ button{position:relative;overflow:hidden}
 .covtext.on>span{outline:2.5px solid var(--ds-accent-2);outline-offset:2px;transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){.covtext{animation:none!important}
   .cover .covertitle,.gcover .gtitle-cover,.cardthumb{transition:none}}
+
+
+/* ---------- 39. PREVIEWS MELHORADAS (1.41) ----------
+   Versos/linhas preservados, Markdown limpo, corte com
+   reticências em 2 linhas (3 na grade/kanban), sem código
+   cru nem URL gigante; link preview com título/descrição
+   cortados e imagem que some se falhar. */
+.nc-prev,.gprev,.sh-prev{white-space:pre-line;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;
+  text-overflow:ellipsis}
+.nc-prev{-webkit-line-clamp:2;line-height:1.4;margin-top:3px}
+.grid2 .nc-prev,.kanban .nc-prev{-webkit-line-clamp:3}
+.gprev{-webkit-line-clamp:2;line-height:1.4}
+.sh-prev{-webkit-line-clamp:2;line-height:1.35}
+.linkcard{align-items:center;animation:dsRise .34s var(--ds-ease) backwards;
+  transition:transform .22s var(--ds-spring),box-shadow .22s ease}
+.linkcard:active{transform:scale(.985)}
+.linkcard img{flex:0 0 64px}
+.linkcard .lp-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.linkcard .lp-tx b{display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.linkcard .lp-desc{display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.linkcard .lp-site{font-size:10.5px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.linkcard{animation:none;transition:none}}

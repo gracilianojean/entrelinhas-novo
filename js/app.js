@@ -69,7 +69,38 @@ document.addEventListener("pointerdown",e=>{if(reducedMotion())return;const b=e.
 function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
 function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] ?(.*)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text.replace(/(?:^|\s)#[\p{L}\p{N}_/-]+/gu,'').trim())}}
-function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/```valores\n[\s\S]*?```/g,"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/(?:^|\s)#[\p{L}\p{N}_\/-]+/gu," ").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
+function previewClean(s){return String(s||"")
+ .replace(/```valores[\s\S]*?```/g,"")
+ .replace(/```[^\n]*\n?([\s\S]*?)```/g,"$1")
+ .replace(/!?\[\[arquivo:([^\]]+)\]\]/g,(m,id)=>{const nm=(typeof fileMeta!=="undefined"&&fileMeta[id]||{}).name;return nm&&nm!=="arquivo"?nm:"Arquivo anexado"})
+ .replace(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1")
+ .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,"$2")
+ .replace(/\[\[([^\]]+)\]\]/g,"$1")
+ .replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1")
+ .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+ .replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"")
+ .replace(/https?:\/\/([^\s/)]+)\S*/g,"$1")
+ .replace(/(?:^|\s)#[\p{L}\p{N}_\/-]+/gu," ")}
+function previewLine(s){let t=previewClean(s).trim();
+ if(/^[-:| ]+$/.test(t)&&t.includes("-"))return"";
+ if(t.startsWith("|"))t=t.replace(/^\||\|$/g,"").split("|").map(x=>x.trim()).filter(Boolean).join(" · ");
+ t=t.replace(/^#{1,6}\s+/,"").replace(/^>\s?/,"").replace(/^\[![^\]]+\]\s*/,"")
+  .replace(/^[-*+]\s+\[(?: |x|X)\]\s*/,"").replace(/^[-*+]\s+/,"").replace(/^\d+[.)]\s+/,"")
+  .replace(/(\*\*|__)(.*?)\1/g,"$2").replace(/~~(.*?)~~/g,"$1")
+  .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1$2").replace(/(^|\s)_([^_\n]+)_(?=$|[\s.,;:!?])/g,"$1$2").replace(/`([^`]*)`/g,"$1")
+  .replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
+ return t}
+function preview(n){if(n.locked)return"Nota trancada";
+ const ci=checkInfo(n);
+ if(ci){const names=ci.names.map(previewLine).filter(Boolean);if(names.length)return names.join(", ")}
+ const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
+ const title=norm(n.title||"");const out=[];
+ for(const raw of String(n.body||"").split("\n")){
+  const t=previewLine(raw);if(!t)continue;
+  if(!out.length&&title&&norm(t)===title)continue;
+  if(out[out.length-1]===t)continue;
+  out.push(t);if(out.length>=3)break}
+ return out.join("\n")}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""}};const t=tpls[tpl]||tpls["Em branco"];
@@ -961,7 +992,7 @@ async function renderLinkPreviews(n){const box=$("#linkPreviews");if(!box)return
     if(j.data){d={title:j.data.title||d.title,desc:j.data.description||"",img:(j.data.image||{}).url||"",site:j.data.publisher||d.site}}}catch(e){}
    linkCache[u]=d;try{localStorage.setItem("entrelinhas-novo-links",JSON.stringify(linkCache))}catch(e){}}
   const a=document.createElement("a");a.className="linkcard";a.href=u;a.target="_blank";a.rel="noopener";
-  a.innerHTML=`${d.img?`<img src="${esc(d.img)}" alt="">`:""}<span class="grow"><b>${esc(d.title)}</b><span>${esc(d.desc.slice(0,110))}</span><span>${esc(d.site)}</span></span>`;
+  a.innerHTML=`${d.img?`<img src="${esc(d.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="grow lp-tx"><b>${esc(d.title)}</b>${d.desc?`<span class="lp-desc">${esc(d.desc)}</span>`:""}<span class="lp-site">${esc(d.site)}</span></span>`;
   box.appendChild(a)}}
 /* ---------- lembretes ---------- */
 let remTimers=[];
