@@ -601,3 +601,27 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
   opacity:.9;background:transparent;border-color:transparent}
 .grid2 .cardacts .icn{width:15px;height:15px}
 @media(max-width:360px){.grid2{gap:8px}.grid2 .note-card{padding:10px 10px 42px;min-height:142px}}
+
+/* ---------- 24. LIQUID GLASS LEGÍVEL (1.20) ---------- */
+.topbox,.menu,.suggest,.sheet-space,.modal,.inlinepanel,.modefab,
+.grid2 .cardacts,.gcard .cardacts,.tools,.notebar,.checkcard,.valcard{
+  background:color-mix(in srgb,var(--ds-card) 78%,transparent)!important;
+  backdrop-filter:blur(18px) saturate(1.5);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid color-mix(in srgb,#ffffff 55%,var(--ds-border));
+  box-shadow:0 12px 34px rgba(23,64,44,.16),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.18)}
+[data-theme=dark] .topbox,[data-theme=dark] .menu,[data-theme=dark] .suggest,
+[data-theme=dark] .sheet-space,[data-theme=dark] .modal,[data-theme=dark] .inlinepanel,
+[data-theme=dark] .modefab,[data-theme=dark] .grid2 .cardacts,
+[data-theme=dark] .gcard .cardacts,[data-theme=dark] .tools,
+[data-theme=dark] .notebar,[data-theme=dark] .checkcard,[data-theme=dark] .valcard{
+  background:color-mix(in srgb,var(--ds-card) 82%,transparent)!important;
+  border-color:color-mix(in srgb,#ffffff 18%,var(--ds-border));
+  box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16)}
+#chipsRow .chip,.shtog,.sh-col,.searchbox{
+  background:color-mix(in srgb,var(--ds-card) 72%,transparent);
+  backdrop-filter:blur(14px) saturate(1.4);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(23,64,44,.08)}
+.shtog.on,#chipsRow .chip.on{background:var(--ds-accent-2)}
+[data-theme=dark] .shtog.on,[data-theme=dark] #chipsRow .chip.on{background:var(--ds-accent)}
