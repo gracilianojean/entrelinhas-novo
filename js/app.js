@@ -977,26 +977,32 @@ async function syncPull(){if(!FB||!DB.user)return;try{const token=await fbToken(
 function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;
  document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
+const FAB_POS=[["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
+function fabPosXY(mode){const m=14,w=44,R=innerWidth-w-m,B=innerHeight-w-18,M=Math.round((innerHeight-w)/2);
+ return{"sup-esq":{x:m,y:m},"sup-dir":{x:R,y:m},"meio-esq":{x:m,y:M},"meio-dir":{x:R,y:M},"inf-esq":{x:m,y:B},"inf-dir":{x:R,y:B}}[mode]||null}
 function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");fab.setAttribute("data-menu","");document.body.appendChild(fab)}
  if(fab.parentNode!==document.body)document.body.appendChild(fab);
  fab.style.display="grid";fab.style.visibility="visible";fab.style.opacity=".85";fab.style.pointerEvents="auto";
  fab.innerHTML=ic('grid');
  let pos=DB.prefs.fab;if(!pos||!isFinite(pos.x)||!isFinite(pos.y))pos=null;
- const c=pos?fabClamp(pos.x,pos.y):fabClamp(8,Math.round(innerHeight*.62));
+ const pinned=fabPosXY(DB.prefs.fabPos);
+ const c=pinned?fabClamp(pinned.x,pinned.y):pos?fabClamp(pos.x,pos.y):fabClamp(8,Math.round(innerHeight*.62));
  fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";fab.style.transform="";
- if(pos&&(pos.x!==c.x||pos.y!==c.y)){DB.prefs.fab=c;save()}
+ if(!pinned&&pos&&(pos.x!==c.x||pos.y!==c.y)){DB.prefs.fab=c;save()}
  let sx=0,sy=0,ox=0,oy=0,drag=false;
  fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}};
  let fabRaf=0,fabPend=null;
  fab.onpointermove=e=>{if(!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12)drag=true;
   if(drag){fabPend=[dx,dy];if(!fabRaf)fabRaf=requestAnimationFrame(()=>{fabRaf=0;const c2=fabClamp(ox+fabPend[0],oy+fabPend[1]);fab.style.transform=`translate(${c2.x-ox}px,${c2.y-oy}px)`})}};
- fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
+ fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabPos="livre";fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
  fab.onpointercancel=()=>{fab.style.transform="";sx=0;drag=false};
  fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button></div><div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
+   +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos">`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div>`
    +(cur&&note(cur)?`<button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:""));m.classList.add("fabmenu");
+  m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":"Ícone fixado")});
   const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
    if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
