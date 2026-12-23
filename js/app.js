@@ -82,9 +82,9 @@ async function delFile(id){const db=await openIDB();if(db)db.transaction("files"
 const fileMeta={};try{Object.assign(fileMeta,JSON.parse(localStorage.getItem("entrelinhas-novo-filemeta")||"{}"))}catch(e){}
 function saveMeta(){try{localStorage.setItem("entrelinhas-novo-filemeta",JSON.stringify(fileMeta))}catch(e){}}
 /* ---------- menus / modais ---------- */
-function closeMenus(){$$(".menu,.suggest").forEach(m=>m.remove())}
+let openMenuAnchor=null;function closeMenus(){openMenuAnchor=null;$$(".menu,.suggest").forEach(m=>m.remove())}function menuOpenFor(a){return openMenuAnchor===a&&!!document.querySelector(".menu")}
 document.addEventListener("click",e=>{if(!e.target.closest(".menu,.suggest,[data-menu]"))closeMenus()});
-function menu(anchor,html){closeMenus();const m=document.createElement("div");m.className="menu";m.innerHTML=html;document.body.appendChild(m);const r=anchor.getBoundingClientRect();m.style.top=(r.bottom+6+m.offsetHeight>innerHeight-8?Math.max(8,r.top-m.offsetHeight-6):r.bottom+6)+"px";m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";return m}
+function menu(anchor,html){closeMenus();openMenuAnchor=anchor;const m=document.createElement("div");m.className="menu";m.innerHTML=html;document.body.appendChild(m);const r=anchor.getBoundingClientRect();m.style.top=(r.bottom+6+m.offsetHeight>innerHeight-8?Math.max(8,r.top-m.offsetHeight-6):r.bottom+6)+"px";m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";return m}
 function modal(html){const o=$("#overlay");o.innerHTML=`<div class="modal-bg"><div class="modal">${html}</div></div>`;o.querySelector(".modal-bg").addEventListener("click",e=>{if(e.target.classList.contains("modal-bg"))closeModal()});return o.querySelector(".modal")}
 function closeModal(){$("#overlay").innerHTML=""}
 function confirmBox(msg,okLabel,fn){const m=modal(`<h3>${esc(msg)}</h3><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="cNo">Voltar</button><button class="btn danger" id="cYes">${esc(okLabel)}</button></div>`);m.querySelector("#cNo").onclick=closeModal;m.querySelector("#cYes").onclick=()=>{closeModal();fn()}}
@@ -266,7 +266,7 @@ function bindSide(){
  $$(".inlinepanel [data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=720;cv.height=420;const x=cv.getContext("2d");const sc=Math.max(720/img.width,420/img.height);x.drawImage(img,(720-img.width*sc)/2,(420-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.82);save();renderSide()};img.src=URL.createObjectURL(f)};i.click()});
  $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";save();renderSide();toast("Capa apagada")})});
  bindChipDrag();
- $("#maisBtn").onclick=e=>{const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
+ $("#maisBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
   const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div>`
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar`],["backup",`${ic('download')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
@@ -937,7 +937,7 @@ function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=doc
   if(drag){const c2=fabClamp(ox+dx,oy+dy);fab.style.left=c2.x+"px";fab.style.top=c2.y+"px";fab.style.right="auto";fab.style.bottom="auto"}};
  fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
  fab.onpointercancel=()=>{sx=0;drag=false};
- fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;
+ fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button></div><div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`);m.classList.add("fabmenu");

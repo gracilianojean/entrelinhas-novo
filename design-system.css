@@ -426,3 +426,33 @@ button.sh-stripe:active{transform:scale(.94)}
 
 /* ---------- 19. PRIMEIRA BARRA MAIS PRA CIMA (1.19) ---------- */
 #side{padding-top:calc(2px + var(--sat))!important}
+
+/* ---------- 16. FOLHA DE OPÇÕES COMPACTA (proporcional ao Space) ---------- */
+.sheet-space{padding:8px 16px calc(18px + var(--sab));max-height:88dvh;border-radius:24px 24px 0 0}
+.sh-handle{width:44px;height:5px;margin:2px auto 12px}
+.sh-head{gap:11px}
+.sh-thumb{flex-basis:60px;width:60px;height:45px;border-radius:12px;font-size:10px}
+.sh-title{font-size:23px}
+.sh-prev{font-size:14px;margin-top:2px}
+.sh-date{font-size:12.5px;margin-top:2px}
+.sh-x{flex-basis:32px;width:32px;height:32px}
+.sh-acts{gap:8px;margin-top:14px}
+.shact{height:54px;border-radius:14px;gap:4px;font-size:10px}
+.shact .icn{width:18px;height:18px}
+.sh-lab{margin:16px 0 8px;font-size:11px;gap:6px}
+.sh-lab .icn{width:14px;height:14px}
+.sh-togs{gap:6px}
+.shtog{height:32px;padding:0 10px;font-size:12px;gap:5px}
+.shtog .icn{width:13px;height:13px}
+.sh-hint{font-size:12px;margin-top:8px}
+.sh-stripes{gap:8px;padding:4px 2px 6px}
+.sh-stripe{flex-basis:54px;width:54px;height:28px}
+.sh-pat{flex-basis:54px;gap:5px;font-size:12px}
+.sh-stickers{gap:8px}
+.sh-stick{flex-basis:44px;width:44px;height:44px;font-size:19px}
+.sh-cols{gap:6px}
+.sh-col{min-width:44px;height:34px;padding:0 13px;font-size:13px}
+.sh-colors{gap:7px}
+.sh-color{width:30px;height:30px}
+.sh-none{font-size:13px}
+@media(max-width:360px){.sheet-space{padding-left:14px;padding-right:14px}.sh-title{font-size:21px}.shact{height:50px}}
