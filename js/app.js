@@ -1113,20 +1113,22 @@ async function syncPull(){if(!FB||!DB.user)return;try{const token=await fbToken(
 function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;
  document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
-const FAB_POS=[["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
+const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
+function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
 function fabPosXY(mode){const m=14,w=44,R=innerWidth-w-m,B=innerHeight-w-18,M=Math.round((innerHeight-w)/2);
- return{"sup-esq":{x:m,y:m},"sup-dir":{x:R,y:m},"meio-esq":{x:m,y:M},"meio-dir":{x:R,y:M},"inf-esq":{x:m,y:B},"inf-dir":{x:R,y:B}}[mode]||null}
+ return{"topo":{x:R,y:fabTopY()},"sup-esq":{x:m,y:m},"sup-dir":{x:R,y:m},"meio-esq":{x:m,y:M},"meio-dir":{x:R,y:M},"inf-esq":{x:m,y:B},"inf-dir":{x:R,y:B}}[mode]||null}
 function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");fab.setAttribute("data-menu","");document.body.appendChild(fab)}
  if(fab.parentNode!==document.body)document.body.appendChild(fab);
  fab.style.display="grid";fab.style.visibility="visible";fab.style.opacity=".85";fab.style.pointerEvents="auto";
+ if(!DB.prefs.fabTopoV55){DB.prefs.fabTopoV55=1;DB.prefs.fabPos="topo";DB.prefs.fabLocked=true;DB.prefs.fab=fabClamp(innerWidth-58,fabTopY());save()}
  fab.classList.toggle("fab-locked",!!DB.prefs.fabLocked);
  fab.title=DB.prefs.fabLocked?"Ícone fixado — pressiona para soltar":"Modos — pressiona para fixar aqui";
  fab.innerHTML=ic('grid')+(DB.prefs.fabLocked?`<span class="fabpin">${ic('pin')}</span>`:"");
  let pos=DB.prefs.fab;if(!pos||!isFinite(pos.x)||!isFinite(pos.y))pos=null;
  const pinned=fabPosXY(DB.prefs.fabPos);
- const c=pinned?fabClamp(pinned.x,pinned.y):pos?fabClamp(pos.x,pos.y):fabClamp(8,Math.round(innerHeight*.62));
+ const c=pinned?fabClamp(pinned.x,pinned.y):pos?fabClamp(pos.x,pos.y):fabClamp(innerWidth-58,186);
  fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";fab.style.transform="";
- if(!pinned&&pos&&(pos.x!==c.x||pos.y!==c.y)){DB.prefs.fab=c;save()}
+ if((!pos||pos.x!==c.x||pos.y!==c.y)&&(pinned||pos)){DB.prefs.fab=c;save()}
  let sx=0,sy=0,ox=0,oy=0,drag=false,pressT=0,longPressed=false;
  const endPress=()=>{clearTimeout(pressT);pressT=0;fab.classList.remove("pressing")};
  fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;longPressed=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}
@@ -1153,10 +1155,10 @@ function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=doc
    +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
-   +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos"><button data-fablock class="${DB.prefs.fabLocked?"on":""}">${ic('pin')} ${DB.prefs.fabLocked?"Soltar daqui":"Fixar aqui"}</button>`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${!DB.prefs.fabLocked&&(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div><p class="fabtools-empty">Pressiona o ícone para fixar/soltar no lugar.</p>`
+   +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos"><button data-fablock class="${DB.prefs.fabLocked?"on":""}">${ic('pin')} ${DB.prefs.fabLocked?"Soltar daqui":"Fixar aqui"}</button>`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div><p class="fabtools-empty">Pressiona o ícone para fixar/soltar no lugar.</p>`
    );m.classList.add("fabmenu");
   const fbl=m.querySelector("[data-fablock]");if(fbl)fbl.onclick=()=>{const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabLocked=!DB.prefs.fabLocked;if(DB.prefs.fabLocked)DB.prefs.fabPos="livre";save();closeMenus();renderFab();toast(DB.prefs.fabLocked?"Ícone fixado aqui — pressiona para soltar":"Ícone solto — arrasta para onde quiseres")};
-  m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;if(DB.prefs.fabPos==="livre")DB.prefs.fabLocked=false;const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":"Ícone fixado")});
+  m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;DB.prefs.fabLocked=DB.prefs.fabPos!=="livre";const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":DB.prefs.fabPos==="topo"?"Ícone fixado no topo":"Ícone fixado")});
   const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
    if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
@@ -1170,7 +1172,7 @@ addEventListener("resize",()=>renderFab());
 addEventListener("orientationchange",()=>setTimeout(renderFab,60));
 function ensureFabVisible(){const fab=document.getElementById("modeFab");if(!fab||!fab.isConnected){renderFab();return}
  const r=fab.getBoundingClientRect(),cs=getComputedStyle(fab);
- if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0||r.width===0||r.right<8||r.bottom<8||r.left>innerWidth-8||r.top>innerHeight-8){DB.prefs.fab=fabClamp(8,Math.round(innerHeight*.62));if(DB.prefs.fabPos&&!fabPosXY(DB.prefs.fabPos))DB.prefs.fabPos="livre";save();renderFab()}}
+ if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0||r.width===0||r.right<8||r.bottom<8||r.left>innerWidth-8||r.top>innerHeight-8){DB.prefs.fabPos="topo";DB.prefs.fabLocked=true;DB.prefs.fab=fabClamp(innerWidth-58,fabTopY());save();renderFab()}}
 setInterval(ensureFabVisible,1500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)ensureFabVisible()});
 addEventListener("focus",ensureFabVisible);
