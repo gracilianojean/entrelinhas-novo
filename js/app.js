@@ -145,7 +145,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
   ${ci&&effShow(n,"checklist")?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effShow(n,"date")?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
- <span class="cardacts">${curFmt==="grade"?`<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>`:""}<button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
+ <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);
  const cover=!effShow(n,"cover")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
@@ -230,7 +230,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${["grade","galeria"].includes(DB.prefs.format)?"Desliza o card para a direita para ver as opções":DB.prefs.format==="kanban"?"Arrasta uma nota pela alça para outra coluna (coleção).":"⋮⋮ arrasta para mover · desliza o card → opções · arrasta os chips para onde quiseres"}</div>`}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Toca em ⋯ para mover a nota · desliza o card para a direita para ver as opções":DB.prefs.format==="galeria"?"Desliza o card para a direita para ver as opções":DB.prefs.format==="kanban"?"Arrasta uma nota pela alça para outra coluna (coleção).":"⋮⋮ arrasta para mover · desliza o card → opções · arrasta os chips para onde quiseres"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -332,10 +332,14 @@ function bindSide(){
  bindCards($("#side"));
  $$("[data-calday]").forEach(d=>d.onclick=()=>{const now=new Date();const day=+d.dataset.calday;$("#calList").innerHTML=filtered().filter(n=>{const t=new Date(n.updated);return t.getFullYear()===now.getFullYear()&&t.getMonth()===now.getMonth()&&t.getDate()===day}).map(cardHTML).join("")||'';bindCards($("#calList"))});
 }
+function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.id);if(i<0)return false;
+ let lo=i,hi=i;while(lo>0&&!!ns[lo-1].pinned===!!n.pinned)lo--;while(hi<ns.length-1&&!!ns[hi+1].pinned===!!n.pinned)hi++;
+ const j=Math.max(lo,Math.min(hi,to));if(j===i)return false;
+ ns.splice(i,1);ns.splice(j,0,n);ns.forEach((x,k)=>x.order=k);DB.prefs.sort="manual";save();return true}
 function noteOptions(n,keepScroll){
  const PAT_LABEL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos"};
  const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
- const shMode=DB.prefs.format==="grade"?"grade":"lista";const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
+ const shMode=DB.prefs.format==="grade"?"grade":"lista";const shList=shMode==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
  const act=(k,icon,label,cls)=>`<button class="shact ${cls||""}" data-o="${k}">${ic(icon)}<span>${label}</span></button>`;
  const o=$("#overlay");
  o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet sheet-space" role="dialog" aria-label="Opções da nota">
@@ -352,6 +356,16 @@ function noteOptions(n,keepScroll){
    ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette","Criar capa")}
    ${act("lixo","trash","Lixeira","danger")}
   </div>
+  ${shMode==="grade"&&shIdx>=0?`<div class="sh-lab">${ic('dots')} Mover nota · Grade <span class="sh-movepos">${shIdx+1} de ${shList.length}</span></div>
+  <div class="sh-move">
+   <button class="shtog" data-omove="start" ${shIdx===0?"disabled":""}>⇤ Início</button>
+   <button class="shtog" data-omove="-2" ${shIdx<2?"disabled":""}>↑ Linha acima</button>
+   <button class="shtog" data-omove="-1" ${shIdx===0?"disabled":""}>← Anterior</button>
+   <button class="shtog" data-omove="1" ${shIdx>=shList.length-1?"disabled":""}>Seguinte →</button>
+   <button class="shtog" data-omove="2" ${shIdx>shList.length-3?"disabled":""}>Linha abaixo ↓</button>
+   <button class="shtog" data-omove="end" ${shIdx>=shList.length-1?"disabled":""}>Fim ⇥</button>
+  </div>
+  <p class="sh-hint">Mover fica aqui dentro do ⋯ — na grade já não há botão de mover no card.</p>`:""}
   <div class="sh-lab">${ic('eye')} No card desta nota · ${shMode==="grade"?"Grade":"Lista"}</div>
   <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}${tog("cover","Capa")}
    <button class="shtog ${tapeOn(n,shMode)?"on":""}" data-otape="toggle">${tapeOn(n,shMode)?ic('check'):""}Fita</button>
@@ -383,6 +397,8 @@ function noteOptions(n,keepScroll){
  const again=()=>{const st=sheet.scrollTop;renderSide();noteOptions(n,st)};
  bg.addEventListener("click",e=>{if(e.target===bg)close()});
  bg.querySelector("[data-oclose]").onclick=close;
+ bg.querySelectorAll("[data-omove]").forEach(b=>b.onclick=()=>{const v=b.dataset.omove;const to=v==="start"?-1e9:v==="end"?1e9:shIdx+ +v;
+  if(moveNoteTo(n,to)){if(navigator.vibrate)navigator.vibrate(6);again()}else toast("Já está no limite")});
  bg.querySelectorAll("[data-oshow]").forEach(b=>b.onclick=()=>{setShow(n,b.dataset.oshow,!effShow(n,b.dataset.oshow,shMode),shMode);touch(n);again()});
  bg.querySelector("[data-oreset]").onclick=()=>{if(shMode==="grade"){delete n.cardShowGrade;delete n.tapeGrade}else{delete n.cardShow;delete n.cardView;delete n.hideDate}touch(n);again()};
  bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>{const t=bg.querySelector("#shFita");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
