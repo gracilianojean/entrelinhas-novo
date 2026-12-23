@@ -516,3 +516,57 @@ button.sh-stripe:active{transform:scale(.94)}
   .topbox,#chipsRow .chip,.note-card,.menu,.suggest,.sheet-space,
   .shact,.shtog,.sh-stick,.sh-col,.modefab,.inlinepanel{animation:none!important}
 }
+
+/* ---------- 22. ANIMAÇÕES EM TUDO, FLUIDAS (1.20) ---------- */
+html{scroll-behavior:smooth}
+body,.topbox,.note-card,.chip,.menu,.sheet-space,.modal,.inlinepanel,
+.searchbox,.nova-main,.apoie,.accountbtn,.iconbtn,.circle{
+  transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+button{transition:transform .18s cubic-bezier(.2,.9,.3,1.3),background-color .25s,color .25s,box-shadow .25s,opacity .2s}
+button:active{transform:scale(.96)}
+button .icn{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+button:active .icn{transform:scale(1.15) rotate(-4deg)}
+.searchbox{transition:box-shadow .3s,border-color .3s,transform .3s cubic-bezier(.2,.9,.25,1)}
+.searchbox:focus-within{transform:translateY(-1px);box-shadow:0 8px 24px rgba(23,64,44,.16)}
+#noteView,.paper,.view,#graphWrap,.kanban,.grid2,.galeria{
+  animation:dsRise .42s cubic-bezier(.2,.9,.25,1) backwards}
+.notechips .chip,.tools .tool,.tool{
+  animation:dsChip .38s cubic-bezier(.2,.9,.25,1) backwards}
+.notechips .chip:nth-child(2){animation-delay:.05s}
+.notechips .chip:nth-child(3){animation-delay:.1s}
+.notechips .chip:nth-child(4){animation-delay:.15s}
+.fabgrid button{animation:dsChip .32s cubic-bezier(.2,.9,.25,1) backwards}
+.fabgrid button:nth-child(2){animation-delay:.03s}
+.fabgrid button:nth-child(3){animation-delay:.06s}
+.fabgrid button:nth-child(4){animation-delay:.09s}
+.fabgrid button:nth-child(5){animation-delay:.12s}
+.fabgrid button:nth-child(6){animation-delay:.15s}
+.menu button{animation:dsChip .28s cubic-bezier(.2,.9,.25,1) backwards}
+.menu button:nth-child(2){animation-delay:.025s}
+.menu button:nth-child(3){animation-delay:.05s}
+.menu button:nth-child(4){animation-delay:.075s}
+.menu button:nth-child(5){animation-delay:.1s}
+.menu button:nth-child(6){animation-delay:.125s}
+.sh-stripes .sh-stripe,.sh-stripes .sh-pat,.sh-stickers .sh-stick{
+  animation:dsChip .36s cubic-bezier(.2,.9,.25,1) backwards}
+.sh-stripes>*:nth-child(2),.sh-stickers>*:nth-child(2){animation-delay:.04s}
+.sh-stripes>*:nth-child(3),.sh-stickers>*:nth-child(3){animation-delay:.08s}
+.sh-stripes>*:nth-child(4),.sh-stickers>*:nth-child(4){animation-delay:.12s}
+.sh-stripes>*:nth-child(5),.sh-stickers>*:nth-child(5){animation-delay:.16s}
+.gcover,.cardthumb,.initial{transition:transform .45s cubic-bezier(.2,.9,.25,1)}
+.note-card:active .gcover,.note-card:active .cardthumb{transform:scale(1.04)}
+.kcol{animation:dsRise .45s cubic-bezier(.2,.9,.25,1) backwards}
+.kcol:nth-child(2){animation-delay:.07s}
+.kcol:nth-child(3){animation-delay:.14s}
+.kcol:nth-child(4){animation-delay:.21s}
+.checkrow,.taskrow{transition:background .25s,opacity .3s,transform .25s}
+.checkrow:active{transform:translateX(3px)}
+.bar i,.checkbar i,.prog i,.valbar i{transition:width .6s cubic-bezier(.2,.9,.25,1)}
+.modal{animation:dsPop .34s cubic-bezier(.2,.9,.25,1) backwards}
+.toast{animation:dsRise .36s cubic-bezier(.2,.9,.3,1.2) backwards}
+.chipdrag{transition:box-shadow .25s,opacity .2s!important}
+.handle{transition:opacity .25s,transform .25s}
+.handle:active{transform:scale(1.2)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
