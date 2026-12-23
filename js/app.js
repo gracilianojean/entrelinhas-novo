@@ -62,7 +62,7 @@ const note=id=>DB.notes.find(n=>n.id===id);
 const live=()=>DB.notes.filter(n=>!n.trashed&&!n.archived);
 function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
 function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
-function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] (.+)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
+function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] ?(.*)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text)}}
 function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/```valores\n[\s\S]*?```/g,"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/(?:^|\s)#[\p{L}\p{N}_\/-]+/gu," ").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
@@ -114,7 +114,7 @@ function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  return`<article class="note-card ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`border-top:5px solid ${n.color}`:""}">
- ${washi(n,i)}<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>
+ ${washi(n,i)}${n.cover?`<div class="cardcover ${n.cover==="gen"?"gen":""}" data-coverdel="${n.id}" title="Apagar capa" ${n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""}>${n.cover==="gen"?`<span>${esc(n.title||"")}</span>`:""}</div>`:""}<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>
  ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:10px">`:`<span class="initial">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span>`}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</div>
@@ -125,7 +125,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);
  const cover=n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Apagar capa" style="background-image:url(${n.cover})"></div>`
-  :`<div class="gcover gen"><span class="ginit">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span><span class="glines"><i></i><i></i></span></div>`;
+  :`<div class="gcover gen" ${n.cover?`data-coverdel="${n.id}" title="Apagar capa"`:""}><span class="ginit">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span><span class="glines"><i></i><i></i></span></div>`;
  return`<article class="note-card gcard" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
  ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gic">${ic('graph')}</span><span class="gtitle">${esc(n.title||"Sem título")}</span>
@@ -213,21 +213,39 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  bindSide();renderNav()}
 function renderNav(){$("#bottomnav").innerHTML=[["escrever","edit","Escrever"],["list","book","Notas"],["graph","graph","Grafo"]].map(([v,icn,lb])=>`<button data-nav="${v}" class="${view===v||(v==="list"&&view==="list")?"on":""}"><span class="ic">${ic(icn)}</span>${lb}</button>`).join("");
  $$("#bottomnav [data-nav]").forEach(b=>b.onclick=()=>{const v=b.dataset.nav;if(v==="escrever")newNote();else if(v==="graph")showGraph();else{view="list";document.body.dataset.view="list";renderSide()}})}
-function bindChipDrag(){const row=$("#chipsRow");if(!row)return;
- row.querySelectorAll("[data-chip]").forEach(ch=>{let sx=0,sy=0,drag=false;
-  ch.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;drag=false});
-  ch.addEventListener("pointermove",e=>{const dx=e.clientX-sx,dy=e.clientY-sy;
-   if(!drag&&Math.hypot(dx,dy)>16){drag=true;ch.classList.add("chipdrag");if(navigator.vibrate)navigator.vibrate(8)}
-   if(!drag)return;e.preventDefault();ch.style.transform=`translate(${dx}px,${dy}px) scale(1.06)`;
-   const over=document.elementFromPoint(e.clientX,e.clientY);const oc=over&&over.closest?over.closest("[data-chip]"):null;
-   if(oc&&oc!==ch){const r=oc.getBoundingClientRect();row.insertBefore(ch,e.clientX<r.left+r.width/2?oc:oc.nextSibling)}});
-  const up=e=>{if(!drag)return;drag=false;ch.classList.remove("chipdrag");ch.style.transform="";
-   const dy=e.clientY-sy;
-   DB.prefs.chipOrder=[...row.querySelectorAll("[data-chip]")].map(x=>x.dataset.chip);
-   if(dy>70)DB.prefs.chipsAfter=true;else if(dy<-70)DB.prefs.chipsAfter=false;
-   save();ch.dataset.suppress="1";setTimeout(()=>delete ch.dataset.suppress,350);renderSide();toast(DB.prefs.chipsAfter?"Chips depois das notas":"Chips movidos")};
+function dragChips(row,sel,onDrop){if(!row)return;
+ row.querySelectorAll(sel).forEach(ch=>{let sx=0,sy=0,drag=false,pid=null;
+  ch.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;drag=false;pid=e.pointerId;
+   try{ch.setPointerCapture(pid)}catch(err){}});
+  ch.addEventListener("pointermove",e=>{if(pid===null||e.pointerId!==pid)return;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(!drag&&Math.hypot(dx,dy)>10){drag=true;ch.classList.add("chipdrag");if(navigator.vibrate)navigator.vibrate(8)}
+   if(!drag)return;e.preventDefault();
+   ch.style.transform=`translate(${dx}px,${dy}px) scale(1.07)`;
+   const sibs=[...row.querySelectorAll(sel)].filter(x=>x!==ch);
+   const before=sibs.find(x=>{const r=x.getBoundingClientRect();return e.clientX<r.left+r.width/2&&Math.abs(e.clientY-(r.top+r.height/2))<70});
+   const target=before||null;const curNext=ch.nextElementSibling;
+   if(target!==curNext&&!(target===null&&curNext===null)){
+    const r0=ch.getBoundingClientRect();const lx=r0.left-dx,ly=r0.top-dy;
+    if(target)row.insertBefore(ch,target);else row.appendChild(ch);
+    ch.style.transform="";const r1=ch.getBoundingClientRect();
+    sx+=r1.left-lx;sy+=r1.top-ly;
+    ch.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) scale(1.07)`}});
+  const up=e=>{if(pid===null||e.pointerId!==pid)return;pid=null;if(!drag)return;drag=false;
+   ch.classList.remove("chipdrag");ch.style.transform="";
+   ch.dataset.suppress="1";setTimeout(()=>delete ch.dataset.suppress,400);
+   onDrop(e.clientY-sy)};
   ch.addEventListener("pointerup",up);ch.addEventListener("pointercancel",up);
   ch.addEventListener("click",e=>{if(ch.dataset.suppress){e.preventDefault();e.stopImmediatePropagation()}},true)})}
+function bindChipDrag(){const row=$("#chipsRow");if(!row)return;
+ dragChips(row,"[data-chip]",dy=>{
+  DB.prefs.chipOrder=[...row.querySelectorAll("[data-chip]")].map(x=>x.dataset.chip);
+  if(dy>80)DB.prefs.chipsAfter=true;else if(dy<-80)DB.prefs.chipsAfter=false;
+  save();renderSide();toast(DB.prefs.chipsAfter?"Chips depois das notas":"Chips movidos")})}
+function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
+ dragChips(row,"[data-nchip]",()=>{
+  DB.prefs.noteChipOrder=[...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip);
+  save();renderNote();toast("Chips movidos")})}
 function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
  $("#apoieBtn").onclick=showApoie;
@@ -283,6 +301,7 @@ function noteOptions(n){const o=$("#overlay");o.innerHTML=`<div class="modal-bg 
  <div class="lab">No card desta nota</div>
  ${[["","Como as outras"],["titulo","Só o título"],["preview","Título + preview"],["checklist","Título + porcentagem"]].map(([k,l])=>`<button data-ocv="${k}">${(n.cardView||"")===k?"●":"○"} ${l}</button>`).join("")}
  <button data-ohide="1">${effHideDate(n)?"●":"○"} Ocultar data desta nota</button>
+ <div class="lab">Capa da nota</div><button data-ocover="gen">${ic('image')} ${n.cover==="gen"?"● ":""}Capa verde (criar)</button><button data-ocover="foto">${ic('upload')} ${n.cover&&n.cover!=="gen"?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>${n.cover?`<button data-ocover="remover" style="color:var(--danger)">${ic('trash')} Apagar capa</button>`:""}
  <div class="lab">Fita / adesivo</div>
  <button data-otape="toggle">${n.tape===false?"○":"●"} Fita no card</button>
  <div class="hlcolors">${TAPE_CORES.map(c=>`<button data-otapec="${c}" style="background:${c}" title="Tom de verde"></button>`).join("")}</div>
@@ -297,6 +316,7 @@ function noteOptions(n){const o=$("#overlay");o.innerHTML=`<div class="modal-bg 
  bg.querySelectorAll("[data-ocv]").forEach(b=>b.onclick=()=>{n.cardView=b.dataset.ocv||undefined;touch(n);close();renderSide()});
  bg.querySelectorAll("[data-ohide]").forEach(b=>b.onclick=()=>{n.hideDate=!effHideDate(n);touch(n);close();renderSide()});
  bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);touch(n);close();renderSide()});
+ bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{close();if(b.dataset.ocover==="foto")pickCover(n);else{n.cover=b.dataset.ocover==="gen"?"gen":"";touch(n);renderSide();if(cur===n.id)renderNote();toast(n.cover?"Capa criada":"Capa apagada")}});
  bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{n.tape=n.tape===false?true:false;if(n.tape)n.sticker="";touch(n);close();renderSide()});
  bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n.tape=true;n.sticker="";touch(n);close();renderSide()});
  bg.querySelectorAll("[data-otapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.otapep;n.tape=true;n.sticker="";touch(n);close();renderSide()});
@@ -429,10 +449,10 @@ function mergeCheck(n,texto){const ls=(n.body||"").split("\n");const keep=ls.map
  keep.forEach((x,k)=>{rest.splice(Math.min(x.i,rest.length),0,x.L)});return rest.join("\n")}
 function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
- lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
-  items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
+ lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
+  items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" placeholder="Novo item" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
  return`<section class="checkcard"><div class="checkhead"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div>${items}
- <div class="task newtask"><span class="box ghost"></span><input class="ttin" id="checkNew" placeholder="Novo item... Enter junta o quadradinho"></div></section>`}
+ <div class="task newtask"><span class="box ghost"></span><input class="ttin" id="checkNew" placeholder="Novo item... Enter junta o quadradinho"><button class="checkadd" id="checkAdd" aria-label="Adicionar item">+</button></div></section>`}
 function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").trim();if(!t)return 0;
  if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(/\s/g,"");
  const v=parseFloat(t);return isNaN(v)?0:v}
@@ -477,7 +497,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover" id="coverEl" ${n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""} title="Apagar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<button class="createcover" id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
+  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover" id="coverEl" ${n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""} title="Apagar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
   ${(n.props.estado||n.props.tipo||n.props.autor||tagsOf(n).length)?`<div class="props">
@@ -487,11 +507,13 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    ${n.props.tipo?`<div><span>Tipo</span><b>${esc(n.props.tipo)}</b></div>`:""}
    ${n.props.autor?`<div><span>Autor</span><b>${esc(n.props.autor)}</b></div>`:""}
   </div>`:""}
-  <div class="notechips">
-   <button class="chip" id="checkBtn">${ic('checkSq')} Checklist</button>
-   <button class="chip" data-menu id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>
-   <button class="chip" data-menu id="linkBtn">${ic('link')} Interligar</button>
-   <button class="chip" id="fontBtn">${ic('type')} Fontes</button>
+  <div class="notechips">${(()=>{const defs={
+   checklist:`<button class="chip" data-nchip="checklist" id="checkBtn">${ic('checkSq')} Checklist</button>`,
+   lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>`,
+   interligar:`<button class="chip" data-menu data-nchip="interligar" id="linkBtn">${ic('link')} Interligar</button>`,
+   fontes:`<button class="chip" data-nchip="fontes" id="fontBtn">${ic('type')} Fontes</button>`};
+   const order=(DB.prefs.noteChipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
+   return order.map(k=>defs[k]).join("")})()}
   </div>
   ${checkCardHTML(n)}
   ${valuesCardHTML(n)}
@@ -513,7 +535,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  $("#linkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
- $("#checkBtn").onclick=()=>{insertText(n,"\n- [ ] ");mode="editar";renderNote();const ed=$("#editor");ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)};
+ $("#checkBtn").onclick=()=>{if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";snapshot(n);touch(n);renderNote();renderSide()}const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
@@ -524,16 +546,19 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#noteMenuBtn").onclick=e=>noteMenu(e.currentTarget,n);
  main.querySelectorAll("[data-valrow]").forEach(b=>b.onclick=()=>editValRow(n,+b.dataset.valrow));
  const va=$("#valAdd");if(va)va.onclick=()=>editValRow(n,-1);
- bindCards(main);
+ bindCards(main);bindNoteChipDrag();
  main.querySelectorAll("[data-wiki]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const o=findByTitle(a.dataset.wiki);if(o)openNote(o.id);else{const nn=newNote();nn.title=a.dataset.wiki;touch(nn);openNote(nn.id,"editar")}});
  main.querySelectorAll("[data-taglink]").forEach(a=>a.onclick=ev=>{ev.preventDefault();filter.tag=a.dataset.taglink;goList()});
- main.querySelectorAll("[data-tasktext]").forEach(inp=>{inp.onchange=()=>{const ls=n.body.split("\n");const i=+inp.dataset.tasktext;
-   ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ).*$/,"$1"+inp.value.trim());n.body=ls.join("\n");snapshot(n);touch(n);renderSide()};
-  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();inp.blur();const nn=$("#checkNew");if(nn)nn.focus()}}});
- const cn=$("#checkNew");if(cn)cn.onkeydown=e=>{if(e.key!=="Enter"||!cn.value.trim())return;e.preventDefault();
-  const ls=n.body.split("\n");let last=-1;ls.forEach((L,i)=>{if(/^\s*[-*] \[(?: |x|X)\] /.test(L))last=i});
-  ls.splice(last+1,0,"- [ ] "+cn.value.trim());n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();
-  const nn=$("#checkNew");if(nn)nn.focus()};
+ main.querySelectorAll("[data-tasktext]").forEach(inp=>{const saveItem=()=>{const ls=n.body.split("\n");const i=+inp.dataset.tasktext;if(ls[i]!==undefined){ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ?).*$/,"$1"+inp.value);n.body=ls.join("\n");touch(n)}};
+  inp.oninput=saveItem;inp.onchange=()=>{saveItem();snapshot(n);renderSide()};
+  inp.onkeydown=e=>{const i=+inp.dataset.tasktext;
+   if(e.key==="Enter"){e.preventDefault();saveItem();const ls=n.body.split("\n");ls.splice(i+1,0,"- [ ] ");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const nx=$(`[data-tasktext="${i+1}"]`);if(nx)nx.focus()}
+   else if(e.key==="Backspace"&&!inp.value){e.preventDefault();const ls=n.body.split("\n");ls.splice(i,1);n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const pv=$(`[data-tasktext="${i-1}"]`)||$("#checkNew");if(pv)pv.focus()}}});
+ const addCheck=()=>{const cn=$("#checkNew");if(!cn||!cn.value.trim()){if(cn)cn.focus();return}
+  const ls=n.body.split("\n");let last=-1;ls.forEach((L,i)=>{if(/^\s*[-*] \[(?: |x|X)\] ?/.test(L))last=i});
+  ls.splice(last+1,0,"- [ ] "+cn.value.trim());n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const nn=$("#checkNew");if(nn)nn.focus()};
+ const cn=$("#checkNew");if(cn)cn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addCheck()}};
+ const ca=$("#checkAdd");if(ca)ca.onclick=addCheck;
  main.querySelectorAll("[data-taskline]").forEach(b=>b.onclick=()=>{const ls=n.body.split("\n");const i=+b.dataset.taskline;ls[i]=ls[i].includes("[x]")||ls[i].includes("[X]")?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide()});
  main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{mode="editar";renderNote();const ed=$("#editor");const i=ed.value.indexOf(b.dataset.outline);ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
@@ -556,13 +581,13 @@ function bindEditor(n){const ed=$("#editor");const grow=()=>{ed.style.height="au
   n.body=mergeCheck(n,ed.value);grow();touch(n);clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();renderSide()},900)};
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
  const bar=$("#toolsbar");
- const tools=[["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",()=>coverMenu(document.body,n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]];
+ const tools=[["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]];
  if(!toolsOpen){bar.innerHTML=`<button class="tools-open" id="toolsOpen">+ Ferramentas</button>`;$("#toolsOpen").onclick=()=>{toolsOpen=true;bindEditor(n)};return}
- bar.innerHTML=tools.map(([ic,lb],i)=>`<button class="tool" data-tool="${i}">${ic}<span class="tip">${lb}</span></button>`).join("")+`<button class="tool" id="toolsClose">✕<span class="tip">Fechar</span></button>`;
+ bar.innerHTML=tools.map(([ic,lb],i)=>`<button class="tool" data-menu data-tool="${i}">${ic}<span class="tip">${lb}</span></button>`).join("")+`<button class="tool" id="toolsClose">✕<span class="tip">Fechar</span></button>`;
  bar.querySelectorAll("[data-tool]").forEach(b=>b.onclick=e=>{const t=tools[+b.dataset.tool];
   if(t[1]==="Marca-texto"){const m=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
    m.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{const s=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(s,en)||"texto";ed.value=ed.value.slice(0,s)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value);snapshot(n);touch(n);closeMenus()});return}
-  t[2]&&t[2]()});
+  t[2]&&t[2](b)});
  $("#toolsClose").onclick=()=>{toolsOpen=false;bindEditor(n)}}
 function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
  const wiki=before.match(/\[\[([^\]]*)$/),slash=before.match(/(?:^|\n)\/(\w*)$/);
@@ -616,7 +641,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
   else if(k==="img")poemImage(n);
   else if(k==="pdf"){mode="ler";renderNote();setTimeout(()=>print(),300)}
   else if(k==="md")download((n.title||"nota")+".md",n.body,"text/markdown");
-  else if(k==="capa")pickCover(n);
+  else if(k==="capa")coverMenu(anchor,n);
   else if(k==="desenho")showDraw(n);
   else if(k==="audio")recordAudio(n);
   else if(k==="ocr")ocrPick(n);
@@ -637,8 +662,15 @@ function coverMenu(anchor,n){const m=menu(anchor,`<div class="lab">Capa da nota<
  <button data-cv2="foto">${ic('image')} ${n.cover&&n.cover!=="gen"?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>
  ${n.cover?`<button data-cv2="remover" style="color:var(--danger)">${ic('trash')} Remover capa</button>`:""}`);
  m.querySelectorAll("[data-cv2]").forEach(b=>b.onclick=()=>{closeMenus();
-  if(b.dataset.cv2==="foto")pickCover(n);else if(b.dataset.cv2==="gen"){n.cover="gen";touch(n);renderNote();renderSide()}else{n.cover="";touch(n);renderNote();renderSide()}})}
-function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=540;const x=c.getContext("2d");const sc=Math.max(1080/img.width,540/img.height);x.drawImage(img,(1080-img.width*sc)/2,(540-img.height*sc)/2,img.width*sc,img.height*sc);n.cover=c.toDataURL("image/jpeg",.8);touch(n);renderNote()};img.src=URL.createObjectURL(f)};i.click()}
+  if(b.dataset.cv2==="foto")pickCover(n);else if(b.dataset.cv2==="gen"){n.cover="gen";touch(n);renderNote();renderSide();toast("Capa criada")}else{n.cover="";touch(n);renderNote();renderSide()}})}
+function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";
+ i.onchange=()=>{const f=i.files[0];if(!f)return;if(f.size>12*1048576){toast("Imagem maior que 12 MB");return}
+  const url=URL.createObjectURL(f);const img=new Image();
+  img.onload=()=>{try{const c=document.createElement("canvas");c.width=900;c.height=450;const x=c.getContext("2d");
+   const sc=Math.max(900/img.width,450/img.height);x.drawImage(img,(900-img.width*sc)/2,(450-img.height*sc)/2,img.width*sc,img.height*sc);
+   n.cover=c.toDataURL("image/jpeg",.78);touch(n);renderNote();renderSide();toast("Capa guardada")}catch(e){toast("Não consegui usar essa imagem")}URL.revokeObjectURL(url)};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("Não consegui abrir essa imagem")};img.src=url};
+ i.click()}
 async function showPDF(id){const blob=await getFile(id);if(!blob)return;const url=URL.createObjectURL(blob);let zoom=1;
  const m=modal(`<h3>${esc((fileMeta[id]||{}).name||"PDF")}</h3><div class="row"><button class="chip" id="pzOut">−</button><span id="pzLab">100%</span><button class="chip" id="pzIn">+</button><span class="grow"></span><button class="btn ghost" onclick="closeModal()">Fechar</button></div>
  <div style="overflow:auto;height:65dvh;margin-top:10px"><iframe id="pdfFrame" src="${url}" style="width:100%;height:100%;border:0;transform-origin:0 0"></iframe></div>`);

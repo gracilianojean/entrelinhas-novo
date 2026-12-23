@@ -587,7 +587,7 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:375px){.folder-sel{max-width:88px}}
 
 /* 1.11 — igual ao espaço (capturas do Jean): menor, discreto, respiros */
-:root{--bg:#f6f3ea;--panel:#efece0;--card:#fdfcf6;--ink:#173d2a;--accent:#2e5c43}
+:root:not([data-theme=dark]){--bg:#f6f3ea;--panel:#efece0;--card:#fdfcf6;--ink:#173d2a;--accent:#2e5c43}
 #side{padding-left:calc(9px + var(--sal));padding-right:calc(9px + var(--sar))}
 .topbox{border-radius:22px;padding:10px;box-shadow:0 4px 18px rgba(23,64,44,.07)}
 .search{padding:9px 13px;border-color:color-mix(in srgb,var(--border) 42%,transparent)}
@@ -699,3 +699,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .menu button.on .icn{color:inherit}
 .menu{width:min(252px,calc(100vw - 24px));min-width:0}
 .menu button,.menu .mi{padding:10px 13px}
+
+/* capa no card + checklist + arrasto de chips (1.12) */
+[data-chip],.notechips .chip{touch-action:none;-webkit-user-select:none;user-select:none}
+.chipdrag{position:relative;z-index:60;box-shadow:0 12px 26px rgba(23,64,44,.30)!important;opacity:.96;transition:none!important}
+.cardcover.gen{background:linear-gradient(160deg,#35654a,#17402c 70%);display:grid;place-items:center}
+.cardcover.gen span{font-family:var(--serif);font-weight:700;font-size:19px;color:#e8f2e2;text-shadow:0 2px 8px rgba(0,0,0,.35);padding:0 16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.checkadd{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:0;background:#2e5c43;color:#f8f5ee;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+[data-theme=dark] .checkadd{background:var(--accent);color:#06231c}
+.checkadd:active{transform:scale(.9)}
