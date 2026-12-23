@@ -874,3 +874,10 @@ button{position:relative;overflow:hidden}
   .bar i::after,.checkbar i::after,.prog i::after,.valbar i::after{animation:none!important}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+
+/* ---------- 34. GRADE INDEPENDENTE + MOVER AO LADO DO ... (1.31) ---------- */
+.grid2 .cardacts .handle{position:static;display:grid;place-items:center;
+  width:26px;height:26px;flex:0 0 26px;opacity:.75;touch-action:none;cursor:grab;
+  border-radius:50%;background:transparent;backdrop-filter:none}
+.grid2 .cardacts .handle .icn{width:15px;height:15px}
+.grid2 .cardacts .handle:active{transform:scale(1.18);opacity:1}
