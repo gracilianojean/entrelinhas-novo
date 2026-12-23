@@ -1,5 +1,5 @@
 "use strict";
-setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},1750);
+setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},1250);
 /* Entrelinhas (novo) — igual ao espaço de teste aprovado.
    Sem conta: tudo local (localStorage + IndexedDB p/ arquivos).
    Login opcional: sincroniza via Firebase, mesclando sem perder notas. */
@@ -61,7 +61,11 @@ function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setIt
 let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,panelOpen=null,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
 const note=id=>DB.notes.find(n=>n.id===id);
 const live=()=>DB.notes.filter(n=>!n.trashed&&!n.archived);
-function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),190)},ms)}
+const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function vt(fn){if(document.startViewTransition&&!reducedMotion()){try{document.startViewTransition(fn);return}catch(e){}}fn()}
+/* toque espetacular e leve: ondulação só transform/opacity, removida logo */
+document.addEventListener("pointerdown",e=>{if(reducedMotion())return;const b=e.target.closest("button");if(!b||b.disabled||b.classList.contains("modefab")||b.classList.contains("handle"))return;const r=b.getBoundingClientRect();if(r.width<24||r.height<24)return;const d=Math.max(r.width,r.height)*2.1,rip=document.createElement("span");rip.className="ripple";rip.style.width=rip.style.height=d+"px";rip.style.left=(e.clientX-r.left-d/2)+"px";rip.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(rip);setTimeout(()=>rip.remove(),560)},{passive:true});
 function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
 function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] ?(.*)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text.replace(/(?:^|\s)#[\p{L}\p{N}_/-]+/gu,'').trim())}}
@@ -116,11 +120,11 @@ function washi(n,i){if(DB.prefs.tape===false||n.tape===false)return"";if(n.stick
 function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
 function effShow(n,k){if(n.cardShow&&k in n.cardShow)return!!n.cardShow[k];if(k==="preview")return effCardView(n)!=="titulo";if(k==="checklist")return effCardView(n)!=="titulo";if(k==="date")return!effHideDate(n);return true}
-function setShow(n,k,v){n.cardShow={preview:effShow(n,"preview"),checklist:effShow(n,"checklist"),date:effShow(n,"date"),tags:effShow(n,"tags")};n.cardShow[k]=v;n.hideDate=!n.cardShow.date;n.cardView=!n.cardShow.preview&&!n.cardShow.checklist?"titulo":n.cardShow.preview?"preview":"checklist"}
+function setShow(n,k,v){n.cardShow={preview:effShow(n,"preview"),checklist:effShow(n,"checklist"),date:effShow(n,"date"),tags:effShow(n,"tags"),cover:effShow(n,"cover")};n.cardShow[k]=v;n.hideDate=!n.cardShow.date;n.cardView=!n.cardShow.preview&&!n.cardShow.checklist?"titulo":n.cardShow.preview?"preview":"checklist"}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  return`<article class="note-card ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i)}<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>
- ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
+ ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover")?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${effShow(n,"preview")&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}${effShow(n,"tags")&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
@@ -129,7 +133,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  </div>
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);
- const cover=n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
+ const cover=!effShow(n,"cover")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
  return`<article class="note-card gcard" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
@@ -184,9 +188,10 @@ function panelHTML(){if(!panelOpen)return"";
    ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Mudar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
    <button class="colopen" data-pcol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
    <span class="row" style="gap:6px"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
+let sideOnce=false,lastFmt=null;
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
- const fmt=(colObj&&colObj.style==="galeria")?"galeria":DB.prefs.format;let listHTML="";
+ const fmt=(colObj&&colObj.style==="galeria")?"galeria":DB.prefs.format;const noenter=sideOnce&&fmt===lastFmt;let listHTML="";
  let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
   somaHTML=`<section class="valcard"><div class="valfoot" style="border:0;padding:4px 0"><span>SOMA · ${esc(colObj.name).toUpperCase()}</span><b>${fmtVal(tot)}</b></div></section>`}
  if(!ns.length)listHTML=`<div class="empty"></div>`;
@@ -219,7 +224,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
  <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
 </div>`;
- bindSide();renderNav()}
+ $("#side").classList.toggle("noenter",noenter);sideOnce=true;lastFmt=fmt;bindSide();renderNav()}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
 function dragChips(row,sel,onDrop){if(!row)return;
  row.querySelectorAll(sel).forEach(ch=>{let sx=0,sy=0,drag=false,pid=null;
@@ -255,7 +260,7 @@ function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
   DB.prefs.noteChipOrder=[...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip);
   save();renderNote();toast("Chips movidos")})}
 function bindSide(){
- const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
+ const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;clearTimeout(q._t);q._t=setTimeout(()=>{renderSide();const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}},130)};
  $("#apoieBtn").onclick=showApoie;
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
@@ -334,11 +339,11 @@ function noteOptions(n,keepScroll){
    ${act("lixo","trash","Lixeira","danger")}
   </div>
   <div class="sh-lab">${ic('eye')} No card desta nota</div>
-  <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}
+  <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}${tog("cover","Capa")}
    <button class="shtog ${n.tape!==false?"on":""}" data-otape="toggle">${n.tape!==false?ic('check'):""}Fita</button>
    <button class="shtog troca" data-oscroll="fita"><span class="sh-swatch tape-${pat}" style="background-color:${cor}"></span>Trocar fita</button>
   </div>
-  <p class="sh-hint">Título sempre aparece. Sem tudo, fica só o título.</p>
+  <p class="sh-hint">Título sempre aparece. Esconder a capa aqui não apaga — ela continua dentro da nota.</p>
   <div class="sh-lab" id="shFita">Cor da fita</div>
   <div class="sh-stripes">${["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8",...TAPE_CORES.filter(c=>!["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8"].includes(c))].map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-otapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" title="Tom de verde" aria-label="Cor da fita"></button>`).join("")}</div>
   <div class="sh-lab">Padrão da fita</div>
@@ -418,10 +423,11 @@ function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).inclu
 function bindCards(root){if(!root)return;
  root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false;
   card.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,.handle,.gcover"))return;sx=e.clientX;sy=e.clientY;dx=0;sw=false});
+  let raf=0,lastE=null;
   card.addEventListener("pointermove",e=>{if(!sx)return;dx=e.clientX-sx;const dy=e.clientY-sy;
    if(!sw&&Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)*1.4){sw=true;card.classList.add("swiping")}
-   if(sw){e.preventDefault();const cl=Math.max(-110,Math.min(110,dx));card.style.transform=`translateX(${cl}px)`;
-    card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""}});
+   if(sw){e.preventDefault();lastE=dx;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const cl=Math.max(-110,Math.min(110,lastE));card.style.transform=`translateX(${cl}px)`;
+    card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""})}});
   const end=()=>{if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,350);sx=0;sw=false;
    if(n&&dx>70){if(navigator.vibrate)navigator.vibrate(10);noteOptions(n)}
@@ -434,9 +440,9 @@ function bindCards(root){if(!root)return;
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);renderSide();toast(n.pinned?"Fixada":"Desafixada")});
  root.querySelectorAll("[data-trash]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.trash);n.trashed=true;touch(n);if(cur===n.id){cur=null;$("#main").innerHTML=""}renderSide();toast("Na lixeira")});
  root.querySelectorAll("[data-drag]").forEach(h=>{h.addEventListener("pointerdown",ev=>{ev.preventDefault();ev.stopPropagation();const card=h.closest(".note-card");card.classList.add("dragging");if(navigator.vibrate)navigator.vibrate(8);
-   const move=e2=>{const el=document.elementFromPoint(e2.clientX,e2.clientY);const over=el&&el.closest?el.closest(".note-card"):null;const kcol=el&&el.closest?el.closest("[data-kcol]"):null;
+   let raf=0,pend=null;const move=e2=>{pend=e2;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const e2=pend;const el=document.elementFromPoint(e2.clientX,e2.clientY);const over=el&&el.closest?el.closest(".note-card"):null;const kcol=el&&el.closest?el.closest("[data-kcol]"):null;
      if(kcol&&DB.prefs.format==="kanban"){const n=note(h.dataset.drag);n.collections=kcol.dataset.kcol?[kcol.dataset.kcol]:[];$$("[data-kcol]").forEach(k=>k.classList.toggle("kover",k===kcol))}
-     if(over&&over!==card){const r=over.getBoundingClientRect();const sameRow=Math.abs(e2.clientY-(r.top+r.height/2))<r.height/2;const before=sameRow?e2.clientX<r.left+r.width/2:e2.clientY<r.top+r.height/2;const ref=before?over:over.nextSibling;if(ref!==card&&card.nextSibling!==ref){over.parentNode.insertBefore(card,ref);if(navigator.vibrate)navigator.vibrate(4)}}};
+     if(over&&over!==card){const r=over.getBoundingClientRect();const sameRow=Math.abs(e2.clientY-(r.top+r.height/2))<r.height/2;const before=sameRow?e2.clientX<r.left+r.width/2:e2.clientY<r.top+r.height/2;const ref=before?over:over.nextSibling;if(ref!==card&&card.nextSibling!==ref){over.parentNode.insertBefore(card,ref);if(navigator.vibrate)navigator.vibrate(4)}}})};
    const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);card.classList.remove("dragging");$$("[data-kcol]").forEach(k=>k.classList.remove("kover"));
      $$("#noteList .note-card").forEach((c,i)=>{const n=note(c.dataset.id);if(n)n.order=i});save();renderSide();toast("Nota movida")};
    addEventListener("pointermove",move);addEventListener("pointerup",up)})});
@@ -490,7 +496,7 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
  root.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=()=>showPDF(b.dataset.pdf));
  root.querySelectorAll("[data-delatt]").forEach(b=>b.onclick=()=>confirmBox("Apagar este arquivo da nota?","Apagar",async()=>{await delFile(b.dataset.delatt);delete fileMeta[b.dataset.delatt];saveMeta();const n=note(cur);n.body=n.body.replace(`[[arquivo:${b.dataset.delatt}]]`,"");touch(n);renderNote()}))}
 /* ---------- nota aberta ---------- */
-function openNote(id,m){cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0}
+function openNote(id,m){vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
 function counts(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
 const ATTRE=/^\s*\[\[arquivo:[^\]]+\]\]\s*$/;
@@ -617,9 +623,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  hydrateAttachments(main);renderLinkPreviews(n);
  if(mode==="editar")bindEditor(n);
 }
-function goList(){view="list";document.body.dataset.view="list";renderSide()}
+function goList(){vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
 function insertText(n,text){const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
-function bindEditor(n){const ed=$("#editor");const grow=()=>{ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};grow();
+function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};const grow=()=>{if(!growRaf)growRaf=requestAnimationFrame(()=>{growRaf=0;growNow()})};growNow();
  let statBase=(n.body.match(/\S+/g)||[]).length;
  ed.oninput=()=>{n.body=mergeCheck(n,ed.value);grow();touch(n);
   const w=(n.body.match(/\S+/g)||[]).length;if(w>statBase){DB.stats[today()]=(DB.stats[today()]||0)+(w-statBase);statBase=w}
@@ -970,19 +976,21 @@ function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=doc
  fab.innerHTML=ic('grid');
  let pos=DB.prefs.fab;if(!pos||!isFinite(pos.x)||!isFinite(pos.y))pos=null;
  const c=pos?fabClamp(pos.x,pos.y):fabClamp(8,Math.round(innerHeight*.62));
- fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";
+ fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";fab.style.transform="";
  if(pos&&(pos.x!==c.x||pos.y!==c.y)){DB.prefs.fab=c;save()}
  let sx=0,sy=0,ox=0,oy=0,drag=false;
  fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}};
+ let fabRaf=0,fabPend=null;
  fab.onpointermove=e=>{if(!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12)drag=true;
-  if(drag){const c2=fabClamp(ox+dx,oy+dy);fab.style.left=c2.x+"px";fab.style.top=c2.y+"px";fab.style.right="auto";fab.style.bottom="auto"}};
- fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
- fab.onpointercancel=()=>{sx=0;drag=false};
+  if(drag){fabPend=[dx,dy];if(!fabRaf)fabRaf=requestAnimationFrame(()=>{fabRaf=0;const c2=fabClamp(ox+fabPend[0],oy+fabPend[1]);fab.style.transform=`translate(${c2.x-ox}px,${c2.y-oy}px)`})}};
+ fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
+ fab.onpointercancel=()=>{fab.style.transform="";sx=0;drag=false};
  fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button data-fm="grafo">${ic('network')} Grafo</button></div><div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
-   +(cur&&note(cur)?`<div class="lab">Ferramentas</div><div class="fabtools">`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:""));m.classList.add("fabmenu");
+   +(cur&&note(cur)?`<button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:""));m.classList.add("fabmenu");
+  const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
    if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
     mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{if(ed&&mode==="editar"){const st=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(st,en)||"texto";ed.value=ed.value.slice(0,st)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value)}else n.body=(n.body||"")+`<mark style="background:${h.dataset.hl}">texto</mark>`;snapshot(n);touch(n);closeMenus()});return}
