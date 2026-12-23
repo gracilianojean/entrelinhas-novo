@@ -1172,3 +1172,31 @@ button{position:relative;overflow:hidden}
 .sh-togs .shtog .icn{width:11px;height:11px;flex:0 0 11px}
 .sh-togs .shtog .sh-swatch{width:18px;height:11px}
 .sh-move .shtog{height:28px;min-height:28px;padding:0 9px;font-size:11px}
+
+/* ---------- 43. AÇÕES E ABAS EM CHIPS PEQUENOS + contraste (1.45) ---------- */
+.sh-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.shact{height:28px;min-height:28px;flex-direction:row;padding:0 9px;gap:4px;
+  border-radius:999px;font-size:11px;letter-spacing:.02em}
+.shact .icn{width:11px;height:11px;flex:0 0 11px}
+.sh-cols{gap:5px}
+.sh-col{min-width:0;height:28px;min-height:28px;padding:0 9px;font-size:11px;font-weight:700}
+.sh-stickers{gap:6px}
+.sh-stick{flex-basis:40px;width:40px;height:40px;font-size:19px}
+.sh-stripes{gap:8px}
+.sh-stripe{flex-basis:62px;width:62px;height:28px}
+.sh-pat{flex-basis:62px;gap:4px;font-size:11px}
+.sh-pat .sh-stripe{width:62px;height:28px}
+.sh-colors{gap:6px}
+.sh-color{width:28px;height:28px}
+.covpats .chip,.covtexts .covtext{font-size:11px}
+.covpats .chip{height:28px;min-height:28px;padding:0 9px}
+/* selecionado: nome claro no verde escuro, nos dois temas */
+.chip.on,.tagchip.on,.tagmini.on,.colchip.on,.notechips .chip.on,
+#chipsRow .chip.on,.panelchips .chip.on,.shtog.on,.sh-col.on{
+  background:#2f5d45!important;border-color:#2f5d45!important;color:#fffefa!important}
+[data-theme=dark] .chip.on,[data-theme=dark] .tagchip.on,[data-theme=dark] .tagmini.on,
+[data-theme=dark] .colchip.on,[data-theme=dark] .notechips .chip.on,
+[data-theme=dark] #chipsRow .chip.on,[data-theme=dark] .panelchips .chip.on,
+[data-theme=dark] .shtog.on,[data-theme=dark] .sh-col.on{
+  background:#0f5132!important;border-color:var(--ds-accent)!important;color:#f4fff8!important}
+.chip.on .icn,.shtog.on .icn,.sh-col.on .icn{color:inherit}
