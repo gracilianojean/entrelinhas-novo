@@ -1,3 +1,3 @@
 /* Config do Firebase do Entrelinhas NOVO (projeto separado).
-   Preencher na publicação; sem isto o app funciona 100% local, sem conta. */
-window.ENTRELINHAS_FIREBASE = null;
+   Login opcional: sem conta, tudo local; com conta, sincroniza. */
+window.ENTRELINHAS_FIREBASE = {apiKey:"AIzaSyDtU-aaUFPoU4UuCNjORfwMPGM_2OKrRSM",projectId:"entrelinhas-novo"};
