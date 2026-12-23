@@ -1337,3 +1337,58 @@ html,body{max-width:100%;overflow-x:clip}
   border-style:dashed}
 .sh-coverprev.foto span{color:#fffefa;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){.sh-coverprev{transition:none}}
+
+/* ---------- 49. CORES BEM DISCRETAS, FILA ÚNICA DESLIZÁVEL (1.49) ----------
+   Todas as opções de cor (capa, letra, fita, padrão, cor do
+   card) numa só fila, deslizando pro lado, amostras pequenas.
+   Esmaecido na ponta direita indica que continua. */
+.covermodal .covtones,.covermodal .covtexts,.covermodal .covpats,
+.sh-stripes,.sh-colors,.sh-stickers{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+  max-height:none;gap:5px;padding:3px 14px 5px 2px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.covermodal .covtones::-webkit-scrollbar,.covermodal .covtexts::-webkit-scrollbar,
+.covermodal .covpats::-webkit-scrollbar,.sh-stripes::-webkit-scrollbar,
+.sh-colors::-webkit-scrollbar,.sh-stickers::-webkit-scrollbar{display:none}
+.covermodal .covtone{flex:0 0 24px;width:24px;height:24px;max-width:24px;
+  scroll-snap-align:start}
+.covermodal .covtext{flex:0 0 auto;gap:2px;font-size:8.5px;scroll-snap-align:start}
+.covermodal .covtext>span{width:21px;height:21px}
+.covermodal .covtext small{max-width:42px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.covermodal .covcustom{height:24px;padding:0 9px 0 4px;gap:6px;
+  font-size:10px;margin:0}
+.covermodal .covcustom input[type=color]{width:18px;height:18px}
+.covermodal .covcustom b{font-size:9.5px}
+.covermodal .sh-lab{margin:9px 0 2px;font-size:9.5px;opacity:.85}
+.sh-color{flex:0 0 24px;width:24px;height:24px;scroll-snap-align:start}
+.sh-stripe{flex:0 0 46px;width:46px;height:20px;scroll-snap-align:start}
+.sh-pat{flex:0 0 46px;gap:3px;font-size:9.5px;scroll-snap-align:start}
+.sh-pat .sh-stripe{width:46px;height:20px}
+.sh-stick{flex:0 0 34px;width:34px;height:34px;font-size:16px;
+  scroll-snap-align:start}
+.sh-swatch{width:20px;height:10px}
+@media(prefers-reduced-motion:reduce){
+  .covermodal .covtones,.covermodal .covtexts,.sh-stripes,.sh-colors{
+    scroll-behavior:auto}}
+
+/* ---------- 50. PÍLULA DE AÇÕES DA GRADE (1.49) ----------
+   Causa do oval gigante: top:50% (lista) + bottom (grade)
+   esticavam a pílula. Grade/mista/kanban/galeria: só embaixo,
+   tamanho justo aos 3 ícones. */
+.mixedgrid .view-grade .cardacts,.grid2 .note-card:not(.view-lista) .cardacts,
+.kanban .cardacts,.gcard .cardacts,.gtopacts{
+  top:auto;bottom:7px;right:8px;transform:none;
+  width:fit-content;height:fit-content;max-width:calc(100% - 16px);
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  padding:2px 4px;border-radius:999px}
+.gtopacts{top:8px;bottom:auto}
+.mixedgrid .view-grade .cardacts .iconbtn,
+.grid2 .note-card:not(.view-lista) .cardacts .iconbtn,
+.kanban .cardacts .iconbtn,.gcard .cardacts .iconbtn,.gtopacts .iconbtn{
+  position:static;width:26px;height:26px;flex:0 0 26px;min-height:0;padding:0}
+.mixedgrid .view-grade .cardacts .icn,
+.grid2 .note-card:not(.view-lista) .cardacts .icn,
+.kanban .cardacts .icn,.gtopacts .icn{width:15px;height:15px}
