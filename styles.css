@@ -250,3 +250,21 @@ h3 .icn{display:inline-block;vertical-align:-3px;width:20px;height:20px}
 .valfoot span{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
 .valfoot b{font-family:var(--serif);font-size:24px;color:var(--ink)}
 .lab2{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+
+/* modo galeria (opção a mais) */
+.gallery{display:flex;flex-direction:column;gap:14px}
+.gcard{flex-direction:column;padding:0;overflow:hidden;border-radius:24px;margin:0}
+.gcover{height:210px;background-size:cover;background-position:center;border-radius:24px 24px 0 0}
+.gcover.gen{background:linear-gradient(160deg,#35654a,#17402c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative}
+.gcover.gen::after{content:"";position:absolute;inset:14px;border:1.5px solid rgba(248,245,238,.55);border-radius:16px;pointer-events:none}
+.ginit{font-family:var(--serif);font-weight:700;font-size:96px;line-height:1;color:#f8f5ee;text-shadow:0 6px 22px rgba(0,0,0,.3)}
+.glines{display:flex;flex-direction:column;align-items:center;gap:7px}
+.glines i{display:block;height:5px;border-radius:99px;background:#7fae8f;width:120px}
+.glines i:last-child{width:84px;background:rgba(248,245,238,.75)}
+.gfoot{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bg)}
+.gic{color:var(--accent2);display:grid;place-items:center}.gic .icn{width:19px;height:19px}
+.gtitle{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gprog{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.gdate{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.gcard .iconbtn{position:absolute;top:10px;background:rgba(248,245,238,.88);opacity:.85}
+.gcard [data-pin]{right:46px}.gcard [data-trash]{right:10px}

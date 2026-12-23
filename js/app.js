@@ -114,9 +114,20 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  </div>
  <button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button>
  <button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></article>`}
+function galleryCardHTML(n,i){const ci=checkInfo(n);
+ const cover=n.cover?`<div class="gcover" style="background-image:url(${n.cover})"></div>`
+  :`<div class="gcover gen"><span class="ginit">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span><span class="glines"><i></i><i></i></span></div>`;
+ return`<article class="note-card gcard" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
+ <div data-open="${n.id}" style="cursor:pointer">${cover}
+ <div class="gfoot"><span class="gic">${ic('graph')}</span><span class="gtitle">${esc(n.title||"Sem título")}</span>
+ ${ci&&DB.prefs.cardView!=="titulo"?`<span class="gprog">${ci.done}/${ci.total} · falta ${ci.falta}%</span>`:""}
+ ${DB.prefs.hideDate?"":`<span class="gdate">${fmtDate(n.updated)}</span>`}</div></div>
+ <button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button>
+ <button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></article>`}
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const fmt=DB.prefs.format;let listHTML="";
  if(!ns.length)listHTML=`<div class="empty"></div>`;
+ else if(fmt==="galeria")listHTML=`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
  else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardHTML).join("")}</div>`;
  else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>`<div class="kcol" data-kcol="${c.id||""}"><div class="sec-lab">${esc(c.name)}</div>${ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length).map(cardHTML).join("")||''}</div>`).join("")}</div>`}
  else if(fmt==="calendario"){const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
@@ -166,7 +177,7 @@ function bindSide(){
  $("#pastasBtn").onclick=()=>{colsOpen=!colsOpen;renderSide()};
  $("#maisBtn").onclick=e=>{const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('grid')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('list')} Selecionar`],["arquivadas",`${ic('archive')} Arquivadas`],["lixeira",`${ic('trash')} Lixeira`],["importar",`${ic('upload')} Importar`],["backup",`${ic('save')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
- $("#fmtBtn").onclick=e=>{const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Linha do tempo"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.format===k?"●":"○"} ${l}</button>`).join(""));
+ $("#fmtBtn").onclick=e=>{const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Linha do tempo"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.format===k?"●":"○"} ${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()})};
  $("#sortBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Ordenar</div>`+[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"]].map(([k,l])=>`<button data-k="${k}">${DB.prefs.sort===k?"●":"○"} ${l}</button>`).join("")+`<div class="lab">Período</div>`+[["tudo","Tudo"],["hoje","Hoje"],["semana","Esta semana"]].map(([k,l])=>`<button data-p="${k}">${filter.period===k?"●":"○"} ${l}</button>`).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.sort=b.dataset.k;save();closeMenus();renderSide()});
