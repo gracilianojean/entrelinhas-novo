@@ -456,3 +456,9 @@ button.sh-stripe:active{transform:scale(.94)}
 .sh-color{width:30px;height:30px}
 .sh-none{font-size:13px}
 @media(max-width:360px){.sheet-space{padding-left:14px;padding-right:14px}.sh-title{font-size:21px}.shact{height:50px}}
+
+/* ---------- 20. PRIMEIRA BARRA ENCOSTADA NO TOPO (1.20) ----------
+   Sem espaço sobrando: o contentor Android já aplica o inset da
+   barra de estado, por isso o respiro extra do CSS vai a zero. */
+#side{padding-top:0!important}
+.topbox{margin-top:0!important}
