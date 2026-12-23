@@ -1244,3 +1244,96 @@ button{position:relative;overflow:hidden}
 .covermodal .covpats .chip{height:24px;min-height:24px;font-size:10px;padding:0 7px}
 .covermodal .covacts{margin-top:10px}
 .covermodal .covacts .btn{min-height:32px;font-size:11px;padding:0 10px}
+
+/* ---------- 47. LISTA/GRADE CABEM NA TELA (1.48) ----------
+   Colunas minmax(0,1fr): o conteúdo (título longo, preview,
+   checklist, capa, fita) já não empurra a grade para fora.
+   Lista = largura toda; grade = metade; misturadas idem. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+#side,#main,#noteList,.topbox,.inlinepanel{min-width:0;max-width:100%}
+#noteList{overflow-x:clip}
+.gallery{max-width:100%;min-width:0}
+.mixedgrid,.grid2{display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  width:100%;max-width:100%;align-items:start}
+.mixedgrid>.note-card,.grid2>.note-card,.gallery>.note-card{
+  min-width:0;max-width:100%}
+.note-card{min-width:0;max-width:100%}
+.note-card .grow{flex:1 1 auto;min-width:0;overflow:hidden}
+.note-card .handle,.note-card .cardacts,.note-card input[type=checkbox]{
+  flex:0 0 auto}
+.nc-title,.nc-prev,.nc-tags,.nc-meta,.gtitle,.gprev,.gdate{
+  max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.nc-title{display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+.nc-tags,.nc-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardthumb{max-width:100%;overflow:hidden}
+.mixedgrid .view-grade .cardthumb,.grid2 .view-grade .cardthumb,
+.grid2 .note-card:not(.view-lista) .cardthumb{width:100%}
+.note-card .prog{max-width:100%;flex-wrap:wrap;min-width:0}
+.note-card .prog>span{min-width:0;overflow-wrap:anywhere}
+.note-card .cardacts{max-width:calc(100% - 16px)}
+.mixedgrid .view-lista,.grid2 .view-lista{grid-column:1/-1;min-width:0}
+.mixedgrid .view-grade,.grid2 .view-grade{min-width:0}
+.washi,.sticker{max-width:46%}
+@media(max-width:380px){
+  .mixedgrid,.grid2{gap:8px}
+  .mixedgrid .view-grade,.grid2 .view-grade,
+  .grid2 .note-card:not(.view-lista){padding:10px 9px 40px;min-height:142px}
+  .mixedgrid .view-lista,.grid2 .view-lista{padding:10px 8px 10px 4px}
+  .note-card .grow{padding-right:64px}
+  .mixedgrid .view-grade .grow,.grid2 .view-grade .grow,
+  .grid2 .note-card:not(.view-lista) .grow{padding-right:0}
+}
+
+/* ---------- 48. CAPA ORGANIZADA igual dentro/fora (1.48) ----------
+   Mesmo editor nos dois lados: prévia, Cor da capa, Cor da
+   letra, Desenho — secções com rótulo, tiras deslizáveis de
+   uma linha e ações em grelha 2×2. Na folha de fora, a
+   secção Capa mostra prévia + Ajustar (abre o mesmo editor). */
+.modal:has(.covermodal){width:min(340px,calc(100vw - 32px));
+  max-width:min(340px,calc(100vw - 32px));max-height:88dvh;
+  overflow-y:auto;overflow-x:hidden;padding:14px}
+.covermodal{display:flex;flex-direction:column;min-width:0}
+.covermodal .covhead{align-items:center}
+.covermodal .covpreview{height:88px;flex:0 0 auto;background-size:cover;
+  background-position:center;overflow:hidden}
+.covermodal .covpreview span{max-width:100%;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden}
+.covsec{min-width:0}
+.covermodal .sh-lab{margin:11px 0 4px}
+.covermodal .covtones,.covermodal .covtexts,.covermodal .covpats{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+  max-height:none;gap:6px;padding:4px 2px 7px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.covermodal .covtones::-webkit-scrollbar,
+.covermodal .covtexts::-webkit-scrollbar,
+.covermodal .covpats::-webkit-scrollbar{display:none}
+.covermodal .covtone{flex:0 0 30px;width:30px;height:30px;scroll-snap-align:start}
+.covermodal .covtext{flex:0 0 auto;scroll-snap-align:start}
+.covermodal .covpats .chip{flex:0 0 auto;scroll-snap-align:start}
+.covermodal .covcustom{max-width:100%;margin:0 0 2px}
+.covermodal .covacts{display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  margin-top:12px}
+.covermodal .covacts .btn{width:100%;min-width:0;flex:none;
+  white-space:normal;line-height:1.15;text-align:center}
+.sh-coverprev{height:64px;border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:6px 12px;
+  background-size:cover;background-position:center;overflow:hidden;
+  cursor:pointer;text-align:center;
+  border:1.5px solid var(--ds-border-color);
+  box-shadow:var(--ds-shadow-card);
+  transition:transform .22s var(--ds-spring)}
+.sh-coverprev:active{transform:scale(.985)}
+.sh-coverprev span{font-family:var(--ds-font-serif);font-weight:700;
+  font-size:19px;line-height:1.15;max-width:100%;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden}
+.sh-coverprev small{font-size:10px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;opacity:.75}
+.sh-coverprev.sem{background:var(--ds-soft-2);color:var(--ds-ink);
+  border-style:dashed}
+.sh-coverprev.foto span{color:#fffefa;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){.sh-coverprev{transition:none}}
