@@ -65,7 +65,7 @@ function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}
 function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] (.+)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text)}}
 function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/```valores\n[\s\S]*?```/g,"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
-function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim())}
+function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""}};const t=tpls[tpl]||tpls["Em branco"];
  const n={id:uid(),title:t.title,body:t.body,folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};
@@ -76,7 +76,7 @@ function snapshot(n){n.versions=n.versions||[];const last=n.versions[0];if(last&
 let idb=null;
 function openIDB(){return new Promise(res=>{if(idb)return res(idb);const r=indexedDB.open("entrelinhas-novo-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>res(null)})}
 async function putFile(id,blob){const db=await openIDB();if(!db)return;db.transaction("files","readwrite").objectStore("files").put(blob,id)}
-async function getFile(id){const db=await openIDB();if(!db)return null;return new Promise(res=>{const q=db.transaction("files").objectStore("files").get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}
+async function getFile(id){const db=await Promise.race([openIDB(),new Promise(r=>setTimeout(()=>r(null),2500))]);if(!db)return null;return new Promise(res=>{const q=db.transaction("files").objectStore("files").get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);setTimeout(()=>res(null),2500)})}
 async function delFile(id){const db=await openIDB();if(db)db.transaction("files","readwrite").objectStore("files").delete(id)}
 const fileMeta={};try{Object.assign(fileMeta,JSON.parse(localStorage.getItem("entrelinhas-novo-filemeta")||"{}"))}catch(e){}
 function saveMeta(){try{localStorage.setItem("entrelinhas-novo-filemeta",JSON.stringify(fileMeta))}catch(e){}}
@@ -184,7 +184,8 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  $("#side").innerHTML=`
  <div class="topbox glass">
   <div class="row"><label class="search">${ic('search')}<input id="q" placeholder="Buscar..." value="${esc(filter.q)}"></label>
-  <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button></div>
+  <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button>
+  <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('user')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button></div>
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()}
@@ -194,7 +195,6 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
 
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
  <div class="sec-lab" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
- <div><button class="loginlink" id="loginBtn">${ic('user')} ${DB.user?esc(DB.user.email):"Entrar"}</button></div>
 </div>`;
  bindSide();renderNav()}
 function renderNav(){$("#bottomnav").innerHTML=[["escrever","edit","Escrever"],["list","book","Notas"],["graph","graph","Grafo"]].map(([v,icn,lb])=>`<button data-nav="${v}" class="${view===v||(v==="list"&&view==="list")?"on":""}"><span class="ic">${ic(icn)}</span>${lb}</button>`).join("");
@@ -353,7 +353,7 @@ function inline(s,n){s=esc(s);
  return s}
 function mdHTML(n){const lines=(n.body||"").split("\n");let out="",i=0,inList=false,inOl=false;
  while(i<lines.length){let L=lines[i];
-  const att=L.match(/^\[\[arquivo:([^\]]+)\]\]$/);if(att){out+=`<div class="attach" data-att="${att[1]}"></div>`;i++;continue}
+  const att=L.match(/^\[\[arquivo:([^\]]+)\]\]$/);if(att){out+=`<div class="attach" data-att="${att[1]}">${attPlaceholder(att[1])}</div>`;i++;continue}
   const task=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);
   if(task){i++;continue}
   if(/^\|.*\|$/.test(L)&&i+1<lines.length&&/^\|[\s:|-]+\|$/.test(lines[i+1])){const head=L.split("|").slice(1,-1);out+="<table><tr>"+head.map(c=>`<th>${inline(c.trim(),n)}</th>`).join("")+"</tr>";i+=2;
@@ -373,7 +373,7 @@ function mdHTML(n){const lines=(n.body||"").split("\n");let out="",i=0,inList=fa
  out=out.replace(/ATT:([^\x01]+)/g,'<span class="attach" data-att="$1"></span>');
  return out}
 async function hydrateAttachments(root){for(const el of root.querySelectorAll("[data-att]")){const id=el.dataset.att,meta=fileMeta[id]||{name:"arquivo",type:"",size:0};
- const blob=await getFile(id);if(!blob){el.innerHTML=`<div class="filecard">${ic('clip')} ${esc(meta.name)} <span style="color:var(--muted)">(neste aparelho)</span></div>`;continue}
+ const blob=await getFile(id);if(!blob){el.innerHTML=`<div class="filecard">${ic('clip')} <span class="grow"><b>${esc(meta.name&&meta.name!=="arquivo"?meta.name:"Arquivo anexado")}</b><br><small style="color:var(--muted)">Não está neste aparelho</small></span><button data-delatt="${id}" aria-label="Apagar">${ic('trash')}</button></div>`;continue}
  const url=URL.createObjectURL(blob);const kb=meta.size>1048576?(meta.size/1048576).toFixed(1)+" MB":Math.round(meta.size/1024)+" KB";
  let inner="";
  if(meta.type.startsWith("image/"))inner=`<img src="${url}" alt="${esc(meta.name)}">`;
@@ -388,13 +388,16 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
  root.querySelectorAll("[data-delatt]").forEach(b=>b.onclick=()=>confirmBox("Apagar este arquivo da nota?","Apagar",async()=>{await delFile(b.dataset.delatt);delete fileMeta[b.dataset.delatt];saveMeta();const n=note(cur);n.body=n.body.replace(`[[arquivo:${b.dataset.delatt}]]`,"");touch(n);renderNote()}))}
 /* ---------- nota aberta ---------- */
 function openNote(id,m){cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0}
-function counts(n){const b=n.body||"";return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
+function counts(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
-function bodySemCheck(n){return (n.body||"").split("\n").filter(L=>!CHECKRE.test(L)).join("\n").replace(/^\n+/,"")}
-function mergeCheck(n,texto){const ls=(n.body||"").split("\n");const checks=ls.filter(L=>CHECKRE.test(L));
- if(!checks.length)return texto;
- const first=ls.findIndex(L=>CHECKRE.test(L));const rest=texto.split("\n");
- const at=Math.min(first,rest.length);rest.splice(at,0,...checks);return rest.join("\n")}
+const ATTRE=/^\s*\[\[arquivo:[^\]]+\]\]\s*$/;
+function bodySemCheck(n){return (n.body||"").split("\n").filter(L=>!CHECKRE.test(L)&&!ATTRE.test(L)).join("\n").replace(/^\n+/,"")}
+function attPlaceholder(id){const meta=fileMeta[id]||{};return`<div class="filecard">${ic('clip')} <span class="grow"><b>${esc(meta.name&&meta.name!=="arquivo"?meta.name:"Arquivo anexado")}</b><br><small style="color:var(--muted)">A abrir…</small></span></div>`}
+function attachCardsHTML(n){const ids=[...(n.body||"").matchAll(/\[\[arquivo:([^\]]+)\]\]/g)].map(m=>m[1]);return ids.map(id=>`<div class="attach" data-att="${esc(id)}">${attPlaceholder(id)}</div>`).join("")}
+function mergeCheck(n,texto){const ls=(n.body||"").split("\n");const keep=ls.map((L,i)=>({L,i})).filter(x=>CHECKRE.test(x.L)||ATTRE.test(x.L));
+ if(!keep.length)return texto;
+ const rest=texto.split("\n");
+ keep.forEach((x,k)=>{rest.splice(Math.min(x.i,rest.length),0,x.L)});return rest.join("\n")}
 function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] (.+)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
@@ -464,7 +467,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   ${checkCardHTML(n)}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
-  ${mode==="editar"?`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>
+  ${mode==="editar"?attachCardsHTML(n)+`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>
   <div class="toolsbar glass" id="toolsbar"></div>`
   :`<div id="reader" style="font-size:${DB.prefs.font}px">${mdHTML(n)||''}</div>`}
   ${outline.length?`<div class="side-sec"><h4>Índice</h4>${outline.map(o=>`<button class="rel" data-outline="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
@@ -812,15 +815,16 @@ async function syncPull(){if(!FB||!DB.user)return;try{const token=await fbToken(
 /* ---------- início ---------- */
 function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;
  document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
-function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");document.body.appendChild(fab)}
+function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");fab.setAttribute("data-menu","");document.body.appendChild(fab)}
  fab.innerHTML=ic('grid');
- const pos=DB.prefs.fab;if(pos){fab.style.left=pos.x+"px";fab.style.top=pos.y+"px";fab.style.right="auto";fab.style.bottom="auto"}
+ const pos=DB.prefs.fab;if(pos){fab.style.left=Math.max(6,Math.min(innerWidth-52,pos.x))+"px";fab.style.top=Math.max(6,Math.min(innerHeight-52,pos.y))+"px";fab.style.right="auto";fab.style.bottom="auto"}
  let sx=0,sy=0,ox=0,oy=0,drag=false;
  fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;fab.setPointerCapture(e.pointerId)};
  fab.onpointermove=e=>{if(!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12)drag=true;
   if(drag){fab.style.left=Math.max(6,Math.min(innerWidth-56,ox+dx))+"px";fab.style.top=Math.max(6,Math.min(innerHeight-56,oy+dy))+"px";fab.style.right="auto";fab.style.bottom="auto"}};
  fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab={x:r.left,y:r.top};save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
- fab.onclick=()=>{if(fab.dataset.suppress)return;
+ fab.onpointercancel=()=>{sx=0;drag=false};
+ fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;
   const m=menu(fab,`<div class="lab">Modos</div>`+[["lista","Lista"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Linha do tempo"]].map(([k,l])=>`<button data-fm="${k}">${DB.prefs.format===k?"●":"○"} ${l}</button>`).join("")
    +`<button data-fm="tema">${DB.prefs.theme==="dark"?"☀ Claro":"☾ Noturno"}</button>`
    +(cur?`<button data-fm="lereditar">${mode==="editar"?"Ler":"Editar"}</button>`:""));

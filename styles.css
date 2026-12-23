@@ -517,3 +517,19 @@ body.dark .menu{background:#101511!important}
 .modefab{z-index:45}
 .gfoot{padding-right:122px}
 .gdate{display:none}
+
+/* 1.9 — conta visível no cabeçalho, sem a barra a tomar */
+#side{padding-top:calc(18px + env(safe-area-inset-top))}
+.topbox{position:relative;z-index:2}
+.accountbtn{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--border) 55%,transparent);background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:2px 2px 0 color-mix(in srgb,var(--ink) 55%,transparent);transition:transform .2s cubic-bezier(.2,.9,.25,1),background .25s}
+.accountbtn .icn{width:19px;height:19px}
+.accountbtn:active{transform:scale(.92)}
+[data-theme=dark] .accountbtn{border-color:var(--accent);color:var(--accent);box-shadow:2px 2px 0 var(--accent)}
+.attach{display:block}
+
+/* fitas: amostras maiores em grade, sem espremer */
+.sheet .hlcolors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px 10px}
+.sheet .hlcolors button{width:100%;height:36px;border-radius:9px;border:1.5px solid color-mix(in srgb,var(--border) 45%,transparent);box-shadow:0 2px 7px rgba(23,64,44,.14);transition:transform .18s cubic-bezier(.2,.9,.25,1)}
+.sheet .hlcolors button:active{transform:scale(.92)}
+.sheet .tapepats{gap:7px;padding:6px 10px}
+.sheet .tapepats .chip{height:38px;padding:0 15px;font-size:13.5px}
