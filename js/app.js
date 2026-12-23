@@ -120,7 +120,7 @@ function setShow(n,k,v){n.cardShow={preview:effShow(n,"preview"),checklist:effSh
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  return`<article class="note-card ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i)}<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>
- ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover?`<span class="cardthumb ${n.cover==="gen"?"gen":""}" data-coverdel="${n.id}" title="Apagar capa" ${n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""}>${n.cover==="gen"?esc(n.title||""):""}</span>`:`<span class="initial">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span>`}
+ ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:`<span class="initial">${esc((n.title||"?").trim()[0]||"?").toUpperCase()}</span>`}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${effShow(n,"preview")&&preview(n)?`<div class="nc-prev">${esc(preview(n))}</div>`:""}${effShow(n,"tags")&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
@@ -129,8 +129,8 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  </div>
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);
- const cover=n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Apagar capa" style="background-image:url(${n.cover})"></div>`
-  :n.cover==="gen"?`<div class="gcover gen" data-coverdel="${n.id}" title="Apagar capa"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
+ const cover=n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
+  :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
  return`<article class="note-card gcard" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
  ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
@@ -181,7 +181,7 @@ function panelHTML(){if(!panelOpen)return"";
   <button class="chip ${filter.col==="sem"?"on":""}" data-pcol="sem">Sem coleção ${sem}</button>
   <button class="chip on" id="panelNewCol">+ Nova coleção</button></div>
   <div class="colgrid">${DB.collections.map(c=>`<div class="colcard ${filter.col===c.id?"on":""}">
-   ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Apagar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
+   ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Mudar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
    <button class="colopen" data-pcol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
    <span class="row" style="gap:6px"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
@@ -395,7 +395,7 @@ function allColsModal(){const cnt=c=>live().filter(n=>!n.hidden&&(n.collections|
  const draw=q=>{const list=cols.filter(c=>c.name.toLowerCase().includes(q.toLowerCase()));
   m.querySelector("#colCloud").innerHTML=`<button class="colcard ${!filter.col?"on":""}" data-acol=""><span class="colcover gen">✦</span><b>Todas</b><small>${live().filter(n=>!n.hidden).length} notas</small></button>`
    +list.map(c=>`<div class="colcard ${filter.col===c.id?"on":""}">
-     ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Apagar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
+     ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Mudar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
      <button class="colopen" data-acol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
      <span class="row" style="justify-content:center;gap:6px"><button class="chip" data-colcover="${c.id}">Capa</button><button class="chip" data-coldel="${c.id}">Apagar</button></span></div>`).join("");
   m.querySelectorAll("[data-acol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.acol||null;closeModal();renderSide()});
@@ -430,7 +430,7 @@ function bindCards(root){if(!root)return;
   card.addEventListener("contextmenu",e=>e.preventDefault())});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
  root.querySelectorAll("[data-opts]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.opts);if(n)noteOptions(n)});
- root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.coverdel);if(n&&n.cover)confirmBox("Apagar capa?","Apagar capa",()=>{n.cover="";touch(n);renderSide();if(cur===n.id)renderNote();toast("Capa apagada")})});
+ root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.coverdel);if(n)coverModal(n)});
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);renderSide();toast(n.pinned?"Fixada":"Desafixada")});
  root.querySelectorAll("[data-trash]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.trash);n.trashed=true;touch(n);if(cur===n.id){cur=null;$("#main").innerHTML=""}renderSide();toast("Na lixeira")});
  root.querySelectorAll("[data-drag]").forEach(h=>{h.addEventListener("pointerdown",ev=>{ev.preventDefault();ev.stopPropagation();const card=h.closest(".note-card");card.classList.add("dragging");if(navigator.vibrate)navigator.vibrate(8);
@@ -551,7 +551,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover" id="coverEl" ${n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""} title="Apagar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
+  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}" id="coverEl" style="${coverStyle(n)}" title="Mudar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
   ${(n.props.estado||n.props.tipo||n.props.autor)?`<div class="props">
@@ -593,7 +593,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
- const ce=$("#coverEl");if(ce)ce.onclick=()=>confirmBox("Apagar capa?","Apagar capa",()=>{n.cover="";touch(n);renderNote();renderSide();toast("Capa apagada")});
+ const ce=$("#coverEl");if(ce)ce.onclick=()=>coverModal(n);
  {const _b=$("#bookBtn");if(_b)_b.onclick=()=>showBook([n])}
  {const _b=$("#drawBtn");if(_b)_b.onclick=()=>showDraw(n)}
  {const _b=$("#mdBtn");if(_b)_b.onclick=()=>download((n.title||"nota")+".md",n.body,"text/markdown")}
@@ -711,7 +711,33 @@ function pickFile(n,accept){const i=document.createElement("input");i.type="file
 async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior que 8 MB");return}
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
-function coverMenu(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
+
+const COVER_TONES=["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419"];
+const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"]];
+function coverTone(n){return COVER_TONES.includes(n.coverTone)?n.coverTone:"#a8cba0"}
+function coverPat(n){return COVER_PAT.some(x=>x[0]===n.coverPattern)?n.coverPattern:"folhas"}
+function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
+function coverStyle(n){return n.cover==="gen"?`background-color:${coverTone(n)}`:n.cover?`background-image:url(${n.cover})`:""}
+function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
+ const m=modal(`<div class="covermodal"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
+ <div class="covpreview cov-${pat}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
+ <div class="lab">Tom de verde</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Tom ${t}"></button>`).join("")}</div>
+ <div class="lab">Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div>
+ <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
+ ${n.cover?`<button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button>`:""}<button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
+ const prev=m.querySelector("#covPrev");
+ const upd=()=>{prev.className=`covpreview cov-${pat}`;prev.style.backgroundColor=tone;
+  m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
+  m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
+ m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;upd()});
+ m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;upd()});
+ m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
+ m.querySelector("#covSave").onclick=()=>{n.cover="gen";n.coverTone=tone;n.coverPattern=pat;touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
+ m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
+ const del=m.querySelector("#covDel");if(del)del.onclick=()=>{n.cover="";touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa apagada")}}
+
+function coverMenu(anchor,n){coverModal(n)}/* modal do Space; menu antigo abaixo, sem uso */
+function coverMenuOld(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
  <button data-cv2="gen">${ic('image')} Capa verde da nota</button>
  <button data-cv2="foto">${ic('image')} ${n.cover&&n.cover!=="gen"?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>
  ${n.cover?`<button data-cv2="remover" style="color:var(--danger)">${ic('trash')} Remover capa</button>`:""}`);
