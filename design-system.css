@@ -1216,3 +1216,31 @@ button{position:relative;overflow:hidden}
 .covcustom input[type=color]::-webkit-color-swatch{border:1.5px solid color-mix(in srgb,var(--ds-border) 80%,transparent);border-radius:50%}
 .covcustom b{font-size:11px;color:var(--ds-muted);text-transform:uppercase}
 .covcustom:active{transform:scale(.97)}
+
+/* ---------- 45. CAPA: chips com nomes menores (1.47) ---------- */
+.covermodal .lab{font-size:10.5px;margin:12px 0 6px}
+.covermodal .covpats{display:flex;flex-wrap:wrap;gap:5px}
+.covermodal .covpats .chip{height:26px;min-height:26px;padding:0 8px;
+  font-size:10.5px;letter-spacing:.02em}
+.covermodal .covtext{font-size:9.5px;gap:3px}
+.covermodal .covtext>span{width:30px;height:30px}
+.covermodal .covcustom{height:28px;font-size:11px}
+.covermodal .covacts{gap:6px}
+.covermodal .covacts .btn{min-height:34px;padding:0 12px;font-size:12px}
+
+/* ---------- 46. MODAL DA CAPA MENOR (1.47) ---------- */
+.modal:has(.covermodal){width:min(320px,calc(100vw - 40px));max-height:86dvh;
+  padding:14px 14px 16px;border-radius:22px}
+.covermodal h3{font-size:18px}
+.covermodal .accountbtn{width:28px;height:28px;flex-basis:28px}
+.covermodal .covpreview{height:92px;border-radius:16px;margin-top:8px}
+.covermodal .covpreview span{font-size:22px;padding:0 12px;text-align:center}
+.covermodal .lab{margin:9px 0 5px;font-size:10px}
+.covermodal .covtones{max-height:84px;gap:6px;padding:3px 2px 6px}
+.covermodal .covtone{flex-basis:30px;width:30px;height:30px;max-width:30px}
+.covermodal .covtexts{gap:6px;padding:3px 2px 6px}
+.covermodal .covtext>span{width:26px;height:26px}
+.covermodal .covcustom{height:27px;margin-bottom:4px}
+.covermodal .covpats .chip{height:24px;min-height:24px;font-size:10px;padding:0 7px}
+.covermodal .covacts{margin-top:10px}
+.covermodal .covacts .btn{min-height:32px;font-size:11px;padding:0 10px}
