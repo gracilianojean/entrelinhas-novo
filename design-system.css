@@ -625,3 +625,10 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(23,64,44,.08)}
 .shtog.on,#chipsRow .chip.on{background:var(--ds-accent-2)}
 [data-theme=dark] .shtog.on,[data-theme=dark] #chipsRow .chip.on{background:var(--ds-accent)}
+
+/* ---------- 20. BARRA DA NOTA ENCOSTADA NO TOPO (1.21) ----------
+   Sem espaço sobrando: o contentor Android já aplica o inset da
+   barra de estado; somar safe-area de novo empurrava a barra pra
+   baixo. Respiro mínimo de 2px, contado uma só vez. */
+#main{padding-top:0!important}
+.notebar{margin-top:2px!important;top:2px!important}
