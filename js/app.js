@@ -365,7 +365,7 @@ function noteOptions(n,keepScroll){
  bg.querySelectorAll("[data-ostick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.ostick?"":b.dataset.ostick;touch(n);again()});
  bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;touch(n);again()});
  bg.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;
-  if(k==="capa"){if(!n.cover){n.cover="gen";touch(n);renderSide();if(cur===n.id)renderNote();toast("Capa criada");again()}else{const t=bg.querySelector("#shCapa");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}return}
+  if(k==="capa"){const t=bg.querySelector("#shCapa");if(t){t.scrollIntoView({behavior:"smooth",block:"start"});t.classList.remove("sh-flash");void t.offsetWidth;t.classList.add("sh-flash")}return}
   close();
   if(k==="abrir")openNote(n.id);else if(k==="pin"){n.pinned=!n.pinned;touch(n);renderSide()}
   else if(k==="dup"){const c=JSON.parse(JSON.stringify(n));c.id=uid();c.title=n.title+" (cópia)";c.created=c.updated=Date.now();DB.notes.unshift(c);save();renderSide();toast("Duplicada")}
@@ -701,7 +701,7 @@ function pickFile(n,accept){const i=document.createElement("input");i.type="file
 async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior que 8 MB");return}
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
-function coverMenu(anchor,n){const m=menu(anchor,`<div class="lab">Capa da nota</div>
+function coverMenu(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
  <button data-cv2="gen">${ic('image')} Capa verde da nota</button>
  <button data-cv2="foto">${ic('image')} ${n.cover&&n.cover!=="gen"?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>
  ${n.cover?`<button data-cv2="remover" style="color:var(--danger)">${ic('trash')} Remover capa</button>`:""}`);
