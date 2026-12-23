@@ -954,3 +954,40 @@ button{position:relative;overflow:hidden}
 .sh-move .shtog:disabled{opacity:.38;pointer-events:none}
 .sh-movepos{margin-left:auto;font-size:11px;letter-spacing:.02em;text-transform:none;color:var(--ds-muted)}
 @media(prefers-reduced-motion:reduce){.sh-move .shtog{animation:none!important}}
+
+/* ---------- 37. CHECKLIST 1 CLIQUE + SUBPÁGINA DISCRETA + CHIPS PEQUENOS NO FAB (1.38) ---------- */
+/* checklist: 1 clique no cabeçalho recolhe/expande, animado */
+.checkhead{transition:opacity .25s,transform .25s}
+.checkhead:active{transform:scale(.985);opacity:.85}
+.checkchev{transition:transform .42s var(--ds-spring)}
+/* subpáginas discretas: sem caixa, linha pequena, pílulas miúdas */
+.subpages{margin:4px 0 2px;padding:2px 0;border:0;background:transparent;box-shadow:none}
+.subhead{font-size:10px;letter-spacing:.06em;opacity:.85}
+.subhead .icn{width:12px;height:12px}
+.subhead .chip{min-height:24px;height:24px;padding:0 9px;font-size:11px}
+.subpages .sublist{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.subpage{width:auto;margin-top:0;padding:4px 10px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-soft) 72%,transparent);
+  font-size:13px;line-height:1.25;gap:6px}
+.subpage small{font-size:10px}
+.subempty{display:none}
+.subcrumb{margin:4px 0 0;padding:3px 9px;border-color:transparent;
+  background:color-mix(in srgb,var(--ds-soft) 65%,transparent);font-size:11px;opacity:.9}
+/* ícone móvel: chips com nomes pequenos */
+.fabmenu{padding:6px}
+.fabmenu .lab{font-size:10px;letter-spacing:.06em;margin:7px 6px 4px;opacity:.85}
+.fabmenu .fabgrid{gap:4px}
+.fabmenu .fabgrid button,.fabmenu .fabgrid .fabtools-toggle{
+  min-height:28px;height:28px;padding:3px 8px;gap:5px;
+  font-size:11px;font-weight:700;white-space:nowrap;
+  transition:transform .22s var(--ds-spring),background .2s,color .2s}
+.fabmenu .fabgrid button .icn{width:13px;height:13px;flex:0 0 13px}
+.fabmenu .fabgrid button:active{transform:scale(.94)}
+.fabmenu .fabtools{gap:2px}
+.fabmenu .fabtools button{min-height:30px;padding:4px 9px;gap:6px;font-size:11.5px;
+  transition:transform .22s var(--ds-spring),background .2s}
+.fabmenu .fabtools button .icn{width:14px;height:14px;flex:0 0 14px}
+.fabmenu .fabtools button:active{transform:scale(.97)}
+.fabmenu .fabpos button{font-size:10.5px}
+@media(prefers-reduced-motion:reduce){
+  .checkhead,.checkchev,.fabmenu .fabgrid button,.fabmenu .fabtools button{transition:none}}

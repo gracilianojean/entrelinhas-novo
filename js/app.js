@@ -541,7 +541,7 @@ function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
   items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" placeholder="Novo item" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
- return`<section class="checkcard${n.checkCollapsed?" collapsed":""}" aria-expanded="${n.checkCollapsed?"false":"true"}"><span class="washi tape-listras" style="background-color:#93bd8b"></span><div class="checkhead" title="Clica duas vezes para recolher/expandir"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span><span class="checkchev">${ic('chev')}</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div><div class="checkbody"><div class="checkbody-in">${items}
+ return`<section class="checkcard${n.checkCollapsed?" collapsed":""}" aria-expanded="${n.checkCollapsed?"false":"true"}"><span class="washi tape-listras" style="background-color:#93bd8b"></span><div class="checkhead" title="Clica para recolher/expandir" role="button" aria-label="Recolher ou expandir checklist"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span><span class="checkchev">${ic('chev')}</span></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div><div class="checkbody"><div class="checkbody-in">${items}
  <div class="task newtask"><span class="box"></span><input class="ttin" id="checkNew" placeholder="Novo item… Enter junta o quadradinho"><button class="checkadd" id="checkAdd" aria-label="Adicionar item">+</button></div></div></div></section>`}
 function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").trim();if(!t)return 0;
  if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(/\s/g,"");
@@ -606,7 +606,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    const order=(DB.prefs.noteChipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
    return order.map(k=>defs[k]).join("")})()}
   </div>
-  ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join(""):`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
+  ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join("")+`</div>`:`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
   ${checkCardHTML(n)}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
@@ -655,8 +655,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  const ca=$("#checkAdd");if(ca)ca.onclick=addCheck;
  {const cc=main.querySelector(".checkcard"),hd=cc&&cc.querySelector(".checkhead");
   if(cc&&hd){const toggleCheck=()=>{n.checkCollapsed=!n.checkCollapsed;cc.classList.toggle("collapsed",!!n.checkCollapsed);cc.setAttribute("aria-expanded",n.checkCollapsed?"false":"true");touch(n)};
-   hd.ondblclick=e=>{e.preventDefault();toggleCheck()};
-   let lastTap=0;hd.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")return;const now=Date.now();if(now-lastTap<380){e.preventDefault();toggleCheck();lastTap=0}else lastTap=now})}}
+   hd.onclick=e=>{e.preventDefault();if(navigator.vibrate)navigator.vibrate(6);toggleCheck()}}}
  main.querySelectorAll("[data-taskline]").forEach(b=>b.onclick=()=>{const ls=n.body.split("\n");const i=+b.dataset.taskline;ls[i]=ls[i].includes("[x]")||ls[i].includes("[X]")?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide()});
  main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{mode="editar";renderNote();const ed=$("#editor");const i=ed.value.indexOf(b.dataset.outline);ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
