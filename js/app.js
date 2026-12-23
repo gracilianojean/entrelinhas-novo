@@ -603,7 +603,16 @@ function mergeCheck(n,texto){const ls=(n.body||"").split("\n");const keep=ls.map
  if(!keep.length)return texto;
  const rest=texto.split("\n");
  keep.forEach((x,k)=>{rest.splice(Math.min(x.i,rest.length),0,x.L)});return rest.join("\n")}
-function checkCardHTML(n){const ci=checkInfo(n);if(!ci)return"";
+function noteModeOf(n){return n.noteMode==="checklist"||n.noteMode==="nota"?n.noteMode:(checkInfo(n)&&!n.checkCollapsed?"checklist":"nota")}
+function flushNoteInputs(n){const ed=$("#editor");if(ed)n.body=mergeCheck(n,ed.value);
+ document.querySelectorAll("[data-tasktext]").forEach(inp=>{const ls=(n.body||"").split("\n"),i=+inp.dataset.tasktext;if(ls[i]!==undefined){const due=(ls[i].match(/\s*📅\s*\d{4}-\d{2}-\d{2}.*$/)||[""])[0];ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ?).*$/,"$1"+inp.value+due);n.body=ls.join("\n")}});
+ const t=$("#noteTitle");if(t)n.title=t.value}
+function switchNoteMode(n,target,focus=true){if(noteModeOf(n)===target&&n.noteMode===target)return;
+ flushNoteInputs(n);snapshot(n);n.noteMode=target;n.checkCollapsed=false;if(target==="nota")mode="editar";
+ touch(n);renderNote();renderSide();if(!focus)return;
+ const el=target==="checklist"?($("[data-tasktext]")||$("#checkNew")):$("#editor");
+ if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();if(target==="nota"&&el.setSelectionRange)el.setSelectionRange(el.value.length,el.value.length)}}
+function checkCardHTML(n,force){const ci=checkInfo(n)||(force?{done:0,total:0,falta:0}:null);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
   items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" placeholder="Novo item" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
@@ -639,7 +648,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  if(n.locked&&!unlocked.has(n.id)){main.innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${ic('lock')} ${esc(n.title)}</b></div>
  <div class="paper"><div class="modal" style="margin:40px auto"><h3>Nota trancada</h3><input type="password" id="lockPw" placeholder="Senha"><button class="btn" id="lockGo" style="width:100%">Abrir</button></div></div>`;
   $("#backBtn").onclick=goList;$("#lockGo").onclick=async()=>{try{n.body=await decryptBody(n,$("#lockPw").value);unlocked.add(n.id);renderNote()}catch(e){toast("Senha errada")}};return}
- const c=counts(n);const outline=[...(n.body||"").matchAll(/^#{1,3} (.+)$/gm)].map(m=>m[1]);
+ const c=counts(n);const noteMode=noteModeOf(n);const outline=[...(n.body||"").matchAll(/^#{1,3} (.+)$/gm)].map(m=>m[1]);
  const related=live().filter(o=>o.id!==n.id&&(tagsOf(o).some(t=>tagsOf(n).includes(t))||linksOf(o).includes(n.title)||linksOf(n).includes(o.title))).slice(0,5);
  const mentioned=live().filter(o=>o.id!==n.id&&linksOf(o).includes(n.title));
  const links=linksOf(n).map(t=>findByTitle(t)).filter(Boolean);
@@ -665,7 +674,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    ${n.props.autor?`<div><span>Autor</span><b>${esc(n.props.autor)}</b></div>`:""}
   </div>`:""}
   <div class="notechips">${(()=>{const defs={
-   checklist:`<button class="chip${checkInfo(n)&&!n.checkCollapsed?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${checkInfo(n)&&!n.checkCollapsed?"true":"false"}" title="${checkInfo(n)&&!n.checkCollapsed?"Recolher checklist e escrever":"Abrir checklist"}">${ic('checkSq')} Checklist</button>`,
+   checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button></span>`,
    lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>`,
    interligar:`<button class="chip" data-menu data-nchip="interligar" id="linkBtn">${ic('link')} Interligar</button>`,
    fontes:`<button class="chip" data-nchip="fontes" id="fontBtn">${ic('type')} Fontes</button>`};
@@ -673,10 +682,10 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    return order.map(k=>defs[k]).join("")})()}
   </div>
   ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join("")+`</div>`:`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
-  ${checkCardHTML(n)}
+  ${noteMode==="checklist"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
-  ${mode==="editar"?attachCardsHTML(n)+`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>`
+  ${noteMode==="checklist"?"":mode==="editar"?attachCardsHTML(n)+`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>`
   :`<div id="reader" style="font-size:${DB.prefs.font}px">${mdHTML(n)||''}</div>`}
   ${outline.length?`<div class="side-sec"><h4>Índice</h4>${outline.map(o=>`<button class="rel" data-outline="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
   ${related.length?`<div class="side-sec"><h4>Relacionadas</h4>${DB.prefs.linkGallery?`<div class="gallery">${related.map(galleryCardHTML).join("")}</div>`:related.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
@@ -684,19 +693,16 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   ${links.length?`<div class="side-sec"><h4>${ic('link')} Liga para</h4>${DB.prefs.linkGallery?`<div class="gallery">${links.map(galleryCardHTML).join("")}</div>`:links.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
  </div>`;
  $("#backBtn").onclick=goList;
- $("#mEdit").onclick=()=>{mode="editar";renderNote();const e=$("#editor");e.focus();e.setSelectionRange(e.value.length,e.value.length)};
- $("#mRead").onclick=()=>{mode="ler";renderNote()};
+ $("#mEdit").onclick=()=>{if(noteModeOf(n)!=="nota"){switchNoteMode(n,"nota");return}mode="editar";renderNote();const e=$("#editor");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
+ $("#mRead").onclick=()=>{flushNoteInputs(n);n.noteMode="nota";mode="ler";touch(n);renderNote()};
  $("#folderSel").onchange=e=>{const v=e.target.value;if(v){n.collections=n.collections||[];const i=n.collections.indexOf(v);i>=0?n.collections.splice(i,1):n.collections.push(v);touch(n);renderSide();renderNote()}};
- $("#focusBtn").onclick=()=>{document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});mode="editar";renderNote();$("#editor").focus()};
+ $("#focusBtn").onclick=()=>{document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});switchNoteMode(n,"nota")};
  const title=$("#noteTitle");title.oninput=()=>{n.title=title.value;touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  $("#linkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
- $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);
-  if(!checkInfo(n)){n.body=((n.body||"").trim()?n.body.replace(/\n+$/,"")+"\n":"")+"- [ ] ";n.checkCollapsed=false;snapshot(n);touch(n);renderNote();renderSide();const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}return}
-  n.checkCollapsed=!n.checkCollapsed;touch(n);
-  if(n.checkCollapsed){mode="editar";renderNote();const ed=$("#editor");if(ed){ed.scrollIntoView({behavior:"smooth",block:"center"});ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}}
-  else{renderNote();const inp=$("[data-tasktext]")||$("#checkNew");if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});inp.focus()}}};
+ $("#noteModeBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")};
+ $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"checklist")};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  $("#fontBtn").onclick=()=>fontPicker();
  main.querySelectorAll("[data-subopen]").forEach(b=>b.onclick=()=>openNote(b.dataset.subopen));
@@ -713,7 +719,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  bindCards(main);bindNoteChipDrag();
  main.querySelectorAll("[data-wiki]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const o=findByTitle(a.dataset.wiki);if(o)openNote(o.id);else{const nn=newNote();nn.title=a.dataset.wiki;touch(nn);openNote(nn.id,"editar")}});
  main.querySelectorAll("[data-taglink]").forEach(a=>a.onclick=ev=>{ev.preventDefault();filter.tag=a.dataset.taglink;goList()});
- main.querySelectorAll("[data-tasktext]").forEach(inp=>{const saveItem=()=>{const ls=n.body.split("\n");const i=+inp.dataset.tasktext;if(ls[i]!==undefined){ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ?).*$/,"$1"+inp.value);n.body=ls.join("\n");touch(n)}};
+ main.querySelectorAll("[data-tasktext]").forEach(inp=>{const saveItem=()=>{const ls=n.body.split("\n");const i=+inp.dataset.tasktext;if(ls[i]!==undefined){const due=(ls[i].match(/\s*📅\s*\d{4}-\d{2}-\d{2}.*$/)||[""])[0];ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ?).*$/,"$1"+inp.value+due);n.body=ls.join("\n");touch(n)}};
   inp.oninput=saveItem;inp.onchange=()=>{saveItem();snapshot(n);renderSide()};
   inp.onkeydown=e=>{const i=+inp.dataset.tasktext;
    if(e.key==="Enter"){e.preventDefault();saveItem();const ls=n.body.split("\n");ls.splice(i+1,0,"- [ ] ");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const nx=$(`[data-tasktext="${i+1}"]`);if(nx)nx.focus()}
@@ -724,15 +730,15 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  const cn=$("#checkNew");if(cn)cn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addCheck()}};
  const ca=$("#checkAdd");if(ca)ca.onclick=addCheck;
  {const cc=main.querySelector(".checkcard"),hd=cc&&cc.querySelector(".checkhead");
-  if(cc&&hd){const toggleCheck=()=>{n.checkCollapsed=!n.checkCollapsed;cc.classList.toggle("collapsed",!!n.checkCollapsed);cc.setAttribute("aria-expanded",n.checkCollapsed?"false":"true");touch(n)};
-   hd.onclick=e=>{e.preventDefault();if(navigator.vibrate)navigator.vibrate(6);toggleCheck()}}}
+  if(cc&&hd){hd.title="Voltar ao modo nota (a checklist fica guardada)";
+   hd.onclick=e=>{e.preventDefault();if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")}}}
  main.querySelectorAll("[data-taskline]").forEach(b=>b.onclick=()=>{const ls=n.body.split("\n");const i=+b.dataset.taskline;ls[i]=ls[i].includes("[x]")||ls[i].includes("[X]")?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide()});
- main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{mode="editar";renderNote();const ed=$("#editor");const i=ed.value.indexOf(b.dataset.outline);ed.focus();ed.setSelectionRange(i,i)});
+ main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{switchNoteMode(n,"nota",false);const ed=$("#editor");if(!ed)return;const i=Math.max(0,ed.value.indexOf(b.dataset.outline));ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
- if(mode==="editar")bindEditor(n);
+ if(mode==="editar"&&noteMode==="nota"&&$("#editor"))bindEditor(n);
 }
 function goList(){vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
-function insertText(n,text){const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
+function insertText(n,text){if(noteModeOf(n)==="checklist"&&cur===n.id){flushNoteInputs(n);n.body=(n.body||"")+text;snapshot(n);touch(n);switchNoteMode(n,"nota");return}const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
 function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};const grow=()=>{if(!growRaf)growRaf=requestAnimationFrame(()=>{growRaf=0;growNow()})};growNow();
  let statBase=(n.body.match(/\S+/g)||[]).length;
  ed.oninput=()=>{n.body=mergeCheck(n,ed.value);grow();touch(n);
@@ -747,7 +753,7 @@ function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
 }
 
-function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("layers"),"Nova subpágina",()=>createSubpage(n)],[ic("checkSq"),"Tarefa",()=>insertText(n,"\n- [ ] ")],["✓","Checklist",()=>insertText(n,"\n- [ ] ")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]]}
+function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("layers"),"Nova subpágina",()=>createSubpage(n)],[ic("checkSq"),"Tarefa",()=>switchNoteMode(n,"checklist")],["✓","Checklist",()=>switchNoteMode(n,"checklist")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]]}
 function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
  const wiki=before.match(/\[\[([^\]]*)$/),slash=before.match(/(?:^|\n)\/(\w*)$/);
  closeMenus();
