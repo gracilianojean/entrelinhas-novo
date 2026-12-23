@@ -172,8 +172,9 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  </div>
  ${colsOpen?`<div class="colrow"><button class="colchip ${!filter.col?"on":""}" data-col="">Todas</button>${DB.collections.map(c=>`<button class="colchip ${filter.col===c.id?"on":""}" data-col="${c.id}">${esc(c.name)} <span class="cnt">${live().filter(n=>(n.collections||[]).includes(c.id)).length}</span></button>`).join("")}<button class="colchip add" id="novaCol2">+ Nova</button></div>`:""}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
+ ${allTags.length?`<div class="tagrow">${allTags.map(t=>`<button class="tagmini ${filter.tag===t?"on":""}" data-tag="${esc(t)}">#${esc(t)} <span>${live().filter(n=>tagsOf(n).includes(t)).length}</span></button>`).join("")}</div>`:""}
  <div id="noteList">${listHTML}</div>
- ${allTags.length?`<div class="sec-lab">${ic('tag')} Tags</div><div class="chips" style="padding-top:0">${allTags.map(t=>`<button class="tagchip" data-tag="${esc(t)}">#${esc(t)} ${live().filter(n=>tagsOf(n).includes(t)).length}</button>`).join("")}</div>`:""}
+
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
  <div class="sec-lab" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
  <div><button class="loginlink" id="loginBtn">${ic('user')} ${DB.user?esc(DB.user.email):"Entrar"}</button></div>
@@ -348,15 +349,23 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="cover" style="background-image:url(${n.cover})"></div>`:""}
+  ${n.cover?`<div class="cover" id="coverEl" style="background-image:url(${n.cover})" title="Capa"></div>`:""}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
+  ${(n.cover||n.props.estado||n.props.tipo||n.props.autor||tagsOf(n).length)?`<div class="props">
+   <div><span>Criado em</span><b>${new Date(n.created).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b></div>
+   ${tagsOf(n).length?`<div><span>Tags</span><b>${tagsOf(n).map(t=>"#"+esc(t)).join(" ")}</b></div>`:""}
+   ${n.props.estado?`<div><span>Estado</span><b>${esc(n.props.estado)}</b></div>`:""}
+   ${n.props.tipo?`<div><span>Tipo</span><b>${esc(n.props.tipo)}</b></div>`:""}
+   ${n.props.autor?`<div><span>Autor</span><b>${esc(n.props.autor)}</b></div>`:""}
+  </div>`:""}
   <div class="notechips">
    <button class="chip" data-menu id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>
    <button class="chip" data-menu id="linkBtn">${ic('link')} Interligar</button>
    <button class="chip" id="fileBtn">${ic('clip')} Arquivo · 8 MB</button>
    <button class="chip" id="checkBtn">${ic('checkSq')} Checklist</button>
    <button class="chip" id="valBtn">${ic('table')} Valores</button>
+   <button class="chip" id="coverBtn">${ic('image')} Capa</button>
    <button class="chip" id="bookBtn">${ic('book')} Livro</button>
    <button class="chip" id="drawBtn">${ic('edit')} Desenho</button>
    <button class="chip" id="mdBtn">${ic('download')} Exportar .md</button>
@@ -383,6 +392,8 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#fileBtn").onclick=()=>pickFile(n);
  $("#checkBtn").onclick=()=>{insertText(n,"\n- [ ] ");mode="editar";renderNote();const ed=$("#editor");ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)};
  $("#valBtn").onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}};
+ $("#coverBtn").onclick=e=>coverMenu(e.currentTarget,n);
+ const ce=$("#coverEl");if(ce)ce.onclick=e=>coverMenu(ce,n);
  $("#bookBtn").onclick=()=>showBook([n]);
  $("#drawBtn").onclick=()=>showDraw(n);
  $("#mdBtn").onclick=()=>download((n.title||"nota")+".md",n.body,"text/markdown");
@@ -488,7 +499,12 @@ function pickFile(n,accept){const i=document.createElement("input");i.type="file
 async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior que 8 MB");return}
  const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
-function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=900;c.height=300;const x=c.getContext("2d");x.drawImage(img,0,0,900,300);n.cover=c.toDataURL("image/jpeg",.8);touch(n);renderNote()};img.src=URL.createObjectURL(f)};i.click()}
+function coverMenu(anchor,n){const m=menu(anchor,`<div class="lab">Capa da nota</div>
+ <button data-cv2="foto">${ic('image')} ${n.cover?"Trocar foto":"Escolher foto"}</button>
+ ${n.cover?`<button data-cv2="remover" style="color:var(--danger)">${ic('trash')} Remover capa</button>`:""}`);
+ m.querySelectorAll("[data-cv2]").forEach(b=>b.onclick=()=>{closeMenus();
+  if(b.dataset.cv2==="foto")pickCover(n);else{n.cover="";touch(n);renderNote();renderSide()}})}
+function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=540;const x=c.getContext("2d");const sc=Math.max(1080/img.width,540/img.height);x.drawImage(img,(1080-img.width*sc)/2,(540-img.height*sc)/2,img.width*sc,img.height*sc);n.cover=c.toDataURL("image/jpeg",.8);touch(n);renderNote()};img.src=URL.createObjectURL(f)};i.click()}
 async function showPDF(id){const blob=await getFile(id);if(!blob)return;const url=URL.createObjectURL(blob);let zoom=1;
  const m=modal(`<h3>${esc((fileMeta[id]||{}).name||"PDF")}</h3><div class="row"><button class="chip" id="pzOut">−</button><span id="pzLab">100%</span><button class="chip" id="pzIn">+</button><span class="grow"></span><button class="btn ghost" onclick="closeModal()">Fechar</button></div>
  <div style="overflow:auto;height:65dvh;margin-top:10px"><iframe id="pdfFrame" src="${url}" style="width:100%;height:100%;border:0;transform-origin:0 0"></iframe></div>`);
