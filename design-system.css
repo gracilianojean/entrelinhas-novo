@@ -1040,3 +1040,86 @@ button{position:relative;overflow:hidden}
 .linkcard .lp-site{font-size:10.5px;font-weight:800;letter-spacing:.05em;
   text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.linkcard{animation:none;transition:none}}
+
+
+/* ---------- 40. MODOS DE VISUALIZAÇÃO MELHORADOS (1.42) ---------- */
+#side:not(.noenter) #noteList{animation:dsRise .36s var(--ds-ease) backwards}
+.viewempty{display:flex;flex-direction:column;align-items:center;gap:6px;
+  text-align:center;padding:28px 18px;color:var(--ds-muted)}
+.viewempty b{font-family:var(--ds-font-serif);font-size:19px;color:var(--ds-ink)}
+.viewempty span{font-size:13px;line-height:1.4}
+.viewempty .chip{margin-top:8px}
+.viewempty.small{padding:16px}
+/* menu de modos com descrição */
+.fmtmenu .fmtitem{gap:9px;text-transform:none;letter-spacing:0;min-height:42px}
+.fmtmenu .fmt-tx{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0}
+.fmtmenu .fmt-tx b{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.fmtmenu .fmt-tx small{font-size:11px;font-weight:600;color:var(--ds-muted);text-transform:none}
+.fmtmenu .fmtitem.on .fmt-tx small{color:inherit;opacity:.85}
+/* grade: alinhada ao topo, sem esticar */
+.grid2{align-items:start}
+/* galeria */
+.gallery{gap:16px}
+.gcover{height:clamp(150px,44vw,190px)}
+.gtopacts{padding:3px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-card) 78%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid color-mix(in srgb,var(--ds-border) 35%,transparent)}
+.gtopacts .iconbtn{color:var(--ds-ink);opacity:1}
+/* kanban: alça e ações visíveis, cabeçalho com contagem */
+.kanban{gap:12px;scroll-padding-left:2px}
+.kcol{flex-basis:min(78vw,262px);display:flex;flex-direction:column;gap:8px}
+.khead{display:flex;align-items:center;gap:8px;padding:2px 4px 4px;
+  font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ds-muted)}
+.khead span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.khead small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;
+  border-radius:999px;background:var(--ds-soft);color:var(--ds-ink);font-size:11px}
+.kempty{padding:18px 12px;text-align:center;font-size:12.5px;line-height:1.4;
+  color:var(--ds-muted);border:1.5px dashed color-mix(in srgb,var(--ds-border) 70%,transparent);border-radius:16px}
+.kanban .note-card{position:relative;padding:12px 12px 40px;margin:0}
+.kanban .handle{display:grid!important;place-items:center;position:absolute;left:6px;top:6px;
+  width:24px;height:28px;border-radius:9px;color:var(--ds-muted);touch-action:none;cursor:grab;
+  background:color-mix(in srgb,var(--ds-card) 82%,transparent)}
+.kanban .handle .icn{width:14px;height:14px}
+.kanban .grow{padding-left:22px}
+.kanban .cardacts{display:flex!important;position:absolute;right:8px;bottom:7px;gap:2px;padding:2px 4px;
+  border-radius:999px;background:color-mix(in srgb,var(--ds-card) 82%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid color-mix(in srgb,var(--ds-border) 35%,transparent)}
+.kanban .cardacts .iconbtn{position:static;width:26px;height:26px;flex-basis:26px;opacity:.9;background:transparent}
+.kanban .cardthumb{display:block;width:100%;height:64px;flex:none;border-radius:13px;margin-bottom:8px}
+/* calendário navegável */
+.calhead{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.calhead .grow{min-width:0}
+.caltitle{font-family:var(--ds-font-serif);font-size:21px;font-weight:800;
+  color:var(--ds-ink);text-transform:capitalize;line-height:1.15}
+.calhead small{font-size:12px;color:var(--ds-muted)}
+.calnext .icn{transform:rotate(180deg)}
+.calweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.calweek span{text-align:center;font-size:10.5px;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted)}
+.cal .calday{position:relative;display:grid;place-items:center;min-height:42px;
+  border-radius:13px;font-size:14.5px;color:var(--ds-ink);
+  transition:transform .2s var(--ds-spring),background .2s,color .2s}
+.cal .calday:active{transform:scale(.92)}
+.cal .calday.dot::after{content:"";position:absolute;bottom:5px;left:50%;
+  transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--ds-accent-2)}
+.cal .calday small{position:absolute;top:3px;right:5px;font-size:9.5px;font-weight:900;color:var(--ds-accent)}
+.cal .calday.today{outline:1.5px solid var(--ds-accent-2);outline-offset:-1.5px;font-weight:800}
+.cal .calday.sel{background:var(--ds-accent);color:var(--ds-on-accent);font-weight:800}
+.cal .calday.sel small,.cal .calday.sel::after{color:var(--ds-on-accent);background:var(--ds-on-accent)}
+.callab{margin:16px 0 8px}
+/* tempo: linha do tempo com grupos */
+.tempo-wrap{position:relative;padding-left:18px}
+.tempo-wrap::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;
+  border-radius:2px;background:linear-gradient(var(--ds-accent-2),color-mix(in srgb,var(--ds-accent-2) 18%,transparent))}
+.tempo-group{position:relative;margin-bottom:6px}
+.tempo-head{display:flex;align-items:center;gap:8px;margin:14px 0 8px;
+  font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ds-muted)}
+.tempo-head:first-child{margin-top:2px}
+.tempo-dot{position:absolute;left:-18px;width:14px;height:14px;border-radius:50%;
+  background:var(--ds-accent);border:3px solid var(--ds-bg);box-shadow:0 0 0 1.5px var(--ds-accent-2)}
+.tempo-head small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;
+  border-radius:999px;background:var(--ds-soft);color:var(--ds-ink);font-size:11px}
+@media(prefers-reduced-motion:reduce){#side:not(.noenter) #noteList{animation:none}
+  .cal .calday{transition:none}}

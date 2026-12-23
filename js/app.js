@@ -177,7 +177,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
   <div class="nc-meta">${effShow(n,"date")?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
  <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
-function galleryCardHTML(n,i){const ci=checkInfo(n);
+function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
@@ -185,9 +185,10 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);
  ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
  ${effShow(n,"preview")&&preview(n)?`<span class="gprev">${esc(preview(n))}</span>`:""}
+ ${effShow(n,"tags")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
  ${ci&&effShow(n,"checklist")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
- <span class="gtopacts"><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
+ <span class="gtopacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function newCollection(){let style="normal";
  const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
  <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
@@ -233,22 +234,25 @@ function panelHTML(){if(!panelOpen)return"";
    ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Mudar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
    <button class="colopen" data-pcol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
    <span class="row" style="gap:6px"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
-let sideOnce=false,lastFmt=null;
+let sideOnce=false,lastFmt=null,calOffset=0,calSel=null;
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
  const fmt=(colObj&&colObj.style==="galeria")?"galeria":DB.prefs.format;curFmt=fmt;const noenter=sideOnce&&fmt===lastFmt;let listHTML="";
  let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
   somaHTML=`<section class="valcard"><div class="valfoot" style="border:0;padding:4px 0"><span>SOMA · ${esc(colObj.name).toUpperCase()}</span><b>${fmtVal(tot)}</b></div></section>`}
- if(!ns.length)listHTML=`<div class="empty"></div>`;
+ if(!ns.length)listHTML=`<div class="empty viewempty"><b>${filter.q?"Nada encontrado":"Nenhuma nota aqui"}</b><span>${filter.q?"Tenta outra palavra ou limpa a busca.":filter.col||filter.tag?"Este filtro ainda não tem notas.":"Toca em Nova nota para começar."}</span>${filter.q?`<button class="chip" data-clearq>Limpar busca</button>`:`<button class="chip on" data-emptynew>+ Nova nota</button>`}</div>`;
  else if(fmt==="galeria")listHTML=`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
  else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardHTML).join("")}</div>`;
- else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>`<div class="kcol" data-kcol="${c.id||""}"><div class="sec-lab">${esc(c.name)}</div>${ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length).map(cardHTML).join("")||''}</div>`).join("")}</div>`}
- else if(fmt==="calendario"){const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
+ else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>{const items=ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length);return`<div class="kcol" data-kcol="${c.id||""}"><div class="khead"><span>${esc(c.name)}</span><small>${items.length}</small></div>${items.map(cardHTML).join("")||'<div class="kempty">Sem notas aqui — arrasta uma para cá</div>'}</div>`}).join("")}</div>`}
+ else if(fmt==="calendario"){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1),y=base.getFullYear(),mo=base.getMonth(),first=base.getDay(),days=new Date(y,mo+1,0).getDate();
+  const sel=(calSel&&calSel.y===y&&calSel.m===mo)?calSel.d:(calOffset===0?now.getDate():1);
+  const inMonth=ns.filter(n=>{const t=new Date(n.updated);return t.getFullYear()===y&&t.getMonth()===mo});
+  const dayNotes=inMonth.filter(n=>new Date(n.updated).getDate()===sel);
   let cells="";for(let i=0;i<first;i++)cells+="<div></div>";
-  for(let d=1;d<=days;d++){const has=ns.some(n=>{const t=new Date(n.updated);return t.getFullYear()===y&&t.getMonth()===mo&&t.getDate()===d});cells+=`<div class="${has?"dot":""} ${d===now.getDate()?"today":""}" data-calday="${d}">${d}</div>`}
-  listHTML=`<div class="sec-lab">${now.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</div><div class="cal">${cells}</div><div id="calList">${ns.filter(n=>new Date(n.updated).toDateString()===now.toDateString()).map(cardHTML).join("")}</div>`}
- else if(fmt==="tempo"){const groups={};ns.forEach(n=>{const k=new Date(n.updated).toDateString()===new Date().toDateString()?"Hoje":Date.now()-n.updated<1728e5?"Ontem":fmtDate(n.updated);(groups[k]=groups[k]||[]).push(n)});
-  listHTML=Object.entries(groups).map(([k,v])=>`<div class="sec-lab">${esc(k)}</div>${v.map(cardHTML).join("")}`).join("")}
+  for(let d=1;d<=days;d++){const cnt=inMonth.filter(n=>new Date(n.updated).getDate()===d).length;cells+=`<button class="calday ${cnt?"dot":""} ${calOffset===0&&d===now.getDate()?"today":""} ${d===sel?"sel":""}" data-calday="${d}" aria-label="${d} de ${base.toLocaleDateString("pt-BR",{month:"long"})}, ${cnt} notas">${d}${cnt>1?`<small>${cnt}</small>`:""}</button>`}
+  listHTML=`<div class="calhead"><button class="iconbtn" data-calnav="-1" aria-label="Mês anterior">${ic('back')}</button><div class="grow"><div class="caltitle">${base.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</div><small>${inMonth.length} ${inMonth.length===1?"nota":"notas"} neste mês</small></div>${calOffset!==0?`<button class="chip" data-caltoday>Hoje</button>`:""}<button class="iconbtn calnext" data-calnav="1" aria-label="Mês seguinte">${ic('back')}</button></div><div class="calweek">${["dom","seg","ter","qua","qui","sex","sáb"].map(d=>`<span>${d}</span>`).join("")}</div><div class="cal">${cells}</div><div class="sec-lab callab">${sel} de ${base.toLocaleDateString("pt-BR",{month:"long"})} · ${dayNotes.length} ${dayNotes.length===1?"nota":"notas"}</div><div id="calList">${dayNotes.map(cardHTML).join("")||'<div class="viewempty small"><span>Nenhuma nota neste dia.</span></div>'}</div>`}
+ else if(fmt==="tempo"){const startToday=new Date();startToday.setHours(0,0,0,0);const buckets=[["Hoje",startToday.getTime()],["Ontem",startToday.getTime()-864e5],["Últimos 7 dias",startToday.getTime()-7*864e5],["Últimos 30 dias",startToday.getTime()-30*864e5],["Mais antigas",-Infinity]];
+  const used=new Set();listHTML='<div class="tempo-wrap">'+buckets.map(([label,from],bi)=>{const to=bi===0?Infinity:buckets[bi-1][1];const items=ns.filter(n=>!used.has(n.id)&&n.updated>=from&&n.updated<to);items.forEach(n=>used.add(n.id));return items.length?`<section class="tempo-group"><div class="tempo-head"><span class="tempo-dot"></span><span>${label}</span><small>${items.length}</small></div>${items.map(cardHTML).join("")}</section>`:""}).join("")+'</div>'}
  else listHTML=ns.map(cardHTML).join("");
  listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
@@ -326,7 +330,7 @@ function bindSide(){
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar`],["backup",`${ic('download')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const icons={lista:"list",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
-  const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["galeria","Galeria (capa grande)"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Tempo"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icons[k])} ${l}</button>`).join("")
+  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="${DB.prefs.hideDate?"on":""}">${ic('eye')} Ocultar data</button>`
@@ -361,7 +365,11 @@ function bindSide(){
   $("#selMove").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Coleção</div>`+DB.collections.map(c=>`<button data-f="${c.id}">${esc(c.name)}</button>`).join(""));m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{selected.forEach(id=>{const n=note(id);if(n){n.collections=n.collections||[];if(!n.collections.includes(b.dataset.f))n.collections.push(b.dataset.f)}});save();closeMenus();renderSide()})};
   $$("[data-sel]").forEach(c=>c.onchange=()=>c.checked?selected.add(c.dataset.sel):selected.delete(c.dataset.sel))}
  bindCards($("#side"));
- $$("[data-calday]").forEach(d=>d.onclick=()=>{const now=new Date();const day=+d.dataset.calday;$("#calList").innerHTML=filtered().filter(n=>{const t=new Date(n.updated);return t.getFullYear()===now.getFullYear()&&t.getMonth()===now.getMonth()&&t.getDate()===day}).map(cardHTML).join("")||'';bindCards($("#calList"))});
+ $$("[data-calday]").forEach(d=>d.onclick=()=>{const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1);calSel={y:base.getFullYear(),m:base.getMonth(),d:+d.dataset.calday};renderSide()});
+ $$("[data-calnav]").forEach(b=>b.onclick=()=>{calOffset+=+b.dataset.calnav;calSel=null;renderSide()});
+ const ctoday=$("[data-caltoday]");if(ctoday)ctoday.onclick=()=>{calOffset=0;calSel=null;renderSide()};
+ const cq=$("[data-clearq]");if(cq)cq.onclick=()=>{filter.q="";renderSide()};
+ const en=$("[data-emptynew]");if(en)en.onclick=()=>newNote();
 }
 function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.id);if(i<0)return false;
  let lo=i,hi=i;while(lo>0&&!!ns[lo-1].pinned===!!n.pinned)lo--;while(hi<ns.length-1&&!!ns[hi+1].pinned===!!n.pinned)hi++;
