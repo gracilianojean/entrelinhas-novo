@@ -103,8 +103,8 @@ function preview(n){if(n.locked)return"Nota trancada";
  return out.join("\n")}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
-function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""}};const t=tpls[tpl]||tpls["Em branco"];
- const n={id:uid(),title:t.title,body:t.body,folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};
+function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""},"Checklist":{title:"Nova checklist",body:"",noteMode:"checklist"}};const t=tpls[tpl]||tpls["Em branco"];
+ const n={id:uid(),title:t.title,body:t.body,noteMode:t.noteMode||"nota",folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};
  DB.notes.unshift(n);save();openNote(n.id,"editar");return n}
 function subpagesOf(n){return live().filter(o=>o.parentId===n.id).sort((a,b)=>a.created-b.created)}
 function createSubpage(n){promptBox("Nome da subpágina","Nova subpágina",title=>{if(!title)return;
@@ -324,7 +324,7 @@ function bindSide(){
  $("#apoieBtn").onclick=showApoie;
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
- $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
+ $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
  $$("[data-pcol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.pcol||null;renderSide()});
@@ -1102,28 +1102,44 @@ function fabPosXY(mode){const m=14,w=44,R=innerWidth-w-m,B=innerHeight-w-18,M=Ma
 function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");fab.setAttribute("data-menu","");document.body.appendChild(fab)}
  if(fab.parentNode!==document.body)document.body.appendChild(fab);
  fab.style.display="grid";fab.style.visibility="visible";fab.style.opacity=".85";fab.style.pointerEvents="auto";
- fab.innerHTML=ic('grid');
+ fab.classList.toggle("fab-locked",!!DB.prefs.fabLocked);
+ fab.title=DB.prefs.fabLocked?"Ícone fixado — pressiona para soltar":"Modos — pressiona para fixar aqui";
+ fab.innerHTML=ic('grid')+(DB.prefs.fabLocked?`<span class="fabpin">${ic('pin')}</span>`:"");
  let pos=DB.prefs.fab;if(!pos||!isFinite(pos.x)||!isFinite(pos.y))pos=null;
  const pinned=fabPosXY(DB.prefs.fabPos);
  const c=pinned?fabClamp(pinned.x,pinned.y):pos?fabClamp(pos.x,pos.y):fabClamp(8,Math.round(innerHeight*.62));
  fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";fab.style.transform="";
  if(!pinned&&pos&&(pos.x!==c.x||pos.y!==c.y)){DB.prefs.fab=c;save()}
- let sx=0,sy=0,ox=0,oy=0,drag=false;
- fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}};
+ let sx=0,sy=0,ox=0,oy=0,drag=false,pressT=0,longPressed=false;
+ const endPress=()=>{clearTimeout(pressT);pressT=0;fab.classList.remove("pressing")};
+ fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;longPressed=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}
+  fab.classList.add("pressing");
+  pressT=setTimeout(()=>{pressT=0;fab.classList.remove("pressing");if(drag)return;longPressed=true;
+   const r2=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r2.left,r2.top);
+   DB.prefs.fabLocked=!DB.prefs.fabLocked;if(DB.prefs.fabLocked)DB.prefs.fabPos="livre";
+   save();if(navigator.vibrate)navigator.vibrate(DB.prefs.fabLocked?[18,40,18]:18);
+   fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,450);
+   closeMenus();renderFab();const f2=document.getElementById("modeFab");if(f2){f2.classList.add("fab-pop");setTimeout(()=>f2.classList.remove("fab-pop"),450)}
+   toast(DB.prefs.fabLocked?"Ícone fixado aqui — pressiona para soltar":"Ícone solto — arrasta para onde quiseres")},550)};
  let fabRaf=0,fabPend=null;
- fab.onpointermove=e=>{if(!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12)drag=true;
-  if(drag){fabPend=[dx,dy];if(!fabRaf)fabRaf=requestAnimationFrame(()=>{fabRaf=0;const c2=fabClamp(ox+fabPend[0],oy+fabPend[1]);fab.style.transform=`translate(${c2.x-ox}px,${c2.y-oy}px)`})}};
- fab.onpointerup=e=>{if(drag){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabPos="livre";fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}sx=0;drag=false};
- fab.onpointercancel=()=>{fab.style.transform="";sx=0;drag=false};
+ fab.onpointermove=e=>{if(!sx||longPressed)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12){drag=true;endPress()}
+  if(drag&&!DB.prefs.fabLocked){fabPend=[dx,dy];if(!fabRaf)fabRaf=requestAnimationFrame(()=>{fabRaf=0;const c2=fabClamp(ox+fabPend[0],oy+fabPend[1]);fab.style.transform=`translate(${c2.x-ox}px,${c2.y-oy}px)`})}};
+ fab.onpointerup=e=>{endPress();if(longPressed){sx=0;drag=false;longPressed=false;return}
+  if(drag&&!DB.prefs.fabLocked){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabPos="livre";fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}
+  else if(drag&&DB.prefs.fabLocked){fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}
+  sx=0;drag=false};
+ fab.onpointercancel=()=>{endPress();fab.style.transform="";sx=0;drag=false;longPressed=false};
+ fab.oncontextmenu=e=>e.preventDefault();
  fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button></div>`
    +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
    +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
-   +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos">`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div>`
+   +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos"><button data-fablock class="${DB.prefs.fabLocked?"on":""}">${ic('pin')} ${DB.prefs.fabLocked?"Soltar daqui":"Fixar aqui"}</button>`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${!DB.prefs.fabLocked&&(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div><p class="fabtools-empty">Pressiona o ícone para fixar/soltar no lugar.</p>`
    );m.classList.add("fabmenu");
-  m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":"Ícone fixado")});
+  const fbl=m.querySelector("[data-fablock]");if(fbl)fbl.onclick=()=>{const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabLocked=!DB.prefs.fabLocked;if(DB.prefs.fabLocked)DB.prefs.fabPos="livre";save();closeMenus();renderFab();toast(DB.prefs.fabLocked?"Ícone fixado aqui — pressiona para soltar":"Ícone solto — arrasta para onde quiseres")};
+  m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;if(DB.prefs.fabPos==="livre")DB.prefs.fabLocked=false;const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":"Ícone fixado")});
   const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
    if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);

@@ -1442,3 +1442,16 @@ html,body{max-width:100%;overflow-x:clip}
 .checkcard{animation:dsRise .38s cubic-bezier(.2,.9,.25,1) backwards}
 #editor{animation:dsRise .38s cubic-bezier(.2,.9,.25,1) backwards}
 @media(prefers-reduced-motion:reduce){.checkcard,#editor{animation:none!important}}
+
+/* ---------- 53. PRESSIONAR ÍCONE MÓVEL FIXA NO LUGAR (1.53) ---------- */
+.modefab{touch-action:none;-webkit-touch-callout:none;user-select:none}
+.modefab.pressing{animation:dsFabPress .55s ease-out forwards}
+@keyframes dsFabPress{0%{box-shadow:0 0 0 0 rgba(46,125,79,.0)}100%{box-shadow:0 0 0 9px rgba(46,125,79,.28);transform:scale(.92)}}
+.modefab.fab-locked{opacity:1!important;box-shadow:0 0 0 2px var(--ds-accent,#2e7d4f),0 6px 18px rgba(23,64,44,.28)!important}
+.modefab .fabpin{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;background:var(--ds-accent,#2e7d4f);color:#fff;
+  box-shadow:0 2px 6px rgba(23,64,44,.35);pointer-events:none}
+.modefab .fabpin .icn{width:10px;height:10px}
+.modefab.fab-pop{animation:dsFabPop .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes dsFabPop{0%{transform:scale(.82)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.modefab.pressing,.modefab.fab-pop{animation:none}}
