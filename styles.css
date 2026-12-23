@@ -24,8 +24,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}input,textarea,select{fo
 .nova-main .plus{background:rgba(255,255,255,.25);width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;font-size:18px}
 .circle{width:38px;height:38px;flex:0 0 38px;color:var(--ink);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--border) 55%,transparent);background:var(--card);display:grid;place-items:center;font-size:19px;transition:transform .15s}
 .circle:active{transform:scale(.92)}.circle.on{background:var(--accent);color:#fff}[data-theme=dark] .circle.on{color:#06231c}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;height:32px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--border) 50%,transparent);background:var(--glass);backdrop-filter:blur(12px);font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .2s}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:30px;padding:0 10px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--border) 50%,transparent);background:var(--glass);backdrop-filter:blur(12px);font-size:10.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .2s}
 .chip:active{transform:scale(.95)}.chip.on{background:var(--soft);border-color:var(--accent)}
 .menu{position:absolute;z-index:60;background:var(--card);border:1.5px solid color-mix(in srgb,var(--border) 55%,transparent);border-radius:16px;box-shadow:var(--shadow);padding:6px;min-width:210px;max-height:70dvh;overflow-y:auto;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
 .menu button,.menu .mi{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;font-size:15px}
@@ -38,15 +38,20 @@ button{font-family:inherit;cursor:pointer;color:inherit}input,textarea,select{fo
 .note-card{background:var(--card);border-radius:22px;padding:14px 16px 12px 10px;margin:10px 0;display:flex;gap:10px;box-shadow:0 4px 16px rgba(23,64,44,.08);border:1px solid color-mix(in srgb,var(--border) 25%,transparent);animation:cardIn .4s both;position:relative;transition:transform .18s}
 .note-card:active{transform:scale(.99)}.note-card.sel{border-left:6px solid var(--accent)}
 .handle{color:var(--muted);cursor:grab;padding-top:8px;font-size:14px;letter-spacing:2px;touch-action:none}
-.initial{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:19px;margin-top:2px}
+.initial{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:19px;margin-top:2px}
 [data-theme=dark] .initial{color:#06231c}
 .nc-title{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.15;color:var(--ink)}
 .nc-prev{font-family:var(--serif);font-size:15px;color:var(--ink2);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nc-meta{font-size:12.5px;color:var(--muted);margin-top:4px}
-.iconbtn{width:38px;height:38px;flex:0 0 38px;color:var(--ink2);border-radius:50%;border:1px solid color-mix(in srgb,var(--border) 35%,transparent);background:var(--glass);display:grid;place-items:center;font-size:16px}
+.iconbtn{width:31px;height:31px;flex:0 0 31px;color:var(--ink2);border-radius:50%;border:1px solid color-mix(in srgb,var(--border) 35%,transparent);background:var(--glass);display:grid;place-items:center;font-size:16px}
 .iconbtn.on{color:var(--accent2)}
-.prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-top:5px}
-.bar{height:3px;background:var(--soft);border-radius:99px;flex:0 0 90px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent2);border-radius:99px;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.prog{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-top:5px;white-space:nowrap;max-width:100%}
+.bar{height:3px;background:var(--soft);border-radius:99px;flex:0 1 58px;min-width:24px;overflow:hidden}
+.grid2 .prog{font-size:11.5px;gap:5px}.grid2 .bar{flex-basis:34px}.kanban .bar{flex-basis:46px}
+.kanban .note-card{flex-direction:column;gap:6px;padding:12px 14px}.kanban .handle{display:none}
+.grid2 .note-card,.kanban .note-card{position:relative}
+.grid2 .iconbtn,.kanban .iconbtn{position:absolute;top:10px;width:28px;height:28px;flex-basis:28px}
+.grid2 [data-pin],.kanban [data-pin]{right:44px}.grid2 [data-trash],.kanban [data-trash]{right:10px}.bar i{display:block;height:100%;background:var(--accent2);border-radius:99px;transition:width .5s cubic-bezier(.2,.9,.25,1)}
 .sec-lab{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px;display:flex;align-items:center;gap:8px}
 .tagchip{flex:0 0 auto;border:1.5px solid var(--accent);background:var(--soft2);border-radius:999px;padding:6px 13px;font-weight:700;font-size:14px}
 .colchip{flex:0 0 auto;border:1.5px dashed color-mix(in srgb,var(--border) 70%,transparent);background:none;border-radius:999px;padding:6px 13px;font-size:14px;color:var(--ink2)}
