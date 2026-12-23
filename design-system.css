@@ -725,3 +725,21 @@ button:active .icn{transform:scale(1.15) rotate(-4deg)}
   font-size:var(--ds-text-sm);font-weight:var(--ds-weight-bold);text-align:left}
 .fabtools button:hover{background:var(--ds-soft-2)}
 .fabtools .icn{width:16px;height:16px;flex:0 0 16px}
+
+/* ---------- 30. MAIS FITAS/ADESIVOS + FAB DISCRETO (1.27) ---------- */
+.tape-coracoes{background-image:radial-gradient(circle at 35% 40%,rgba(255,255,255,.7) 2px,transparent 2.6px),radial-gradient(circle at 65% 40%,rgba(255,255,255,.7) 2px,transparent 2.6px),linear-gradient(45deg,transparent 42%,rgba(255,255,255,.7) 42% 58%,transparent 58%);background-size:16px 14px}
+.tape-estrelas{background-image:radial-gradient(rgba(255,255,255,.85) 1.4px,transparent 1.8px),radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.4px);background-size:18px 14px,12px 10px;background-position:0 0,6px 5px}
+.tape-circulos{background-image:radial-gradient(circle,transparent 3px,rgba(255,255,255,.65) 3.6px,transparent 4.4px);background-size:14px 14px}
+.tape-diagonal{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.45) 0 4px,transparent 4px 9px)}
+.tape-confete{background-image:radial-gradient(rgba(255,255,255,.8) 1.6px,transparent 2px),radial-gradient(rgba(23,64,44,.35) 1.4px,transparent 1.8px),radial-gradient(rgba(255,255,255,.45) 1.2px,transparent 1.6px);background-size:20px 14px,16px 12px,12px 10px;background-position:0 0,7px 4px,3px 8px}
+.tape-listrasv{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 4px,transparent 4px 9px)}
+.tape-gradefina{background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:6px 6px}
+.tape-meialua{background-image:radial-gradient(circle at 30% 50%,rgba(255,255,255,.75) 4px,transparent 4.6px),radial-gradient(circle at 38% 42%,rgba(0,0,0,.12) 3.4px,transparent 4px);background-size:18px 14px}
+.tape-flores{background-image:radial-gradient(circle at 50% 30%,rgba(255,255,255,.8) 1.8px,transparent 2.2px),radial-gradient(circle at 32% 55%,rgba(255,255,255,.7) 1.8px,transparent 2.2px),radial-gradient(circle at 68% 55%,rgba(255,255,255,.7) 1.8px,transparent 2.2px),radial-gradient(circle at 50% 72%,rgba(255,255,255,.7) 1.8px,transparent 2.2px);background-size:18px 16px}
+.tape-arcos{background-image:radial-gradient(circle at 50% 115%,transparent 7px,rgba(255,255,255,.6) 7.6px,transparent 8.6px);background-size:16px 12px}
+.notewashi{position:relative;height:18px}
+.modal:has(.tapemodal){width:min(360px,calc(100vw - 40px));max-width:min(360px,calc(100vw - 40px))}
+.modefab{width:38px!important;height:38px!important;opacity:.85!important;
+  box-shadow:0 6px 18px rgba(23,64,44,.16)!important}
+.modefab .icn{width:16px;height:16px}
+.modefab:active,.modefab:hover{opacity:1!important}
