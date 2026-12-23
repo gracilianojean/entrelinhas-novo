@@ -66,16 +66,16 @@ button{font-family:inherit;cursor:pointer;color:inherit}input,textarea,select{fo
 .cal .today{background:var(--soft);font-weight:800}
 .empty{padding:14px}
 /* nota aberta */
-.notebar{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:40;margin:10px 12px 0;border-radius:999px;padding:6px 8px;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow)}
+.notebar{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:40;margin:calc(10px + env(safe-area-inset-top)) 12px 4px;border-radius:999px;padding:5px 7px;display:flex;align-items:center;gap:5px;box-shadow:var(--shadow);background:var(--card)}
 .seg{display:flex;background:var(--card);border:1.5px solid color-mix(in srgb,var(--border) 55%,transparent);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;padding:7px 16px;border-radius:999px;font-weight:700;font-size:14px}
+.seg{flex:0 0 auto}@media(max-width:400px){.seg .icn{display:none}.seg button{padding:6px 10px}.folder-sel{max-width:86px}}.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.seg .icn{width:15px;height:15px}
 .seg button.on{background:var(--accent);color:#fff}[data-theme=dark] .seg button.on{color:#06231c}
-.folder-sel{border:0;background:none;font-weight:700;font-size:14px;max-width:130px}
+.folder-sel{border:0;background:none;font-weight:700;font-size:13.5px;max-width:118px;min-width:0;flex:0 1 auto}
 .paper{max-width:760px;margin:0 auto;padding:22px 22px 130px;animation:slideUp .4s cubic-bezier(.2,.9,.25,1)}
 .cover{height:90px;border-radius:18px;margin-bottom:14px;background-size:cover;background-position:center}
 #noteTitle{width:100%;border:0;outline:0;background:none;font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.15;color:var(--ink);padding:0}
 .meta{color:var(--muted);font-size:13.5px;margin:6px 0 10px}
-.notechips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.notechips::-webkit-scrollbar{display:none}
+.notechips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.notechips .chip{text-transform:none;font-size:12.5px;letter-spacing:0;padding:0 12px;height:32px}.notechips::-webkit-scrollbar{display:none}
 #editor{width:100%;border:0;outline:0;background:none;resize:none;font-family:var(--serif);font-size:20px;line-height:1.45;color:var(--ink);min-height:50dvh;padding:0}
 #reader{font-family:var(--serif);font-size:20px;line-height:1.45;color:var(--ink);word-wrap:break-word}
 #reader h1,#reader h2,#reader h3{font-family:var(--sans);font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
