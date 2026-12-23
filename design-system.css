@@ -1392,3 +1392,39 @@ html,body{max-width:100%;overflow-x:clip}
 .mixedgrid .view-grade .cardacts .icn,
 .grid2 .note-card:not(.view-lista) .cardacts .icn,
 .kanban .cardacts .icn,.gtopacts .icn{width:15px;height:15px}
+
+/* ---------- 51. CAPA: SÓ VERDES, FILA ÚNICA DESLIZÁVEL (1.50) ---------- */
+.covermodal .covtones,.covermodal .covtexts,.covermodal .covpats{
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  max-height:none!important;gap:5px;padding:3px 14px 5px 2px}
+.covermodal .covtone{flex:0 0 20px!important;width:20px!important;height:20px!important;max-width:20px!important}
+.covermodal .covtone.on{box-shadow:0 0 0 2px var(--ds-bg,#f6f1e3),0 0 0 3.5px #2f6b4f}
+.covermodal .covtext>span{width:18px;height:18px}
+.covermodal .covsec .sh-lab{margin:8px 0 1px}
+
+/* ---------- 52. GRADE/MISTA SEM LACUNAS (1.50) ----------
+   Cards empacotados (masonry): sem buraco embaixo do card
+   mais baixo — captura 42452. */
+.grid2.packed,.mixedgrid.packed{grid-auto-rows:8px;row-gap:0!important;
+  column-gap:8px;grid-auto-flow:dense;align-items:start}
+.grid2.packed>.note-card,.mixedgrid.packed>.note-card{margin:0}
+
+/* ---------- 53. AJUSTAR QUALQUER NOTA (1.50) ---------- */
+.sh-adjrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+.sh-adjrow>span{flex:0 0 58px;font-size:11px;opacity:.8}
+.sh-adjrow .sh-togs{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.sh-adjrow .shtog{flex:0 0 auto}
+.note-card.adj-compacto{padding:8px 10px!important;min-height:0!important}
+.note-card.adj-compacto .nc-title{font-size:15px}
+.note-card.adj-compacto .nc-prev{font-size:12.5px}
+.note-card.adj-grande{padding:18px 16px!important}
+.note-card.adj-grande .nc-title{font-size:21px}
+.note-card.adj-grande .nc-prev{font-size:16px}
+.note-card.adj-canto-reto{border-radius:4px!important}
+.note-card.adj-canto-redondo{border-radius:30px!important}
+.note-card.adj-tit-pequeno .nc-title,.note-card.adj-tit-pequeno .gtitle{font-size:14px!important}
+.note-card.adj-tit-grande .nc-title,.note-card.adj-tit-grande .gtitle{font-size:23px!important;line-height:1.15}
+.grid2.packed>.note-card.adj-lado-esq,.mixedgrid.packed>.note-card.adj-lado-esq{grid-column:1}
+.grid2.packed>.note-card.adj-lado-dir,.mixedgrid.packed>.note-card.adj-lado-dir{grid-column:2}
+.grid2.packed>.note-card.view-lista.adj-lado-esq,.mixedgrid.packed>.note-card.view-lista.adj-lado-esq,
+.grid2.packed>.note-card.view-lista.adj-lado-dir,.mixedgrid.packed>.note-card.view-lista.adj-lado-dir{grid-column:1/-1}
