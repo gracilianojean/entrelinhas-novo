@@ -53,7 +53,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fmtDate=t=>new Date(t).toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"});
 let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
-if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false},user:null};
+if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false},user:null};
 DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false},DB.prefs);
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
@@ -64,7 +64,7 @@ function toast(msg,ms=2200){const t=document.createElement("div");t.className="t
 function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
 function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] (.+)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text)}}
-function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
+function preview(n){if(n.locked)return"Nota trancada";const ci=checkInfo(n);let b=(n.body||"").replace(/```valores\n[\s\S]*?```/g,"").replace(/\[\[arquivo:[^\]]+\]\]/g,"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1").replace(/[#>*`_~-]/g,"").replace(/https?:\/\/\S+/g,m=>m);const lines=b.split("\n").map(s=>s.trim()).filter(Boolean);if(ci)return ci.names.join(", ");return lines.slice(0,2).join(" ")}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim())}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""}};const t=tpls[tpl]||tpls["Em branco"];
@@ -124,8 +124,21 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);
  ${DB.prefs.hideDate?"":`<span class="gdate">${fmtDate(n.updated)}</span>`}</div></div>
  <button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button>
  <button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></article>`}
+function newCollection(){let style="normal";
+ const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
+ <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
+ ${[["normal","Normal"],["galeria","Galeria com capa"],["valores","Valores com soma"]].map(([k,l])=>`<button class="chip ${k==="normal"?"on":""}" data-ncs="${k}">${l}</button>`).join("")}</div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="ncNo">Voltar</button><button class="btn" id="ncYes">Criar</button></div>`);
+ m.querySelectorAll("[data-ncs]").forEach(b=>b.onclick=()=>{style=b.dataset.ncs;m.querySelectorAll("[data-ncs]").forEach(x=>x.classList.toggle("on",x===b))});
+ m.querySelector("#ncNo").onclick=closeModal;
+ m.querySelector("#ncYes").onclick=()=>{const v=m.querySelector("#ncName").value.trim();if(!v)return;
+  DB.collections.push({id:uid(),name:v,style});save();colsOpen=true;closeModal();renderSide();toast("Coleção criada")};
+ setTimeout(()=>m.querySelector("#ncName").focus(),80)}
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
- const fmt=DB.prefs.format;let listHTML="";
+ const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
+ const fmt=(colObj&&colObj.style==="galeria")?"galeria":DB.prefs.format;let listHTML="";
+ let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
+  somaHTML=`<section class="valcard"><div class="valfoot" style="border:0;padding:4px 0"><span>SOMA · ${esc(colObj.name).toUpperCase()}</span><b>${fmtVal(tot)}</b></div></section>`}
  if(!ns.length)listHTML=`<div class="empty"></div>`;
  else if(fmt==="galeria")listHTML=`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
  else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardHTML).join("")}</div>`;
@@ -137,6 +150,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  else if(fmt==="tempo"){const groups={};ns.forEach(n=>{const k=new Date(n.updated).toDateString()===new Date().toDateString()?"Hoje":Date.now()-n.updated<1728e5?"Ontem":fmtDate(n.updated);(groups[k]=groups[k]||[]).push(n)});
   listHTML=Object.entries(groups).map(([k,v])=>`<div class="sec-lab">${esc(k)}</div>${v.map(cardHTML).join("")}`).join("")}
  else listHTML=ns.map(cardHTML).join("");
+ listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
  $("#side").innerHTML=`
  <div class="topbox glass">
@@ -171,7 +185,7 @@ function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;renderSide();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos)};
  $("#apoieBtn").onclick=showApoie;
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
- $("#novaPasta").onclick=()=>promptBox("Nome da coleção","",v=>{if(v){DB.collections.push({id:uid(),name:v});save();colsOpen=true;renderSide()}});
+ $("#novaPasta").onclick=newCollection;
  $("#themeBtn").onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  $("#graphBtn").onclick=showGraph;$("#quickBtn").onclick=quickSearch;
  $("#pastasBtn").onclick=()=>{colsOpen=!colsOpen;renderSide()};
@@ -189,7 +203,7 @@ function bindSide(){
  const ct=$("#clearTag");if(ct)ct.onclick=()=>{filter.tag=null;renderSide()};
  const cc=$("#clearCol");if(cc)cc.onclick=()=>{filter.col=null;renderSide()};
  $$("[data-col]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.col||null;renderSide()});
- const nc2=$("#novaCol2");if(nc2)nc2.onclick=()=>promptBox("Nome da coleção","",v=>{if(v){DB.collections.push({id:uid(),name:v});save();renderSide()}});
+ const nc2=$("#novaCol2");if(nc2)nc2.onclick=newCollection;
  $("#loginBtn").onclick=showLogin;
  if(selMode){$("#selDone").onclick=()=>{selMode=false;selected.clear();renderSide()};
   $("#selTrash").onclick=()=>{selected.forEach(id=>{const n=note(id);if(n)n.trashed=true});selected.clear();selMode=false;save();renderSide();toast("Na lixeira")};
@@ -354,9 +368,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <div class="toolsbar glass" id="toolsbar"></div>`
   :`<div id="reader" style="font-size:${DB.prefs.font}px">${mdHTML(n)||''}</div>`}
   ${outline.length?`<div class="side-sec"><h4>Índice</h4>${outline.map(o=>`<button class="rel" data-outline="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
-  ${related.length?`<div class="side-sec"><h4>Relacionadas</h4>${related.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
-  ${mentioned.length?`<div class="side-sec"><h4>${ic('link')} Mencionada em</h4>${mentioned.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
-  ${links.length?`<div class="side-sec"><h4>${ic('link')} Liga para</h4>${links.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
+  ${related.length?`<div class="side-sec"><h4>Relacionadas</h4>${DB.prefs.linkGallery?`<div class="gallery">${related.map(galleryCardHTML).join("")}</div>`:related.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
+  ${mentioned.length?`<div class="side-sec"><h4>${ic('link')} Mencionada em</h4>${DB.prefs.linkGallery?`<div class="gallery">${mentioned.map(galleryCardHTML).join("")}</div>`:mentioned.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
+  ${links.length?`<div class="side-sec"><h4>${ic('link')} Liga para</h4>${DB.prefs.linkGallery?`<div class="gallery">${links.map(galleryCardHTML).join("")}</div>`:links.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
  </div>`;
  $("#backBtn").onclick=goList;
  $("#mEdit").onclick=()=>{mode="editar";renderNote();const e=$("#editor");e.focus();e.setSelectionRange(e.value.length,e.value.length)};
@@ -442,6 +456,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <div class="lab">Tamanho da letra</div><div class="row" style="padding:4px 10px"><button class="chip" data-font="-1">A−</button><b>${DB.prefs.font}</b><button class="chip" data-font="1">A+</button></div>
  <button data-k="trancar">${n.locked?ic('unlock')+' Destrancar':ic('lock')+' Trancar com senha'}</button>
  <button data-k="lembrete">${ic('bell')} Lembrete</button>
+ <button data-k="linkgal">${DB.prefs.linkGallery?"●":"○"} Notas ligadas em galeria</button>
  <div class="lab">Coleções</div>${DB.collections.map(c=>`<button data-coltog="${c.id}">${(n.collections||[]).includes(c.id)?"●":"○"} ${esc(c.name)}</button>`).join("")||''}
  <button data-k="lixo" style="color:var(--danger)">${ic('trash')} Lixeira</button>`);
  ["Estado","Tipo","Autor"].forEach(k=>m.querySelector("#pr"+k).onchange=e=>{n.props[k.toLowerCase()]=e.target.value;touch(n)});
@@ -464,6 +479,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
   else if(k==="livro")showBook([n]);
   else if(k==="trancar")toggleLock(n);
   else if(k==="lembrete")reminderMenu(anchor,n);
+  else if(k==="linkgal"){DB.prefs.linkGallery=!DB.prefs.linkGallery;save();renderNote()}
   else if(k==="lixo"){n.trashed=true;touch(n);cur=null;goList();toast("Na lixeira")}});
 }
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
