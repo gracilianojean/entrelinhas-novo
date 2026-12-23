@@ -345,7 +345,7 @@ function noteOptions(n,keepScroll){
  o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet sheet-space" role="dialog" aria-label="Opções da nota">
   <div class="sh-handle"></div>
   <div class="sh-head">
-   <span class="sh-thumb ${n.cover&&n.cover!=="gen"?"foto":""}" ${n.cover&&n.cover!=="gen"?`style="background-image:url(${n.cover})"`:""}>${n.cover&&n.cover!=="gen"?"":`<span>${esc(n.title||"Sem título")}</span>`}</span>
+   <span class="sh-thumb ${n.cover&&n.cover!=="gen"?"foto":""}" style="${n.cover&&n.cover!=="gen"?`background-image:url(${n.cover});`:""}color:${coverTextColor(n)}">${n.cover&&n.cover!=="gen"?"":`<span>${esc(n.title||"Sem título")}</span>`}</span>
    <span class="sh-headtx"><span class="sh-title">${esc(n.title||"Sem título")}</span>
    ${preview(n)?`<span class="sh-prev">${esc(preview(n))}</span>`:""}
    <span class="sh-date">${fmtDate(n.updated)}</span></span>
@@ -753,22 +753,30 @@ function coverTone(n){return COVER_TONES.includes(n.coverTone)?n.coverTone:"#a8c
 function coverPat(n){return COVER_PAT.some(x=>x[0]===n.coverPattern)?n.coverPattern:"folhas"}
 function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
 function isLightTone(t){const c=parseInt(t.slice(1),16);return ((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150}
-function coverStyle(n){return n.cover==="gen"?`background-color:${coverTone(n)}`:n.cover?`background-image:url(${n.cover})`:""}
-function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
+const COVER_TEXT=[["auto","Automática"],["#f8f5ee","Creme"],["#ffffff","Branco"],["#173d2c","Verde escuro"],["#0d2419","Verde noite"],["#2f6b4f","Verde"],["#4e8563","Folha"],["#6d9c7f","Sálvia"],["#a8cba0","Verde claro"],["#d7e8c8","Palha"],["#f2e3b3","Areia"],["#000000","Preto"]];
+function coverTextColor(n){if(n.coverText&&COVER_TEXT.some(x=>x[0]===n.coverText))return n.coverText;
+ return n.cover==="gen"?(isLightTone(coverTone(n))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
+function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
+ return n.cover==="gen"?`background-color:${coverTone(n)}${tx}`:n.cover?`background-image:url(${n.cover})${tx}`:""}
+function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=n.coverText&&COVER_TEXT.some(x=>x[0]===n.coverText)?n.coverText:"auto";
  const m=modal(`<div class="covermodal"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
  <div class="covpreview cov-${pat}${isLightTone(tone)?" light":""}" id="covPrev" style="background-color:${tone}"><span>${esc(n.title||"Sem título")}</span></div>
  <div class="lab">Tom de verde</div><div class="covtones">${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Tom ${t}"></button>`).join("")}</div>
+ <div class="lab">Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div>
  <div class="lab">Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
  const upd=()=>{prev.className=`covpreview cov-${pat}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;
+  prev.querySelector("span").style.color=txt==="auto"?(isLightTone(tone)?"#173d2c":"#f8f5ee"):txt;
+  m.querySelectorAll("[data-ctext]").forEach(b=>b.classList.toggle("on",b.dataset.ctext===txt));
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
   m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;upd()});
  m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;upd()});
+ m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
- m.querySelector("#covSave").onclick=()=>{n.cover="gen";n.coverTone=tone;n.coverPattern=pat;touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
+ m.querySelector("#covSave").onclick=()=>{n.cover="gen";n.coverTone=tone;n.coverPattern=pat;n.coverText=txt==="auto"?"":txt;touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
  m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
  const del=m.querySelector("#covDel");if(del)del.onclick=()=>{n.cover="";touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa apagada")}}
 
