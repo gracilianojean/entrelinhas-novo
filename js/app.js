@@ -36,6 +36,7 @@ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r
 mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
 camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/>',
 chart:'<path d="M4 20V10m6 10V4m6 16v-8m4 8H2"/>',
+penTool:'<path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/>',
 list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
 file:'<path d="M6 2h8l5 5v15H6Z"/><path d="M14 2v5h5"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.4-3.6 4.2-5 7.5-5s6.1 1.4 7.5 5"/>',
@@ -161,10 +162,10 @@ function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS
 function chipsHTML(){const fmtLabel={lista:"Lista",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
  const nTags=new Set(live().filter(n=>!n.hidden).flatMap(tagsOf)).size;
  const defs={mais:`<button class="chip maischip" data-menu data-chip="mais" id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span></button>`,
- colecoes:`<button class="chip ${panelOpen==="colecoes"||filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length} ${ic('chev')}</button>`,
- tags:`<button class="chip ${panelOpen==="tags"||filter.tag?"on":""}" data-chip="tags" id="tagsChip">${ic('tag')} Tags ${nTags} ${ic('chev')}</button>`,
- lista:`<button class="chip" data-menu data-chip="lista" id="fmtBtn">${ic('grid')} ${fmtLabel} ${ic('chev')}</button>`,
- ordenar:`<button class="chip" data-menu data-chip="ordenar" id="sortBtn">Ordenar ${ic('chev')}</button>`};
+ colecoes:`<button class="chip ${panelOpen==="colecoes"||filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length}</button>`,
+ tags:`<button class="chip ${panelOpen==="tags"||filter.tag?"on":""}" data-chip="tags" id="tagsChip">${ic('tag')} Tags ${nTags}</button>`,
+ lista:`<button class="chip" data-menu data-chip="lista" id="fmtBtn">${ic('grid')} ${fmtLabel}</button>`,
+ ordenar:`<button class="chip" data-menu data-chip="ordenar" id="sortBtn">Ordenar</button>`};
  const order=(DB.prefs.chipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
  return`<div class="chips" id="chipsRow" title="Arrasta os chips para mover">${order.map(k=>defs[k]).join("")}</div>`}
 function panelHTML(){if(!panelOpen)return"";
@@ -265,8 +266,11 @@ function bindSide(){
  $$(".inlinepanel [data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=720;cv.height=420;const x=cv.getContext("2d");const sc=Math.max(720/img.width,420/img.height);x.drawImage(img,(720-img.width*sc)/2,(420-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.82);save();renderSide()};img.src=URL.createObjectURL(f)};i.click()});
  $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";save();renderSide();toast("Capa apagada")})});
  bindChipDrag();
- $("#maisBtn").onclick=e=>{const m=menu(e.currentTarget,[["busca",`${ic('command')} Busca rápida`],["novacol",`${ic('layers')} Nova coleção`],["tema",`${ic('moon')} Noturno / claro`],["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('grid')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('list')} Selecionar várias`],["arquivadas",`${ic('archive')} Arquivadas`],["escondidas",`${ic('eye')} Mostrar escondidas${live().filter(n=>n.hidden).length?" ("+live().filter(n=>n.hidden).length+")":""}`],["lixeira",`${ic('trash')} Lixeira`],["importar",`${ic('upload')} Importar`],["backup",`${ic('save')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));
-  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({busca:quickSearch,novacol:newCollection,tema:()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()},tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
+ $("#maisBtn").onclick=e=>{const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
+  const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
+  +`<div class="menusep"></div>`
+  +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar`],["backup",`${ic('download')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
+  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const icons={lista:"list",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
   const m=menu(e.currentTarget,[["lista","Lista"],["grade","Grade"],["galeria","Galeria (capa grande)"],["kanban","Kanban"],["calendario","Calendário"],["tempo","Tempo"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icons[k])} ${l}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
@@ -422,7 +426,7 @@ function bindCards(root){if(!root)return;
  root.querySelectorAll("[data-drag]").forEach(h=>{h.addEventListener("pointerdown",ev=>{ev.preventDefault();ev.stopPropagation();const card=h.closest(".note-card");card.classList.add("dragging");if(navigator.vibrate)navigator.vibrate(8);
    const move=e2=>{const el=document.elementFromPoint(e2.clientX,e2.clientY);const over=el&&el.closest?el.closest(".note-card"):null;const kcol=el&&el.closest?el.closest("[data-kcol]"):null;
      if(kcol&&DB.prefs.format==="kanban"){const n=note(h.dataset.drag);n.collections=kcol.dataset.kcol?[kcol.dataset.kcol]:[];$$("[data-kcol]").forEach(k=>k.classList.toggle("kover",k===kcol))}
-     if(over&&over!==card){const r=over.getBoundingClientRect();over.parentNode.insertBefore(card,e2.clientY<r.top+r.height/2?over:over.nextSibling);if(navigator.vibrate)navigator.vibrate(4)}};
+     if(over&&over!==card){const r=over.getBoundingClientRect();const sameRow=Math.abs(e2.clientY-(r.top+r.height/2))<r.height/2;const before=sameRow?e2.clientX<r.left+r.width/2:e2.clientY<r.top+r.height/2;const ref=before?over:over.nextSibling;if(ref!==card&&card.nextSibling!==ref){over.parentNode.insertBefore(card,ref);if(navigator.vibrate)navigator.vibrate(4)}}};
    const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);card.classList.remove("dragging");$$("[data-kcol]").forEach(k=>k.classList.remove("kover"));
      $$("#noteList .note-card").forEach((c,i)=>{const n=note(c.dataset.id);if(n)n.order=i});save();renderSide();toast("Nota movida")};
    addEventListener("pointermove",move);addEventListener("pointerup",up)})});
