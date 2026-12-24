@@ -2234,3 +2234,113 @@ body.minimal .obslist .note-card.obsrow{background:transparent}
 /* coração verde no Apoie o projeto (1.74) */
 .apoie .icn{color:#2f9e5f;fill:#2f9e5f}
 [data-theme=dark] .apoie .icn{color:#2af5c8;fill:#2af5c8}
+
+/* ---------- 72. CAPA DISCRETA + LEMBRETES + FOTOS DA INTERNET (1.75) ----------
+   Sem capa: nada de botão grande — título e barra
+   Lembrete/Nota/Checklist sobem; Adicionar capa fica miúdo
+   ao lado da data. Com capa: Ajustar capa no cantinho.
+   Lembrete abre os próximos e recolhe, sem caixas de texto.
+   Fotos da internet (Openverse/Wikimedia) dentro do Ajustar capa. */
+.paper .meta{display:flex;align-items:center;gap:10px}
+.paper .meta .meta-tx{flex:1;min-width:0}
+.addcoverlink{flex:none;display:inline-flex;align-items:center;gap:5px;
+  border:0;background:none;padding:4px 2px;cursor:pointer;
+  font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  color:var(--ds-muted);opacity:.75;white-space:nowrap;
+  transition:opacity .18s ease,transform .18s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.addcoverlink .icn{width:14px;height:14px}
+.addcoverlink:active{opacity:1;transform:scale(.96)}
+body.minimal .addcoverlink,body.minimal .coveradjust{display:none!important}
+.coveradjust{position:absolute;right:10px;bottom:10px;z-index:3;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  border:1px solid color-mix(in srgb,#fff 45%,transparent);
+  background:color-mix(in srgb,#10241a 42%,transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:#f8f5ee;border-radius:999px;padding:5px 10px;
+  font:inherit;font-size:11px;font-weight:700;opacity:.88;
+  transition:opacity .18s ease,transform .18s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.coveradjust .icn{width:13px;height:13px}
+.coveradjust:active{opacity:1;transform:scale(.95)}
+/* painel de lembretes: abre/recolhe, sem caixas */
+.rempanel{margin:0 0 12px;padding:10px 12px 12px;border-radius:var(--ds-radius-xl);
+  background:var(--ds-card);border:var(--ds-border-width) solid var(--ds-border-color);
+  box-shadow:var(--ds-shadow-card);transform-origin:top center}
+@media(prefers-reduced-motion:no-preference){
+ .rempanel{animation:dsRise .32s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)) backwards}
+ .remrow{animation:dsRise .3s ease backwards}
+ .remrow:nth-child(2){animation-delay:.03s}.remrow:nth-child(3){animation-delay:.06s}
+ .remrow:nth-child(4){animation-delay:.09s}.remrow:nth-child(5){animation-delay:.12s}}
+.rempanel-head{width:100%;display:flex;align-items:center;gap:8px;cursor:pointer;
+  border:0;background:none;padding:2px 0 8px;font:inherit;color:var(--ds-ink);
+  font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.rempanel-head>span:first-child{display:inline-flex;align-items:center;gap:7px;flex:1;text-align:left}
+.rempanel-head .icn{width:15px;height:15px}
+.remchev{display:inline-flex;transform:rotate(180deg);opacity:.6}
+.remlist{display:flex;flex-direction:column}
+.remrow{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;
+  border:0;border-top:1px solid var(--ds-soft,#e0ead4);background:none;
+  padding:9px 2px;font:inherit;color:var(--ds-ink);text-align:left}
+.remrow:first-child{border-top:0}
+.remrow-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--ds-soft);color:var(--ds-accent-2,#1f6f5b)}
+.remrow-ic .icn{width:15px;height:15px}
+.remrow-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.remrow-tx b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.remrow-tx small{color:var(--ds-muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.remrow-when{flex:none;color:var(--ds-muted);font-size:12px;font-weight:700;white-space:nowrap}
+.remempty{color:var(--ds-muted);font-size:13px;margin:2px 0 4px}
+.remset{margin-top:10px;padding-top:10px;border-top:1px solid var(--ds-soft,#e0ead4)}
+.remset-lab{display:block;color:var(--ds-muted);font-size:11px;font-weight:900;
+  letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.remchips{display:flex;flex-wrap:wrap;gap:6px}
+.remchips .chip{min-height:32px}
+.remchips .remdel{color:var(--danger,#b3402e)}
+/* fotos da internet no modal da capa */
+.covweb-row{display:flex;gap:8px;align-items:stretch}
+.covweb-row input{flex:1;min-width:0;border-radius:999px;
+  border:var(--ds-border-width-strong) solid var(--ds-border-color);
+  background:var(--ds-card);color:var(--ds-ink);padding:0 14px;
+  font:inherit;font-size:13.5px;min-height:38px}
+.covweb-row .btn{flex:none;border-radius:999px;padding:0 16px}
+.covweb{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;
+  max-height:252px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.covweb-hint{grid-column:1/-1;color:var(--ds-muted);font-size:13px;margin:4px 0}
+.covweb-item{position:relative;border:0;padding:0;cursor:pointer;overflow:hidden;
+  border-radius:12px;aspect-ratio:4/3;background:var(--ds-soft);
+  transition:transform .18s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.covweb-item:active{transform:scale(.96)}
+.covweb-item img{width:100%;height:100%;object-fit:cover;display:block}
+.covweb-item small{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;
+  background:color-mix(in srgb,#10241a 55%,transparent);color:#f8f5ee;
+  font-size:9.5px;font-weight:800;letter-spacing:.03em}
+.covweb-src{color:var(--ds-muted);font-size:11.5px;line-height:1.45;margin:9px 0 0}
+@media(prefers-reduced-motion:reduce){
+ .addcoverlink,.coveradjust,.covweb-item{transition:none}}
+
+/* ---------- 73. BARRA LISTA/OUTROS MENOR + ANIMAÇÕES (1.75) ----------
+   Fila +/Coleções/Lista/Ordenar/Tags mais baixa e miúda,
+   entrada em cascata e toque elástico. */
+#chipsRow{gap:5px;padding-top:7px;padding-bottom:2px}
+#chipsRow .chip{height:28px;min-height:28px;padding:0 9px;gap:5px;
+  font-size:10px;letter-spacing:.03em;
+  transition:transform .22s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)),
+    background .2s ease,border-color .2s ease,color .2s ease}
+#chipsRow .chip .icn{width:13px;height:13px;
+  transition:transform .25s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+#chipsRow .maischip{flex:0 0 28px;width:28px;padding:0}
+#chipsRow .maisplus{font-size:16px;line-height:1;display:inline-block;
+  transition:transform .3s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+#chipsRow .maischip:active .maisplus{transform:rotate(90deg) scale(1.15)}
+#chipsRow .chip:active{transform:scale(.93)}
+#chipsRow .chip:active .icn{transform:scale(1.18) rotate(-6deg)}
+#chipsRow .chip.on .icn{animation:dsChipIconPop .38s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes dsChipIconPop{0%{transform:scale(.6)}55%{transform:scale(1.3) rotate(-8deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #chipsRow .chip{animation:dsChip .34s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)) backwards}
+ #chipsRow .chip:nth-child(1){animation-delay:.02s}
+ #chipsRow .chip:nth-child(2){animation-delay:.06s}
+ #chipsRow .chip:nth-child(3){animation-delay:.1s}
+ #chipsRow .chip:nth-child(4){animation-delay:.14s}
+ #chipsRow .chip:nth-child(5){animation-delay:.18s}}
+@media(prefers-reduced-motion:reduce){
+ #chipsRow .chip,#chipsRow .chip .icn,#chipsRow .maisplus{transition:none;animation:none}}

@@ -239,7 +239,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover","galeria")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
-  :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
+  :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">ADICIONAR CAPA</span></div>`;
  return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,"galeria")}${pinMini(n)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
@@ -479,7 +479,7 @@ function noteOptions(n,keepScroll,instant){
   </div>
   <div class="sh-acts">
    ${act("abrir","book","Abrir")}${act("colecoes","layers","Coleções")}${act("pin","pin",n.pinned?"Desafixar":"Fixar")}${act("dup","copy","Duplicar")}
-   ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette","Criar capa")}
+   ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette",n.cover?"Ajustar capa":"Adicionar capa")}
    ${act("lixo","trash","Lixeira","danger")}
   </div>
   ${DB.prefs.format==="grade"&&shIdx>=0?`<div class="sh-lab">${ic('dots')} Mover nota · Grade <span class="sh-movepos">${shIdx+1} de ${shList.length}</span></div>
@@ -524,10 +524,10 @@ function noteOptions(n,keepScroll,instant){
   <div class="sh-lab" id="shCols">${ic('layers')} Coleções — toca para adicionar esta nota</div>
   <div class="sh-cols">${DB.collections.map(c=>`<button class="sh-col ${(n.collections||[]).includes(c.id)?"on":""}" data-ocol="${c.id}">${(n.collections||[]).includes(c.id)?ic('check'):""}${esc(c.name)}</button>`).join("")}<button class="sh-col sh-colnew" data-ocolnew="1">+ Nova coleção</button></div>
   <div class="sh-lab" id="shCapa">${ic('image')} Capa da nota</div>
-  <div class="sh-coverprev ${n.cover==="gen"?"gen"+coverCls(n):n.cover?"foto":"sem"}" data-ocover="ajustar" title="Ajustar capa" style="${coverStyle(n)}"><span>${esc(n.title||"Sem título")}</span>${n.cover?"":`<small>Sem capa — toca para criar</small>`}</div>
+  <div class="sh-coverprev ${n.cover==="gen"?"gen"+coverCls(n):n.cover?"foto":"sem"}" data-ocover="ajustar" title="Ajustar capa" style="${coverStyle(n)}"><span>${esc(n.title||"Sem título")}</span>${n.cover?"":`<small>Adicionar capa</small>`}</div>
   <p class="sh-hint">Cor, cor da letra, desenho e imagem — o mesmo ajuste organizado de dentro da nota.</p>
   <div class="sh-togs">
-   <button class="shtog ${n.cover?"on":""}" data-ocover="ajustar">${ic('palette')}Ajustar capa</button>
+   <button class="shtog ${n.cover?"on":""}" data-ocover="ajustar">${ic('palette')}${n.cover?"Ajustar capa":"Adicionar capa"}</button>
    <button class="shtog ${n.cover&&n.cover!=="gen"?"on":""}" data-ocover="foto">${ic('upload')}${n.cover&&n.cover!=="gen"?"Trocar imagem":"Enviar imagem"}</button>
    ${n.cover?`<button class="shtog danger" data-ocover="remover">${ic('trash')}Apagar capa</button>`:""}
    <button class="shtog" data-oreset="1">Como as outras</button>
@@ -817,9 +817,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Mudar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<div class="coverwrap notewashi">${washi(n,0)}</div><button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
+  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa"><span class="covertitle">${esc(n.title)}</span></div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa">${ic('palette')} Ajustar capa</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
-  <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
+  <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
   ${(n.props.estado||n.props.tipo||n.props.autor)?`<div class="props">
    <div><span>Criado em</span><b>${new Date(n.created).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b></div>
@@ -835,6 +835,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    const order=[...new Set(DB.prefs.noteChipOrder||[])].filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
    return order.map(k=>defs[k]).join("")})()}
   </div>
+  ${remPanelOpen?remPanelHTML(n):""}
   ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join("")+`</div>`:`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
   ${noteMode==="checklist"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
@@ -863,6 +864,8 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  {const sb=main.querySelector("[data-subnew]");if(sb)sb.onclick=()=>createSubpage(n)}
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
  const ce=$("#coverEl");if(ce)ce.onclick=()=>coverModal(n);
+ const cab=$("#coverAdjustBtn");if(cab)cab.onclick=e=>{e.stopPropagation();coverModal(n)};
+ bindRemPanel(n);
  {const _b=$("#bookBtn");if(_b)_b.onclick=()=>showBook([n])}
  {const _b=$("#drawBtn");if(_b)_b.onclick=()=>showDraw(n)}
  {const _b=$("#mdBtn");if(_b)_b.onclick=()=>download((n.title||"nota")+".md",n.body,"text/markdown")}
@@ -920,10 +923,38 @@ function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
   const s=document.createElement("div");s.className="suggest";s.innerHTML=cmds.filter(c=>c[0].startsWith(slash[1])).map(c=>`<button data-c="${c[0]}">/${c[0]}</button>`).join("");
   const r=ed.getBoundingClientRect();s.style.left=(r.left+16)+"px";s.style.top=Math.min(r.top+120,innerHeight-320)+"px";document.body.appendChild(s);
   s.querySelectorAll("button").forEach(b=>b.onclick=()=>{const pos=ed.selectionStart;const ins=cmds.find(c=>c[0]===b.dataset.c)[1];ed.value=ed.value.slice(0,pos-slash[1].length-1)+ins+ed.value.slice(pos);n.body=mergeCheck(n,ed.value);snapshot(n);touch(n);closeMenus();ed.focus()})}}
-function reminderMenu(anchor,n){const val=n.reminder?new Date(n.reminder-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
- const m=menu(anchor,`<div class="lab">Lembrete</div><input type="datetime-local" id="remIn" value="${val}"><button id="remSave">${ic('bell')} Guardar</button>${n.reminder?`<button id="remDel">Apagar lembrete</button>`:""}`);
- m.querySelector("#remSave").onclick=()=>{const v=m.querySelector("#remIn").value;if(!v)return;n.reminder=new Date(v).getTime();touch(n);closeMenus();renderNote();renderSide();scheduleReminders();toast("Lembrete marcado")};
- const d=m.querySelector("#remDel");if(d)d.onclick=()=>{n.reminder=null;touch(n);closeMenus();renderNote();renderSide()}}
+/* lembretes (1.75): tocar em Lembrete abre os próximos e recolhe;
+   sem caixas de texto — marcar é por chips de horário */
+let remPanelOpen=false;
+function upcomingReminders(){const now=Date.now(),out=[];
+ live().forEach(o=>{if(o.reminder&&o.reminder>now-6e4)out.push({at:o.reminder,note:o,label:o.title||"Sem título"});
+  tasksOf(o).forEach(t=>{if(t.done||!t.due)return;const at=new Date(t.due+"T09:00:00").getTime();
+   if(at>now-864e5)out.push({at,note:o,label:t.text||o.title,task:true})})});
+ return out.sort((a,b)=>a.at-b.at).slice(0,8)}
+function remWhen(at){const d=new Date(at),now=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+ const diff=Math.round((day(d)-day(now))/864e5),hm=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ if(diff===0)return"hoje · "+hm;if(diff===1)return"amanhã · "+hm;
+ return d.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"})+" · "+hm}
+function remPresets(){const now=new Date(),at=(addDays,h,m)=>{const d=new Date(now);d.setDate(d.getDate()+addDays);d.setHours(h,m||0,0,0);return d.getTime()};
+ const list=[["Daqui a 1 hora",Date.now()+36e5],["Hoje · 20h",at(0,20)],["Amanhã · 9h",at(1,9)],["Amanhã · 20h",at(1,20)],["Em 1 semana · 9h",at(7,9)]];
+ return list.filter(([,t])=>t>Date.now())}
+function remPanelHTML(n){const ups=upcomingReminders();
+ return`<section class="rempanel" aria-label="Próximos lembretes">
+  <button class="rempanel-head" id="remCollapse"><span>${ic('bell')} Próximos lembretes</span><span class="remchev">${ic('chev')}</span></button>
+  ${ups.length?`<div class="remlist">${ups.map(u=>`<button class="remrow" data-remopen="${u.note.id}"><span class="remrow-ic">${ic(u.task?'checkSq':'bell')}</span><span class="remrow-tx"><b>${esc(u.label)}</b>${u.task?`<small>${esc(u.note.title||"Sem título")}</small>`:""}</span><span class="remrow-when">${remWhen(u.at)}</span></button>`).join("")}</div>`
+   :`<p class="remempty">Nenhum lembrete a caminho.</p>`}
+  <div class="remset"><span class="remset-lab">${n.reminder?"Trocar o desta nota":"Marcar nesta nota"}</span>
+  <div class="remchips">${remPresets().map(([l,t])=>`<button class="chip minichip" data-remset="${t}">${l}</button>`).join("")}${n.reminder?`<button class="chip minichip remdel" id="remDel">${ic('trash')} Apagar</button>`:""}</div></div>
+ </section>`}
+function bindRemPanel(n){const p=$(".rempanel");if(!p)return;
+ const col=p.querySelector("#remCollapse");if(col)col.onclick=()=>{remPanelOpen=false;if(navigator.vibrate)navigator.vibrate(5);renderNote()};
+ p.querySelectorAll("[data-remopen]").forEach(b=>b.onclick=()=>{if(b.dataset.remopen!==n.id)openNote(b.dataset.remopen)});
+ p.querySelectorAll("[data-remset]").forEach(b=>b.onclick=()=>{n.reminder=+b.dataset.remset;touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete marcado · "+remWhen(n.reminder))});
+ const d=p.querySelector("#remDel");if(d)d.onclick=()=>{n.reminder=null;touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete apagado")}}
+function reminderMenu(anchor,n){closeMenus();remPanelOpen=!remPanelOpen;
+ if(cur!==n.id){cur=n.id;view="note";document.body.dataset.view="note"}
+ if(navigator.vibrate)navigator.vibrate(5);renderNote();
+ if(remPanelOpen)setTimeout(()=>{const p=$(".rempanel");if(p)p.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})},60)}
 function linkMenu(anchor,n){const m=menu(anchor,`<div class="lab">Interligar</div><input type="text" id="linkQ" placeholder="Buscar nota..."><div id="linkOpts"></div>`);
  const render=q=>{m.querySelector("#linkOpts").innerHTML=live().filter(o=>o.id!==n.id&&o.title.toLowerCase().includes(q.toLowerCase())).slice(0,8).map(o=>`<button data-id="${o.id}">${esc(o.title)}${linksOf(n).includes(o.title)?" · já ligada":""}</button>`).join("");
   m.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const o=note(b.dataset.id);if(!linksOf(n).includes(o.title)){n.body=(n.body||"")+`\n[[${o.title}]]`;snapshot(n);touch(n)}closeMenus();renderNote();toast("Notas ligadas")})};
@@ -999,6 +1030,10 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  <section class="covsec"><div class="sh-lab">${ic('palette')} Cor da capa</div><div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('type')} Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('image')} Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div></section>
+ <section class="covsec"><div class="sh-lab">${ic('search')} Fotos da internet</div>
+ <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
+ <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
+ <p class="covweb-src">Fontes livres, sem chave: Openverse e Wikimedia Commons. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
@@ -1013,6 +1048,7 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;prev.style.backgroundImage="none";fotoAtiva=false;upd()});
  m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
  [".covtones",".covtexts",".covpats"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
+ bindCoverWeb(m,n,prev,()=>{fotoAtiva=true;upd()});
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
  m.querySelector("#covSave").onclick=()=>{n.cover="gen";n.coverTone=tone;n.coverPattern=pat;n.coverText=txt==="auto"?"":txt;touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
  m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
@@ -1038,6 +1074,51 @@ function tapeModal(n){closeMenus();const cor=n.tapeColor||"#7fae8f",pat=n.tapePa
   rotIn.oninput=()=>setRot(+rotIn.value);rotIn.onchange=()=>{touch(n);renderSide();if(cur===n.id)renderNote()}}
  m.querySelectorAll("[data-trot]").forEach(b=>b.onclick=()=>{setRot(+b.dataset.trot);if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide();if(cur===n.id)renderNote()})}
 
+/* fotos da internet (1.75): fontes automáticas sem chave.
+   Openverse (CC/domínio público, anónimo ~200/dia) + Wikimedia
+   Commons (origin=*). Unsplash/Pexels pedem chave — fora, honesto.
+   A foto escolhida é baixada e guardada na nota (sincroniza como
+   capa de foto); não fica só um link. */
+const COVER_WEB_TERMS=["flores","mar","céu","natureza","café","livros","montanhas","praia","jardim","lua","cidade antiga","campo"];
+async function coverWebSearch(q){
+ const out=[];
+ try{const r=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(q)+"&page_size=12&license_type=all&mature=false");
+  if(r.ok){const j=await r.json();(j.results||[]).forEach(x=>{const thumb=x.thumbnail||x.url;if(x.url&&thumb)out.push({thumb,full:x.url,title:x.title||"",credit:(x.creator||"")+(x.license?" · CC "+String(x.license).toUpperCase():""),src:"Openverse"})})}}catch(e){}
+ try{const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=500";
+  const r=await fetch(u);if(r.ok){const j=await r.json();((j.query||{}).pages||[]).forEach(pg=>{const ii=(pg.imageinfo||[])[0];
+   if(ii&&ii.thumburl&&/^image\/(jpeg|png|webp)/.test(ii.mime||"")){const em=ii.extmetadata||{};
+    const artist=String((em.Artist||{}).value||"").replace(/<[^>]*>/g,"").trim();
+    out.push({thumb:ii.thumburl,full:ii.url,title:String(pg.title||"").replace(/^File:/,"").replace(/\.[a-z]+$/i,""),
+     credit:artist+(((em.LicenseShortName||{}).value)?" · "+em.LicenseShortName.value:""),src:"Wikimedia Commons"})}})}}catch(e){}
+ /* mistura as duas fontes, sem repetir */
+ const seen=new Set(),mix=[];out.forEach(x=>{if(!seen.has(x.full)){seen.add(x.full);mix.push(x)}});
+ return mix.slice(0,18)}
+async function coverFromWeb(n,item){toast("A baixar a foto…");
+ const tries=[item.full,"https://images.weserv.nl/?url="+encodeURIComponent(item.full.replace(/^https?:\/\//,""))+"&w=800&h=400&fit=cover&output=jpg"];
+ for(const u of tries){try{const r=await fetch(u);if(!r.ok)continue;const blob=await r.blob();
+   if(!/^image\//.test(blob.type))continue;
+   const url=URL.createObjectURL(blob),img=new Image();
+   const ok=await new Promise(res=>{img.onload=()=>res(true);img.onerror=()=>res(false);img.src=url});
+   if(!ok){URL.revokeObjectURL(url);continue}
+   const c=document.createElement("canvas");c.width=800;c.height=400;const x=c.getContext("2d");
+   const sc=Math.max(800/img.width,400/img.height);x.drawImage(img,(800-img.width*sc)/2,(400-img.height*sc)/2,img.width*sc,img.height*sc);
+   URL.revokeObjectURL(url);
+   n.cover=c.toDataURL("image/jpeg",.72);n.coverCredit=(item.credit?item.credit+" · ":"")+item.src;
+   touch(n);closeModal();renderNote();renderSide();
+   if(DB.user){toast("Capa a sincronizar…");syncPush(true)}else toast("Capa guardada neste aparelho — entra na conta para sincronizar");
+   return}catch(e){}}
+ toast("Não consegui baixar essa foto — tenta outra")}
+function bindCoverWeb(m,n,prev,onPick){const box=m.querySelector("#covWeb"),inp=m.querySelector("#covWebQ"),go=m.querySelector("#covWebGo");
+ if(!box||!inp)return;let seq=0;
+ const run=async q=>{const my=++seq;box.innerHTML='<p class="covweb-hint">A pesquisar…</p>';
+  const items=await coverWebSearch(q);if(my!==seq||!box.isConnected)return;
+  if(!items.length){box.innerHTML='<p class="covweb-hint">Nada encontrado agora — tenta outra palavra (precisa de internet).</p>';return}
+  box.innerHTML=items.map((x,i)=>`<button class="covweb-item" data-covweb="${i}" title="${esc(x.title)} — ${esc(x.credit)} · ${esc(x.src)}"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('button').remove()"><small>${esc(x.src)}</small></button>`).join("");
+  box.querySelectorAll("[data-covweb]").forEach(b=>b.onclick=()=>coverFromWeb(n,items[+b.dataset.covweb]))};
+ go.onclick=()=>{const q=inp.value.trim();if(q)run(q);else inp.focus()};
+ inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.onclick()}};
+ const seed=(tagsOf(n)[0]||"").trim()||COVER_WEB_TERMS[Math.floor(Math.random()*COVER_WEB_TERMS.length)];
+ inp.placeholder="Pesquisar foto… (sugestões: "+seed+")";run(seed)}
 function coverMenu(anchor,n){coverModal(n)}/* modal do Space; menu antigo abaixo, sem uso */
 function coverMenuOld(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
  <button data-cv2="gen">${ic('image')} Capa verde da nota</button>
@@ -1148,7 +1229,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
-  ['Capa da nota','Toca na capa para mudar: qualquer cor, desenho, cor da letra, enviar imagem ou apagar.'],
+  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, Ajustar capa fica no cantinho dela: cor, desenho, cor da letra, enviar imagem, fotos da internet (Openverse/Wikimedia, pesquisável) ou apagar.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
@@ -1164,7 +1245,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Escrita','Estatísticas de palavras e dias de escrita.'],
   ['Nota trancada','Senha na nota. É uma tranca simples, não é cofre nem biometria.']])}
  ${sec('bell','Lembretes e conta',[
-  ['Lembrete','Chip Lembrete na nota marca dia e hora. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
+  ['Lembrete','Toca em Lembrete para ver os próximos lembretes e recolher; marcar é por chips de horário, sem caixas de texto. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite da conta o app avisa o que ficou só neste aparelho.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
