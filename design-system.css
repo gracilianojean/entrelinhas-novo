@@ -3739,3 +3739,14 @@ body.skin-fichario{--menu-bg:#fffaf0;--menu-ink:#2e1d12;--menu-muted:#5f4632;
 .propchips button{height:21px;padding:0 8px;font-size:10.5px}
 .prophint{margin:1px 0 1px 59px;font-size:9.5px}
 @media(prefers-reduced-motion:reduce){.propeditwrap{animation:none}.propchev{transition:none}}
+
+/* ---------- 2.02 ícone do Fichário legível (Jean) ----------
+   O ícone do tema rodava 180° (regra do minimalista) e ficava de
+   cabeça para baixo/miúdo. Só o minimalista roda; ícone maior e
+   traço mais grosso no botão de temas e no menu de temas. */
+.minbtn.on .icn{transform:none}
+.minbtn[data-skin="minimal"].on .icn{transform:rotate(180deg)}
+.minbtn .icn{width:19px;height:19px;stroke-width:2.15}
+.minbtn[data-skin="fichario"]{color:#8a3d08;opacity:1}
+[data-theme=dark] .minbtn[data-skin="fichario"]{color:#ffb27a}
+.menu.fmtmenu.thememenu .fmtitem .icn{width:18px;height:18px;flex:0 0 18px;stroke-width:2.1}
