@@ -216,14 +216,7 @@ function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.fin
  const cnt=live().filter(x=>!x.hidden&&!x.trashed&&!x.archived&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length;
  return`<div class="kcard-head">${ic('columns')}<span>${esc(name)}</span><small>${cnt}</small></div>`}
 function adjCls(n){const a=n.cardAdj||{};return [a.size?"adj-"+a.size:"",a.side?"adj-lado-"+a.side:"",a.radius?"adj-canto-"+a.radius:"",a.title?"adj-tit-"+a.title:""].filter(Boolean).join(" ")}
-function actsAttr(n){const p=n.actsPos;return p&&isFinite(p.x)&&isFinite(p.y)?` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem" style="left:${Math.max(0,Math.min(100,p.x))}%;top:${Math.max(0,Math.min(100,p.y))}%"`:` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem"`}
-function actsCls(n){return n.actsPos&&isFinite(n.actsPos.x)&&isFinite(n.actsPos.y)?" acts-free":""}
-/* Barra rápida ao pressionar: só mover ←/→. Tamanho, lado e
-   formato ficam dentro do ⋯ (Formato/Ajustar esta nota). */
-function quickHTML(n){
- return`<span class="cardquick" data-quick="${n.id}">
-  <button data-qmove="-1" title="Mover para trás" aria-label="Mover para trás">←</button>
-  <button data-qmove="1" title="Mover para a frente" aria-label="Mover para a frente">→</button></span>`}
+/* Sem pílulas no card (1.68): pressionar abre o ⋯ (opções, com a lixeira dentro); segurar e arrastar move a nota. */
 function pinMini(n){return`<button class="pinmini ${n.pinned?"on":""}" data-pin="${n.id}" title="${n.pinned?"Fixada — toca para desafixar":"Fixar"}" aria-label="${n.pinned?"Desafixar nota":"Fixar nota"}" aria-pressed="${!!n.pinned}">${ic('pin')}</button>`}
 function cardToneCls(n){return n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?(isLightTone(n.color)?" card-light":" card-dark"):""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
@@ -236,7 +229,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
   ${ci&&effShow(n,"checklist",fmt)?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effShow(n,"date",fmt)?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
- <span class="cardacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span>${quickHTML(n)}</article>`}
+</article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover","galeria")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
@@ -248,7 +241,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  ${effShow(n,"tags","galeria")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
  ${ci&&effShow(n,"checklist","galeria")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date","galeria")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
- <span class="gtopacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span>${quickHTML(n)}</article>`}
+</article>`}
 function newCollection(){let style="normal";
  const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
  <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
@@ -333,7 +326,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Segura e arrasta a nota para qualquer lugar · pressiona: ⋯ · fixar · lixeira":DB.prefs.format==="galeria"?"Segura e arrasta a nota para qualquer lugar · pressiona: ⋯ · fixar · lixeira":DB.prefs.format==="kanban"?"Segura e arrasta a nota para qualquer lugar, até outra coluna · pressiona: ⋯ · fixar · lixeira":"Segura e arrasta a nota para qualquer lugar · pressiona: ⋯ · fixar · lixeira · desliza → opções"}</div>`}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Segura e arrasta a nota para qualquer lugar · pressiona: abre o ⋯ (lixeira dentro)":DB.prefs.format==="galeria"?"Segura e arrasta a nota para qualquer lugar · pressiona: abre o ⋯ (lixeira dentro)":DB.prefs.format==="kanban"?"Segura e arrasta a nota para qualquer lugar, até outra coluna · pressiona: abre o ⋯ (lixeira dentro)":"Segura e arrasta a nota para qualquer lugar · pressiona: abre o ⋯ (lixeira dentro) · desliza → opções"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -574,7 +567,6 @@ function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).inclu
   m.querySelectorAll("[data-atag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.atag?(filter.tag===b.dataset.atag?null:b.dataset.atag):null;closeModal();renderSide()})};
  draw("");m.querySelector("#tagQ").oninput=e=>draw(e.target.value);
  setTimeout(()=>m.querySelector("#tagQ").focus(),80)}
-function hideCardActs(except){$$(".note-card.acts-shown").forEach(c=>{if(c!==except)c.classList.remove("acts-shown")})}
 function bindCards(root){if(!root)return;
  root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
   const cancelPress=()=>{if(pressTimer)clearTimeout(pressTimer);pressTimer=0;card.classList.remove("acts-pressing")};
@@ -603,15 +595,13 @@ function bindCards(root){if(!root)return;
    const a=card.getBoundingClientRect();sx+=a.left-b.left;sy+=a.top-b.top;moved=true;
    if(navigator.vibrate)navigator.vibrate(4);place(x,y);packGrid()};
   card.addEventListener("pointerdown",e=>{
-   if(e.target.closest("[data-acts],[data-quick],button,input,.handle,[data-tape]"))return;
+   if(e.target.closest("button,input,.handle,[data-tape]"))return;
    sx=lastX=e.clientX;sy=lastY=e.clientY;dx=0;sw=false;armed=false;dragging=false;moved=false;pressId=e.pointerId;
-   wasShown=card.classList.contains("acts-shown");
-   if(!card.querySelector("[data-acts]"))return;
    card.classList.add("acts-pressing");
    addEventListener("pointermove",onMove,{passive:false});
    addEventListener("pointerup",end);addEventListener("pointercancel",end);
    pressTimer=setTimeout(()=>{pressTimer=0;card.classList.remove("acts-pressing");
-    hideCardActs(card);card.classList.add("acts-shown");armed=true;
+    armed=true;
     card.style.touchAction="none";card.classList.add("press-armed");
     if(side){side.dataset.prevOverflow=side.style.overflow||"";side.style.overflow="hidden"}
     try{card.setPointerCapture(pressId)}catch(_){}
@@ -644,8 +634,8 @@ function bindCards(root){if(!root)return;
     if(didMove){$$("#noteList .note-card").forEach((c,i)=>{const nn=note(c.dataset.id);if(nn)nn.order=i});
      DB.prefs.sort="manual";save();renderSide();toast("Nota movida")}
     return}
-   if(armed&&wasShown)card.classList.remove("acts-shown");
-   armed=false;pressId=null;
+   const openOpts=armed;armed=false;pressId=null;
+   if(openOpts){const n=note(card.dataset.id);sx=0;if(n){if(navigator.vibrate)navigator.vibrate(10);noteOptions(n)}return}
    if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,350);sx=0;sw=false;
    if(n&&dx>70){if(navigator.vibrate)navigator.vibrate(10);noteOptions(n)}
@@ -653,15 +643,9 @@ function bindCards(root){if(!root)return;
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
   card.addEventListener("pointerleave",e=>{if(!armed&&pressId===e.pointerId)cancelPress()});
   card.addEventListener("contextmenu",e=>e.preventDefault())});
- const reshown=id=>{renderSide();const c=document.querySelector(`#noteList .note-card[data-id="${id}"]`);if(c)c.classList.add("acts-shown")};
- root.querySelectorAll("[data-quick]").forEach(bar=>{const n=note(bar.dataset.quick);if(!n)return;
-  bar.querySelectorAll("[data-qmove]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ns=filtered(),i=ns.findIndex(x=>x.id===n.id);
-   if(moveNoteTo(n,i+ +b.dataset.qmove)){if(navigator.vibrate)navigator.vibrate(6);reshown(n.id)}else toast("Já está no limite")})});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
- root.querySelectorAll("[data-opts]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.opts);if(n)noteOptions(n)});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n)});
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);renderSide();toast(n.pinned?"Fixada":"Desafixada")});
- root.querySelectorAll("[data-trash]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.trash);n.trashed=true;touch(n);if(cur===n.id){cur=null;$("#main").innerHTML=""}renderSide();toast("Na lixeira")});
 }
 /* ---------- Markdown ---------- */
 const HL=["#ffe58a","#ffc4d6","#c3f0ca","#bde0fe","#e7c6ff","#ffd6a5","#caffbf","#ffadad"];
@@ -1109,7 +1093,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
   ['Cada nota independente','No ⋯ do card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
-  ['Gestos no card','Segurar e arrastar move a nota para qualquer lugar, sem ícone de mover; pressionar mostra ⋯, fixar, lixeira e mover ←/→. Tamanho, lado e formato ficam dentro do ⋯. Deslizar → opções; deslizar ← lixeira.'],
+  ['Gestos no card','Segurar e arrastar move a nota para qualquer lugar, sem ícone de mover; pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
   ['Ícone de ligação','Na barra da nota, liga esta nota a outra sem escrever código.'],
@@ -1356,37 +1340,6 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.
   if(moved){save();const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",sup,true),350)}};
  el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
 
-/* Pílula .../fixar/lixeira movível para qualquer lugar do card (1.58):
-   toque normal clica nos botões; arrastar move e guarda por nota. */
-document.addEventListener("pointerdown",e=>{
- const el=e.target.closest&&e.target.closest("[data-acts]");if(!el)return;
- const card=el.closest(".note-card");if(!card)return;const n=note(el.dataset.acts);if(!n)return;
- e.stopPropagation();
- const sx=e.clientX,sy=e.clientY;let dragging=false;
- const move=ev=>{
-  if(!dragging&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<9)return;
-  if(!dragging){dragging=true;el.classList.add("acts-free","acts-dragging");if(navigator.vibrate)navigator.vibrate(8);try{el.setPointerCapture(ev.pointerId)}catch(_){}}
-  ev.preventDefault();
-  const r=card.getBoundingClientRect(),pr=el.getBoundingClientRect();
-  const hw=pr.width/2,hh=pr.height/2;
-  const cx=Math.max(r.left+hw+2,Math.min(r.right-hw-2,ev.clientX));
-  const cy=Math.max(r.top+hh+2,Math.min(r.bottom-hh-2,ev.clientY));
-  const x=(cx-r.left)/r.width*100,y=(cy-r.top)/r.height*100;
-  el.style.left=x+"%";el.style.top=y+"%";
-  n.actsPos={x:Math.round(x*10)/10,y:Math.round(y*10)/10}};
- const up=()=>{
-  el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
-  if(dragging){el.classList.remove("acts-dragging");el.classList.add("acts-dropped");setTimeout(()=>el.classList.remove("acts-dropped"),450);save();
-   const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});
-   setTimeout(()=>document.removeEventListener("click",sup,true),350)}};
- el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
-document.addEventListener("dblclick",e=>{
- const el=e.target.closest&&e.target.closest("[data-acts]");if(!el)return;
- const n=note(el.dataset.acts);if(!n||!n.actsPos)return;
- e.preventDefault();e.stopPropagation();delete n.actsPos;save();renderSide();toast("Pílula de volta ao lugar")},true);
-document.addEventListener("pointerdown",e=>{const card=e.target.closest&&e.target.closest(".note-card");hideCardActs(card&&card.classList.contains("acts-shown")?card:null)},true);
-document.addEventListener("scroll",()=>hideCardActs(null),{capture:true,passive:true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")hideCardActs(null)});
 applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();

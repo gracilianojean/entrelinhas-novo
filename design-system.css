@@ -1989,3 +1989,10 @@ input:focus,textarea:focus,select:focus{outline:none;
 .helpbtn{border-radius:50%;box-shadow:none!important;aspect-ratio:1}
 .row.nova .helpbtn{flex:0 0 38px;width:38px;height:38px;min-height:38px}
 .notebar .helpbtn{flex:0 0 var(--ds-icon-btn,32px);width:var(--ds-icon-btn,32px);height:var(--ds-icon-btn,32px)}
+
+/* ---------- 68. SEM PÍLULAS NO CARD (1.68) ----------
+   Saiu a pílula ⋯/fixar/lixeira e a pílula das setas ←/→.
+   Pressionar a nota abre o ⋯ (opções), com a lixeira dentro;
+   segurar e arrastar continua movendo. O pin pequeno visível
+   em cada nota fica. */
+.cardacts,.gtopacts,.cardquick{display:none!important}
