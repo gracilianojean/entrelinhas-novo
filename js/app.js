@@ -228,7 +228,7 @@ function cardToneCls(n){return n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?(isLight
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,fmt)}${pinMini(n,fmt)}
- ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${coverOverlayHTML(n)}</span>`:""}
+ ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:coverOf(n,"out")&&effShow(n,"cover",fmt)?`<span class="cardthumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):""}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,null,"out")}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${effShow(n,"preview",fmt)&&preview(n,(n.cardAdj||{}).lines==="toda")?`<div class="nc-prev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}" ${(n.cardAdj||{}).lines&& (n.cardAdj||{}).lines!=="toda"?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</div>`:""}${fmt!=="grade"&&effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
@@ -238,9 +238,10 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
  </div>
 </article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
- const cover=!effShow(n,"cover","galeria")?"":n.cover&&n.cover!=="gen"?`<div class="gcover foto" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${coverOverlayHTML(n,"covertitle gtitle-cover")}</div>`
-  :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${coverOverlayHTML(n,"covertitle gtitle-cover")}</div>`
-  :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa">${coverTitleHTML(n,"covertitle gtitle-cover")}<span class="gnocover">ADICIONAR CAPA</span></div>`;
+ const co=coverOf(n,"out");
+ const cover=!effShow(n,"cover","galeria")?"":co&&co!=="gen"?`<div class="gcover foto" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,"covertitle gtitle-cover","out")}</div>`
+  :co==="gen"?`<div class="gcover gen${coverCls(n,"out")}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,"covertitle gtitle-cover","out")}</div>`
+  :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa de fora">${coverTitleHTML(n,"covertitle gtitle-cover","out")}<span class="gnocover">ADICIONAR CAPA</span></div>`;
  return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,"galeria")}${pinMini(n)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
@@ -463,16 +464,15 @@ function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.i
  let lo=i,hi=i;while(lo>0&&!!ns[lo-1].pinned===!!n.pinned)lo--;while(hi<ns.length-1&&!!ns[hi+1].pinned===!!n.pinned)hi++;
  const j=Math.max(lo,Math.min(hi,to));if(j===i)return false;
  ns.splice(i,1);ns.splice(j,0,n);ns.forEach((x,k)=>x.order=k);DB.prefs.sort="manual";save();return true}
-function noteOptions(n,keepScroll,instant){
+function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","capa"].includes(tab)?tab:"nota";
  const PAT_LABEL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos"};
  const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
  const shMode=CARD_MODES.includes(DB.prefs.format)?(CARD_MODES.includes(n.viewMode)?n.viewMode:DB.prefs.format):"lista";const shList=DB.prefs.format==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
  const act=(k,icon,label,cls)=>`<button class="shact ${cls||""}" data-o="${k}">${ic(icon)}<span>${label}</span></button>`;
  const o=$("#overlay");
- o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet sheet-space" role="dialog" aria-label="Opções da nota">
-  <div class="sh-handle"></div>
+ o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet sheet-space sheet2" role="dialog" aria-label="Opções da nota">
   <div class="sh-head">
-   <span class="sh-thumb ${n.cover==="gen"?"gen"+coverCls(n):n.cover?"foto":"sem"}" style="${coverStyle(n)}">${n.cover?coverOverlayHTML(n):coverTitleHTML(n)}</span>
+   <span class="sh-thumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):coverOf(n,"out")?"foto":"sem"}" style="${coverStyle(n,"out")}">${coverOf(n,"out")?coverOverlayHTML(n,null,"out"):coverTitleHTML(n,null,"out")}</span>
    <span class="sh-headtx"><span class="sh-title">${esc(n.title||"Sem título")}</span>
    ${preview(n)?`<span class="sh-prev">${previewHTML(n)}</span>`:""}
    <span class="sh-date">${fmtDate(n.updated)}</span></span>
@@ -480,9 +480,11 @@ function noteOptions(n,keepScroll,instant){
   </div>
   <div class="sh-acts">
    ${act("abrir","book","Abrir")}${act("colecoes","layers","Coleções")}${act("pin","pin",n.pinned?"Desafixar":"Fixar")}${act("dup","copy","Duplicar")}
-   ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette",n.cover?"Ajustar capa":"Adicionar capa")}
+   ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette",coverOf(n,"out")||n.cover?"Ajustar capa":"Adicionar capa")}
    ${act("lixo","trash","Lixeira","danger")}
   </div>
+  <div class="covtabs shtabs" role="tablist" aria-label="Opções">${[["nota","grid","Nota"],["fita","bookmark","Fita"],["colecoes","layers","Coleções"],["capa","image","Capa"]].map(([k,icn,l])=>`<button role="tab" data-shtab="${k}" class="${tab===k?"on":""}">${ic(icn)} ${l}</button>`).join("")}<i class="covtab-ind" style="transform:translateX(${["nota","fita","colecoes","capa"].indexOf(tab)*100}%)"></i></div>
+  <section class="covpane shpane ${tab==="nota"?"on":""}" data-shpane="nota">
   ${DB.prefs.format==="grade"&&shIdx>=0?`<div class="sh-lab">${ic('dots')} Mover nota · Grade <span class="sh-movepos">${shIdx+1} de ${shList.length}</span></div>
   <div class="sh-move">
    <button class="shtog" data-omove="start" ${shIdx===0?"disabled":""}>⇤ Início</button>
@@ -505,32 +507,44 @@ function noteOptions(n,keepScroll,instant){
   <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}${tog("cover","Capa")}
    <button class="shtog ${tapeOn(n,shMode)?"on":""}" data-otape="toggle">${tapeOn(n,shMode)?ic('check'):""}Fita</button>
    <button class="shtog troca" data-oscroll="fita"><span class="sh-swatch tape-${pat}" style="background-color:${cor}"></span>Trocar fita</button>
+   <button class="shtog" data-oreset="1">Como as outras</button>
   </div>
+  </section>
+  <section class="covpane shpane ${tab==="fita"?"on":""}" data-shpane="fita">
   <div class="sh-lab" id="shFita">Cor da fita</div>
   <div class="sh-stripes">${["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8",...TAPE_CORES.filter(c=>!["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8"].includes(c))].map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-otapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" title="Tom de verde" aria-label="Cor da fita"></button>`).join("")}</div>
   <div class="sh-lab">Padrão da fita</div>
   <div class="sh-stripes pats">${TAPE_PAT.map(pa=>`<button class="sh-pat ${pat===pa?"on":""}" data-otapep="${pa}"><span class="sh-stripe tape-${pa}" style="background-color:${cor}"></span><small>${PAT_LABEL[pa]||pa}</small></button>`).join("")}</div>
   <div class="sh-lab">Adesivos</div>
   <div class="sh-stickers">${STICKERS.filter(([sy])=>sy).map(([sy,lb])=>`<button class="sh-stick ${(n.sticker||"")===sy?"on":""}" data-ostick="${sy}" title="${lb}" aria-label="${lb}">${esc(sy)}</button>`).join("")}</div>
+  </section>
+  <section class="covpane shpane ${tab==="colecoes"?"on":""}" data-shpane="colecoes">
   <div class="sh-lab" id="shCols">${ic('layers')} Coleções — toca para adicionar esta nota</div>
   <div class="sh-cols">${DB.collections.map(c=>`<button class="sh-col ${(n.collections||[]).includes(c.id)?"on":""}" data-ocol="${c.id}">${(n.collections||[]).includes(c.id)?ic('check'):""}${esc(c.name)}</button>`).join("")}<button class="sh-col sh-colnew" data-ocolnew="1">+ Nova coleção</button></div>
-  <div class="sh-lab" id="shCapa">${ic('image')} Capa da nota</div>
-  <div class="sh-coverprev ${n.cover==="gen"?"gen"+coverCls(n):n.cover?"foto":"sem"}" data-ocover="ajustar" title="Ajustar capa" style="${coverStyle(n)}">${n.cover?coverOverlayHTML(n):coverTitleHTML(n)}${n.cover?"":`<small>Adicionar capa</small>`}</div>
+  </section>
+  <section class="covpane shpane ${tab==="capa"?"on":""}" data-shpane="capa">
+  <div class="sh-lab" id="shCapa">${ic('image')} Capa dentro e fora — independentes</div>
+  <div class="sh-covpair">
+   ${[["in","Dentro da nota"],["out","Fora · no card"]].map(([w,lab])=>`<button class="sh-covside" data-ocover="ajustar-${w}" title="Ajustar capa ${lab}"><span class="sh-coverprev ${coverOf(n,w)==="gen"?"gen"+coverCls(n,w):coverOf(n,w)?"foto":"sem"}" style="${coverStyle(n,w)}">${coverOf(n,w)?coverOverlayHTML(n,null,w):coverTitleHTML(n,null,w)}${coverOf(n,w)?"":`<small>Adicionar capa</small>`}</span><small>${lab}</small></button>`).join("")}
+  </div>
   <div class="sh-togs">
-   <button class="shtog ${n.cover?"on":""}" data-ocover="ajustar">${ic('palette')}${n.cover?"Ajustar capa":"Adicionar capa"}</button>
-   <button class="shtog ${n.cover&&n.cover!=="gen"?"on":""}" data-ocover="foto">${ic('upload')}${n.cover&&n.cover!=="gen"?"Trocar imagem":"Enviar imagem"}</button>
-   ${n.cover?`<button class="shtog danger" data-ocover="remover">${ic('trash')}Apagar capa</button>`:""}
-   <button class="shtog" data-oreset="1">Como as outras</button>
+   <button class="shtog ${n.cover?"on":""}" data-ocover="ajustar-in">${ic('palette')}Capa de dentro</button>
+   <button class="shtog ${coverOf(n,"out")?"on":""}" data-ocover="ajustar-out">${ic('palette')}Capa de fora</button>
+   <button class="shtog" data-ocover="foto-in">${ic('upload')}Foto dentro</button>
+   <button class="shtog" data-ocover="foto-out">${ic('upload')}Foto fora</button>
+   ${n.cover?`<button class="shtog danger" data-ocover="remover-in">${ic('trash')}Apagar dentro</button>`:""}
+   ${coverOf(n,"out")?`<button class="shtog danger" data-ocover="remover-out">${ic('trash')}Apagar fora</button>`:""}
   </div>
   <div class="sh-lab">Cor do card</div>
   <div class="sh-colors">${["",...HL].map(c=>`<button class="sh-color ${(n.color||"")===c?"on":""}" data-ocolor="${c}" style="background:${c||"var(--ds-card)"}" title="Cor do card" aria-label="Cor do card"></button>`).join("")}</div>
+  </section>
  </div></div>`;
  const bg=o.querySelector(".sheet-bg"),sheet=o.querySelector(".sheet");
  if(instant){bg.classList.add("in","noanim");sheet.classList.add("noanim")}
  if(keepScroll)sheet.scrollTop=keepScroll;
  if(!instant)requestAnimationFrame(()=>bg.classList.add("in"));
  const close=()=>{bg.classList.remove("in");setTimeout(closeModal,260)};
- const again=()=>{const st=sheet.scrollTop;renderSide();noteOptions(n,st,true)};
+ const again=()=>{const st=sheet.scrollTop;renderSide();noteOptions(n,st,true,tab)};
  bg.addEventListener("click",e=>{if(e.target===bg)close()});
  bg.querySelector("[data-oclose]").onclick=close;
  bg.querySelectorAll("[data-omove]").forEach(b=>b.onclick=()=>{const v=b.dataset.omove;const to=v==="start"?-1e9:v==="end"?1e9:shIdx+ +v;
@@ -539,19 +553,27 @@ function noteOptions(n,keepScroll,instant){
  bg.querySelectorAll("[data-oadj]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.oadj.split(":");n.cardAdj=n.cardAdj||{};if(v)n.cardAdj[k]=v;else delete n.cardAdj[k];if(navigator.vibrate)navigator.vibrate(5);save();again()});
  bg.querySelectorAll("[data-oview]").forEach(b=>b.onclick=()=>{if(b.dataset.oview)n.viewMode=b.dataset.oview;else delete n.viewMode;if(navigator.vibrate)navigator.vibrate(6);save();again()});
  bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;delete n.cardAdj;delete n[showField(shMode)];delete n[tapeField(shMode)];if(shMode==="lista"){delete n.cardView;delete n.hideDate}save();again()};
- bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>{const t=bg.querySelector("#shFita");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
+ const goTab=(k,dir)=>{tab=k;bg.querySelectorAll("[data-shtab]").forEach((x,i)=>{x.classList.toggle("on",x.dataset.shtab===k)});
+  sheet.style.setProperty("--cov-dir",(dir||1)>=0?"14px":"-14px");
+  bg.querySelectorAll("[data-shpane]").forEach(x=>x.classList.toggle("on",x.dataset.shpane===k));
+  const ind=bg.querySelector(".shtabs .covtab-ind");if(ind)ind.style.transform=`translateX(${["nota","fita","colecoes","capa"].indexOf(k)*100}%)`;
+  if(navigator.vibrate)navigator.vibrate(4)};
+ bg.querySelectorAll("[data-shtab]").forEach((b,i)=>b.onclick=()=>goTab(b.dataset.shtab,i-["nota","fita","colecoes","capa"].indexOf(tab)));
+ bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>goTab("fita",1));
  bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);if(navigator.vibrate)navigator.vibrate(5);touch(n);again()});
  bg.querySelector("[data-ocolnew]").onclick=()=>{close();setTimeout(()=>newCollection(c=>{n.collections=n.collections||[];if(!n.collections.includes(c.id))n.collections.push(c.id);touch(n)}),270)};
- bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{if(b.dataset.ocover==="foto"){close();pickCover(n)}else if(b.dataset.ocover==="ajustar"){close();setTimeout(()=>coverModal(n),270)}else{n.cover="";touch(n);renderSide();if(cur===n.id)renderNote();toast("Capa apagada");again()}});
+ bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{const[acao,w]=b.dataset.ocover.split("-");const where=w==="out"?"out":"in";
+  if(acao==="foto"){close();pickCover(n,where)}
+  else if(acao==="ajustar"){close();setTimeout(()=>coverModal(n,where),270)}
+  else{setCoverVal(n,where,"cover","");setCoverVal(n,where,"coverDrawing",false);touch(n);renderSide();if(cur===n.id)renderNote();toast(where==="out"?"Capa de fora apagada":"Capa de dentro apagada");again()}});
  bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{const f=tapeField(shMode);n[f]=n[f]===false?true:false;if(n[f])n.sticker="";save();again()});
  bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n[tapeField(shMode)]=true;n.sticker="";save();again()});
  bg.querySelectorAll("[data-otapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.otapep;n[tapeField(shMode)]=true;n.sticker="";save();again()});
- bg.querySelectorAll("[data-otrot]").forEach(b=>b.onclick=()=>{n.tapeRot=+b.dataset.otrot;n[tapeField(shMode)]=true;save();again()});
  bg.querySelectorAll("[data-ostick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.ostick?"":b.dataset.ostick;save();again()});
  bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;save();again()});
  bg.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;
-  if(k==="colecoes"){const t=bg.querySelector("#shCols");if(t){t.scrollIntoView({behavior:"smooth",block:"start"});t.classList.remove("sh-flash");void t.offsetWidth;t.classList.add("sh-flash")}if(navigator.vibrate)navigator.vibrate(5);return}
-  if(k==="capa"){close();setTimeout(()=>coverModal(n),270);return}
+  if(k==="colecoes"){goTab("colecoes",1);return}
+  if(k==="capa"){close();setTimeout(()=>coverModal(n,"out"),270);return}
   close();
   if(k==="abrir")openNote(n.id);else if(k==="pin"){n.pinned=!n.pinned;touch(n);renderSide()}
   else if(k==="dup"){const c=JSON.parse(JSON.stringify(n));c.id=uid();c.title=n.title+" (cópia)";c.created=c.updated=Date.now();DB.notes.unshift(c);save();renderSide();toast("Duplicada")}
@@ -668,7 +690,8 @@ function bindCards(root){if(!root)return;
   card.addEventListener("pointerleave",e=>{if(!armed&&pressId===e.pointerId)cancelPress()});
   card.addEventListener("contextmenu",e=>e.preventDefault())});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
- root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n)});
+ root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
+ root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);if(n.pinned)likeBurst(b);if(navigator.vibrate)navigator.vibrate(8);setTimeout(renderSide,reducedMotion()?0:180);toast(n.pinned?"Fixada":"Desafixada")});
 }
 /* ---------- Markdown ---------- */
@@ -854,7 +877,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  {const sb=main.querySelector("[data-subnew]");if(sb)sb.onclick=()=>createSubpage(n)}
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
  const ce=$("#coverEl");if(ce){let suppressCoverClick=false;
-  ce.onclick=()=>{if(suppressCoverClick){suppressCoverClick=false;return}coverModal(n)};
+  ce.onclick=()=>{if(suppressCoverClick){suppressCoverClick=false;return}coverModal(n,"in")};
   /* mover a capa pra qualquer lugar (1.76): segurar e arrastar
      sobe/desce/lado; posição guardada por nota. Toque abre o ajuste. */
   ce.addEventListener("pointerdown",e=>{const wrap=$("#coverWrap");if(!wrap)return;
@@ -873,7 +896,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
     removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);
     if(dragged){suppressCoverClick=true;save();toast("Capa movida")}};
    addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})}
- const cab=$("#coverAdjustBtn");if(cab)cab.onclick=e=>{e.stopPropagation();coverModal(n)};
+ const cab=$("#coverAdjustBtn");if(cab)cab.onclick=e=>{e.stopPropagation();coverModal(n,"in")};
  bindRemPanel(n);
  {const _b=$("#bookBtn");if(_b)_b.onclick=()=>showBook([n])}
  {const _b=$("#drawBtn");if(_b)_b.onclick=()=>showDraw(n)}
@@ -1026,58 +1049,68 @@ async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior q
 
 const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES,"#8c1717","#cc1919","#ef3939","#ea8686","#eec4c4","#8c2e17","#cc3d19","#ef5d39","#ea9a86","#eeccc4","#8c4617","#cc6119","#ef8239","#eaae86","#eed5c4","#8c5d17","#cc8519","#efa639","#eac286","#eeddc4","#8c7517","#cca819","#efcb39","#ead686","#eee5c4","#8c8c17","#cccc19","#efef39","#eaea86","#eeeec4","#658c17","#91cc19","#b2ef39","#c8ea86","#e0eec4","#3e8c17","#55cc19","#76ef39","#a7ea86","#d2eec4","#178c17","#19cc19","#39ef39","#86ea86","#c4eec4","#178c48","#19cc64","#39ef85","#86eaaf","#c4eed5","#178c6f","#19cca0","#39efc1","#86ead1","#c4eee3","#17838c","#19bdcc","#39e0ef","#86e1ea","#c4eaee","#175b8c","#1982cc","#39a3ef","#86c0ea","#c4dcee","#17348c","#1946cc","#3966ef","#869fea","#c4ceee","#21178c","#2819cc","#4839ef","#8e86ea","#c7c4ee","#48178c","#6419cc","#8539ef","#af86ea","#d5c4ee","#6f178c","#a019cc","#c139ef","#d186ea","#e3c4ee","#8c1783","#cc19bd","#ef39e0","#ea86e1","#eec4ea","#8c175b","#cc1982","#ef39a3","#ea86c0","#eec4dc","#8c1734","#cc1946","#ef3966","#ea869f","#eec4ce","#000000","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#d1d5db","#f3f4f6","#ffffff","#f8f5ee","#78350f","#92400e","#b45309","#d97706","#f59e0b"])]; /* 1.51: todas as cores, fila rolável */
 const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"],["lisa","Lisa"],["zigzag","Zigzag"],["losangos","Losangos"],["brilho","Brilho"],["quadros","Quadros"],["xadrez","Xadrez"],["estrelas","Estrelas"],["diagonal","Diagonal"],["confete","Confete"],["listrasv","Listras V"],["gradefina","Grade fina"],["meialua","Meia-lua"],["flores","Flores"],["arcos","Arcos"],["nuvens","Nuvens"],["montanhas","Montanhas"],["rio","Rio"],["sol","Sol"],["lua","Lua"],["coracoes","Corações"]];
-function coverTone(n){return /^#[0-9a-f]{6}$/i.test(n.coverTone||"")?n.coverTone:"#a8cba0"}
-function coverPat(n){return COVER_PAT.some(x=>x[0]===n.coverPattern)?n.coverPattern:"folhas"}
-function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
-/* Nome na capa (1.85): aparece dentro da nota, no card, na
-   galeria, na folha ⋯ e na prévia — foto ou cor. Fonte do nome
-   por nota (coverFont), fita dentro da capa (coverTape) e
-   desenho por cima da foto (coverDrawing) são opções no modal. */
-function coverFont(n){return FONTS.find(f=>f[0]===n.coverFont)||FONTS[0]}
-function coverTitleHTML(n,cls){if(n.cover&&n.coverShowText===false)return"";const f=coverFont(n);if(f[0]!=="garamond"&&f[0]!=="sistema")loadWebFonts();
+/* Capa dentro/fora INDEPENDENTES (1.91): os campos planos
+   (cover, coverTone, ...) são a capa de DENTRO da nota;
+   n.coverOut guarda a capa de FORA (card/galeria/folha).
+   Sem coverOut, fora espelha dentro (notas antigas iguais).
+   Ao editar um lado, o outro é congelado como estava —
+   mudar dentro não muda fora, e vice-versa. */
+const COVER_KEYS=["cover","coverTone","coverPattern","coverFont","coverShowText","coverText","coverTape","coverDrawing","coverImg","tapeColor","tapePattern","sticker","tapeRot"];
+function ensureCoverOut(n){if(!n.coverOut||typeof n.coverOut!=="object"){n.coverOut={};
+  for(const k of COVER_KEYS)if(n[k]!==undefined)n.coverOut[k]=k==="coverImg"&&n[k]?{...n[k]}:n[k]}
+ return n.coverOut}
+function coverVal(n,where,key){if(where==="out"&&n.coverOut&&typeof n.coverOut==="object")return n.coverOut[key];return n[key]}
+function setCoverVal(n,where,key,val){if(where==="out")ensureCoverOut(n)[key]=val;
+ else{ensureCoverOut(n);n[key]=val}}
+function coverOf(n,where){return coverVal(n,where,"cover")||""}
+function coverTone(n,where){const t=coverVal(n,where,"coverTone");return /^#[0-9a-f]{6}$/i.test(t||"")?t:"#a8cba0"}
+function coverPat(n,where){const v=coverVal(n,where,"coverPattern");return COVER_PAT.some(x=>x[0]===v)?v:"folhas"}
+function coverCls(n,where){return coverOf(n,where)==="gen"?` cov-${coverPat(n,where)}`:""}
+/* Nome na capa: fonte/texto/cor/fita/desenho por lado. */
+function coverFont(n,where){return FONTS.find(f=>f[0]===coverVal(n,where,"coverFont"))||FONTS[0]}
+function coverTitleHTML(n,cls,where){if(coverOf(n,where)&&coverVal(n,where,"coverShowText")===false)return"";const f=coverFont(n,where);if(f[0]!=="garamond"&&f[0]!=="sistema")loadWebFonts();
  return `<span class="${cls||"covertitle"}" style="font-family:${f[2].replace(/"/g,"&quot;")}">${esc(n.title||"Sem título")}</span>`}
-function coverTapeHTML(n){if(!n.coverTape)return"";const rot=tapeRot(n)===null?-2.5:tapeRot(n);
- if(n.sticker)return `<span class="covertape coversticker" aria-hidden="true" style="--tape-rot:${rot}deg">${esc(n.sticker)}</span>`;
+function coverTapeHTML(n,where){if(!coverVal(n,where,"coverTape"))return"";
+ const rv=coverVal(n,where,"tapeRot"),rot=isFinite(+rv)&&rv!==undefined&&rv!==null?Math.max(-180,Math.min(180,+rv)):-2.5;
+ const sticker=coverVal(n,where,"sticker");
+ if(sticker)return `<span class="covertape coversticker" aria-hidden="true" style="--tape-rot:${rot}deg">${esc(sticker)}</span>`;
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
- const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length],pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
+ const cor=coverVal(n,where,"tapeColor")||TAPE_CORES[h%TAPE_CORES.length],pat=coverVal(n,where,"tapePattern")||TAPE_PAT[h%TAPE_PAT.length];
  return `<span class="covertape washi tape-${pat}" aria-hidden="true" style="background-color:${cor};--tape-rot:${rot}deg"></span>`}
-function coverDrawingHTML(n){return n.cover&&n.cover!=="gen"&&n.coverDrawing&&coverPat(n)!=="lisa"?`<span class="coverdrawing cov-${coverPat(n)}" aria-hidden="true"></span>`:""}
-function coverOverlayHTML(n,cls){return coverDrawingHTML(n)+coverTapeHTML(n)+coverTitleHTML(n,cls)}
+function coverDrawingHTML(n,where){const c=coverOf(n,where);return c&&c!=="gen"&&coverVal(n,where,"coverDrawing")&&coverPat(n,where)!=="lisa"?`<span class="coverdrawing cov-${coverPat(n,where)}" aria-hidden="true"></span>`:""}
+function coverOverlayHTML(n,cls,where){return coverDrawingHTML(n,where)+coverTapeHTML(n,where)+coverTitleHTML(n,cls,where)}
 function isLightTone(t){const c=parseInt(t.slice(1),16);return ((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150}
 const COVER_TEXT=[["auto","Automática"],["#f8f5ee","Creme"],["#ffffff","Branco"],["#173d2c","Verde escuro"],["#0d2419","Verde noite"],["#2f6b4f","Verde"],["#4e8563","Folha"],["#6d9c7f","Sálvia"],["#a8cba0","Verde claro"],["#d7e8c8","Palha"],["#f2e3b3","Areia"],["#000000","Preto"]];
-function coverTextColor(n){if(/^#[0-9a-f]{6}$/i.test(n.coverText||""))return n.coverText;
- return n.cover==="gen"?(isLightTone(coverTone(n))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
-/* enquadramento da foto dentro da capa (1.77): x/y = ponto focal
-   0-100%, fit cover=preenche (pode cortar) / contain=foto inteira
-   (nada cortado, fundo na cor da capa). Guardado por nota. */
-function coverImg(n){const q=n.coverImg||{};const cl=v=>isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):50;
+function coverTextColor(n,where){const t=coverVal(n,where,"coverText");if(/^#[0-9a-f]{6}$/i.test(t||""))return t;
+ return coverOf(n,where)==="gen"?(isLightTone(coverTone(n,where))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
+function coverImg(n,where){const q=coverVal(n,where,"coverImg")||{};const cl=v=>isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):50;
  return{x:cl(q.x),y:cl(q.y),fit:q.fit==="contain"?"contain":"cover",
   z:isFinite(q.z)&&q.z>0?Math.max(10,Math.min(400,Math.round(q.z))):null}}
-/* zoom da capa (1.78): z = largura da foto em % da capa.
-   Sem z vale o fit: cover=preenche, contain=imagem toda. */
 function coverSize(q){return q.z?q.z+"% auto":q.fit}
-function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
- if(n.cover==="gen")return`background-color:${coverTone(n)}${tx}`;
- if(!n.cover)return"";
- const q=coverImg(n);
- return`background-color:${coverTone(n)};background-image:url(${n.cover});background-size:${coverSize(q)};background-position:${q.x}% ${q.y}%;background-repeat:no-repeat${tx}`}
+function coverStyle(n,where){const tx=`;color:${coverTextColor(n,where)}`;const c=coverOf(n,where);
+ if(c==="gen")return`background-color:${coverTone(n,where)}${tx}`;
+ if(!c)return"";
+ const q=coverImg(n,where);
+ return`background-color:${coverTone(n,where)};background-image:url(${c});background-size:${coverSize(q)};background-position:${q.x}% ${q.y}%;background-repeat:no-repeat${tx}`}
 function coverPos(n){const q=n.coverPos||{};const cl=(v,a,b)=>isFinite(v)?Math.max(a,Math.min(b,v)):0;
  return{x:cl(q.x,-140,140),y:cl(q.y,-90,260)}}
 /* Capa (1.90 modal menor/discreto/fluido; 1.85): nome sempre na capa; abas Cores | Foto | Fita |
    Desenho; fonte do nome discreta em tira rolável; foto só por
    upload do aparelho (só upload). Tocar aplica na
    hora — sem Guardar/Cancelar. Arrastar/pinça enquadra a foto. */
-function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
- const foto=n.cover&&n.cover!=="gen"?n.cover:"";
- const tapeCor=()=>n.tapeColor||"#7fae8f",tapePat=()=>n.tapePattern||"lisa";
+function coverModal(n,where){closeMenus();where=where==="out"?"out":"in";let tone=coverTone(n,where),pat=coverPat(n,where);
+ const foto=coverOf(n,where)&&coverOf(n,where)!=="gen"?coverOf(n,where):"";
+ const tapeCor=()=>coverVal(n,where,"tapeColor")||"#7fae8f",tapePat=()=>coverVal(n,where,"tapePattern")||"lisa";
+ const curCover=()=>coverOf(n,where);
  const m=modal(`<div class="covermodal cov2 cov3 cov4">
  <div class="row covhead"><h3 style="flex:1;margin:0">Capa</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
- <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n):`background-color:${tone};color:${coverTextColor(n)}`}">${coverOverlayHTML(n)}${foto?`<small class="covhint">arrasta pra enquadrar · pinça pra zoom</small>`:""}</div>
+ <div class="covwhere" role="tablist" aria-label="Capa de dentro ou de fora"><button role="tab" data-covwhere="in" class="${where==="in"?"on":""}">Dentro da nota</button><button role="tab" data-covwhere="out" class="${where==="out"?"on":""}">Fora · no card</button><i class="covwhere-ind" style="transform:translateX(${where==="out"?100:0}%)"></i></div>
+ <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n,where):`background-color:${tone};color:${coverTextColor(n,where)}`}">${coverOverlayHTML(n,null,where)}${foto?`<small class="covhint">arrasta pra enquadrar · pinça pra zoom</small>`:""}</div>
  <button class="covnametog" id="covNameTog" aria-expanded="false">${ic('type')} Nome na capa <span class="covchev">›</span></button>
  <div class="covnamebox" id="covNameBox"><div class="covnameinner">
- <div class="covfontrow"><span class="covfontlab">${ic('type')} Fonte</span><div class="covfonts" id="covFonts">${FONTS.map(([k,l,st])=>`<button class="covfont ${coverFont(n)[0]===k?"on":""}" data-covfont="${k}" title="${esc(l)}" aria-label="Fonte ${esc(l)}" style="font-family:${st.replace(/"/g,"&quot;")}"><b>Aa</b><small>${esc(l.replace(/ \(.*\)$/,""))}</small></button>`).join("")}</div></div>
- <div class="covtextrow"><span class="covfontlab">${ic('type')} Texto</span><button class="chip minichip ${n.coverShowText===false?"":"on"}" data-covtext="on">Com texto</button><button class="chip minichip ${n.coverShowText===false?"on":""}" data-covtext="off">Sem texto</button></div>
- <div class="covtextrow covletterrow"><span class="covfontlab">${ic('palette')} Letra</span><div class="covletters">${COVER_TEXT.map(([v,l])=>`<button class="covletter ${(n.coverText||"auto")===v?"on":""}" data-covletter="${v}" title="${l}" aria-label="Cor da letra ${l}" style="${v==="auto"?"background:linear-gradient(135deg,#173d2c 50%,#f8f5ee 50%)":`background:${v}`}"></button>`).join("")}</div></div>
+ <div class="covfontrow"><span class="covfontlab">${ic('type')} Fonte</span><div class="covfonts" id="covFonts">${FONTS.map(([k,l,st])=>`<button class="covfont ${coverFont(n,where)[0]===k?"on":""}" data-covfont="${k}" title="${esc(l)}" aria-label="Fonte ${esc(l)}" style="font-family:${st.replace(/"/g,"&quot;")}"><b>Aa</b><small>${esc(l.replace(/ \(.*\)$/,""))}</small></button>`).join("")}</div></div>
+ <div class="covtextrow"><span class="covfontlab">${ic('type')} Texto</span><button class="chip minichip ${coverVal(n,where,"coverShowText")===false?"":"on"}" data-covtext="on">Com texto</button><button class="chip minichip ${coverVal(n,where,"coverShowText")===false?"on":""}" data-covtext="off">Sem texto</button></div>
+ <div class="covtextrow covletterrow"><span class="covfontlab">${ic('palette')} Letra</span><div class="covletters">${COVER_TEXT.map(([v,l])=>`<button class="covletter ${(coverVal(n,where,"coverText")||"auto")===v?"on":""}" data-covletter="${v}" title="${l}" aria-label="Cor da letra ${l}" style="${v==="auto"?"background:linear-gradient(135deg,#173d2c 50%,#f8f5ee 50%)":`background:${v}`}"></button>`).join("")}</div></div>
 
  </div></div>
  <div class="covtabs covtabs4" role="tablist">${[["cores","palette","Cores"],["foto","image","Foto"],["fita","bookmark","Fita"],["desenho","sparkles","Desenho"]].map(([k,icn,l],i)=>`<button role="tab" data-covtab="${k}" class="${(foto?k==="foto":k==="cores")?"on":""}">${ic(icn)} ${l}</button>`).join("")}<i class="covtab-ind" style="transform:translateX(${foto?100:0}%)"></i></div>
@@ -1090,9 +1123,9 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  </section>
  <section class="covpane" data-covpane="fita">
   <div class="covchips">
-   <button class="chip minichip ${n.coverTape?"":"on"}" data-covtape="off">Sem fita</button>
-   <button class="chip minichip ${n.coverTape?"on":""}" data-covtape="on">Fita na capa</button>
-   ${[["Deitada",0],["Inclinada",-18],["Virada",90],["Diagonal",45]].map(([l,v])=>`<button class="chip minichip ${(tapeRot(n)||0)===v?"on":""}" data-covtrot="${v}">${l}</button>`).join("")}
+   <button class="chip minichip ${coverVal(n,where,"coverTape")?"":"on"}" data-covtape="off">Sem fita</button>
+   <button class="chip minichip ${coverVal(n,where,"coverTape")?"on":""}" data-covtape="on">Fita na capa</button>
+   ${[["Deitada",0],["Inclinada",-18],["Virada",90],["Diagonal",45]].map(([l,v])=>`<button class="chip minichip ${(coverVal(n,where,"tapeRot")||0)===v?"on":""}" data-covtrot="${v}">${l}</button>`).join("")}
   </div>
   <div class="sh-lab">Cor da fita</div>
   <div class="sh-stripes covstripes">${TAPE_CORES.map((c,i)=>`<button class="sh-stripe tape-${tapePat()}" data-covtapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" aria-label="Cor da fita"></button>`).join("")}</div>
@@ -1103,49 +1136,49 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  </section>
  <section class="covpane" data-covpane="desenho">
   <div class="covdraws">
-   <button class="covdraw ${(!n.coverDrawing&&foto)||pat==="lisa"?"on":""}" data-covdraw="lisa"><span class="covdrawprev" style="background-color:${tone}"></span><small>Sem desenho</small></button>
+   <button class="covdraw ${(!coverVal(n,where,"coverDrawing")&&foto)||pat==="lisa"?"on":""}" data-covdraw="lisa"><span class="covdrawprev" style="background-color:${tone}"></span><small>Sem desenho</small></button>
    ${COVER_PAT.filter(([k])=>k!=="lisa").map(([k,l])=>`<button class="covdraw" data-covdraw="${k}"><span class="covdrawprev cov-${k}" style="background-color:${tone}"></span><small>${l}</small></button>`).join("")}
   </div>
  </section>
- <div class="covfoot">${n.cover?`<button class="covdel" id="covDel">${ic('trash')} Apagar capa</button>`:`<span></span>`}<button class="btn covdone" id="covDone">Pronto</button></div>
+ <div class="covfoot">${curCover()?`<button class="covdel" id="covDel">${ic('trash')} Apagar capa ${where==="out"?"de fora":"de dentro"}</button>`:`<span></span>`}<button class="btn covdone" id="covDone">Pronto</button></div>
  </div>`);
  const prev=m.querySelector("#covPrev");let fotoAtiva=!!foto,saveT=null;
  const applyLater=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{touch(n);renderSide()},220)};
  const refresh=()=>{
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",!fotoAtiva&&b.dataset.tone===tone));
-  m.querySelectorAll("[data-covfont]").forEach(b=>b.classList.toggle("on",coverFont(n)[0]===b.dataset.covfont));
-  m.querySelectorAll("[data-covtext]").forEach(b=>b.classList.toggle("on",(b.dataset.covtext==="on")!==(n.coverShowText===false)));
-  m.querySelectorAll("[data-covletter]").forEach(b=>b.classList.toggle("on",(n.coverText||"auto")===b.dataset.covletter));
-  m.querySelectorAll("[data-covtape]").forEach(b=>b.classList.toggle("on",(b.dataset.covtape==="on")===!!n.coverTape));
-  m.querySelectorAll("[data-covtrot]").forEach(b=>b.classList.toggle("on",(tapeRot(n)||0)===+b.dataset.covtrot));
+  m.querySelectorAll("[data-covfont]").forEach(b=>b.classList.toggle("on",coverFont(n,where)[0]===b.dataset.covfont));
+  m.querySelectorAll("[data-covtext]").forEach(b=>b.classList.toggle("on",(b.dataset.covtext==="on")!==(coverVal(n,where,"coverShowText")===false)));
+  m.querySelectorAll("[data-covletter]").forEach(b=>b.classList.toggle("on",(coverVal(n,where,"coverText")||"auto")===b.dataset.covletter));
+  m.querySelectorAll("[data-covtape]").forEach(b=>b.classList.toggle("on",(b.dataset.covtape==="on")===!!coverVal(n,where,"coverTape")));
+  m.querySelectorAll("[data-covtrot]").forEach(b=>b.classList.toggle("on",(coverVal(n,where,"tapeRot")||0)===+b.dataset.covtrot));
   m.querySelectorAll("[data-covtapec]").forEach(b=>b.classList.toggle("on",tapeCor()===b.dataset.covtapec));
   m.querySelectorAll("[data-covtapep]").forEach(b=>b.classList.toggle("on",tapePat()===b.dataset.covtapep));
-  m.querySelectorAll("[data-covstick]").forEach(b=>b.classList.toggle("on",(n.sticker||"")===b.dataset.covstick));
+  m.querySelectorAll("[data-covstick]").forEach(b=>b.classList.toggle("on",(coverVal(n,where,"sticker")||"")===b.dataset.covstick));
   m.querySelectorAll("[data-covdraw]").forEach(b=>{const k=b.dataset.covdraw;
-   b.classList.toggle("on",k==="lisa"?(!fotoAtiva?pat==="lisa":!n.coverDrawing):(pat===k&&(fotoAtiva?!!n.coverDrawing:true)));
+   b.classList.toggle("on",k==="lisa"?(!fotoAtiva?pat==="lisa":!coverVal(n,where,"coverDrawing")):(pat===k&&(fotoAtiva?!!coverVal(n,where,"coverDrawing"):true)));
    const pv=b.querySelector(".covdrawprev");if(pv)pv.style.backgroundColor=tone})};
  const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");
   prev.style.backgroundColor=tone;
-  if(fotoAtiva){const q=coverImg(n);prev.style.backgroundImage=`url(${n.cover})`;prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
+  if(fotoAtiva){const q=coverImg(n,where);prev.style.backgroundImage=`url(${curCover()})`;prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
   else prev.style.backgroundImage="";
   const hint=prev.querySelector(".covhint");
   prev.querySelectorAll(".coverdrawing,.covertape,.covertitle").forEach(x=>x.remove());
-  prev.insertAdjacentHTML("afterbegin",coverOverlayHTML(n));
+  prev.insertAdjacentHTML("afterbegin",coverOverlayHTML(n,null,where));
   const ttl=prev.querySelector(".covertitle");
-  if(ttl)ttl.style.color=coverTextColor(n);
+  if(ttl)ttl.style.color=coverTextColor(n,where);
   if(hint&&!fotoAtiva)hint.remove();
   refresh()};
  const pickTone=t=>{tone=t;fotoAtiva=false;
-  n.cover="gen";n.coverTone=t;n.coverPattern=pat;n.coverDrawing=false;
+  setCoverVal(n,where,"cover","gen");setCoverVal(n,where,"coverTone",t);setCoverVal(n,where,"coverPattern",pat);setCoverVal(n,where,"coverDrawing",false);
   const any=m.querySelector("#covAny");if(any)any.value=t;
   if(navigator.vibrate)navigator.vibrate(5);upd();applyLater()};
  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>pickTone(b.dataset.tone));
  {const any=m.querySelector("#covAny");if(any)any.oninput=()=>pickTone(any.value)}
- m.querySelectorAll("[data-covfont]").forEach(b=>b.onclick=()=>{n.coverFont=b.dataset.covfont;
+ m.querySelectorAll("[data-covfont]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"coverFont",b.dataset.covfont);
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
- m.querySelectorAll("[data-covtext]").forEach(b=>b.onclick=()=>{n.coverShowText=b.dataset.covtext==="on";
+ m.querySelectorAll("[data-covtext]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"coverShowText",b.dataset.covtext==="on");
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
- m.querySelectorAll("[data-covletter]").forEach(b=>b.onclick=()=>{n.coverText=b.dataset.covletter;
+ m.querySelectorAll("[data-covletter]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"coverText",b.dataset.covletter);
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
  {const tog=m.querySelector("#covNameTog"),box=m.querySelector("#covNameBox");
   if(tog&&box)tog.onclick=()=>{const open=box.classList.toggle("open");
@@ -1158,42 +1191,44 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
   m.querySelectorAll("[data-covpane]").forEach(x=>x.classList.toggle("on",x.dataset.covpane===b.dataset.covtab));
   m.querySelector(".covtab-ind").style.transform=`translateX(${i*100}%)`;
   if(navigator.vibrate)navigator.vibrate(4)});
- m.querySelectorAll("[data-covtape]").forEach(b=>b.onclick=()=>{n.coverTape=b.dataset.covtape==="on";
-  if(n.coverTape&&!n.tapeColor)n.tapeColor="#7fae8f";
+ m.querySelectorAll("[data-covtape]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"coverTape",b.dataset.covtape==="on");
+  if(coverVal(n,where,"coverTape")&&!coverVal(n,where,"tapeColor"))setCoverVal(n,where,"tapeColor","#7fae8f");
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
- m.querySelectorAll("[data-covtrot]").forEach(b=>b.onclick=()=>{n.tapeRot=+b.dataset.covtrot;n.coverTape=true;upd();applyLater()});
- m.querySelectorAll("[data-covtapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.covtapec;n.coverTape=true;n.sticker="";upd();applyLater()});
- m.querySelectorAll("[data-covtapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.covtapep;n.coverTape=true;n.sticker="";upd();applyLater()});
- m.querySelectorAll("[data-covstick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.covstick?"":b.dataset.covstick;
-  n.coverTape=!!n.sticker;upd();applyLater()});
- m.querySelectorAll("[data-covdraw]").forEach(b=>b.onclick=()=>{const k=b.dataset.covdraw;pat=k;n.coverPattern=k;
-  if(fotoAtiva)n.coverDrawing=k!=="lisa";
-  else{n.cover="gen";n.coverTone=tone;n.coverDrawing=false}
+ m.querySelectorAll("[data-covtrot]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"tapeRot",+b.dataset.covtrot);setCoverVal(n,where,"coverTape",true);upd();applyLater()});
+ m.querySelectorAll("[data-covtapec]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"tapeColor",b.dataset.covtapec);setCoverVal(n,where,"coverTape",true);setCoverVal(n,where,"sticker","");upd();applyLater()});
+ m.querySelectorAll("[data-covtapep]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"tapePattern",b.dataset.covtapep);setCoverVal(n,where,"coverTape",true);setCoverVal(n,where,"sticker","");upd();applyLater()});
+ m.querySelectorAll("[data-covstick]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"sticker",coverVal(n,where,"sticker")===b.dataset.covstick?"":b.dataset.covstick);
+  setCoverVal(n,where,"coverTape",!!coverVal(n,where,"sticker"));upd();applyLater()});
+ m.querySelectorAll("[data-covdraw]").forEach(b=>b.onclick=()=>{const k=b.dataset.covdraw;pat=k;setCoverVal(n,where,"coverPattern",k);
+  if(fotoAtiva)setCoverVal(n,where,"coverDrawing",k!=="lisa");
+  else{setCoverVal(n,where,"cover","gen");setCoverVal(n,where,"coverTone",tone);setCoverVal(n,where,"coverDrawing",false)}
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
  const done=()=>{clearTimeout(saveT);touch(n);closeModal();renderSide();if(cur===n.id)renderNote()};
  m.querySelector("#covX").onclick=done;m.querySelector("#covDone").onclick=done;
- m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
+ m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n,where)};
+ m.querySelectorAll("[data-covwhere]").forEach(b=>b.onclick=()=>{if(b.dataset.covwhere!==where){if(navigator.vibrate)navigator.vibrate(5);touch(n);coverModal(n,b.dataset.covwhere)}});
  const del=m.querySelector("#covDel");
- if(del)del.onclick=()=>{n.cover="";n.coverDrawing=false;touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa apagada")};
+ if(del)del.onclick=()=>{setCoverVal(n,where,"cover","");setCoverVal(n,where,"coverDrawing",false);touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast(where==="out"?"Capa de fora apagada":"Capa de dentro apagada")};
  if(foto){let imgRatio=0;const im=new Image();
   im.onload=()=>{if(im.naturalHeight)imgRatio=im.naturalWidth/im.naturalHeight};im.src=foto;
-  const baseZ=()=>{const q=coverImg(n);if(q.z)return q.z;
+  const baseZ=()=>{const q=coverImg(n,where);if(q.z)return q.z;
    const r=prev.getBoundingClientRect(),A=r.width/Math.max(1,r.height);
    if(!imgRatio)return 100;
    const w=q.fit==="contain"?Math.min(100,imgRatio/A*100):Math.max(100,imgRatio/A*100);
    return Math.max(10,Math.min(400,Math.round(w)))};
-  const setFrame=(x,y,fit,z)=>{const q=coverImg(n);
-   n.coverImg={x:Math.max(0,Math.min(100,Math.round(x===undefined?q.x:x))),
+  const setFrame=(x,y,fit,z)=>{const q=coverImg(n,where);
+   const frame={x:Math.max(0,Math.min(100,Math.round(x===undefined?q.x:x))),
     y:Math.max(0,Math.min(100,Math.round(y===undefined?q.y:y))),fit:fit||q.fit};
    const zz=z===undefined?q.z:z;
-   if(zz)n.coverImg.z=Math.max(10,Math.min(400,Math.round(zz)));
-   if(fotoAtiva){const q2=coverImg(n);prev.style.backgroundSize=coverSize(q2);prev.style.backgroundPosition=q2.x+"% "+q2.y+"%"}};
+   if(zz)frame.z=Math.max(10,Math.min(400,Math.round(zz)));
+   setCoverVal(n,where,"coverImg",frame);
+   if(fotoAtiva){const q2=coverImg(n,where);prev.style.backgroundSize=coverSize(q2);prev.style.backgroundPosition=q2.x+"% "+q2.y+"%"}};
   prev.classList.add("covdrag");
   const pts=new Map();let gesture=null,moved=false;
   prev.addEventListener("pointerdown",e=>{if(!fotoAtiva)return;e.preventDefault();
    try{prev.setPointerCapture(e.pointerId)}catch(_){}
    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   const r=prev.getBoundingClientRect(),q0=coverImg(n);
+   const r=prev.getBoundingClientRect(),q0=coverImg(n,where);
    if(pts.size===1){gesture={mode:"pan",r,q0,sx:e.clientX,sy:e.clientY};moved=false}
    else if(pts.size===2){const[a,b]=[...pts.values()];
     gesture={mode:"pinch",r,q0,d0:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),
@@ -1212,15 +1247,15 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
     setFrame(q0.x-dx/Math.max(1,r.width)*100/f,q0.y-dy/Math.max(1,r.height)*100/f)}});
   const endPtr=e=>{pts.delete(e.pointerId);
    if(pts.size===1){const[pt]=[...pts.values()];
-    gesture={mode:"pan",r:prev.getBoundingClientRect(),q0:coverImg(n),sx:pt.x,sy:pt.y};return}
+    gesture={mode:"pan",r:prev.getBoundingClientRect(),q0:coverImg(n,where),sx:pt.x,sy:pt.y};return}
    if(pts.size===0){gesture=null;
     if(moved){touch(n);renderSide();if(navigator.vibrate)navigator.vibrate(6)}moved=false}};
   prev.addEventListener("pointerup",endPtr);
   prev.addEventListener("pointercancel",endPtr);
   prev.addEventListener("wheel",e=>{if(!fotoAtiva)return;e.preventDefault();
-   setFrame(undefined,undefined,undefined,(coverImg(n).z||baseZ())*(e.deltaY<0?1.1:.9));
+   setFrame(undefined,undefined,undefined,(coverImg(n,where).z||baseZ())*(e.deltaY<0?1.1:.9));
    clearTimeout(prev._zw);prev._zw=setTimeout(()=>{touch(n);renderSide()},350)},{passive:false});
-  prev.addEventListener("dblclick",()=>{if(!fotoAtiva)return;const q=coverImg(n);
+  prev.addEventListener("dblclick",()=>{if(!fotoAtiva)return;const q=coverImg(n,where);
    if(q.z)setFrame(50,50,"contain",null);else setFrame(50,50,undefined,200);
    if(navigator.vibrate)navigator.vibrate(6);touch(n);renderSide()})}
  const tones=m.querySelector(".covtones"),on=tones&&tones.querySelector(".on");
@@ -1248,21 +1283,21 @@ function tapeModal(n){closeMenus();const cor=n.tapeColor||"#7fae8f",pat=n.tapePa
   rotIn.oninput=()=>setRot(+rotIn.value);rotIn.onchange=()=>{touch(n);renderSide();if(cur===n.id)renderNote()}}
  m.querySelectorAll("[data-trot]").forEach(b=>b.onclick=()=>{setRot(+b.dataset.trot);if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide();if(cur===n.id)renderNote()})}
 
-function coverMenu(anchor,n){coverModal(n)}/* modal do Space; menu antigo abaixo, sem uso */
+function coverMenu(anchor,n,where){coverModal(n,where||"in")}/* modal do Space; menu antigo abaixo, sem uso */
 function coverMenuOld(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
  <button data-cv2="gen">${ic('image')} Capa verde da nota</button>
  <button data-cv2="foto">${ic('image')} ${n.cover&&n.cover!=="gen"?"Trocar imagem (upload)":"Enviar imagem (upload)"}</button>
  ${n.cover?`<button data-cv2="remover" style="color:var(--danger)">${ic('trash')} Remover capa</button>`:""}`);
  m.querySelectorAll("[data-cv2]").forEach(b=>b.onclick=()=>{closeMenus();
   if(b.dataset.cv2==="foto")pickCover(n);else if(b.dataset.cv2==="gen"){n.cover="gen";touch(n);renderNote();renderSide();toast("Capa criada")}else{n.cover="";touch(n);renderNote();renderSide()}})}
-function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";
+function pickCover(n,where){where=where==="out"?"out":"in";const i=document.createElement("input");i.type="file";i.accept="image/*";
  i.onchange=()=>{const f=i.files[0];if(!f)return;if(f.size>12*1048576){toast("Imagem maior que 12 MB");return}
   const url=URL.createObjectURL(f);const img=new Image();
   img.onload=()=>{try{const c=document.createElement("canvas");
    const sc=Math.min(1,1000/Math.max(img.width,img.height));
    c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-   n.cover=c.toDataURL("image/jpeg",.72);n.coverImg={x:50,y:50,fit:"cover"};touch(n);renderNote();renderSide();if(DB.user)syncPush(true);toast("Capa guardada")}catch(e){toast("Não consegui usar essa imagem")}URL.revokeObjectURL(url)};
+   setCoverVal(n,where,"cover",c.toDataURL("image/jpeg",.72));setCoverVal(n,where,"coverImg",{x:50,y:50,fit:"cover"});touch(n);renderNote();renderSide();if(DB.user)syncPush(true);toast(where==="out"?"Capa de fora guardada":"Capa de dentro guardada")}catch(e){toast("Não consegui usar essa imagem")}URL.revokeObjectURL(url)};
   img.onerror=()=>{URL.revokeObjectURL(url);toast("Não consegui abrir essa imagem")};img.src=url};
  i.click()}
 async function showPDF(id){const blob=await getFile(id);if(!blob)return;const url=URL.createObjectURL(blob);let zoom=1;
@@ -1355,7 +1390,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
   ['Capa da nota','O nome aparece sempre na capa — dentro da nota, no card e na galeria. O ícone miúdo no cantinho abre Cores, Foto (só upload do aparelho), Fita e Desenho, com a fonte do nome numa tira discreta. Tocar aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
-  ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
+  ['Capa dentro e fora','São independentes: no modal da capa, alterna Dentro da nota / Fora · no card e muda cada uma sem mexer na outra (cor, foto, fita, desenho, fonte e texto). Tocar na capa dentro da nota edita a de dentro; tocar na capa do card edita a de fora.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. A fita fica quieta no lugar dela.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
  ${sec('command','Ferramentas',[
@@ -1495,7 +1530,7 @@ function importFile(){const i=document.createElement("input");i.type="file";
  i.accept=".zip,.md,.txt,.json,application/zip";i.multiple=true;
  i.onchange=()=>{if(i.files.length)importFilesList([...i.files])};i.click()}
 function exportCounts(){const files=Object.values(fileMeta).filter(m=>!m.deleted).length;
- const covers=DB.notes.filter(n=>n.cover&&n.cover!=="gen").length+DB.collections.filter(c=>c.cover).length;
+ const covers=DB.notes.filter(n=>n.cover&&n.cover!=="gen").length+DB.notes.filter(n=>n.coverOut&&n.coverOut.cover&&n.coverOut.cover!=="gen").length+DB.collections.filter(c=>c.cover).length;
  return{notes:DB.notes.length,collections:DB.collections.length,files,covers}}
 function backupMenu(){const snaps=snapshotList();const c=exportCounts();
  const m=modal(`<h3>${ic('save')} Exportar e importar tudo</h3>
@@ -1573,7 +1608,8 @@ async function shrinkCover(dataUrl,w,h,maxLen){if(!dataUrl||dataUrl.length<=maxL
  URL.revokeObjectURL(url);const out=cv.toDataURL("image/jpeg",.68);
  return out.length<dataUrl.length?out:dataUrl}catch(e){return dataUrl}}
 async function prepareSyncCovers(){let changed=false;
- for(const n of DB.notes){if(n.cover&&n.cover!=="gen"&&n.cover.length>120000){const v=await shrinkCover(n.cover,800,400,120000);if(v!==n.cover){n.cover=v;changed=true}}}
+ for(const n of DB.notes){if(n.cover&&n.cover!=="gen"&&n.cover.length>120000){const v=await shrinkCover(n.cover,800,400,120000);if(v!==n.cover){n.cover=v;changed=true}}
+  if(n.coverOut&&n.coverOut.cover&&n.coverOut.cover!=="gen"&&n.coverOut.cover.length>120000){const v=await shrinkCover(n.coverOut.cover,800,400,120000);if(v!==n.coverOut.cover){n.coverOut.cover=v;changed=true}}}
  for(const c of DB.collections){if(c.cover&&c.cover.length>90000){const v=await shrinkCover(c.cover,640,374,90000);if(v!==c.cover){c.cover=v;changed=true}}}
  if(changed)try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){}}
 async function syncCopyBlob(id,meta){const cached=await getFile(id+":sync");if(cached)return cached;
@@ -1664,7 +1700,8 @@ function syncPush(now){if(!FB||!DB.user)return Promise.resolve({ok:false});clear
    data.files=pick.inc;const omitted=pick.omit.map(f=>f.name||"arquivo");
    let text=JSON.stringify(data);
    if(text.length>SYNC_LIMIT){ /* capas foto são as últimas a sair, e com aviso */
-    const covers=[...data.notes.filter(n=>n.cover&&n.cover!=="gen").map(n=>({o:n,label:"capa de "+(n.title||"nota")})),
+    const covers=[...data.notes.filter(n=>n.cover&&n.cover!=="gen").map(n=>({o:n,label:"capa de dentro de "+(n.title||"nota")})),
+                  ...data.notes.filter(n=>n.coverOut&&n.coverOut.cover&&n.coverOut.cover!=="gen").map(n=>({o:n.coverOut,label:"capa de fora de "+(n.title||"nota")})),
                   ...data.collections.filter(c=>c.cover).map(c=>({o:c,label:"capa da coleção "+(c.name||"")}))]
                  .sort((a,b)=>b.o.cover.length-a.o.cover.length);
     for(const cv of covers){if(text.length<=SYNC_LIMIT)break;cv.o.cover="";cv.o.coverOmitted=true;omitted.push(cv.label);text=JSON.stringify(data)}}
@@ -1739,7 +1776,8 @@ async function mergeDB(d,opts){opts=opts||{};const src=(d&&d.db&&d.db.notes)?d.d
    const seen=new Set();const mergedVers=vers.filter(v=>{const k=(v.t||0)+"|"+(v.title||"")+"|"+(v.body||"");if(seen.has(k))return false;seen.add(k);return true})
     .sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,50);
    const keepCover=(!inc.cover&&inc.coverOmitted&&local.cover)?local.cover:inc.cover;
-   Object.assign(local,inc,{versions:mergedVers,cover:keepCover});delete local.coverOmitted;rep.notesUpdated++}
+   const keepOut=(inc.coverOut&&!inc.coverOut.cover&&inc.coverOut.coverOmitted&&local.coverOut&&local.coverOut.cover)?{...inc.coverOut,cover:local.coverOut.cover}:inc.coverOut;
+   Object.assign(local,inc,{versions:mergedVers,cover:keepCover,coverOut:keepOut});delete local.coverOmitted;if(local.coverOut)delete local.coverOut.coverOmitted;rep.notesUpdated++}
   else if(inc.versions&&inc.versions.length){
    const vers=[...(local.versions||[]),...inc.versions];const seen=new Set();
    local.versions=vers.filter(v=>{const k=(v.t||0)+"|"+(v.title||"")+"|"+(v.body||"");if(seen.has(k))return false;seen.add(k);return true})
