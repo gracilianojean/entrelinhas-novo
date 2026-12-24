@@ -3585,3 +3585,16 @@ body.skin-fichario :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.sugg
 .propchips button.on{background:var(--ds-accent-2);border-color:var(--ds-accent-2);color:var(--ds-on-accent)}
 .prophint{margin:2px 0 2px 71px;font-size:10.5px;line-height:1.4;color:var(--ds-muted)}
 @media(max-width:380px){.props2{grid-template-columns:1fr 1fr;gap:6px 10px}}
+
+/* ---------- 1.99 esconder propriedades da nota (Jean) ---------- */
+.props2{animation:propsIn .28s var(--ds-spring,cubic-bezier(.2,1.45,.35,1));padding-right:62px}
+@keyframes propsIn{from{opacity:0;transform:translateY(-5px) scale(.995)}to{opacity:1;transform:none}}
+.propshide{right:35px}
+.propshide .icn{width:14px;height:14px}
+@media(prefers-reduced-motion:reduce){.props2{animation:none}}
+/* propriedades deslizáveis para o lado (Jean) */
+.props2{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.props2::-webkit-scrollbar{display:none}
+.props2>div{flex:0 0 auto;min-width:118px;max-width:190px;scroll-snap-align:start}
+.props2 .propsedit{z-index:2}
+.props2 .propshide{right:35px}

@@ -876,8 +876,8 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
-  ${(n.props.estado||n.props.tipo||n.props.autor||(n.aliases||[]).length)?`<div class="props props2">
-   <button class="propsedit" id="propsEditBtn" title="Editar propriedades" aria-label="Editar propriedades">${ic('edit')}</button>
+  ${!n.propsHidden&&(n.props.estado||n.props.tipo||n.props.autor||(n.aliases||[]).length)?`<div class="props props2">
+   <button class="propsedit propshide" id="propsHideBtn" title="Esconder propriedades" aria-label="Esconder propriedades">${ic('eye')}</button><button class="propsedit" id="propsEditBtn" title="Editar propriedades" aria-label="Editar propriedades">${ic('edit')}</button>
    <div><span>Criado em</span><b>${new Date(n.created).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b></div>
    ${tagsOf(n).length?`<div><span>Tags</span><b>${tagsOf(n).map(t=>"#"+esc(t)).join(" ")}</b></div>`:""}
    ${(n.collections||[]).length?`<div><span>Coleções</span><b>${n.collections.map(id=>{const c=DB.collections.find(c=>c.id===id);return c?esc(c.name):""}).filter(Boolean).join(" · ")}</b></div>`:""}
@@ -914,6 +914,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  const title=$("#noteTitle");title.oninput=()=>{n.title=title.value;touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  {const _pb=$("#propsEditBtn");if(_pb)_pb.onclick=e=>noteMenu(e.currentTarget,n)}
+ {const _ph=$("#propsHideBtn");if(_ph)_ph.onclick=()=>{n.propsHidden=true;touch(n);if(navigator.vibrate)navigator.vibrate(5);renderNote();toast("Propriedades escondidas · mostra de volta no ⋯ da nota")}}
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
  $("#noteModeBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")};
  $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"checklist")};
@@ -1047,6 +1048,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="hist">↺ Histórico de versões</button>
  <button data-k="share">${ic('send')} Compartilhar poema</button><button data-k="img">${ic('image')} Imagem do poema</button><button data-k="pdf">${ic('download')} Exportar PDF</button><button data-k="md">${ic('download')} Exportar .md</button>
  <div class="lab">Propriedades</div>
+ <button data-k="propsvis" class="switchrow ${n.propsHidden?"":"on"}" role="switch" aria-checked="${!n.propsHidden}">${ic('eye')}<span class="grow">Mostrar propriedades nesta nota</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>
  <div class="propedit">
   <label><span>Estado</span><input type="text" id="prEstado" placeholder="ex.: Feito" value="${esc(n.props.estado||"")}"></label>
   <div class="propchips">${["Rascunho","Em andamento","Feito","Publicado"].map(v=>`<button data-prchip="estado" data-prval="${v}" class="${n.props.estado===v?"on":""}">${v}</button>`).join("")}</div>
@@ -1085,6 +1087,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
   else if(k==="dup"){const c=JSON.parse(JSON.stringify(n));c.id=uid();c.title=n.title+" (cópia)";c.created=c.updated=Date.now();DB.notes.unshift(c);save();renderSide();toast("Duplicada")}
   else if(k==="arq"){n.archived=true;touch(n);cur=null;goList();toast("Arquivada")}
   else if(k==="hide"){n.hidden=!n.hidden;touch(n);cur=null;goList();toast(n.hidden?"Nota escondida":"Nota de volta")}
+  else if(k==="propsvis"){n.propsHidden=!n.propsHidden;touch(n);renderNote();toast(n.propsHidden?"Propriedades escondidas nesta nota":"Propriedades de volta nesta nota")}
   else if(k==="hist")showHistory(n);
   else if(k==="share")sharePoem(n);
   else if(k==="img")sharePoem(n);
@@ -1436,7 +1439,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
   ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
-  ['Propriedades e apelidos','No ⋯ da nota: Estado, Tipo e Autor com sugestões em chips (ou escreve o teu), apelidos para achar a nota por outro nome. Na nota aparecem compactas, com lápis para editar. Na busca: estado:feito, tipo:poema, autor:jean.']])}
+  ['Propriedades e apelidos','No ⋯ da nota: Estado, Tipo e Autor com sugestões em chips (ou escreve o teu), apelidos para achar a nota por outro nome. Na nota aparecem compactas, com lápis para editar e olho para esconder; para mostrar de volta, ⋯ da nota → Mostrar propriedades nesta nota. Na busca: estado:feito, tipo:poema, autor:jean.']])}
  ${sec('grid','Modos e cards',[
   ['Lista, Obsidian, Grade, Galeria','Jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
   ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
