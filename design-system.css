@@ -2011,7 +2011,7 @@ input:focus,textarea:focus,select:focus{outline:none;
    Foto de capa nunca repete em mosaico: dentro da nota ela
    herdava o background-size:26px do padrão de pontinhos.
    Foto é sempre uma só, cover/centro, como no card. */
-.cover.foto,.covermodal .covpreview.foto{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.cover.foto,.covermodal .covpreview.foto{background-repeat:no-repeat!important}
 
 /* ---------- 71. MELHORIAS 1.72 ----------
    Minimalista (opção), preview sempre texto corrido, fita
@@ -2368,3 +2368,16 @@ body.minimal .addcoverlink,body.minimal .coveradjust{display:none!important}
 .covpos{display:flex;gap:6px;flex-wrap:wrap}
 .covpos .chip{height:30px;padding:0 11px;font-size:11px}
 @media(prefers-reduced-motion:reduce){.coverwrap{transition:none}}
+
+
+/* ---------- 75. ENQUADRAMENTO DA FOTO NA CAPA (1.77) ----------
+   Mover a imagem dentro da capa: arrastar na prévia, sliders
+   e Foto inteira (contain, nada cortado). Posição guardada
+   por nota; vale dentro, no card e na galeria. */
+.covpreview.covdrag{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.covpreview.covdrag:active{cursor:grabbing}
+.covframe{display:flex;flex-direction:column;gap:8px}
+.covslider{display:flex;align-items:center;gap:10px;font-size:13px;
+  color:var(--ds-muted);font-weight:800}
+.covslider span{flex:none;width:30px;text-align:center}
+.covslider input[type=range]{flex:1;min-width:0;accent-color:var(--ds-accent,#2f6b4f);height:28px}
