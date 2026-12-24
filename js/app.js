@@ -72,10 +72,12 @@ let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
 if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false,fontFamily:"garamond"},user:null};
 DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,cottage:false,skin:"",linkPreview:true,onboarded:false,shareHandle:"@gracilianojean",lastBackup:0,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
-/* 1.95: temas das referências do Jean, sem marca nem textos.
+/* 2.05: só os 3 primeiros temas (Jean): Verde, Minimalista e
+   Cottagecore, cada um com o seu noturno. Quem estava num tema
+   removido volta para Verde; nenhuma nota é apagada.
    skin é a fonte atual; minimal/cottage ficam sincronizados para
    backups e versões antigas continuarem a entender a escolha. */
-const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["carimbo","stamp","Carimbo","Marrom, creme e selo ondulado"],["selo","scallop","Selo","Creme, marrom e borda recortada"],["coral","coral","Coral","Creme, preto e coral editorial"],["blocos","grid","Blocos","Creme, laranja e cores fortes"],["fichario","binder","Fichário","Papel creme, marrom e laranja"]];
+const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"]];
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
@@ -242,12 +244,12 @@ function pickOwnSticker(cb){const inp=document.createElement("input");inp.type="
   im.src=url};
  inp.click()}
 let curFmt="lista";
-/* Só os 3 primeiros modos (Jean, 2.04): Lista, Obsidian, Grade.
-   Galeria/Kanban/Calendário/Tempo saíram da interface; dados e
-   ajustes guardados nesses modos NÃO são apagados — quem estava
-   neles cai para Lista e nota com viewMode antigo segue o modo atual. */
-const CARD_MODES=["lista","notas","grade"];
-const MODE_LABEL={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban"};
+/* 2.05: todos os modos de volta (Jean). Globais: Lista, Obsidian,
+   Grade, Galeria, Kanban, Calendário e Tempo. Por nota (card):
+   Lista, Obsidian, Grade, Galeria e Kanban. */
+const CARD_MODES=["lista","notas","grade","galeria","kanban"];
+const ALL_MODES=[...CARD_MODES,"calendario","tempo"];
+const MODE_LABEL={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"};
 function tapeField(mode){return mode==="grade"?"tapeGrade":mode==="galeria"?"tapeGaleria":mode==="kanban"?"tapeKanban":mode==="notas"?"tapeObsidian":"tape"}
 function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return n[tapeField(mode)]!==false}
 function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(10,Math.min(90,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(92,p.y)):0}}
@@ -344,7 +346,7 @@ function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS
  if(fszRange){fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%");fszRange.oninput=()=>setFontSize(+fszRange.value)}
  m.querySelectorAll("[data-fsz]").forEach(b=>b.onclick=()=>setFontSize(DB.prefs.font+ +b.dataset.fsz));
  m.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{DB.prefs.fontFamily=b.dataset.font;save();applyFont();closeModal();renderSide();if(cur)renderNote();toast("Fonte guardada")})}
-function chipsHTML(){const fmtLabel={lista:"Lista",notas:"Obsidian",grade:"Grade"}[DB.prefs.format]||"Lista";
+function chipsHTML(){const fmtLabel=MODE_LABEL[DB.prefs.format]||"Lista";
  const nTags=new Set(live().filter(n=>!n.hidden).flatMap(tagsOf)).size;
  const defs={mais:`<button class="chip maischip" data-menu data-chip="mais" id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span></button>`,
  colecoes:`<button class="chip ${panelOpen==="colecoes"||filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length}</button>`,
@@ -375,7 +377,7 @@ function packGrid(){document.querySelectorAll(".grid2,.mixedgrid").forEach(g=>{
 let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(packGrid,120)});
 function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
- const fmt=CARD_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista";curFmt=fmt;const noenter=sideOnce&&fmt===lastFmt;let listHTML="";
+ const fmt=ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista";curFmt=fmt;const noenter=sideOnce&&fmt===lastFmt;let listHTML="";
  let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
   somaHTML=`<section class="valcard"><div class="valfoot" style="border:0;padding:4px 0"><span>SOMA · ${esc(colObj.name).toUpperCase()}</span><b>${fmtVal(tot)}</b></div></section>`}
  if(!ns.length)listHTML=`<div class="empty viewempty"><b>${filter.q?"Nada encontrado":"Nenhuma nota aqui"}</b><span>${filter.q?"Tenta outra palavra ou limpa a busca.":filter.col||filter.tag?"Este filtro ainda não tem notas.":"Toca em Nova nota para começar."}</span>${filter.q?`<button class="chip" data-clearq>Limpar busca</button>`:`<button class="chip on" data-emptynew>+ Nova nota</button>`}</div>`;
@@ -473,7 +475,7 @@ function bindSide(){
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar tudo`],["backup",`${ic('download')} Exportar tudo`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
-  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(CARD_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${(CARD_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
+  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
@@ -553,7 +555,7 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
    <button class="shtog" data-omove="end" ${shIdx>=shList.length-1?"disabled":""}>Fim ⇥</button>
   </div>`:""}
   <div class="sh-lab">${ic('grid')} Formato desta nota</div>
-  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"]].map(([k,l])=>`<button class="shtog ${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?"on":""}" data-oview="${k}">${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?ic('check'):""}${l}</button>`).join("")}</div>
+  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?"on":""}" data-oview="${k}">${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?ic('check'):""}${l}</button>`).join("")}</div>
   <div class="sh-lab">${ic('grid')} Ajustar esta nota</div>
   ${[["size","Tamanho",[["","Normal"],["compacto","Compacto"],["grande","Grande"]]],
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
@@ -1463,11 +1465,11 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
   ['Propriedades e apelidos','No ⋯ da nota: Estado, Tipo e Autor com sugestões em chips (ou escreve o teu), apelidos para achar a nota por outro nome. Na nota aparecem compactas, com lápis para editar e olho para esconder; para mostrar de volta, ⋯ da nota → Mostrar propriedades nesta nota. Na busca: estado:feito, tipo:poema, autor:jean.']])}
  ${sec('grid','Modos e cards',[
-  ['Lista, Obsidian, Grade','Os 3 jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
-  ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Grade, tamanho e lado só daquela nota.'],
+  ['Lista, Obsidian, Grade, Galeria, Kanban, Calendário e Tempo','Os jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
+  ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
-  ['Temas no ícone do topo','No ícone de tema ao lado do sol/lua: Verde, Minimalista, Cottagecore, Carimbo, Selo, Coral, Blocos e Fichário. O ícone mostra o tema atual, a escolha fica guardada e vale também no noturno.'],
+  ['Temas no ícone do topo','No ícone de tema ao lado do sol/lua: Verde, Minimalista e Cottagecore. O ícone mostra o tema atual, a escolha fica guardada e cada tema tem o seu noturno.'],
   ['Preview de link','No menu do formato e no ⋯ da nota: escolhe se a prévia dos links aparece ou não.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
@@ -2182,7 +2184,7 @@ const GUIDE_STEPS=[
  {icon:"link",title:"Liga as ideias",
   text:"Escreve [[nome da nota]] ou toca no ícone de ligação. No ícone de quadradinhos, o Grafo mostra o mapa das notas ligadas."},
  {icon:"grid",title:"Pressiona e arrasta",
-  text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian e Grade ficam no chip do formato."},
+  text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Grade, Galeria, Kanban, Calendário e Tempo ficam no chip do formato."},
  {icon:"bell",title:"Lembrete e confiança",
   text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. Exportar tudo / Importar tudo ficam no menu + da barra de chips."}];
 function showGuide(step){step=step||0;const s=GUIDE_STEPS[step],last=step===GUIDE_STEPS.length-1;
@@ -2330,7 +2332,7 @@ function renderFab(){let fab=fabEl||document.getElementById("modeFab");
   const fonteAtual=(FONTS.find(f=>f[0]===DB.prefs.fontFamily)||FONTS[0])[1];
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button><button class="fabfont" data-fm="fontes">${ic('type')} Fontes · ${esc(fonteAtual)}</button></div>`
    +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
-   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Obsidian"],["grade","grid","Grade"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${(CARD_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
+   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Obsidian"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
    );m.classList.add("fabmenu");
