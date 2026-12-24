@@ -1692,3 +1692,11 @@ input:focus,textarea:focus,select:focus{outline:none;
 .fontsizerow b{flex:0 0 auto;min-width:24px;text-align:center}
 @media(max-width:380px){.fontsizerow>span{font-size:12.5px}
   .fontrow{font-size:17px}.fontrow small{display:none}}
+
+
+/* ---------- 60. PREVIEW TEXTO TODO NA GRADE (1.59) ----------
+   Opção por nota em Ajustar esta nota > Preview > Texto todo:
+   sem corte de linhas, texto inteiro no card (grade/lista/galeria). */
+.note-card .nc-prev.nc-prev-full,.note-card .gprev.nc-prev-full{
+  display:block!important;-webkit-line-clamp:unset!important;
+  overflow:visible!important;white-space:pre-line;overflow-wrap:anywhere}

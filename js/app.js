@@ -99,7 +99,7 @@ function previewLine(s){let t=previewClean(s).trim();
   .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1$2").replace(/(^|\s)_([^_\n]+)_(?=$|[\s.,;:!?])/g,"$1$2").replace(/`([^`]*)`/g,"$1")
   .replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
  return t}
-function preview(n){if(n.locked)return"Nota trancada";
+function preview(n,full){if(n.locked)return"Nota trancada";
  const ci=checkInfo(n);
  if(ci){const names=ci.names.map(previewLine).filter(Boolean);if(names.length)return names.join(", ")}
  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
@@ -108,7 +108,7 @@ function preview(n){if(n.locked)return"Nota trancada";
   const t=previewLine(raw);if(!t)continue;
   if(!out.length&&title&&norm(t)===title)continue;
   if(out[out.length-1]===t)continue;
-  out.push(t);if(out.length>=3)break}
+  out.push(t);if(!full&&out.length>=3)break}
  return out.join("\n")}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
@@ -189,7 +189,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
  ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
-  ${effShow(n,"preview",fmt)&&preview(n)?`<div class="nc-prev" ${(n.cardAdj||{}).lines?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${esc(preview(n))}</div>`:""}${effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
+  ${effShow(n,"preview",fmt)&&preview(n,(n.cardAdj||{}).lines==="toda")?`<div class="nc-prev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}" ${(n.cardAdj||{}).lines&& (n.cardAdj||{}).lines!=="toda"?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${esc(preview(n,(n.cardAdj||{}).lines==="toda"))}</div>`:""}${effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
   ${ci&&effShow(n,"checklist",fmt)?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effShow(n,"date",fmt)?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
@@ -201,7 +201,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  return`<article class="note-card gcard ${adjCls(n)}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
  ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
- ${effShow(n,"preview")&&preview(n)?`<span class="gprev">${esc(preview(n))}</span>`:""}
+ ${effShow(n,"preview")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${esc(preview(n,(n.cardAdj||{}).lines==="toda"))}</span>`:""}
  ${effShow(n,"tags")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
  ${ci&&effShow(n,"checklist")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
@@ -438,7 +438,7 @@ function noteOptions(n,keepScroll,instant){
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
      ["radius","Cantos",[["","Normal"],["reto","Retos"],["redondo","Redondos"]]],
      ["title","Título",[["","Normal"],["pequeno","Pequeno"],["grande","Grande"]]],
-     ["lines","Preview",[["","Normal"],["1","1 linha"],["2","2 linhas"],["4","4 linhas"]]]]
+     ["lines","Preview",[["","Normal"],["1","1 linha"],["2","2 linhas"],["4","4 linhas"],["toda","Texto todo"]]]]
     .map(([k,lab,opts])=>`<div class="sh-adjrow"><span>${lab}</span><div class="sh-togs">${opts.map(([v,l])=>`<button class="shtog ${String((n.cardAdj||{})[k]||"")===v?"on":""}" data-oadj="${k}:${v}">${l}</button>`).join("")}</div></div>`).join("")}
   <p class="sh-hint">Tamanho, lado, cantos, título e preview — só desta nota, em qualquer modo.</p>
   <div class="sh-lab">${ic('eye')} No card desta nota · ${shMode==="grade"?"Grade":"Lista"}</div>
