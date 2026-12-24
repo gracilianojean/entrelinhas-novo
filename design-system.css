@@ -2710,3 +2710,105 @@ body:not(.minimal)::after{content:"";display:block;position:fixed;inset:0;z-inde
 .wb-h{font-size:12px;font-weight:900;letter-spacing:.02em}
 .wb-q{font-size:19px;font-weight:900;line-height:1;font-family:var(--serif,serif)}
 .writebar-pill{scroll-behavior:smooth}
+
+/* ---------- 1.90 capa + folha de opções: menores, discretas, fluidas ----------
+   Jean: reformular modal da capa e folha de opções — menor, discreto,
+   fluido, animações/transições; sem mover fitas. */
+.modal:has(.cov4){width:min(302px,calc(100vw - 36px));max-width:min(302px,calc(100vw - 36px));
+  max-height:88dvh;padding:12px 12px 10px;border-radius:22px}
+.cov4 h3{font-size:16px}
+.cov4 .accountbtn{width:26px;height:26px;flex-basis:26px;font-size:12px;opacity:.75}
+.cov4 .covpreview{height:104px;margin-top:8px;border-radius:16px;
+  transition:background-color .35s ease,background-position .2s ease;
+  animation:covIn .38s var(--ds-spring-soft,cubic-bezier(.22,1.2,.36,1)) backwards}
+.cov4 .covpreview .covertitle{font-size:21px;padding:10px 14px;transition:color .3s ease,opacity .3s ease}
+@keyframes covIn{from{opacity:0;transform:translateY(10px) scale(.975)}to{opacity:1;transform:none}}
+.cov4>*{animation:covIn .4s var(--ds-spring-soft,cubic-bezier(.22,1.2,.36,1)) backwards}
+.cov4>*:nth-child(2){animation-delay:.03s}.cov4>*:nth-child(3){animation-delay:.06s}
+.cov4>*:nth-child(4){animation-delay:.09s}.cov4>*:nth-child(5){animation-delay:.12s}
+.cov4>*:nth-child(n+6){animation-delay:.15s}
+/* nome na capa recolhível */
+.covnametog{display:flex;align-items:center;gap:5px;width:100%;margin-top:8px;
+  padding:6px 10px;border:0;border-radius:999px;background:var(--ds-soft);
+  color:var(--ds-muted);font:inherit;font-size:10.5px;font-weight:800;
+  letter-spacing:.05em;text-transform:uppercase;cursor:pointer;opacity:.9;
+  transition:transform .18s var(--ds-spring),background .25s,color .25s,opacity .25s}
+.covnametog:active{transform:scale(.98)}
+.covnametog .icn{width:13px;height:13px}
+.covnametog .covchev{margin-left:auto;font-size:15px;line-height:1;
+  transition:transform .35s var(--ds-spring)}
+.covnametog.open{color:var(--ds-ink);opacity:1}
+.covnametog.open .covchev{transform:rotate(90deg)}
+.covnamebox{display:grid;grid-template-rows:0fr;opacity:0;
+  transition:grid-template-rows .38s var(--ds-spring-soft,cubic-bezier(.22,1.2,.36,1)),opacity .3s ease}
+.covnamebox.open{grid-template-rows:1fr;opacity:1}
+.covnameinner{overflow:hidden;min-height:0}
+.cov4 .covfontrow{margin-top:8px;gap:6px}
+.cov4 .covfontlab{font-size:9px}
+.cov4 .covfontlab .icn{width:11px;height:11px}
+.cov4 .covfonts{gap:5px}
+.cov4 .covfont{min-width:44px;height:36px;border-radius:10px;padding:3px 5px}
+.cov4 .covfont b{font-size:14px}
+.cov4 .covfont small{font-size:7.5px;max-width:50px}
+.cov4 .covtextrow{margin-top:6px;gap:6px}
+.cov4 .covtextrow .chip{height:24px;min-height:24px;font-size:10px;padding:0 10px}
+.cov4 .covletter{flex-basis:20px;width:20px;height:20px}
+/* abas menores, painel desliza na direção da aba */
+.cov4 .covtabs{margin:10px 0 8px;padding:2.5px}
+.cov4 .covtabs button{height:29px;font-size:10px;gap:4px}
+.cov4 .covtabs .icn{width:12.5px;height:12.5px}
+.cov4 .covpane.on{animation:covPaneDir .34s var(--ds-spring-soft,cubic-bezier(.22,1.2,.36,1)) backwards}
+@keyframes covPaneDir{from{opacity:0;transform:translateX(var(--cov-dir,14px))}to{opacity:1;transform:none}}
+.cov4 .covtones{gap:7px;max-height:150px;padding:3px 2px}
+.cov4 .covtone{width:28px;height:28px;flex-basis:28px}
+.cov4 .covcustom{height:28px;font-size:10.5px;padding:0 10px}
+.cov4 .covupload{min-height:36px;font-size:12px;margin-top:2px}
+.cov4 .covnote{font-size:11px;margin-top:7px}
+.cov4 .covchips{gap:5px}
+.cov4 .covchips .chip{min-height:26px;font-size:10.5px}
+.cov4 .sh-lab{margin:8px 0 3px;font-size:9px}
+.cov4 .covdraws{gap:6px;max-height:196px}
+.cov4 .covdraw{border-radius:12px;padding:5px}
+.cov4 .covdrawprev{height:34px;border-radius:8px}
+.cov4 .covdraw small{font-size:9px}
+.cov4 .covfoot{margin-top:10px}
+.cov4 .covdel{font-size:11px;padding:6px 2px}
+.cov4 .covdone{min-height:34px;padding:0 20px;font-size:12.5px}
+/* folha de opções menor/discreta/fluida */
+.sheet-space{padding:8px 14px 18px;max-height:86dvh;scroll-behavior:smooth;
+  border-radius:24px 24px 0 0}
+.sheet-space .sh-handle{width:36px;height:4px;margin:2px auto 10px;opacity:.5}
+.sheet-space .sh-head{gap:10px}
+.sheet-space .sh-thumb{flex-basis:64px;width:64px;height:46px;border-radius:12px}
+.sheet-space .sh-title{font-size:17px}
+.sheet-space .sh-prev{font-size:12px}
+.sheet-space .sh-date{font-size:10.5px}
+.sheet-space .sh-x{width:28px;height:28px;flex-basis:28px;opacity:.75}
+.sheet-space .sh-acts{gap:6px;margin-top:12px}
+.sheet-space .shact{padding:8px 2px;border-radius:14px;font-size:10px;gap:3px;
+  transition:transform .2s var(--ds-spring),background .25s}
+.sheet-space .shact:active{transform:scale(.94)}
+.sheet-space .shact .icn{width:17px;height:17px}
+.sheet-space .sh-lab{margin:14px 0 5px;font-size:9.5px;opacity:.85}
+.sheet-space .sh-togs,.sheet-space .sh-cols{gap:5px}
+.sheet-space .shtog,.sheet-space .sh-col{min-height:27px;padding:0 10px;font-size:11px;
+  transition:transform .2s var(--ds-spring),background .25s,color .25s,box-shadow .25s}
+.sheet-space .shtog:active,.sheet-space .sh-col:active{transform:scale(.95)}
+.sheet-space .sh-adjrow{margin:3px 0;gap:6px}
+.sheet-space .sh-adjrow>span{flex-basis:50px;font-size:10.5px}
+.sheet-space .sh-stripes,.sheet-space .sh-colors,.sheet-space .sh-stickers{padding:3px 14px 4px 2px}
+.sheet-space .sh-stripe{flex-basis:40px;width:40px;height:17px}
+.sheet-space .sh-pat{flex-basis:40px;font-size:8.5px}
+.sheet-space .sh-pat .sh-stripe{width:40px;height:17px}
+.sheet-space .sh-stick{flex-basis:30px;width:30px;height:30px;font-size:14px}
+.sheet-space .sh-color{flex-basis:22px;width:22px;height:22px}
+.sheet-space .sh-coverprev{height:52px;border-radius:12px}
+.sheet-space .sh-coverprev .covertitle{font-size:16px}
+.sheet-space>*{animation:covIn .38s var(--ds-spring-soft,cubic-bezier(.22,1.2,.36,1)) backwards}
+.sheet-space>*:nth-child(2){animation-delay:.02s}.sheet-space>*:nth-child(3){animation-delay:.05s}
+.sheet-space>*:nth-child(4){animation-delay:.08s}.sheet-space>*:nth-child(5){animation-delay:.11s}
+.sheet-space>*:nth-child(n+6){animation-delay:.14s}
+.sheet-space.noanim>*{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  .cov4>*,.cov4 .covpreview,.cov4 .covpane.on,.sheet-space>*{animation:none!important}
+  .covnamebox,.covnametog .covchev,.cov4 .covpreview{transition:none!important}}

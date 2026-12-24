@@ -199,9 +199,9 @@ function tapeRot(n){const r=+n.tapeRot;return isFinite(r)?Math.max(-180,Math.min
 function washi(n,i,mode){if(!tapeOn(n,mode))return"";const pos=tapePos(n),st=`left:${pos.x}%;top:${pos.y}%`;
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
  const rot=tapeRot(n);const rotDeg=rot===null?(h%2?2.5:-2.5):rot;
- if(n.sticker)return`<span class="sticker" data-tape="${n.id}" title="Arrasta para qualquer lado" style="${st};--tape-rot:${rotDeg}deg">${esc(n.sticker)}</span>`;
+ if(n.sticker)return`<span class="sticker" style="${st};--tape-rot:${rotDeg}deg">${esc(n.sticker)}</span>`;
  const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
- return`<span class="washi tape-${pat}" data-tape="${n.id}" title="Arrasta para qualquer lado" style="background-color:${cor};${st};--tape-rot:${rotDeg}deg"></span>`}
+ return`<span class="washi tape-${pat}" style="background-color:${cor};${st};--tape-rot:${rotDeg}deg"></span>`}
 function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
 function showField(mode){return mode==="grade"?"cardShowGrade":mode==="galeria"?"cardShowGaleria":mode==="kanban"?"cardShowKanban":mode==="notas"?"cardShowObsidian":"cardShow"}
@@ -491,11 +491,9 @@ function noteOptions(n,keepScroll,instant){
    <button class="shtog" data-omove="1" ${shIdx>=shList.length-1?"disabled":""}>Seguinte →</button>
    <button class="shtog" data-omove="2" ${shIdx>shList.length-3?"disabled":""}>Linha abaixo ↓</button>
    <button class="shtog" data-omove="end" ${shIdx>=shList.length-1?"disabled":""}>Fim ⇥</button>
-  </div>
-  <p class="sh-hint">Mover fica aqui dentro do ⋯ — na grade já não há botão de mover no card.</p>`:""}
+  </div>`:""}
   <div class="sh-lab">${ic('grid')} Formato desta nota</div>
   <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(n.viewMode||"")===k?"on":""}" data-oview="${k}">${(n.viewMode||"")===k?ic('check'):""}${l}</button>`).join("")}</div>
-  <p class="sh-hint">Só esta nota muda — as outras ficam como estão. Lista, Obsidian e galeria ocupam a largura toda; grade e kanban ocupam meia largura, misturados no mesmo ecrã. Obsidian é só o nome da nota.</p>
   <div class="sh-lab">${ic('grid')} Ajustar esta nota</div>
   ${[["size","Tamanho",[["","Normal"],["compacto","Compacto"],["grande","Grande"]]],
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
@@ -503,30 +501,21 @@ function noteOptions(n,keepScroll,instant){
      ["title","Título",[["","Normal"],["pequeno","Pequeno"],["grande","Grande"]]],
      ["lines","Preview",[["","Normal"],["1","1 linha"],["2","2 linhas"],["4","4 linhas"],["toda","Texto todo"]]]]
     .map(([k,lab,opts])=>`<div class="sh-adjrow"><span>${lab}</span><div class="sh-togs">${opts.map(([v,l])=>`<button class="shtog ${String((n.cardAdj||{})[k]||"")===v?"on":""}" data-oadj="${k}:${v}">${l}</button>`).join("")}</div></div>`).join("")}
-  <p class="sh-hint">Tamanho, lado, cantos, título e preview — só desta nota, em qualquer modo.</p>
   <div class="sh-lab">${ic('eye')} No card desta nota · ${MODE_LABEL[shMode]}</div>
   <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}${tog("cover","Capa")}
    <button class="shtog ${tapeOn(n,shMode)?"on":""}" data-otape="toggle">${tapeOn(n,shMode)?ic('check'):""}Fita</button>
    <button class="shtog troca" data-oscroll="fita"><span class="sh-swatch tape-${pat}" style="background-color:${cor}"></span>Trocar fita</button>
   </div>
-  <p class="sh-hint">Vale só para o formato ${MODE_LABEL[shMode].toLowerCase()} desta nota — os outros formatos não mudam. Esconder a capa aqui não apaga — ela continua dentro da nota.</p>
   <div class="sh-lab" id="shFita">Cor da fita</div>
   <div class="sh-stripes">${["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8",...TAPE_CORES.filter(c=>!["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8"].includes(c))].map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-otapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" title="Tom de verde" aria-label="Cor da fita"></button>`).join("")}</div>
-  <div class="sh-lab">Jeito da fita</div>
-  <div class="sh-stripes taperotchips">${[["Deitada",0],["Inclinada",-18],["Virada",90],["Diagonal",45],["Outra diagonal",-45],["De cabeça para baixo",180]].map(([l,v])=>`<button class="chip minichip ${(tapeRot(n)||0)===v?"on":""}" data-otrot="${v}">${l}</button>`).join("")}</div>
   <div class="sh-lab">Padrão da fita</div>
   <div class="sh-stripes pats">${TAPE_PAT.map(pa=>`<button class="sh-pat ${pat===pa?"on":""}" data-otapep="${pa}"><span class="sh-stripe tape-${pa}" style="background-color:${cor}"></span><small>${PAT_LABEL[pa]||pa}</small></button>`).join("")}</div>
-  <div class="sh-lab">Jeito da fita · girar</div>
- <div class="taperotrow"><span class="taperot-prev"><span class="washi tape-${pat} taperot-demo" id="tpDemo" style="background-color:${cor};--tape-rot:${tapeRot(n)===null?-2.5:tapeRot(n)}deg"></span></span>
- <input type="range" class="uislider" id="tpRot" min="-180" max="180" step="1" value="${tapeRot(n)===null?-3:tapeRot(n)}" aria-label="Girar a fita"><b id="tpRotVal">${tapeRot(n)===null?-3:tapeRot(n)}°</b></div>
- <div class="sh-stripes taperotchips">${[["Deitada",0],["Inclinada",-18],["Virada",90],["De cabeça para baixo",180],["Diagonal",45],["Outra diagonal",-45]].map(([l,v])=>`<button class="chip minichip ${(tapeRot(n)||0)===v?"on":""}" data-trot="${v}">${l}</button>`).join("")}</div>
- <div class="sh-lab">Adesivos</div>
+  <div class="sh-lab">Adesivos</div>
   <div class="sh-stickers">${STICKERS.filter(([sy])=>sy).map(([sy,lb])=>`<button class="sh-stick ${(n.sticker||"")===sy?"on":""}" data-ostick="${sy}" title="${lb}" aria-label="${lb}">${esc(sy)}</button>`).join("")}</div>
   <div class="sh-lab" id="shCols">${ic('layers')} Coleções — toca para adicionar esta nota</div>
   <div class="sh-cols">${DB.collections.map(c=>`<button class="sh-col ${(n.collections||[]).includes(c.id)?"on":""}" data-ocol="${c.id}">${(n.collections||[]).includes(c.id)?ic('check'):""}${esc(c.name)}</button>`).join("")}<button class="sh-col sh-colnew" data-ocolnew="1">+ Nova coleção</button></div>
   <div class="sh-lab" id="shCapa">${ic('image')} Capa da nota</div>
   <div class="sh-coverprev ${n.cover==="gen"?"gen"+coverCls(n):n.cover?"foto":"sem"}" data-ocover="ajustar" title="Ajustar capa" style="${coverStyle(n)}">${n.cover?coverOverlayHTML(n):coverTitleHTML(n)}${n.cover?"":`<small>Adicionar capa</small>`}</div>
-  <p class="sh-hint">Cor, foto do aparelho, fita, desenho e fonte do nome — tudo no ajuste da capa.</p>
   <div class="sh-togs">
    <button class="shtog ${n.cover?"on":""}" data-ocover="ajustar">${ic('palette')}${n.cover?"Ajustar capa":"Adicionar capa"}</button>
    <button class="shtog ${n.cover&&n.cover!=="gen"?"on":""}" data-ocover="foto">${ic('upload')}${n.cover&&n.cover!=="gen"?"Trocar imagem":"Enviar imagem"}</button>
@@ -1074,19 +1063,23 @@ function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
  return`background-color:${coverTone(n)};background-image:url(${n.cover});background-size:${coverSize(q)};background-position:${q.x}% ${q.y}%;background-repeat:no-repeat${tx}`}
 function coverPos(n){const q=n.coverPos||{};const cl=(v,a,b)=>isFinite(v)?Math.max(a,Math.min(b,v)):0;
  return{x:cl(q.x,-140,140),y:cl(q.y,-90,260)}}
-/* Capa (1.85): nome sempre na capa; abas Cores | Foto | Fita |
+/* Capa (1.90 modal menor/discreto/fluido; 1.85): nome sempre na capa; abas Cores | Foto | Fita |
    Desenho; fonte do nome discreta em tira rolável; foto só por
    upload do aparelho (só upload). Tocar aplica na
    hora — sem Guardar/Cancelar. Arrastar/pinça enquadra a foto. */
 function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  const foto=n.cover&&n.cover!=="gen"?n.cover:"";
  const tapeCor=()=>n.tapeColor||"#7fae8f",tapePat=()=>n.tapePattern||"lisa";
- const m=modal(`<div class="covermodal cov2 cov3">
+ const m=modal(`<div class="covermodal cov2 cov3 cov4">
  <div class="row covhead"><h3 style="flex:1;margin:0">Capa</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
  <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n):`background-color:${tone};color:${coverTextColor(n)}`}">${coverOverlayHTML(n)}${foto?`<small class="covhint">arrasta pra enquadrar · pinça pra zoom</small>`:""}</div>
+ <button class="covnametog" id="covNameTog" aria-expanded="false">${ic('type')} Nome na capa <span class="covchev">›</span></button>
+ <div class="covnamebox" id="covNameBox"><div class="covnameinner">
  <div class="covfontrow"><span class="covfontlab">${ic('type')} Fonte</span><div class="covfonts" id="covFonts">${FONTS.map(([k,l,st])=>`<button class="covfont ${coverFont(n)[0]===k?"on":""}" data-covfont="${k}" title="${esc(l)}" aria-label="Fonte ${esc(l)}" style="font-family:${st.replace(/"/g,"&quot;")}"><b>Aa</b><small>${esc(l.replace(/ \(.*\)$/,""))}</small></button>`).join("")}</div></div>
  <div class="covtextrow"><span class="covfontlab">${ic('type')} Texto</span><button class="chip minichip ${n.coverShowText===false?"":"on"}" data-covtext="on">Com texto</button><button class="chip minichip ${n.coverShowText===false?"on":""}" data-covtext="off">Sem texto</button></div>
  <div class="covtextrow covletterrow"><span class="covfontlab">${ic('palette')} Letra</span><div class="covletters">${COVER_TEXT.map(([v,l])=>`<button class="covletter ${(n.coverText||"auto")===v?"on":""}" data-covletter="${v}" title="${l}" aria-label="Cor da letra ${l}" style="${v==="auto"?"background:linear-gradient(135deg,#173d2c 50%,#f8f5ee 50%)":`background:${v}`}"></button>`).join("")}</div></div>
+
+ </div></div>
  <div class="covtabs covtabs4" role="tablist">${[["cores","palette","Cores"],["foto","image","Foto"],["fita","bookmark","Fita"],["desenho","sparkles","Desenho"]].map(([k,icn,l],i)=>`<button role="tab" data-covtab="${k}" class="${(foto?k==="foto":k==="cores")?"on":""}">${ic(icn)} ${l}</button>`).join("")}<i class="covtab-ind" style="transform:translateX(${foto?100:0}%)"></i></div>
  <section class="covpane ${foto?"":"on"}" data-covpane="cores">
   <div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone&&!foto?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div>
@@ -1154,8 +1147,14 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
  m.querySelectorAll("[data-covletter]").forEach(b=>b.onclick=()=>{n.coverText=b.dataset.covletter;
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
+ {const tog=m.querySelector("#covNameTog"),box=m.querySelector("#covNameBox");
+  if(tog&&box)tog.onclick=()=>{const open=box.classList.toggle("open");
+   tog.classList.toggle("open",open);tog.setAttribute("aria-expanded",open);
+   if(navigator.vibrate)navigator.vibrate(4)}}
+ let covTabIdx=foto?1:0;
  m.querySelectorAll("[data-covtab]").forEach((b,i)=>b.onclick=()=>{
   m.querySelectorAll("[data-covtab]").forEach(x=>x.classList.toggle("on",x===b));
+  m.style.setProperty("--cov-dir",i>=covTabIdx?"14px":"-14px");covTabIdx=i;
   m.querySelectorAll("[data-covpane]").forEach(x=>x.classList.toggle("on",x.dataset.covpane===b.dataset.covtab));
   m.querySelector(".covtab-ind").style.transform=`translateX(${i*100}%)`;
   if(navigator.vibrate)navigator.vibrate(4)});
@@ -1357,7 +1356,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
  ${sec('image','Capas, fitas e adesivos',[
   ['Capa da nota','O nome aparece sempre na capa — dentro da nota, no card e na galeria. O ícone miúdo no cantinho abre Cores, Foto (só upload do aparelho), Fita e Desenho, com a fonte do nome numa tira discreta. Tocar aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
-  ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
+  ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. A fita fica quieta no lugar dela.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
  ${sec('command','Ferramentas',[
   ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas.'],
