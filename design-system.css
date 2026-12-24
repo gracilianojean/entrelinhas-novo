@@ -3471,3 +3471,18 @@ body.skin-fichario :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.sugg
   border:1.5px solid var(--ds-border);border-top:8px solid #d96c1e;border-radius:12px}
 @media(prefers-reduced-motion:reduce){
   body.skin-fichario .note-card{transform:none!important}}
+
+/* 1.96: fitas/ícones em imagem (do Jean + upload próprio) */
+.stickimg{display:block;width:auto;height:auto;max-width:56px;max-height:56px;object-fit:contain;pointer-events:none}
+.sticker.imgsticker{top:-16px;background:none!important;box-shadow:none!important;text-shadow:none}
+.sticker.imgsticker .stickimg{filter:drop-shadow(0 3px 5px rgba(23,64,44,.28))}
+.covertape.coversticker.imgsticker{background:none!important;box-shadow:none!important}
+.covertape.coversticker .stickimg{max-width:52px;max-height:52px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+.cardthumb .covertape.coversticker .stickimg,.sh-thumb .covertape.coversticker .stickimg{max-width:34px;max-height:34px}
+.sh-stick.imgstick{flex-basis:46px;width:46px;height:46px;padding:3px}
+.sh-stick.imgstick .stickimg{max-width:40px;max-height:40px;margin:auto}
+.sh-stick.stickup{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex-basis:46px;width:46px;height:46px;border-style:dashed}
+.sh-stick.stickup .icn{width:16px;height:16px}
+.sh-stick.stickup small{font-size:9px;line-height:1}
+.sheet2 .sh-stick.imgstick,.sheet-space .sh-stick.imgstick{flex-basis:42px;width:42px;height:42px}
+.sheet2 .sh-stick.stickup,.sheet-space .sh-stick.stickup{flex-basis:42px;width:42px;height:42px}
