@@ -3076,3 +3076,19 @@ body.cottage input,body.cottage textarea,body.cottage select{color:var(--ds-ink)
 body.cottage .menu input,body.cottage .menu select{border:1.5px solid var(--ds-ink);
   background:var(--ds-bg);border-radius:14px}
 @media(prefers-reduced-motion:reduce){body.cottage .topbox,body.cottage .note-card{animation:none!important}}
+
+/* ---------- 1.93 temas no ícone do topo (Verde/Minimalista/Cottagecore) ----------
+   Jean: "É pra ficar no ícone que tá o verde e o minimalista".
+   O botãozinho ao lado do sol/lua virou o seletor dos três temas:
+   mostra o ícone do tema atual e abre um menu pequeno com os três.
+   O Tema saiu do menu do formato. */
+.minbtn[data-skin="verde"]{opacity:.85}
+.minbtn[data-skin="verde"] .icn{transform:none}
+.minbtn[data-skin="minimal"].on .icn{transform:rotate(180deg)}
+.minbtn[data-skin="cottage"]{opacity:1;color:#8a5a3b}
+.minbtn[data-skin="cottage"] .icn{transform:none}
+[data-theme=dark] .minbtn[data-skin="cottage"]{color:#d9a97e}
+body.cottage .minbtn[data-skin="cottage"]{background:var(--ds-soft);border-color:var(--ds-ink)}
+.menu.fmtmenu.thememenu{width:min(236px,calc(100vw - 16px));min-width:0}
+.menu.fmtmenu.thememenu .fmtitem{min-height:40px}
+@media(prefers-reduced-motion:reduce){.minbtn .icn{transition:none}}
