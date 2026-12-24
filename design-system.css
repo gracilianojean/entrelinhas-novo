@@ -1951,3 +1951,34 @@ input:focus,textarea:focus,select:focus{outline:none;
 .note-card.card-dragging .cardquick{opacity:0!important;visibility:hidden!important}
 .kcol.kover{outline:2px dashed color-mix(in srgb,var(--ds-accent,#2f6b4f) 65%,transparent);outline-offset:-6px}
 @media(prefers-reduced-motion:reduce){.note-card.card-dragging{box-shadow:0 10px 24px rgba(23,64,44,.25)}}
+
+/* ---------- 67. PIN PEQUENO VISÍVEL + NOTA FLUTUANTE (1.66) ----------
+   Ícone de fixar pequeno visível em toda nota (todos os
+   formatos), sem expor a pílula ⋯/fixar/lixeira: apagado
+   quando não fixada, verde cheio quando fixada; tocar fixa/
+   desafixa. Mover corrigido: segurar (~0,32s, tolerância ao
+   dedo) arma, a nota flutua e segue o dedo para qualquer
+   lugar — a rolagem da lista trava enquanto arrasta, o card
+   continua a receber o dedo (sem pointer-events:none) e
+   soltar em qualquer ponto encaixa na nota mais perto. */
+.note-card{position:relative}
+.pinmini{position:absolute;top:6px;right:6px;z-index:8;
+  width:24px;height:24px;min-height:24px;padding:0;flex:none;
+  display:grid;place-items:center;border-radius:999px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--ds-border) 40%,transparent);
+  background:color-mix(in srgb,var(--ds-card) 72%,transparent);
+  backdrop-filter:blur(8px) saturate(1.25);-webkit-backdrop-filter:blur(8px) saturate(1.25);
+  color:var(--ds-muted);opacity:.55;
+  transition:opacity .18s,transform .22s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)),background .18s,color .18s}
+.pinmini .icn{width:13px;height:13px}
+.pinmini:active{transform:scale(.88)}
+.pinmini.on{opacity:1;background:var(--ds-accent);color:var(--ds-on-accent,#fff);
+  border-color:transparent;box-shadow:0 4px 12px rgba(23,64,44,.28)}
+.note-card.card-light .pinmini{color:#36503f;background:rgba(255,254,250,.78);border-color:rgba(23,61,44,.28)}
+.note-card.card-light .pinmini.on{background:#1f6f5b;color:#fff}
+.note-card.card-dark .pinmini{color:#b8c6d4;background:rgba(22,29,40,.72);border-color:rgba(244,247,250,.3)}
+.note-card.card-dark .pinmini.on{background:#2af5c8;color:#0b2e25}
+.note-card .nc-title,.note-card .gtitle{padding-right:28px}
+.note-card .kcard-head{padding-right:30px}
+.note-card.card-dragging .pinmini{opacity:0}
+@media(prefers-reduced-motion:reduce){.pinmini{transition:none}}

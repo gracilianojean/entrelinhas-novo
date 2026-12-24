@@ -224,10 +224,11 @@ function quickHTML(n){
  return`<span class="cardquick" data-quick="${n.id}">
   <button data-qmove="-1" title="Mover para trás" aria-label="Mover para trás">←</button>
   <button data-qmove="1" title="Mover para a frente" aria-label="Mover para a frente">→</button></span>`}
+function pinMini(n){return`<button class="pinmini ${n.pinned?"on":""}" data-pin="${n.id}" title="${n.pinned?"Fixada — toca para desafixar":"Fixar"}" aria-label="${n.pinned?"Desafixar nota":"Fixar nota"}" aria-pressed="${!!n.pinned}">${ic('pin')}</button>`}
 function cardToneCls(n){return n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?(isLightTone(n.color)?" card-light":" card-dark"):""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
- ${washi(n,i,fmt)}
+ ${washi(n,i,fmt)}${pinMini(n)}
  ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
@@ -241,7 +242,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
  return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
- ${washi(n,i,"galeria")}<div data-open="${n.id}" style="cursor:pointer">${cover}
+ ${washi(n,i,"galeria")}${pinMini(n)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
  ${effShow(n,"preview","galeria")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
  ${effShow(n,"tags","galeria")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
@@ -575,7 +576,7 @@ function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).inclu
  setTimeout(()=>m.querySelector("#tagQ").focus(),80)}
 function hideCardActs(except){$$(".note-card.acts-shown").forEach(c=>{if(c!==except)c.classList.remove("acts-shown")})}
 function bindCards(root){if(!root)return;
- root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0;
+ root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
   const cancelPress=()=>{if(pressTimer)clearTimeout(pressTimer);pressTimer=0;card.classList.remove("acts-pressing")};
   const side=document.querySelector("#side");
   const stopScroll=()=>{if(scrollRaf)cancelAnimationFrame(scrollRaf);scrollRaf=0;if(side)side.style.scrollBehavior=""};
@@ -584,8 +585,12 @@ function bindCards(root){if(!root)return;
    if(v&&side){side.style.scrollBehavior="auto";side.scrollTop+=v;place(lastX,lastY)}
    scrollRaf=requestAnimationFrame(autoScroll)};
   const place=(x,y)=>{card.style.transform=`translate(${x-sx}px,${y-sy}px) scale(1.03) rotate(-1deg)`};
-  const reorder=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el||!el.closest)return;
-   const over=el.closest(".note-card");const kcol=el.closest("[data-kcol]");
+  const reorder=(x,y)=>{const els=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)].filter(Boolean);
+   let over=null,kcol=null;
+   for(const el of els){if(!el.closest)continue;const c=el.closest(".note-card");if(c&&c!==card&&!over)over=c;
+    const k=el.closest("[data-kcol]");if(k&&!kcol)kcol=k;if(over&&kcol)break}
+   if(!over){let best=null,bd=1e18;$$("#noteList .note-card").forEach(c=>{if(c===card)return;const r=c.getBoundingClientRect();
+     const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<bd){bd=d;best=c}});over=best}
    $$("[data-kcol]").forEach(k=>k.classList.toggle("kover",!!kcol&&k===kcol));
    let parent=null,ref=null;
    if(over&&over!==card&&over.closest("#noteList")){const r=over.getBoundingClientRect();
@@ -603,25 +608,32 @@ function bindCards(root){if(!root)return;
    wasShown=card.classList.contains("acts-shown");
    if(!card.querySelector("[data-acts]"))return;
    card.classList.add("acts-pressing");
+   addEventListener("pointermove",onMove,{passive:false});
+   addEventListener("pointerup",end);addEventListener("pointercancel",end);
    pressTimer=setTimeout(()=>{pressTimer=0;card.classList.remove("acts-pressing");
     hideCardActs(card);card.classList.add("acts-shown");armed=true;
     card.style.touchAction="none";card.classList.add("press-armed");
+    if(side){side.dataset.prevOverflow=side.style.overflow||"";side.style.overflow="hidden"}
     try{card.setPointerCapture(pressId)}catch(_){}
     card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,900);
-    if(navigator.vibrate)navigator.vibrate(14)},380)});
+    if(navigator.vibrate)navigator.vibrate(14)},320)});
   let raf=0,lastE=null;
-  card.addEventListener("pointermove",e=>{if(!sx||e.pointerId!==pressId)return;dx=e.clientX-sx;const dy=e.clientY-sy;lastX=e.clientX;lastY=e.clientY;
+  const onMove=e=>{if(pressId===null||e.pointerId!==pressId)return;const mk=e.timeStamp+"|"+e.clientX+"|"+e.clientY;if(mk===lastMoveKey)return;lastMoveKey=mk;dx=e.clientX-sx;const dy=e.clientY-sy;lastX=e.clientX;lastY=e.clientY;
    if(armed){e.preventDefault();
     if(!dragging&&Math.hypot(dx,dy)>8){dragging=true;card.classList.add("dragging","card-dragging");
-     card.style.pointerEvents="none";card.style.zIndex="60";card.style.transition="none";
+     card.style.zIndex="60";card.style.transition="none";
      if(navigator.vibrate)navigator.vibrate(8);if(!scrollRaf)scrollRaf=requestAnimationFrame(autoScroll)}
     if(dragging){place(e.clientX,e.clientY);reorder(e.clientX,e.clientY)}
     return}
-   if(pressTimer&&Math.hypot(dx,dy)>10)cancelPress();
+   if(pressTimer&&Math.hypot(dx,dy)>26)cancelPress();
    if(!sw&&Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)*1.4){sw=true;card.classList.add("swiping")}
    if(sw){e.preventDefault();lastE=dx;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const cl=Math.max(-110,Math.min(110,lastE));card.style.transform=`translateX(${cl}px)`;
-    card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""})}});
+    card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""})}};
+  card.addEventListener("pointermove",onMove,{passive:false});
+  card.addEventListener("touchmove",e=>{if(armed||dragging)e.preventDefault()},{passive:false});
   const end=e=>{if(e&&pressId!==null&&e.pointerId!==pressId)return;cancelPress();stopScroll();
+   removeEventListener("pointermove",onMove);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);
+   if(side&&side.dataset.prevOverflow!==undefined){side.style.overflow=side.dataset.prevOverflow;delete side.dataset.prevOverflow}
    card.style.touchAction="";card.classList.remove("press-armed");
    $$("[data-kcol]").forEach(k=>k.classList.remove("kover"));
    if(dragging){const n=note(card.dataset.id);const kcol=card.closest("[data-kcol]");
