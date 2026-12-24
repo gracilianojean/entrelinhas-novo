@@ -1840,3 +1840,47 @@ input:focus,textarea:focus,select:focus{outline:none;
   transition:transform .18s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)),background .18s}
 .cardquick button:active{transform:scale(.9);background:var(--ds-accent);color:var(--ds-on-accent)}
 @media(prefers-reduced-motion:reduce){.cardquick,.cardquick button{transition:none}}
+
+
+/* ---------- 64. INTERLIGAR NA BARRA + AJUDA (1.63) ----------
+   Foco saiu da barra da nota; entrou Interligar e o ? de ajuda.
+   Lembrete desgrudado de Nota|Checklist: fila com respiro,
+   sem duplicar o grupo (ordem guardada tinha checklist 2x),
+   data do lembrete truncada sem empurrar os outros chips. */
+.notechips{display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap;
+  overflow:visible;padding:2px 0 10px}
+.notechips #remBtn{flex:0 1 auto;min-width:0;max-width:46%;
+  white-space:nowrap;overflow:hidden}
+.notechips #remBtn .remdate{opacity:.75;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notechips .modeseg{flex:1 1 auto;min-width:0}
+.helpbtn{flex:0 0 var(--ds-icon-btn,32px)}
+.row.nova .helpbtn{width:38px;height:38px}
+.help-modal{max-height:88dvh;display:flex;flex-direction:column}
+.help-head{display:flex;align-items:center;gap:8px}
+.help-head h3{flex:1;min-width:0;margin:0}
+.help-head h3 .icn{vertical-align:-3px}
+.help-intro{color:var(--ds-muted);font-size:13px;margin:6px 0 10px}
+.help-list{overflow-y:auto;-webkit-overflow-scrolling:touch;
+  min-height:0;padding-right:2px;margin-bottom:12px}
+.help-sec{padding:10px 0 4px;border-top:1px solid var(--ds-soft,#e0ead4)}
+.help-sec:first-child{border-top:0;padding-top:2px}
+.help-sec h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;
+  font-size:13px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ds-accent-2,#1f6f5b)}
+.help-sec h4 .icn{width:16px;height:16px}
+.help-item{display:grid;grid-template-columns:112px 1fr;gap:10px;
+  padding:5px 0;font-size:13.5px;line-height:1.45}
+.help-item b{color:var(--ds-ink)}
+.help-item span{color:var(--ds-ink-2,var(--ds-muted))}
+@media(max-width:430px){.help-item{grid-template-columns:96px 1fr;font-size:13px}
+ .notebar{gap:4px}.notebar .seg button{padding-left:9px;padding-right:9px}}
+@media(prefers-reduced-motion:no-preference){
+ .help-sec{animation:dsRise .4s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)) backwards}
+ .help-sec:nth-child(2){animation-delay:.04s}.help-sec:nth-child(3){animation-delay:.08s}
+ .help-sec:nth-child(4){animation-delay:.12s}.help-sec:nth-child(5){animation-delay:.16s}}
+
+/* 1.63: sem ícone de mover nos cards (qualquer tamanho/lugar);
+   mover é pressionar e arrastar / setas da barra rápida. */
+.note-card .handle{display:none!important}
+.kcard-head{padding-left:2px}

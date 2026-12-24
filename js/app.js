@@ -47,7 +47,7 @@ table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h1
 calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/>',
 save:'<path d="M5 3h12l4 4v14H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>',
 back:'<path d="M19 12H5m6-7-7 7 7 7"/>',
-type:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',columns:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',chev:'<path d="m6 9 6 6 6-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',circleUser:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.3-2.6 3.7-3.9 6.5-3.9s5.2 1.3 6.5 3.9"/>',notebookPen:'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L17 10l-4 1 1-4Z"/>',network:'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m0 0H5v4m7-4h7v4"/>',focus:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.7M6.6 6.9C3.9 8.7 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15.5" r="1.6"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',check:'<path d="m4.5 12.5 5 5 10-11"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',dots:'<circle cx="9" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="19" r="1.3" fill="currentColor" stroke="none"/>'};
+type:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',columns:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',chev:'<path d="m6 9 6 6 6-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',circleUser:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.3-2.6 3.7-3.9 6.5-3.9s5.2 1.3 6.5 3.9"/>',notebookPen:'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L17 10l-4 1 1-4Z"/>',network:'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m0 0H5v4m7-4h7v4"/>',focus:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.7M6.6 6.9C3.9 8.7 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.2" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15.5" r="1.6"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',check:'<path d="m4.5 12.5 5 5 10-11"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',dots:'<circle cx="9" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="19" r="1.3" fill="currentColor" stroke="none"/>'};
 const ic=n=>`<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
@@ -227,7 +227,7 @@ function quickHTML(n){const a=n.cardAdj||{};
   <button data-qfmt title="Formato: ${n.viewMode?MODE_LABEL[n.viewMode]:"automático"} — toca para mudar">Formato</button></span>`}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
- ${washi(n,i,fmt)}${fmt==="grade"?"":`<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>`}
+ ${washi(n,i,fmt)}
  ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
@@ -329,10 +329,10 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button>
   <button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}</button>
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
-  <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><span class="fabslot" data-fabslot="side"></span></div>
+  <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="galeria"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="kanban"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · arrasta pela alça para outra coluna.":"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · desliza → opções"}</div>`}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="galeria"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="kanban"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · pressiona e arrasta para outra coluna.":"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · desliza → opções"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -373,10 +373,11 @@ function bindChipDrag(){const row=$("#chipsRow");if(!row)return;
   save();renderSide();toast(DB.prefs.chipsAfter?"Chips depois das notas":"Chips movidos")})}
 function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
  dragChips(row,"[data-nchip]",()=>{
-  DB.prefs.noteChipOrder=[...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip);
+  DB.prefs.noteChipOrder=[...new Set([...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip))];
   save();renderNote();toast("Chips movidos")})}
 function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;clearTimeout(q._t);q._t=setTimeout(()=>{renderSide();const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}},130)};
+ $("#helpBtn").onclick=showHelp;
  $("#apoieBtn").onclick=e=>{likeBurst(e.currentTarget);if(navigator.vibrate)navigator.vibrate(8);setTimeout(showApoie,reducedMotion()?0:240)};
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
@@ -770,7 +771,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <span class="grow"></span>
   <span class="fabslot" data-fabslot="main"></span>
   <div class="seg"><button id="mEdit" class="${mode==="editar"?"on":""}">${ic('edit')} Editar</button><button id="mRead" class="${mode==="ler"?"on":""}">${ic('book')} Ler</button></div>
-  <button class="iconbtn" id="focusBtn" title="Modo foco">${ic('focus')}</button>
+  <button class="iconbtn" data-menu id="topLinkBtn" title="Interligar" aria-label="Interligar">${ic('link')}</button><button class="iconbtn helpbtn" id="helpBtnNote" title="Funções do app" aria-label="Explicar as funções do app">${ic('help')}</button>
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
@@ -787,9 +788,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   </div>`:""}
   <div class="notechips">${(()=>{const defs={
    checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button></span>`,
-   lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>`,
-   interligar:`<button class="chip" data-menu data-nchip="interligar" id="linkBtn">${ic('link')} Interligar</button>`};
-   const order=(DB.prefs.noteChipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
+   lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?`<span class="remdate">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span>`:""}</button>`,
+   };
+   const order=[...new Set(DB.prefs.noteChipOrder||[])].filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
    return order.map(k=>defs[k]).join("")})()}
   </div>
   ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join("")+`</div>`:`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
@@ -807,10 +808,10 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#mEdit").onclick=()=>{if(noteModeOf(n)!=="nota"){switchNoteMode(n,"nota");return}mode="editar";renderNote();const e=$("#editor");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
  $("#mRead").onclick=()=>{flushNoteInputs(n);n.noteMode="nota";mode="ler";touch(n);renderNote()};
  $("#folderSel").onchange=e=>{const v=e.target.value;if(v){n.collections=n.collections||[];const i=n.collections.indexOf(v);i>=0?n.collections.splice(i,1):n.collections.push(v);touch(n);renderSide();renderNote()}};
- $("#focusBtn").onclick=()=>{document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});switchNoteMode(n,"nota")};
+ $("#topLinkBtn").onclick=e=>linkMenu(e.currentTarget,n);
+ $("#helpBtnNote").onclick=showHelp;
  const title=$("#noteTitle");title.oninput=()=>{n.title=title.value;touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
- $("#linkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
  $("#noteModeBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")};
  $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"checklist")};
@@ -910,7 +911,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();closeMenus()});
  m.querySelectorAll("[data-coltog]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.coltog);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.coltog);touch(n);closeMenus();renderSide()});
  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();const k=b.dataset.k;
-  if(k==="foco")$("#focusBtn").click();
+  if(k==="foco"){document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});switchNoteMode(n,"nota")}
   else if(k==="dup"){const c=JSON.parse(JSON.stringify(n));c.id=uid();c.title=n.title+" (cópia)";c.created=c.updated=Date.now();DB.notes.unshift(c);save();renderSide();toast("Duplicada")}
   else if(k==="arq"){n.archived=true;touch(n);cur=null;goList();toast("Arquivada")}
   else if(k==="hide"){n.hidden=!n.hidden;touch(n);cur=null;goList();toast(n.hidden?"Nota escondida":"Nota de volta")}
@@ -1047,6 +1048,77 @@ function toggleLock(n){if(n.locked){n.locked=false;n.enc=null;touch(n);renderNot
  const m=modal(`<h3>Trancar nota</h3><input type="password" id="lk1" placeholder="Senha (mín. 6)"><input type="password" id="lk2" placeholder="Repete a senha"><button class="btn" id="lkGo" style="width:100%">Trancar</button>`);
  m.querySelector("#lkGo").onclick=async()=>{const a=m.querySelector("#lk1").value;if(a.length<6||a!==m.querySelector("#lk2").value){toast("Senhas diferentes ou curtas");return}
   await encryptBody(n,a);unlocked.delete(n.id);touch(n);closeModal();renderNote();renderSide()}}
+
+/* ---------- Ajuda: todas as funções numa aba única ---------- */
+function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4>${ic(icon)} ${title}</h4>${items.map(x=>`<div class="help-item"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</section>`;
+ const m=modal(`<div class="help-head"><h3>${ic('help')} Funções do Entrelinhas</h3><button class="iconbtn" id="helpClose" aria-label="Fechar">${ic('x')}</button></div>
+ <p class="help-intro">Tudo explicado numa aba só. Toca num título e lê por baixo — nada aqui apaga as tuas notas.</p>
+ <div class="help-list">
+ ${sec('edit','Escrever e ler',[
+  ['Nova Nota','Em branco, Checklist, Poema, Ideia, Diário ou Rascunho. A nota abre primeiro em Editar.'],
+  ['Editar / Ler','Editar escreve; Ler mostra o texto formatado. Guarda sozinho enquanto escreves.'],
+  ['Nota | Checklist','Alterna sem apagar: o texto e os itens ficam guardados nos dois modos.'],
+  ['Fontes','No ícone de quadradinhos da barra: 45 fontes e o tamanho da letra.'],
+  ['Modelos e comandos','Usa os modelos ao criar e escreve / dentro da nota para comandos rápidos.'],
+  ['Títulos, listas e tabelas','Markdown funciona: títulos, negrito, itálico, citações, listas, código e tabelas. A tabela de valores soma no fim.'],
+  ['Marca-texto','Nas Ferramentas, marca trechos em várias cores.'],
+  ['Procurar e substituir','Nas Ferramentas, troca uma palavra na nota inteira.'],
+  ['Índice','Títulos da nota aparecem como índice para saltar depressa.'],
+  ['Histórico','No ⋯ da nota, volta a versões anteriores do texto.']])}
+ ${sec('checkSq','Checklist',[
+  ['Criar itens','Escreve no card e prime Enter: o próximo quadradinho aparece sozinho.'],
+  ['Marcar','Toca no quadradinho; o percentual aparece dentro e fora da nota.'],
+  ['Recolher','Um clique no cabeçalho CHECKLIST recolhe e volta à nota; outro abre.'],
+  ['Opções ⋯','Abrir, Recolher, Excluir só a checklist e Desfazer a última alteração.'],
+  ['Datas e prioridade','Itens podem ter data e prioridade; aparecem também em Tarefas.']])}
+ ${sec('layers','Organizar',[
+  ['Coleções e Tags','Chips no topo: filtra por coleção ou #tag. Tocar em Coleções/Tags mostra todas.'],
+  ['Ordenar','Por data, título ou manual, e por período: hoje, 7 dias ou 30 dias.'],
+  ['Busca','Procura no título e no texto. Também aceita tag:poema e colecao:Nome.'],
+  ['Subpáginas','Dentro da nota, + Nova cria página ligada; dentro dela voltas à nota mãe.'],
+  ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
+  ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
+  ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
+  ['Propriedades e apelidos','No ⋯: estado, tipo, autor e apelidos para encontrar a nota por outro nome.']])}
+ ${sec('grid','Modos e cards',[
+  ['Lista, Grade, Galeria','Três jeitos de ver as notas. A escolha fica guardada.'],
+  ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
+  ['Cada nota independente','Pressiona o card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
+  ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
+  ['Gestos no card','Pressionar mostra ⋯, fixar, lixeira e ajustes; pressionar e arrastar move. Deslizar → opções; deslizar ← lixeira.'],
+  ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
+ ${sec('link','Interligar e Grafo',[
+  ['Ícone de ligação','Na barra da nota, liga esta nota a outra sem escrever código.'],
+  ['[[nome da nota]]','Escrito no texto também liga; tocar num nome que não existe cria a nota.'],
+  ['Liga para / Mencionada em','No fim da nota vês as ligações nos dois sentidos e notas relacionadas.'],
+  ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
+  ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
+ ${sec('image','Capas, fitas e adesivos',[
+  ['Capa da nota','Toca na capa para mudar: qualquer cor, desenho, cor da letra, enviar imagem ou apagar.'],
+  ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
+  ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado.'],
+  ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
+ ${sec('command','Ferramentas',[
+  ['Onde ficam','Ícone de quadradinhos na barra inicial → Ferramentas (à esquerda) e Grafo (à direita).'],
+  ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
+  ['Voz e áudio','Ditado em português e gravação de áudio dentro da nota (pede permissão).'],
+  ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Anexos ficam no aparelho.'],
+  ['Desenho e digitalizar','Desenha na nota ou fotografa texto para virar escrita (confere o resultado).'],
+  ['Exportar','Markdown (.md), PDF, imagem do poema e modo livro com páginas.'],
+  ['Backup e importar','No menu +: exporta tudo e importa .md, .txt ou backup.'],
+  ['Canvas','Quadro livre para espalhar notas e ligar ideias.'],
+  ['Escrita','Estatísticas de palavras e dias de escrita.'],
+  ['Nota trancada','Senha na nota. É uma tranca simples, não é cofre nem biometria.']])}
+ ${sec('bell','Lembretes e conta',[
+  ['Lembrete','Chip Lembrete na nota marca dia e hora. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
+  ['Sem conta','Tudo funciona local, grátis, sem login.'],
+  ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Anexos não sobem no sync.'],
+  ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
+  ['Baixar app','No site, botão no começo baixa o APK Android.'],
+  ['Apoie o projeto','Pix de valor livre para o Jean, se quiseres apoiar.']])}
+ </div><button class="btn" id="helpOk" style="width:100%">Entendi</button>`);
+ m.classList.add("help-modal");
+ m.querySelector("#helpClose").onclick=closeModal;m.querySelector("#helpOk").onclick=closeModal}
 /* ---------- Apoie ---------- */
 function showApoie(){const p=window.ENTRELINHAS_PIX;
  const m=modal(`<h3>${ic('heart')} Apoie o projeto</h3><p style="color:var(--muted)">Pix de valor livre, direto para o Jean.</p>
