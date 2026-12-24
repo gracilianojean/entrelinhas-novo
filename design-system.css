@@ -2528,3 +2528,30 @@ body.minimal .syncdot.busy{background:#3f3f46}
 .paper .cover{height:148px;border-radius:16px;border:0;box-shadow:0 4px 14px rgba(23,64,44,.10);animation:none}
 .paper .coveradjust{opacity:.45}
 .paper .meta{font-size:11.5px;opacity:.8;margin:4px 0 8px}
+
+/* ---------- 1.82 minimalista discreto no topo, com animações ----------
+   Saiu do menu do formato: botãozinho meio-cheio ao lado do
+   sol/lua. Quieto quando desligado, ícone gira 180° ao ligar,
+   anel pulsa no toque e as cores do app mudam suaves. */
+.minbtn{width:32px;height:32px;flex:0 0 32px;border-color:transparent;background:transparent;
+  box-shadow:none;opacity:.72;position:relative;
+  transition:opacity .25s,background .25s,transform .18s cubic-bezier(.2,.9,.25,1);
+}
+.minbtn .icn{width:16px;height:16px;transition:transform .55s cubic-bezier(.2,1.4,.3,1)}
+.minbtn:hover,.minbtn:focus-visible{opacity:1;background:var(--ds-soft)}
+.minbtn:active{transform:scale(.88)}
+.minbtn.on{opacity:1;background:var(--ds-soft);border-color:var(--ds-border)}
+.minbtn.on .icn{transform:rotate(180deg)}
+.minbtn::after{content:"";position:absolute;inset:-1px;border-radius:50%;
+  border:1.5px solid var(--ds-accent);opacity:0;pointer-events:none}
+.minbtn:active::after{animation:minbtnRing .5s ease-out}
+@keyframes minbtnRing{from{opacity:.65;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+body.minimal-fade,body.minimal-fade .topbox,body.minimal-fade .note-card,
+body.minimal-fade .chip,body.minimal-fade .apoie,body.minimal-fade .accountbtn,
+body.minimal-fade .nova-main,body.minimal-fade .search,body.minimal-fade .menu,
+body.minimal-fade .modal,body.minimal-fade .checkcard,body.minimal-fade .paper{
+  transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease!important}
+@media(prefers-reduced-motion:reduce){
+  .minbtn,.minbtn .icn{animation:none;transition:none}
+  .minbtn:active::after{animation:none}
+  body.minimal-fade,body.minimal-fade *{transition:none!important}}

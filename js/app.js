@@ -6,7 +6,8 @@ setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},12
    Login opcional: sincroniza via Firebase, mesclando sem perder notas. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* ícones de linha (SVG, sem emoji) */
-const ICONS={eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+const ICONS={half:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>',
+eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
 heart:'<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4Z"/>',
 sparkles:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7L19 20.5l-.7-1.8-1.8-.7 1.8-.7Z"/><path d="M5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6Z"/>',
@@ -342,6 +343,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row"><label class="search">${ic('search')}<input id="q" placeholder="Buscar…" value="${esc(filter.q)}"></label>
   <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button>
   <button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}</button>
+  <button class="accountbtn minbtn ${DB.prefs.minimal?"on":""}" id="minimalBtn" role="switch" aria-checked="${!!DB.prefs.minimal}" aria-label="Modo minimalista" title="Modo minimalista">${ic('half')}</button>
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
@@ -398,6 +400,7 @@ function bindSide(){
  const exb=$("#exportAllBtn");if(exb)exb.onclick=()=>backupMenu();
  const imb=$("#importAllBtn");if(imb)imb.onclick=()=>importFile();
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
+ const mb=$("#minimalBtn");if(mb)mb.onclick=()=>{DB.prefs.minimal=!DB.prefs.minimal;document.body.classList.add("minimal-fade");applyTheme();save();mb.classList.toggle("on",!!DB.prefs.minimal);mb.setAttribute("aria-checked",!!DB.prefs.minimal);if(navigator.vibrate)navigator.vibrate(8);setTimeout(()=>document.body.classList.remove("minimal-fade"),700);toast(DB.prefs.minimal?"Modo minimalista ligado":"Modo minimalista desligado")};
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Obsidian","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
@@ -421,13 +424,11 @@ function bindSide(){
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
   +`<button data-tape="1" class="switchrow ${DB.prefs.tape===false?"":"on"}" role="switch" aria-checked="${DB.prefs.tape!==false}">${ic('sparkles')}<span class="grow">Fitinha verde</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
-  +`<button data-minimal="1" class="switchrow ${DB.prefs.minimal?"on":""}" role="switch" aria-checked="${!!DB.prefs.minimal}">${ic('eye')}<span class="grow">Modo minimalista</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
   +`<button data-linkprev="1" class="switchrow ${DB.prefs.linkPreview===false?"":"on"}" role="switch" aria-checked="${DB.prefs.linkPreview!==false}">${ic('link')}<span class="grow">Preview de link</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`);
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()});
   m.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()});
   const hd=m.querySelector("[data-hd]");if(hd)hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};
   m.classList.add("fmtmenu");m.style.left=Math.max(8,innerWidth-m.offsetWidth-8)+"px";const tp=m.querySelector("[data-tape]");if(tp)tp.onclick=()=>{DB.prefs.tape=DB.prefs.tape===false?true:false;save();closeMenus();renderSide()};
-  const mn=m.querySelector("[data-minimal]");if(mn)mn.onclick=()=>{DB.prefs.minimal=!DB.prefs.minimal;applyTheme();save();closeMenus();renderSide();if(cur)renderNote();toast(DB.prefs.minimal?"Modo minimalista ligado":"Modo minimalista desligado")};
   const lp=m.querySelector("[data-linkprev]");if(lp)lp.onclick=()=>{DB.prefs.linkPreview=DB.prefs.linkPreview===false?true:false;save();closeMenus();renderSide();if(cur)renderNote();toast(DB.prefs.linkPreview?"Preview de link ligada":"Preview de link desligada")}};
  $("#sortBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}
   const m=menu(e.currentTarget,`<div class="lab">Ordenar por</div>`
@@ -1067,36 +1068,20 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  const m=modal(`<div class="covermodal"><div class="row covhead"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
  <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n):`background-color:${tone}`}"><span>${esc(n.title||"Sem título")}</span></div>
  <section class="covsec"><div class="sh-lab">${ic('palette')} Cor da capa</div><div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div></section>
- <section class="covsec"><div class="sh-lab">${ic('type')} Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div></section>
- <section class="covsec"><div class="sh-lab">${ic('image')} Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('search')} Fotos da internet</div>
  <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
  <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
- <p class="covweb-src" id="covWebSrc">Fotos livres do Wikimedia Commons, sem chave. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
- ${foto?`<section class="covsec"><div class="sh-lab">${ic('image')} Enquadramento da foto — arrasta ou pinça na prévia</div>
- <div class="covframe"><div class="covpos">
- <button class="chip ${coverImg(n).fit==="cover"&&!coverImg(n).z?"on":""}" data-covfit="cover">Preencher</button>
- <button class="chip ${coverImg(n).fit==="contain"&&!coverImg(n).z?"on":""}" data-covfit="contain">Imagem toda (não corta)</button>
- <button class="chip" data-covframe="centro">Centro</button></div>
- <label class="covslider covzoom"><span>Zoom</span><button type="button" class="chip minichip" data-covzoom="-25" aria-label="Diminuir zoom">−</button><input type="range" id="covImgZ" min="10" max="400" step="5" value="${coverImg(n).z||100}" aria-label="Zoom da foto da capa"><button type="button" class="chip minichip" data-covzoom="25" aria-label="Aumentar zoom">+</button><b id="covImgZVal">${coverImg(n).z?coverImg(n).z+"%":"—"}</b></label>
- <label class="covslider"><span>← →</span><input type="range" id="covImgX" min="0" max="100" step="1" value="${coverImg(n).x}" aria-label="Mover foto para os lados"></label>
- <label class="covslider"><span>↑ ↓</span><input type="range" id="covImgY" min="0" max="100" step="1" value="${coverImg(n).y}" aria-label="Mover foto para cima e para baixo"></label>
- <p class="covweb-src">Pinça na prévia ou usa o Zoom para aproximar/afastar; arrastar escolhe a parte que aparece. Imagem toda enquadra a foto inteira, sem cortar nada.</p></div></section>`:""}
- <section class="covsec"><div class="sh-lab">Posição da capa — ou segura e arrasta a capa na nota</div>
- <div class="covpos">${[["0,-16","↑ Subir"],["0,16","↓ Descer"],["-16,0","← Esquerda"],["16,0","Direita →"],["centro","Centro"]].map(([k,l])=>`<button class="chip" data-covpos="${k}">${l}</button>`).join("")}</div></section>
+</section>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
  let fotoAtiva=!!foto;
  const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;if(fotoAtiva){const q=coverImg(n);prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
   prev.querySelector("span").style.color=txt==="auto"?(isLightTone(tone)?"#173d2c":"#f8f5ee"):txt;
-  m.querySelectorAll("[data-ctext]").forEach(b=>b.classList.toggle("on",b.dataset.ctext===txt));
-  m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
-  m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
- m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";fotoAtiva=false;const any=m.querySelector("#covAny");if(any)any.value=tone;upd()});
+   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone))};
+  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";fotoAtiva=false;const any=m.querySelector("#covAny");if(any)any.value=tone;upd()});
  {const any=m.querySelector("#covAny");if(any)any.oninput=()=>{tone=any.value;prev.style.backgroundImage="none";fotoAtiva=false;upd()}}
- m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;prev.style.backgroundImage="none";fotoAtiva=false;upd()});
- m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
+ upd();
  /* enquadramento (1.77): arrastar na prévia + sliders + fit.
     Guarda na hora; vale dentro da nota, no card e na galeria. */
  if(foto){let imgRatio=0;const im=new Image();
@@ -1175,17 +1160,9 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
    if(q.z)setFrame(50,50,"contain",null);else setFrame(50,50,undefined,200);
    if(navigator.vibrate)navigator.vibrate(6);touch(n);renderSide()});
   applyFrame()}
- [".covtones",".covtexts",".covpats"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
+ [".covtones"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
  bindCoverWeb(m,n,prev,()=>{fotoAtiva=true;upd()});
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
- m.querySelectorAll("[data-covpos]").forEach(b=>b.onclick=()=>{const q=coverPos(n);
-  if(b.dataset.covpos==="centro")n.coverPos={x:0,y:0};
-  else{const[dx,dy]=b.dataset.covpos.split(",").map(Number);
-   n.coverPos={x:Math.max(-140,Math.min(140,q.x+dx)),y:Math.max(-90,Math.min(260,q.y+dy))}}
-  if(navigator.vibrate)navigator.vibrate(5);save();
-  const wrap=document.querySelector("#coverWrap");
-  if(wrap)wrap.style.transform=`translate(${n.coverPos.x}px,${n.coverPos.y}px)`;
-  prev.style.transform=`translate(${n.coverPos.x/3}px,${n.coverPos.y/3}px)`});
  m.querySelector("#covSave").onclick=()=>{n.coverTone=tone;n.coverText=txt==="auto"?"":txt;
   if(!fotoAtiva){n.cover="gen";n.coverPattern=pat}
   touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
@@ -1349,7 +1326,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
-  ['Modo minimalista','No menu do formato (Lista/Grade…): branco e cinza, limpo, sem fitas, sombras nem enfeites. Liga e desliga quando quiseres.'],
+  ['Modo minimalista','No botãozinho meio-cheio ao lado do sol/lua, no topo: branco e cinza, limpo, sem fitas, sombras nem enfeites. Liga e desliga quando quiseres.'],
   ['Preview de link','No menu do formato e no ⋯ da nota: escolhe se a prévia dos links aparece ou não.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
@@ -1359,7 +1336,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
-  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, o ícone miúdo de paleta no cantinho dela ajusta (segura e arrasta a capa para mover para qualquer lugar): cor, desenho, cor da letra, enviar imagem, fotos da internet do Wikimedia Commons, pesquisáveis, enquadramento da foto (arrasta na prévia ou Foto inteira para não cortar nada) ou apagar.'],
+  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data. Com capa, o ícone miúdo no cantinho abre só cores e fotos: cor da capa, pesquisar foto da internet ou enviar imagem. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
