@@ -187,6 +187,9 @@ function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
  ns.sort((a,b)=>(b.pinned-a.pinned)||(s==="recentes"?b.updated-a.updated:s==="nome"?a.title.localeCompare(b.title):s==="data"?b.created-a.created:s==="tamanho"?(b.body||"").length-(a.body||"").length:(a.order||0)-(b.order||0)));
  return ns}
 const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#a8c3a0","#7fae8f","#c4d8b8","#5f8f6e","#93b89a","#b5cfae","#6d9c7f","#d3e2c6","#8fbc94","#527a5a","#cfe3bd","#3e7a5c","#e6f0da","#a9d18e","#7fb069","#588157","#3a5a40","#84a98c","#cad2c5","#52796f","#354f52","#95d5b2","#74c69d","#52b788","#40916c","#2d6a4f","#1b4332","#b7e4c7","#d8f3dc","#a3b18a","#588b6a"];
+/* 1.94: tons Cottagecore como OPÇÃO de cor da nota (Jean) — mesmos
+   tons pastel/marrom do tema; as cores de sempre continuam. */
+const COTTAGE_CORES=[["#fbf6ea","Creme"],["#f7e3cf","Pêssego"],["#f6dcd6","Rosa chá"],["#dcead9","Menta"],["#dbe4ea","Azul-cinza"],["#f3e8c8","Manteiga"],["#e6dded","Lavanda"],["#c9d8bd","Sálvia"],["#eec9b8","Terracota clara"],["#eadfc8","Areia"],["#55704f","Sálvia escura"],["#8a5a36","Marrom"],["#b3543f","Terracota"],["#3e2c1f","Marrom escuro"]];
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez","coracoes","estrelas","circulos","diagonal","confete","listrasv","gradefina","meialua","flores","arcos"];
 const STICKERS=[["","Sem adesivo"],["★","Estrela"],["♥","Coração"],["❧","Folha"],["✿","Flor"],["☾","Lua"],["●","Círculo"],["✦","Brilho"],["◆","Losango"],["▲","Triângulo"],["■","Quadrado"],["✚","Cruz"],["☀","Sol"],["☁","Nuvem"],["♣","Trevo"],["♠","Espada"],["♦","Diamante"],["❀","Florzinha"],["✧","Estrelinha"],["☘","Trevo da sorte"],["⚘","Flor do campo"]];
 let curFmt="lista";
@@ -539,6 +542,8 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
   </div>
   <div class="sh-lab">Cor do card</div>
   <div class="sh-colors">${["",...HL].map(c=>`<button class="sh-color ${(n.color||"")===c?"on":""}" data-ocolor="${c}" style="background:${c||"var(--ds-card)"}" title="Cor do card" aria-label="Cor do card"></button>`).join("")}</div>
+  <div class="sh-lab">Tons Cottagecore</div>
+  <div class="sh-colors">${COTTAGE_CORES.map(([c,l])=>`<button class="sh-color ${(n.color||"")===c?"on":""}" data-ocolor="${c}" style="background:${c}" title="Cottagecore · ${l}" aria-label="Cor Cottagecore ${l}"></button>`).join("")}</div>
   </section>
  </div></div>`;
  const bg=o.querySelector(".sheet-bg"),sheet=o.querySelector(".sheet");
@@ -1007,6 +1012,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <input type="text" id="prAutor" placeholder="Autor" value="${esc(n.props.autor||"")}">
  <input type="text" id="prAlias" placeholder="Apelidos (vírgulas)" value="${esc((n.aliases||[]).join(", "))}">
  <div class="lab">Cor da nota</div><div class="hlcolors">${["",...HL].map(c=>`<button data-color="${c}" style="background:${c||"#fff"}"></button>`).join("")}</div>
+ <div class="lab">Tons Cottagecore</div><div class="hlcolors">${COTTAGE_CORES.map(([c,l])=>`<button data-color="${c}" style="background:${c}" title="Cottagecore · ${l}" aria-label="Cor Cottagecore ${l}"></button>`).join("")}</div>
  <button data-k="capa">${ic('image')} Capa da nota</button><button data-k="desenho">${ic('edit')} Desenho</button>
  <button data-k="audio">${ic('mic')} Gravar áudio</button><button data-k="ocr">${ic('camera')} Digitalizar → texto</button>
  <button data-k="livro">${ic('book')} Modo livro</button>
@@ -1394,7 +1400,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Capa da nota','O nome aparece sempre na capa — dentro da nota, no card e na galeria. O ícone miúdo no cantinho abre Cores, Foto (só upload do aparelho), Fita e Desenho, com a fonte do nome numa tira discreta. Tocar aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa dentro e fora','São independentes: no modal da capa, alterna Dentro da nota / Fora · no card e muda cada uma sem mexer na outra (cor, foto, fita, desenho, fonte e texto). Tocar na capa dentro da nota edita a de dentro; tocar na capa do card edita a de fora.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. A fita fica quieta no lugar dela.'],
-  ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
+  ['Cor do card','No ⋯ do card (aba Capa) ou no ⋯ da nota, muda a cor de fundo só daquela nota — cores de sempre e, como opção, os Tons Cottagecore (pastel e marrom do tema).']])}
  ${sec('command','Ferramentas',[
   ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],

@@ -3092,3 +3092,13 @@ body.cottage .minbtn[data-skin="cottage"]{background:var(--ds-soft);border-color
 .menu.fmtmenu.thememenu{width:min(236px,calc(100vw - 16px));min-width:0}
 .menu.fmtmenu.thememenu .fmtitem{min-height:40px}
 @media(prefers-reduced-motion:reduce){.minbtn .icn{transition:none}}
+
+/* ---------- 1.94 tons Cottagecore como opção de cor da nota ---------- */
+body.cottage .note-card.card-light{--ds-ink:#3a2a1e;--ds-ink-2:#5d4632;--ds-muted:#6d5138;
+  --ds-accent:#55704f;--ds-accent-2:#3e5a3a;--ds-border:#3a2a1e;
+  --ink:#3a2a1e;--ink2:#5d4632;--muted:#6d5138;--accent:#55704f;--accent2:#3e5a3a;--border:#3a2a1e;color:#3a2a1e}
+body.cottage .note-card.card-dark{--ds-ink:#fbf3e2;--ds-ink-2:#e8d9bd;--ds-muted:#d9c39c;
+  --ds-accent:#e8cf9f;--ds-accent-2:#e8cf9f;--ds-border:#e8d9bd;
+  --ink:#fbf3e2;--ink2:#e8d9bd;--muted:#d9c39c;--accent:#e8cf9f;--accent2:#e8cf9f;--border:#e8d9bd;color:#fbf3e2}
+body.cottage .sh-color{border:1.5px solid var(--ds-ink)}
+body.cottage .hlcolors button{border:1.5px solid var(--ds-ink)}
