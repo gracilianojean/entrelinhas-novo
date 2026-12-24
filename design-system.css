@@ -1937,3 +1937,17 @@ input:focus,textarea:focus,select:focus{outline:none;
 .note-card.card-dark .cardacts .iconbtn,.note-card.card-dark .gtopacts .iconbtn{
   color:#f4f7fa}
 .note-card.card-dark .cardquick button{background:rgba(244,247,250,.14);color:#f4f7fa}
+
+/* ---------- 66. SEGURAR E ARRASTAR A NOTA (1.65) ----------
+   Sem ícone de mover: segurar o card (~0,38s) arma o arrastar
+   e a nota segue o dedo para qualquer lugar (lista, grade,
+   galeria, kanban — até outra coluna —, calendário e tempo),
+   com rolagem automática nas bordas. Soltar guarda a ordem. */
+.note-card.press-armed{box-shadow:0 0 0 2px color-mix(in srgb,var(--ds-accent,#2f6b4f) 55%,transparent),var(--ds-shadow-card,0 8px 24px rgba(23,64,44,.16))}
+.note-card.card-dragging{position:relative;opacity:.96;cursor:grabbing;
+  box-shadow:0 22px 44px rgba(23,64,44,.32),0 0 0 2px color-mix(in srgb,var(--ds-accent,#2f6b4f) 60%,transparent);
+  will-change:transform}
+.note-card.card-dragging .cardacts,.note-card.card-dragging .gtopacts,
+.note-card.card-dragging .cardquick{opacity:0!important;visibility:hidden!important}
+.kcol.kover{outline:2px dashed color-mix(in srgb,var(--ds-accent,#2f6b4f) 65%,transparent);outline-offset:-6px}
+@media(prefers-reduced-motion:reduce){.note-card.card-dragging{box-shadow:0 10px 24px rgba(23,64,44,.25)}}
