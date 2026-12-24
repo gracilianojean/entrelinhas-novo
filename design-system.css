@@ -2006,3 +2006,9 @@ input:focus,textarea:focus,select:focus{outline:none;
 .sh-colnew{border-style:dashed!important;font-weight:700}
 .sh-col .icn{width:11px;height:11px;margin-right:3px;vertical-align:-1px}
 @media(prefers-reduced-motion:reduce){.sh-lab.sh-flash{animation:none}}
+
+/* ---------- 70. CAPA FOTO IGUAL FORA/DENTRO (1.71) ----------
+   Foto de capa nunca repete em mosaico: dentro da nota ela
+   herdava o background-size:26px do padrão de pontinhos.
+   Foto é sempre uma só, cover/centro, como no card. */
+.cover.foto,.covermodal .covpreview.foto{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}

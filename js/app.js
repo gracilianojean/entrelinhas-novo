@@ -785,7 +785,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}" id="coverEl" style="${coverStyle(n)}" title="Mudar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<div class="coverwrap notewashi">${washi(n,0)}</div><button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
+  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Mudar capa"><span class="covertitle">${esc(n.title)}</span></div></div>`:`<div class="coverwrap notewashi">${washi(n,0)}</div><button class="createcover" data-menu id="createCoverBtn">${ic('image')} Criar capa da nota</button>`}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
@@ -956,25 +956,26 @@ const COVER_TEXT=[["auto","Automática"],["#f8f5ee","Creme"],["#ffffff","Branco"
 function coverTextColor(n){if(/^#[0-9a-f]{6}$/i.test(n.coverText||""))return n.coverText;
  return n.cover==="gen"?(isLightTone(coverTone(n))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
 function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
- return n.cover==="gen"?`background-color:${coverTone(n)}${tx}`:n.cover?`background-image:url(${n.cover})${tx}`:""}
+ return n.cover==="gen"?`background-color:${coverTone(n)}${tx}`:n.cover?`background-image:url(${n.cover});background-size:cover;background-position:center;background-repeat:no-repeat${tx}`:""}
 function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
  const foto=n.cover&&n.cover!=="gen"?n.cover:"";
  const m=modal(`<div class="covermodal"><div class="row covhead"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
- <div class="covpreview cov-${pat}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?`background-image:url(${foto})`:`background-color:${tone}`}"><span>${esc(n.title||"Sem título")}</span></div>
+ <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?`background-image:url(${foto});background-size:cover;background-position:center;background-repeat:no-repeat`:`background-color:${tone}`}"><span>${esc(n.title||"Sem título")}</span></div>
  <section class="covsec"><div class="sh-lab">${ic('palette')} Cor da capa</div><div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('type')} Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('image')} Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div></section>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
- const upd=()=>{prev.className=`covpreview cov-${pat}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;
+ let fotoAtiva=!!foto;
+ const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;if(fotoAtiva){prev.style.backgroundSize="cover";prev.style.backgroundPosition="center";prev.style.backgroundRepeat="no-repeat"}
   prev.querySelector("span").style.color=txt==="auto"?(isLightTone(tone)?"#173d2c":"#f8f5ee"):txt;
   m.querySelectorAll("[data-ctext]").forEach(b=>b.classList.toggle("on",b.dataset.ctext===txt));
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
   m.querySelectorAll("[data-pat]").forEach(b=>b.classList.toggle("on",b.dataset.pat===pat))};
- m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";const any=m.querySelector("#covAny");if(any)any.value=tone;upd()});
- {const any=m.querySelector("#covAny");if(any)any.oninput=()=>{tone=any.value;prev.style.backgroundImage="none";upd()}}
- m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;prev.style.backgroundImage="none";upd()});
+ m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";fotoAtiva=false;const any=m.querySelector("#covAny");if(any)any.value=tone;upd()});
+ {const any=m.querySelector("#covAny");if(any)any.oninput=()=>{tone=any.value;prev.style.backgroundImage="none";fotoAtiva=false;upd()}}
+ m.querySelectorAll("[data-pat]").forEach(b=>b.onclick=()=>{pat=b.dataset.pat;prev.style.backgroundImage="none";fotoAtiva=false;upd()});
  m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
  [".covtones",".covtexts",".covpats"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
