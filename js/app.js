@@ -1,4 +1,5 @@
 "use strict";
+{const spName=document.querySelector(".sp-name");if(spName&&!matchMedia("(prefers-reduced-motion: reduce)").matches){spName.setAttribute("aria-label",spName.textContent);spName.innerHTML=[...spName.textContent].map((c,i)=>`<span class="sp-letter" style="animation-delay:${i*45}ms" aria-hidden="true">${c}</span>`).join("")}}
 setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},1250);
 /* Entrelinhas (novo) — igual ao espaço de teste aprovado.
    Sem conta: tudo local (localStorage + IndexedDB p/ arquivos).
@@ -7,7 +8,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* ícones de linha (SVG, sem emoji) */
 const ICONS={eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
-heart:'<path fill="currentColor" stroke="none" d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/>',
+heart:'<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4Z"/>',
+sparkles:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7L19 20.5l-.7-1.8-1.8-.7 1.8-.7Z"/><path d="M5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6Z"/>',
 folderPlus:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/>',
 folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
 moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/>',
@@ -61,7 +63,14 @@ function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setIt
 let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,panelOpen=null,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
 const note=id=>DB.notes.find(n=>n.id===id);
 const live=()=>DB.notes.filter(n=>!n.trashed&&!n.archived);
-function toast(msg,ms=2200){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),190)},ms)}
+function toast(msg,ms=2200){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");const loading=/…$|\.\.\.$/.test(String(msg).trim());t.className="toast"+(loading?" loading":"");t.setAttribute("role","status");
+ t.innerHTML=`<span class="toast-ic">${loading?'<span class="dotwave" aria-hidden="true"><i></i><i></i><i></i></span>':ic('check')}</span><span class="toast-tx">${esc(msg)}</span><span class="toast-bar" style="animation-duration:${ms}ms"></span>`;
+ const close=()=>{if(t.classList.contains("out"))return;t.classList.add("out");setTimeout(()=>t.remove(),220)};
+ t.onclick=close;document.body.appendChild(t);setTimeout(close,ms)}
+/* like: coração salta (spring) + partículas, sem deps */
+function likeBurst(el){if(!el||reducedMotion())return;el.classList.remove("like-pop");void el.offsetWidth;el.classList.add("like-pop");
+ for(let i=0;i<7;i++){const p=document.createElement("i");p.className="like-particle";const a=(i/7)*Math.PI*2,d=20+Math.random()*14;
+ p.style.setProperty("--dx",Math.cos(a)*d+"px");p.style.setProperty("--dy",Math.sin(a)*d-8+"px");el.appendChild(p);setTimeout(()=>p.remove(),650)}}
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function vt(fn){if(document.startViewTransition&&!reducedMotion()){try{document.startViewTransition(fn);return}catch(e){}}fn()}
 /* toque espetacular e leve: ondulação só transform/opacity, removida logo */
@@ -212,10 +221,13 @@ function loadWebFonts(){if(document.getElementById("webfonts"))return;const fams
  const l=document.createElement("link");l.id="webfonts";l.rel="stylesheet";
  l.href="https://fonts.googleapis.com/css2?"+fams.map(x=>"family="+encodeURIComponent(x)+":wght@400;700").join("&")+"&display=swap";document.head.appendChild(l)}
 function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS.length}</h3>
- <div class="row" style="align-items:center;margin:6px 0 10px"><span class="grow">Tamanho da letra</span><button class="chip" data-fsz="-1">A−</button><b>${DB.prefs.font}</b><button class="chip" data-fsz="1">A+</button></div>
+ <div class="row fontsizerow" style="align-items:center;margin:6px 0 10px"><span class="grow">Tamanho da letra</span><button class="chip" data-fsz="-1">A−</button><input type="range" class="uislider" id="fszRange" min="15" max="30" step="1" value="${DB.prefs.font}" aria-label="Tamanho da letra"><b id="fszVal">${DB.prefs.font}</b><button class="chip" data-fsz="1">A+</button></div>
  <div class="fontlist">
  ${FONTS.map(([k,l,st])=>`<button class="fontrow ${DB.prefs.fontFamily===k?"on":""}" data-font="${k}" style="font-family:${st.replace(/"/g,"&quot;")}"><span>${l}</span><small>Poesia é toda sutileza</small></button>`).join("")}</div>`);
- m.querySelectorAll("[data-fsz]").forEach(b=>b.onclick=()=>{DB.prefs.font=Math.max(15,Math.min(30,DB.prefs.font+ +b.dataset.fsz));save();closeModal();fontPicker();if(cur)renderNote()});
+ const fszRange=m.querySelector("#fszRange"),fszVal=m.querySelector("#fszVal");
+ const setFontSize=v=>{DB.prefs.font=Math.max(15,Math.min(30,Math.round(v)));if(fszRange){fszRange.value=DB.prefs.font;fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%")}if(fszVal)fszVal.textContent=DB.prefs.font;const ed=$("#editor"),rd=$("#reader");if(ed)ed.style.fontSize=DB.prefs.font+"px";if(rd)rd.style.fontSize=DB.prefs.font+"px";save()};
+ if(fszRange){fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%");fszRange.oninput=()=>setFontSize(+fszRange.value)}
+ m.querySelectorAll("[data-fsz]").forEach(b=>b.onclick=()=>setFontSize(DB.prefs.font+ +b.dataset.fsz));
  m.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{DB.prefs.fontFamily=b.dataset.font;save();applyFont();closeModal();renderSide();if(cur)renderNote();toast("Fonte guardada")})}
 function chipsHTML(){const fmtLabel={lista:"Lista",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
  const nTags=new Set(live().filter(n=>!n.hidden).flatMap(tagsOf)).size;
@@ -321,7 +333,7 @@ function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
   save();renderNote();toast("Chips movidos")})}
 function bindSide(){
  const q=$("#q");q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;clearTimeout(q._t);q._t=setTimeout(()=>{renderSide();const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}},130)};
- $("#apoieBtn").onclick=showApoie;
+ $("#apoieBtn").onclick=e=>{likeBurst(e.currentTarget);if(navigator.vibrate)navigator.vibrate(8);setTimeout(showApoie,reducedMotion()?0:240)};
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
@@ -344,8 +356,8 @@ function bindSide(){
   const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
-  +`<button data-hd="1" class="${DB.prefs.hideDate?"on":""}">${ic('eye')} Ocultar data</button>`
-  +`<button data-tape="1" class="${DB.prefs.tape===false?"":"on"}">✦ Fitinha verde</button>`);
+  +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
+  +`<button data-tape="1" class="switchrow ${DB.prefs.tape===false?"":"on"}" role="switch" aria-checked="${DB.prefs.tape!==false}">${ic('sparkles')}<span class="grow">Fitinha verde</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`);
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()});
   m.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()});
   const hd=m.querySelector("[data-hd]");if(hd)hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};
@@ -631,7 +643,7 @@ function checkOptions(anchor,n){const m=menu(anchor,`<div class="lab">Checklist<
 function checkCardHTML(n,force){const ci=checkInfo(n)||(force?{done:0,total:0,falta:0}:null);if(!ci)return"";
  const lines=(n.body||"").split("\n");let items="";
  lines.forEach((L,i)=>{const t=L.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/);if(!t)return;const done=t[1].toLowerCase()==="x";const due=(t[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1];const txt=t[2].replace(/\s*📅.*$/,"");
-  items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar">${done?"✓":""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" placeholder="Novo item" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
+  items+=`<div class="task ${done?"done":""}"><button class="box" data-taskline="${i}" aria-label="Marcar" aria-checked="${done}" role="checkbox">${done?ic('check'):""}</button><input class="ttin" data-tasktext="${i}" value="${esc(txt)}" placeholder="Novo item" aria-label="Item">${due?`<span class="due">${ic('calendar')} ${due.split("-").reverse().join("/")}</span>`:""}</div>`});
  return`<section class="checkcard${n.checkCollapsed?" collapsed":""}" aria-expanded="${n.checkCollapsed?"false":"true"}"><span class="washi tape-listras" style="background-color:#93bd8b"></span><div class="checkhead" title="Clica para recolher/expandir" role="button" aria-label="Recolher ou expandir checklist"><span>${ic('checkSq')} CHECKLIST</span><span>${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span><span class="checkchev">${ic('chev')}</span><button class="checkopts" id="checkOpts" data-menu aria-label="Opções da checklist" title="Abrir, recolher, excluir, desfazer">${ic('more')}</button></div><div class="checkbar"><i style="width:${100-ci.falta}%"></i></div><div class="checkbody"><div class="checkbody-in">${items}
  <div class="task newtask"><span class="box"></span><input class="ttin" id="checkNew" placeholder="Novo item… Enter junta o quadradinho"><button class="checkadd" id="checkAdd" aria-label="Adicionar item">+</button></div></div></div></section>`}
 function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").trim();if(!t)return 0;
@@ -982,9 +994,9 @@ function showBook(notes){if(!notes.length){toast("Escolhe notas primeiro");retur
  const text=notes.map(n=>n.title+"\n\n"+(n.body||"").replace(/[#>*`]/g,"")).join("\n\n— — —\n\n");
  const pages=[];let cur2="";text.split("\n").forEach(l=>{if((cur2+l).length>900){pages.push(cur2);cur2=""}cur2+=l+"\n"});pages.push(cur2);bookPage=0;
  const render=()=>showPanel(`<div class="book">${esc(pages[bookPage]).replace(/\n/g,"<br>")}</div>
- <div class="row" style="justify-content:center;margin-top:16px"><button class="chip" id="bkPrev">←</button><span>${bookPage+1}/${pages.length}</span><button class="chip" id="bkNext">→</button>
+ <div class="row booknav" style="justify-content:center;margin-top:16px"><button class="chip" id="bkPrev" aria-label="Página anterior">←</button><span class="pagedots" role="tablist" aria-label="Páginas">${pages.map((_,i)=>`<button class="pagedot ${i===bookPage?"on":""}" data-bkdot="${i}" aria-label="Página ${i+1}" aria-selected="${i===bookPage}"></button>`).join("")}</span><span>${bookPage+1}/${pages.length}</span><button class="chip" id="bkNext" aria-label="Página seguinte">→</button>
  <button class="chip" id="bkExport">${ic('download')} Exportar livro (.md)</button></div>`);
- render();document.addEventListener("click",function h(e){if(e.target.id==="bkPrev"&&bookPage>0){bookPage--;render()}else if(e.target.id==="bkNext"&&bookPage<pages.length-1){bookPage++;render()}
+ render();document.addEventListener("click",function h(e){const dot=e.target.closest&&e.target.closest("[data-bkdot]");if(dot){bookPage=+dot.dataset.bkdot;render()}else if(e.target.id==="bkPrev"&&bookPage>0){bookPage--;render()}else if(e.target.id==="bkNext"&&bookPage<pages.length-1){bookPage++;render()}
  else if(e.target.id==="bkExport")download("livro.md",notes.map(n=>"# "+n.title+"\n\n"+n.body).join("\n\n---\n\n"),"text/markdown")})}
 function showGraph(){view="graph";document.body.dataset.view="graph";
  $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Grafo</b><button class="chip" id="gLink">${ic('link')} Interligar</button></div>
