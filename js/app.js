@@ -242,7 +242,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  ${ci&&effShow(n,"checklist","galeria")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date","galeria")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
 </article>`}
-function newCollection(){let style="normal";
+function newCollection(onCreate){let style="normal";
  const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
  <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
  ${[["normal","Normal"],["galeria","Galeria com capa"],["valores","Valores com soma"]].map(([k,l])=>`<button class="chip ${k==="normal"?"on":""}" data-ncs="${k}">${l}</button>`).join("")}</div>
@@ -250,7 +250,7 @@ function newCollection(){let style="normal";
  m.querySelectorAll("[data-ncs]").forEach(b=>b.onclick=()=>{style=b.dataset.ncs;m.querySelectorAll("[data-ncs]").forEach(x=>x.classList.toggle("on",x===b))});
  m.querySelector("#ncNo").onclick=closeModal;
  m.querySelector("#ncYes").onclick=()=>{const v=m.querySelector("#ncName").value.trim();if(!v)return;
-  DB.collections.push({id:uid(),name:v,style});save();colsOpen=true;closeModal();renderSide();toast("Coleção criada")};
+  const col={id:uid(),name:v,style};DB.collections.push(col);if(onCreate)onCreate(col);save();colsOpen=true;closeModal();renderSide();toast(onCreate?"Nota adicionada à coleção":"Coleção criada")};
  setTimeout(()=>m.querySelector("#ncName").focus(),80)}
 const FONTS=[["garamond","EB Garamond","\"EB Garamond\",serif"],["lora","Lora","\"Lora\",serif"],["playfair","Playfair Display","\"Playfair Display\",serif"],["crimson","Crimson Pro","\"Crimson Pro\",serif"],["baskerville","Libre Baskerville","\"Libre Baskerville\",serif"],["merriweather","Merriweather","\"Merriweather\",serif"],["cormorant","Cormorant Garamond","\"Cormorant Garamond\",serif"],["spectral","Spectral","\"Spectral\",serif"],["source-serif","Source Serif 4","\"Source Serif 4\",serif"],["noto-serif","Noto Serif","\"Noto Serif\",serif"],["pt-serif","PT Serif","\"PT Serif\",serif"],["bitter","Bitter","\"Bitter\",serif"],["vollkorn","Vollkorn","\"Vollkorn\",serif"],["cardo","Cardo","\"Cardo\",serif"],["alice","Alice","\"Alice\",serif"],["arvo","Arvo","\"Arvo\",serif"],["zilla","Zilla Slab","\"Zilla Slab\",serif"],["roboto-slab","Roboto Slab","\"Roboto Slab\",serif"],["inter","Inter","\"Inter\",sans-serif"],["nunito","Nunito Sans","\"Nunito Sans\",sans-serif"],["roboto","Roboto","\"Roboto\",sans-serif"],["open-sans","Open Sans","\"Open Sans\",sans-serif"],["lato","Lato","\"Lato\",sans-serif"],["montserrat","Montserrat","\"Montserrat\",sans-serif"],["poppins","Poppins","\"Poppins\",sans-serif"],["raleway","Raleway","\"Raleway\",sans-serif"],["work-sans","Work Sans","\"Work Sans\",sans-serif"],["dm-sans","DM Sans","\"DM Sans\",sans-serif"],["karla","Karla","\"Karla\",sans-serif"],["mulish","Mulish","\"Mulish\",sans-serif"],["quicksand","Quicksand","\"Quicksand\",sans-serif"],["comfortaa","Comfortaa","\"Comfortaa\",sans-serif"],["caveat","Caveat (mão)","\"Caveat\",cursive"],["dancing","Dancing Script","\"Dancing Script\",cursive"],["great-vibes","Great Vibes","\"Great Vibes\",cursive"],["pacifico","Pacifico","\"Pacifico\",cursive"],["amatic","Amatic SC","\"Amatic SC\",cursive"],["shadows","Shadows Into Light","\"Shadows Into Light\",cursive"],["patrick","Patrick Hand","\"Patrick Hand\",cursive"],["architex","Architects Daughter","\"Architects Daughter\",cursive"],["typewriter","Special Elite (máquina)","\"Special Elite\",monospace"],["courier-prime","Courier Prime","\"Courier Prime\",monospace"],["ibm-mono","IBM Plex Mono","\"IBM Plex Mono\",monospace"],["space-mono","Space Mono","\"Space Mono\",monospace"],["sistema","Sistema","system-ui,sans-serif"]];
 function applyFont(){const f=FONTS.find(x=>x[0]===DB.prefs.fontFamily)||FONTS[0];
@@ -453,7 +453,7 @@ function noteOptions(n,keepScroll,instant){
    <button class="sh-x" data-oclose aria-label="Fechar">${ic('x')}</button>
   </div>
   <div class="sh-acts">
-   ${act("abrir","book","Abrir")}${act("pin","pin",n.pinned?"Desafixar":"Fixar")}${act("dup","copy","Duplicar")}
+   ${act("abrir","book","Abrir")}${act("colecoes","layers","Coleções")}${act("pin","pin",n.pinned?"Desafixar":"Fixar")}${act("dup","copy","Duplicar")}
    ${act("arq","archive","Arquivar")}${act("hide","eyeOff",n.hidden?"Mostrar":"Esconder")}${act("capa","palette","Criar capa")}
    ${act("lixo","trash","Lixeira","danger")}
   </div>
@@ -490,8 +490,8 @@ function noteOptions(n,keepScroll,instant){
   <div class="sh-stripes pats">${TAPE_PAT.map(pa=>`<button class="sh-pat ${pat===pa?"on":""}" data-otapep="${pa}"><span class="sh-stripe tape-${pa}" style="background-color:${cor}"></span><small>${PAT_LABEL[pa]||pa}</small></button>`).join("")}</div>
   <div class="sh-lab">Adesivos</div>
   <div class="sh-stickers">${STICKERS.filter(([sy])=>sy).map(([sy,lb])=>`<button class="sh-stick ${(n.sticker||"")===sy?"on":""}" data-ostick="${sy}" title="${lb}" aria-label="${lb}">${esc(sy)}</button>`).join("")}</div>
-  <div class="sh-lab">${ic('layers')} Coleções</div>
-  <div class="sh-cols">${DB.collections.length?DB.collections.map(c=>`<button class="sh-col ${(n.collections||[]).includes(c.id)?"on":""}" data-ocol="${c.id}">${esc(c.name)}</button>`).join(""):'<span class="sh-none">Nenhuma coleção ainda.</span>'}</div>
+  <div class="sh-lab" id="shCols">${ic('layers')} Coleções — toca para adicionar esta nota</div>
+  <div class="sh-cols">${DB.collections.map(c=>`<button class="sh-col ${(n.collections||[]).includes(c.id)?"on":""}" data-ocol="${c.id}">${(n.collections||[]).includes(c.id)?ic('check'):""}${esc(c.name)}</button>`).join("")}<button class="sh-col sh-colnew" data-ocolnew="1">+ Nova coleção</button></div>
   <div class="sh-lab" id="shCapa">${ic('image')} Capa da nota</div>
   <div class="sh-coverprev ${n.cover==="gen"?"gen"+coverCls(n):n.cover?"foto":"sem"}" data-ocover="ajustar" title="Ajustar capa" style="${coverStyle(n)}"><span>${esc(n.title||"Sem título")}</span>${n.cover?"":`<small>Sem capa — toca para criar</small>`}</div>
   <p class="sh-hint">Cor, cor da letra, desenho e imagem — o mesmo ajuste organizado de dentro da nota.</p>
@@ -519,7 +519,8 @@ function noteOptions(n,keepScroll,instant){
  bg.querySelectorAll("[data-oview]").forEach(b=>b.onclick=()=>{if(b.dataset.oview)n.viewMode=b.dataset.oview;else delete n.viewMode;if(navigator.vibrate)navigator.vibrate(6);save();again()});
  bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;delete n.cardAdj;delete n[showField(shMode)];delete n[tapeField(shMode)];if(shMode==="lista"){delete n.cardView;delete n.hideDate}save();again()};
  bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>{const t=bg.querySelector("#shFita");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
- bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);touch(n);again()});
+ bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);if(navigator.vibrate)navigator.vibrate(5);touch(n);again()});
+ bg.querySelector("[data-ocolnew]").onclick=()=>{close();setTimeout(()=>newCollection(c=>{n.collections=n.collections||[];if(!n.collections.includes(c.id))n.collections.push(c.id);touch(n)}),270)};
  bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{if(b.dataset.ocover==="foto"){close();pickCover(n)}else if(b.dataset.ocover==="ajustar"){close();setTimeout(()=>coverModal(n),270)}else{n.cover="";touch(n);renderSide();if(cur===n.id)renderNote();toast("Capa apagada");again()}});
  bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{const f=tapeField(shMode);n[f]=n[f]===false?true:false;if(n[f])n.sticker="";save();again()});
  bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n[tapeField(shMode)]=true;n.sticker="";save();again()});
@@ -527,6 +528,7 @@ function noteOptions(n,keepScroll,instant){
  bg.querySelectorAll("[data-ostick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.ostick?"":b.dataset.ostick;save();again()});
  bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;save();again()});
  bg.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;
+  if(k==="colecoes"){const t=bg.querySelector("#shCols");if(t){t.scrollIntoView({behavior:"smooth",block:"start"});t.classList.remove("sh-flash");void t.offsetWidth;t.classList.add("sh-flash")}if(navigator.vibrate)navigator.vibrate(5);return}
   if(k==="capa"){close();setTimeout(()=>coverModal(n),270);return}
   close();
   if(k==="abrir")openNote(n.id);else if(k==="pin"){n.pinned=!n.pinned;touch(n);renderSide()}

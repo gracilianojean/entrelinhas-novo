@@ -1996,3 +1996,13 @@ input:focus,textarea:focus,select:focus{outline:none;
    segurar e arrastar continua movendo. O pin pequeno visível
    em cada nota fica. */
 .cardacts,.gtopacts,.cardquick{display:none!important}
+
+/* ---------- 69. CHIP COLEÇÕES DEPOIS DE ABRIR (1.69) ----------
+   Na folha ⋯, primeira fileira: Abrir · Coleções · Fixar...
+   Tocar em Coleções desce até à secção Coleções (destacada)
+   para adicionar a nota; + Nova coleção cria e já adiciona. */
+.sh-lab.sh-flash{animation:shFlash 1.1s ease}
+@keyframes shFlash{0%,100%{background:transparent}25%,60%{background:color-mix(in srgb,var(--ds-accent) 22%,transparent);border-radius:8px}}
+.sh-colnew{border-style:dashed!important;font-weight:700}
+.sh-col .icn{width:11px;height:11px;margin-right:3px;vertical-align:-1px}
+@media(prefers-reduced-motion:reduce){.sh-lab.sh-flash{animation:none}}
