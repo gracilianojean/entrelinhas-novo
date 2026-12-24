@@ -285,7 +285,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button>
   <button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}</button>
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
-  <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button></div>
+  <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Toca em ⋯ para mover a nota · desliza o card para a direita para ver as opções":DB.prefs.format==="galeria"?"Desliza o card para a direita para ver as opções":DB.prefs.format==="kanban"?"Arrasta uma nota pela alça para outra coluna (coleção).":"⋮⋮ arrasta para mover · desliza o card → opções · arrasta os chips para onde quiseres"}</div>`}
@@ -296,7 +296,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  ${rems.length?`<div class="sec-lab">${ic('bell')} Lembretes</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`:""}
  <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
 </div>`;
- $("#side").classList.toggle("noenter",noenter);sideOnce=true;lastFmt=fmt;bindSide();renderNav();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
+ $("#side").classList.toggle("noenter",noenter);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
 function dragChips(row,sel,onDrop){if(!row)return;
  row.querySelectorAll(sel).forEach(ch=>{let sx=0,sy=0,drag=false,pid=null;
@@ -673,9 +673,9 @@ function editValRow(n,i){const vb=valuesBlock(n);if(!vb)return;const r=i>=0?vb.r
   if(i>=0)vb.rows[i]=row;else vb.rows.push(row);closeModal();writeValues(n,vb.rows)};
  setTimeout(()=>m.querySelector("#vVal").focus(),80)}
 function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerHTML="";return}
- if(n.locked&&!unlocked.has(n.id)){main.innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${ic('lock')} ${esc(n.title)}</b></div>
+ if(n.locked&&!unlocked.has(n.id)){main.innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${ic('lock')} ${esc(n.title)}</b><span class="fabslot" data-fabslot="main"></span></div>
  <div class="paper"><div class="modal" style="margin:40px auto"><h3>Nota trancada</h3><input type="password" id="lockPw" placeholder="Senha"><button class="btn" id="lockGo" style="width:100%">Abrir</button></div></div>`;
-  $("#backBtn").onclick=goList;$("#lockGo").onclick=async()=>{try{n.body=await decryptBody(n,$("#lockPw").value);unlocked.add(n.id);renderNote()}catch(e){toast("Senha errada")}};return}
+  $("#backBtn").onclick=goList;renderFab();$("#lockGo").onclick=async()=>{try{n.body=await decryptBody(n,$("#lockPw").value);unlocked.add(n.id);renderNote()}catch(e){toast("Senha errada")}};return}
  const c=counts(n);const noteMode=noteModeOf(n);const outline=[...(n.body||"").matchAll(/^#{1,3} (.+)$/gm)].map(m=>m[1]);
  const related=live().filter(o=>o.id!==n.id&&(tagsOf(o).some(t=>tagsOf(n).includes(t))||linksOf(o).includes(n.title)||linksOf(n).includes(o.title))).slice(0,5);
  const mentioned=live().filter(o=>o.id!==n.id&&linksOf(o).includes(n.title));
@@ -685,6 +685,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" id="backBtn">${ic('back')}</button>
   <select class="folder-sel" id="folderSel"><option value="">Coleções</option>${DB.collections.map(c=>`<option value="${c.id}">${(n.collections||[]).includes(c.id)?"● ":""}${esc(c.name)}</option>`).join("")}</select>
   <span class="grow"></span>
+  <span class="fabslot" data-fabslot="main"></span>
   <div class="seg"><button id="mEdit" class="${mode==="editar"?"on":""}">${ic('edit')} Editar</button><button id="mRead" class="${mode==="ler"?"on":""}">${ic('book')} Ler</button></div>
   <button class="iconbtn" id="focusBtn" title="Modo foco">${ic('focus')}</button>
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
@@ -704,8 +705,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <div class="notechips">${(()=>{const defs={
    checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button></span>`,
    lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?" · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</button>`,
-   interligar:`<button class="chip" data-menu data-nchip="interligar" id="linkBtn">${ic('link')} Interligar</button>`,
-   fontes:`<button class="chip" data-nchip="fontes" id="fontBtn">${ic('type')} Fontes</button>`};
+   interligar:`<button class="chip" data-menu data-nchip="interligar" id="linkBtn">${ic('link')} Interligar</button>`};
    const order=(DB.prefs.noteChipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
    return order.map(k=>defs[k]).join("")})()}
   </div>
@@ -732,7 +732,6 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#noteModeBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")};
  $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"checklist")};
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
- $("#fontBtn").onclick=()=>fontPicker();
  main.querySelectorAll("[data-subopen]").forEach(b=>b.onclick=()=>openNote(b.dataset.subopen));
  main.querySelectorAll("[data-parent]").forEach(b=>b.onclick=()=>openNote(b.dataset.parent));
  {const sb=main.querySelector("[data-subnew]");if(sb)sb.onclick=()=>createSubpage(n)}
@@ -765,6 +764,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{switchNoteMode(n,"nota",false);const ed=$("#editor");if(!ed)return;const i=Math.max(0,ed.value.indexOf(b.dataset.outline));ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
  if(mode==="editar"&&noteMode==="nota"&&$("#editor"))bindEditor(n);
+ renderFab();
 }
 function goList(){vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
 function insertText(n,text){if(noteModeOf(n)==="checklist"&&cur===n.id){flushNoteInputs(n);n.body=(n.body||"")+text;snapshot(n);touch(n);switchNoteMode(n,"nota");return}const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
@@ -974,7 +974,7 @@ function showApoie(){const p=window.ENTRELINHAS_PIX;
  m.querySelector("#pixCopyKey").onclick=()=>{navigator.clipboard.writeText(p.key);toast("Chave copiada")};
  m.querySelector("#pixCopyCode").onclick=()=>{navigator.clipboard.writeText(p.payload);toast("Código Pix copiado")}}
 /* ---------- painéis ---------- */
-function showPanel(html){view="panel";document.body.dataset.view="panel";$("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Entrelinhas</b></div><div class="view">${html}</div>`;$("#backBtn").onclick=goList;bindCards($("#main"))}
+function showPanel(html){view="panel";document.body.dataset.view="panel";$("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Entrelinhas</b><span class="fabslot" data-fabslot="main"></span></div><div class="view">${html}</div>`;$("#backBtn").onclick=goList;bindCards($("#main"));renderFab()}
 function showTasks(){const all=[];live().forEach(n=>tasksOf(n).forEach(t=>all.push({...t,note:n})));
  const groups={"Atrasadas":all.filter(t=>!t.done&&t.due&&t.due<today()),"Hoje":all.filter(t=>!t.done&&t.due===today()),"A fazer":all.filter(t=>!t.done&&(!t.due||t.due>today())),"Feitas":all.filter(t=>t.done)};
  showPanel(Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>`<div class="sec-lab">${k} (${v.length})</div>`+v.sort((a,b)=>b.prio-a.prio).map(t=>`<div class="task ${t.done?"done":""}"><span class="box" style="background:${t.done?"#1f6f5b":"none"}">${t.done?"✓":""}</span><span class="tt grow">${esc(t.text)}${t.due?`<span class="due">📅 ${t.due.split("-").reverse().join("/")}</span>`:""}</span><button class="chip" data-open="${t.note.id}">${esc(t.note.title)}</button></div>`).join("")).join("")||'<div class="empty">Sem tarefas.</div>')}
@@ -999,9 +999,9 @@ function showBook(notes){if(!notes.length){toast("Escolhe notas primeiro");retur
  render();document.addEventListener("click",function h(e){const dot=e.target.closest&&e.target.closest("[data-bkdot]");if(dot){bookPage=+dot.dataset.bkdot;render()}else if(e.target.id==="bkPrev"&&bookPage>0){bookPage--;render()}else if(e.target.id==="bkNext"&&bookPage<pages.length-1){bookPage++;render()}
  else if(e.target.id==="bkExport")download("livro.md",notes.map(n=>"# "+n.title+"\n\n"+n.body).join("\n\n---\n\n"),"text/markdown")})}
 function showGraph(){view="graph";document.body.dataset.view="graph";
- $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Grafo</b><button class="chip" id="gLink">${ic('link')} Interligar</button></div>
+ $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Grafo</b><span class="fabslot" data-fabslot="main"></span><button class="chip" id="gLink">${ic('link')} Interligar</button></div>
  <div class="view"><canvas class="graph" id="graphC"></canvas></div>`;
- $("#backBtn").onclick=goList;
+ $("#backBtn").onclick=goList;renderFab();
  $("#gLink").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">De</div><select id="glFrom">${live().map(n=>`<option value="${n.id}">${esc(n.title)}</option>`).join("")}</select><div class="lab">Para</div><select id="glTo">${live().map(n=>`<option value="${n.id}">${esc(n.title)}</option>`).join("")}</select><button id="glGo">Ligar</button>`);
   m.querySelector("#glGo").onclick=()=>{const a=note(m.querySelector("#glFrom").value),b=note(m.querySelector("#glTo").value);if(a&&b&&a!==b&&!linksOf(a).includes(b.title)){a.body+="\n[["+b.title+"]]";touch(a);toast("Notas ligadas");showGraph()}closeMenus()}};
  const c=$("#graphC"),x=c.getContext("2d");const W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2;
@@ -1024,9 +1024,9 @@ function showGraph(){view="graph";document.body.dataset.view="graph";
  c.onpointerup=e=>{if(drag&&!drag.pan&&Math.hypot(e.movementX,e.movementY)<3)openNote(drag.n.id);drag=null};
  c.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)))}}
 function showCanvas(){view="canvas";document.body.dataset.view="canvas";
- $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Canvas</b><button class="chip" id="cvAdd">+ Nota</button></div>
+ $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Canvas</b><span class="fabslot" data-fabslot="main"></span><button class="chip" id="cvAdd">+ Nota</button></div>
  <div class="view"><div class="canvas-wrap" id="cvWrap"><svg id="cvSvg" style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div>`;
- $("#backBtn").onclick=goList;
+ $("#backBtn").onclick=goList;renderFab();
  $("#cvAdd").onclick=e=>{const m=menu(e.currentTarget,live().filter(n=>!DB.canvas.some(c=>c.noteId===n.id)).map(n=>`<button data-id="${n.id}">${esc(n.title)}</button>`).join("")||'<div class="mi">Todas já estão</div>');
   m.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{DB.canvas.push({noteId:b.dataset.id,x:30+Math.random()*200,y:30+Math.random()*200});save();closeMenus();showCanvas()})};
  const wrap=$("#cvWrap"),svg=$("#cvSvg");
@@ -1129,62 +1129,40 @@ const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ C
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
 function fabPosXY(mode){const m=14,w=44,R=innerWidth-w-m,B=innerHeight-w-18,M=Math.round((innerHeight-w)/2);
  return{"topo":{x:R,y:fabTopY()},"sup-esq":{x:m,y:m},"sup-dir":{x:R,y:m},"meio-esq":{x:m,y:M},"meio-dir":{x:R,y:M},"inf-esq":{x:m,y:B},"inf-dir":{x:R,y:B}}[mode]||null}
-function renderFab(){let fab=document.getElementById("modeFab");if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.title="Modos";fab.setAttribute("aria-label","Alternar modos");fab.setAttribute("data-menu","");document.body.appendChild(fab)}
- if(fab.parentNode!==document.body)document.body.appendChild(fab);
- fab.style.display="grid";fab.style.visibility="visible";fab.style.opacity=".85";fab.style.pointerEvents="auto";
- if(!DB.prefs.fabTopoV55){DB.prefs.fabTopoV55=1;DB.prefs.fabPos="topo";DB.prefs.fabLocked=true;DB.prefs.fab=fabClamp(innerWidth-58,fabTopY());save()}
- fab.classList.toggle("fab-locked",!!DB.prefs.fabLocked);
- fab.title=DB.prefs.fabLocked?"Ícone fixado — pressiona para soltar":"Modos — pressiona para fixar aqui";
- fab.innerHTML=ic('grid')+(DB.prefs.fabLocked?`<span class="fabpin">${ic('pin')}</span>`:"");
- let pos=DB.prefs.fab;if(!pos||!isFinite(pos.x)||!isFinite(pos.y))pos=null;
- const pinned=fabPosXY(DB.prefs.fabPos);
- const c=pinned?fabClamp(pinned.x,pinned.y):pos?fabClamp(pos.x,pos.y):fabClamp(innerWidth-58,186);
- fab.style.left=c.x+"px";fab.style.top=c.y+"px";fab.style.right="auto";fab.style.bottom="auto";fab.style.transform="";
- if((!pos||pos.x!==c.x||pos.y!==c.y)&&(pinned||pos)){DB.prefs.fab=c;save()}
- let sx=0,sy=0,ox=0,oy=0,drag=false,pressT=0,longPressed=false;
- const endPress=()=>{clearTimeout(pressT);pressT=0;fab.classList.remove("pressing")};
- fab.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;drag=false;longPressed=false;try{fab.setPointerCapture(e.pointerId)}catch(_){}
-  fab.classList.add("pressing");
-  pressT=setTimeout(()=>{pressT=0;fab.classList.remove("pressing");if(drag)return;longPressed=true;
-   const r2=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r2.left,r2.top);
-   DB.prefs.fabLocked=!DB.prefs.fabLocked;if(DB.prefs.fabLocked)DB.prefs.fabPos="livre";
-   save();if(navigator.vibrate)navigator.vibrate(DB.prefs.fabLocked?[18,40,18]:18);
-   fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,450);
-   closeMenus();renderFab();const f2=document.getElementById("modeFab");if(f2){f2.classList.add("fab-pop");setTimeout(()=>f2.classList.remove("fab-pop"),450)}
-   toast(DB.prefs.fabLocked?"Ícone fixado aqui — pressiona para soltar":"Ícone solto — arrasta para onde quiseres")},550)};
- let fabRaf=0,fabPend=null;
- fab.onpointermove=e=>{if(!sx||longPressed)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>12){drag=true;endPress()}
-  if(drag&&!DB.prefs.fabLocked){fabPend=[dx,dy];if(!fabRaf)fabRaf=requestAnimationFrame(()=>{fabRaf=0;const c2=fabClamp(ox+fabPend[0],oy+fabPend[1]);fab.style.transform=`translate(${c2.x-ox}px,${c2.y-oy}px)`})}};
- fab.onpointerup=e=>{endPress();if(longPressed){sx=0;drag=false;longPressed=false;return}
-  if(drag&&!DB.prefs.fabLocked){const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabPos="livre";fab.style.left=DB.prefs.fab.x+"px";fab.style.top=DB.prefs.fab.y+"px";fab.style.transform="";save();fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}
-  else if(drag&&DB.prefs.fabLocked){fab.dataset.suppress="1";setTimeout(()=>delete fab.dataset.suppress,300)}
-  sx=0;drag=false};
- fab.onpointercancel=()=>{endPress();fab.style.transform="";sx=0;drag=false;longPressed=false};
+let fabEl=null;
+function renderFab(){let fab=fabEl||document.getElementById("modeFab");
+ if(!fab){fab=document.createElement("button");fab.id="modeFab";fab.className="modefab glass";fab.setAttribute("data-menu","")}
+ fabEl=fab;
+ const slot=document.querySelector(view==="list"?'[data-fabslot="side"]':'[data-fabslot="main"]')||document.querySelector("[data-fabslot]");
+ if(slot){if(fab.parentNode!==slot)slot.appendChild(fab)}else if(fab.parentNode!==document.body)document.body.appendChild(fab);
+ fab.classList.add("docked");fab.classList.remove("fab-locked","pressing");
+ fab.style.cssText="";
+ fab.title="Modos, ferramentas e fontes";fab.setAttribute("aria-label","Modos, ferramentas e fontes");
+ fab.innerHTML=ic('grid');
+ fab.onpointerdown=fab.onpointermove=fab.onpointerup=fab.onpointercancel=null;
  fab.oncontextmenu=e=>e.preventDefault();
- fab.onclick=e=>{e.stopPropagation();if(fab.dataset.suppress)return;if(menuOpenFor(fab)){closeMenus();return}
-  const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button></div>`
+ fab.onclick=e=>{e.stopPropagation();if(menuOpenFor(fab)){closeMenus();return}
+  const fonteAtual=(FONTS.find(f=>f[0]===DB.prefs.fontFamily)||FONTS[0])[1];
+  const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button><button class="fabfont" data-fm="fontes">${ic('type')} Fontes · ${esc(fonteAtual)}</button></div>`
    +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
    +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
-   +`<div class="lab">Fixar ícone móvel</div><div class="fabgrid fabpos"><button data-fablock class="${DB.prefs.fabLocked?"on":""}">${ic('pin')} ${DB.prefs.fabLocked?"Soltar daqui":"Fixar aqui"}</button>`+FAB_POS.map(([k,lb])=>`<button data-fabpos="${k}" class="${(DB.prefs.fabPos||"livre")===k?"on":""}">${lb}</button>`).join("")+`</div><p class="fabtools-empty">Pressiona o ícone para fixar/soltar no lugar.</p>`
    );m.classList.add("fabmenu");
-  const fbl=m.querySelector("[data-fablock]");if(fbl)fbl.onclick=()=>{const r=fab.getBoundingClientRect();DB.prefs.fab=fabClamp(r.left,r.top);DB.prefs.fabLocked=!DB.prefs.fabLocked;if(DB.prefs.fabLocked)DB.prefs.fabPos="livre";save();closeMenus();renderFab();toast(DB.prefs.fabLocked?"Ícone fixado aqui — pressiona para soltar":"Ícone solto — arrasta para onde quiseres")};
-  m.querySelectorAll("[data-fabpos]").forEach(b=>b.onclick=()=>{DB.prefs.fabPos=b.dataset.fabpos;DB.prefs.fabLocked=DB.prefs.fabPos!=="livre";const xy=fabPosXY(DB.prefs.fabPos);if(xy)DB.prefs.fab=fabClamp(xy.x,xy.y);save();closeMenus();renderFab();toast(DB.prefs.fabPos==="livre"?"Ícone livre — arrasta para onde quiseres":DB.prefs.fabPos==="topo"?"Ícone fixado no topo":"Ícone fixado")});
   const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
    if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
     mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{if(ed&&mode==="editar"){const st=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(st,en)||"texto";ed.value=ed.value.slice(0,st)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value)}else n.body=(n.body||"")+`<mark style="background:${h.dataset.hl}">texto</mark>`;snapshot(n);touch(n);closeMenus()});return}
    closeMenus();t[2]&&t[2](b)});
   m.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const k=b.dataset.fm;closeMenus();
-   if(k==="escrever"){newNote()}else if(k==="notas"){view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
+   if(k==="escrever"){newNote()}else if(k==="notas"){view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="fontes"){fontPicker()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
    else if(k==="lereditar"){if(cur){mode=mode==="editar"?"ler":"editar";renderNote()}}
    else{DB.prefs.format=k;save();view="list";document.body.dataset.view="list";renderSide()}})}}
 addEventListener("resize",()=>renderFab());
 addEventListener("orientationchange",()=>setTimeout(renderFab,60));
-function ensureFabVisible(){const fab=document.getElementById("modeFab");if(!fab||!fab.isConnected){renderFab();return}
- const r=fab.getBoundingClientRect(),cs=getComputedStyle(fab);
- if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0||r.width===0||r.right<8||r.bottom<8||r.left>innerWidth-8||r.top>innerHeight-8){DB.prefs.fabPos="topo";DB.prefs.fabLocked=true;DB.prefs.fab=fabClamp(innerWidth-58,fabTopY());save();renderFab()}}
+function ensureFabVisible(){const fab=fabEl||document.getElementById("modeFab");
+ const slot=document.querySelector(view==="list"?'[data-fabslot="side"]':'[data-fabslot="main"]')||document.querySelector("[data-fabslot]");
+ if(!fab||!fab.isConnected||(slot&&fab.parentNode!==slot))renderFab()}
 setInterval(ensureFabVisible,1500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)ensureFabVisible()});
 addEventListener("focus",ensureFabVisible);
