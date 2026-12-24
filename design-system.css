@@ -3750,3 +3750,230 @@ body.skin-fichario{--menu-bg:#fffaf0;--menu-ink:#2e1d12;--menu-muted:#5f4632;
 .minbtn[data-skin="fichario"]{color:#8a3d08;opacity:1}
 [data-theme=dark] .minbtn[data-skin="fichario"]{color:#ffb27a}
 .menu.fmtmenu.thememenu .fmtitem .icn{width:18px;height:18px;flex:0 0 18px;stroke-width:2.1}
+
+/* ---------- 2.03 ícones animados + barra inicial legível (Jean) ----------
+   Post do X com 8 bibliotecas auditadas na fonte: pqoqubbw/icons,
+   itshover, animateicons, heroicons-animated, jis3r/icons,
+   meteocons, line-md e react-useanimations (MIT/Apache-2.0).
+   Quase todas pedem React/Motion/Lottie/Svelte — nada instalado,
+   nenhuma dependência nova: os movimentos abaixo são CSS/JS
+   próprios sobre os ícones de linha do app. Cada ícone mexe do
+   seu jeito ao tocar, passar o rato ou focar o botão. */
+.icn :is(path,circle,rect,line,polyline,polygon){transform-box:fill-box;transform-origin:center}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn{will-change:transform}
+/* coração bate, sino balança */
+@keyframes icHeart{0%{transform:scale(1)}25%{transform:scale(1.32)}45%{transform:scale(.92)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-heart{animation:icHeart .62s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes icBell{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}70%{transform:rotate(7deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-bell{animation:icBell .65s ease;transform-origin:50% 10%}
+@keyframes icClapper{0%,100%{transform:translateX(0)}25%{transform:translateX(2.4px)}55%{transform:translateX(-2.4px)}80%{transform:translateX(1.2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-bell path:last-child{animation:icClapper .65s ease}
+/* lixeira abre e sacode, enviar voa, voltar desliza */
+@keyframes icTrash{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}55%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-trash{animation:icTrash .55s ease;transform-origin:50% 85%}
+@keyframes icSend{0%{transform:translate(0,0) rotate(0)}35%{transform:translate(3px,-3px) rotate(6deg)}70%{transform:translate(-1px,1px)}100%{transform:none}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-send{animation:icSend .55s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes icBack{0%,100%{transform:translateX(0)}40%{transform:translateX(-3.5px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-back{animation:icBack .5s ease}
+@keyframes icChev{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-chev{animation:icChev .5s ease}
+/* sol gira os raios, lua balança, metade roda */
+@keyframes icSunRays{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-sun path{animation:icSunRays .7s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes icSunCore{0%,100%{transform:scale(1)}45%{transform:scale(1.22)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-sun circle{animation:icSunCore .6s ease}
+@keyframes icMoon{0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg)}70%{transform:rotate(6deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-moon{animation:icMoon .65s ease;transform-origin:65% 25%}
+@keyframes icHalf{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-half{animation:icHalf .55s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+/* busca procura, olho olha, olho cortado risca */
+@keyframes icSearch{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(-1.6px,-1.2px) rotate(-7deg)}65%{transform:translate(1.6px,1px) rotate(5deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-search{animation:icSearch .6s ease}
+@keyframes icPupil{0%,100%{transform:translateX(0)}30%{transform:translateX(-2.6px)}65%{transform:translateX(2.6px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-eye circle{animation:icPupil .65s ease}
+@keyframes icBlink{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.35)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-eye path{animation:icBlink .5s ease}
+@keyframes icSlash{from{stroke-dashoffset:34}to{stroke-dashoffset:0}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-eyeOff path:first-child{stroke-dasharray:34;animation:icSlash .45s ease}
+/* baixar sobe/desce a seta, enviar para cima idem */
+@keyframes icDown{0%,100%{transform:translateY(0)}45%{transform:translateY(3.2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-download path:first-child{animation:icDown .55s ease}
+@keyframes icUp{0%,100%{transform:translateY(0)}45%{transform:translateY(-3.2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-upload path:first-child{animation:icUp .55s ease}
+/* lápis escreve, marcador risca, tipo pisca */
+@keyframes icWrite{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(1.8px,-1px) rotate(7deg)}60%{transform:translate(-1.4px,.6px) rotate(-5deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-edit,.icn-marker,.icn-penTool,.icn-notebookPen){animation:icWrite .6s ease;transform-origin:20% 85%}
+@keyframes icType{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.82)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-type{animation:icType .5s ease;transform-origin:50% 100%}
+/* livro abre, camadas levantam, grade pula em cascata */
+@keyframes icBook{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.8)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-book{animation:icBook .55s ease}
+@keyframes icLayer{0%,100%{transform:translateY(0)}45%{transform:translateY(-2.6px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-layers path:first-child{animation:icLayer .55s ease}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-layers path:last-child{animation:icLayer .55s ease .09s}
+@keyframes icSquare{0%,100%{transform:scale(1)}45%{transform:scale(1.24)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-grid rect{animation:icSquare .5s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-grid rect:nth-child(2){animation-delay:.07s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-grid rect:nth-child(3){animation-delay:.14s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-grid rect:nth-child(4){animation-delay:.21s}
+@keyframes icCols{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.86)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-columns{animation:icCols .55s ease;transform-origin:50% 100%}
+@keyframes icListLine{0%,100%{transform:translateX(0)}45%{transform:translateX(2.4px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-list path{animation:icListLine .5s ease}
+/* calendário vira a folha, relógio anda */
+@keyframes icCal{0%,100%{transform:rotateX(0)}45%{transform:rotateX(38deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-calendar{animation:icCal .55s ease;transform-origin:50% 18%}
+@keyframes icHands{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-clock path{animation:icHands .8s var(--ds-spring,cubic-bezier(.2,1.4,.3,1));transform-origin:12px 12px}
+/* cadeado abre, copiar separa, arquivo dobra, caixa guarda */
+@keyframes icShackle{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-2.4px) rotate(-9deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-lock,.icn-unlock) path{animation:icShackle .55s ease;transform-origin:25% 100%}
+@keyframes icCopy{0%,100%{transform:translate(0,0)}45%{transform:translate(2.2px,-2.2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-copy rect{animation:icCopy .55s ease}
+@keyframes icArchive{0%,100%{transform:translateY(0)}45%{transform:translateY(-2.6px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-archive rect{animation:icArchive .55s ease}
+@keyframes icFile{0%,100%{transform:rotate(0)}35%{transform:rotate(-6deg)}70%{transform:rotate(4deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-file,.icn-save){animation:icFile .55s ease;transform-origin:50% 90%}
+/* imagem: sol pulsa; câmara dispara; microfone vibra; gráfico cresce */
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-image circle{animation:icSunCore .55s ease}
+@keyframes icShutter{0%,100%{transform:scale(1)}40%{transform:scale(.55)}70%{transform:scale(1.14)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-camera circle{animation:icShutter .55s ease}
+@keyframes icMic{0%,100%{transform:translateY(0)}30%{transform:translateY(-2px)}60%{transform:translateY(1.2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-mic rect{animation:icMic .55s ease}
+@keyframes icChart{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.72)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-chart{animation:icChart .6s ease;transform-origin:50% 100%}
+/* ligação puxa, clipe gira, etiqueta balança, pasta abre */
+@keyframes icLinkA{0%,100%{transform:translate(0,0)}45%{transform:translate(1.8px,-1.8px)}}
+@keyframes icLinkB{0%,100%{transform:translate(0,0)}45%{transform:translate(-1.8px,1.8px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-link path:first-child{animation:icLinkA .55s ease}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-link path:last-child{animation:icLinkB .55s ease}
+@keyframes icClip{0%,100%{transform:rotate(0)}40%{transform:rotate(-11deg)}75%{transform:rotate(6deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-clip{animation:icClip .6s ease}
+@keyframes icTag{0%,100%{transform:rotate(0)}35%{transform:rotate(-11deg)}70%{transform:rotate(7deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-tag{animation:icTag .6s ease;transform-origin:22% 22%}
+@keyframes icFolder{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.88) skewX(-3deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-folder,.icn-folderPlus) path:first-child{animation:icFolder .55s ease;transform-origin:50% 100%}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-folderPlus path:last-child{animation:icSquare .55s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+/* fixar espeta, estrela gira, engrenagem roda, brilhos cintilam */
+@keyframes icPin{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(2.6px) rotate(-7deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-pin{animation:icPin .55s ease;transform-origin:50% 90%}
+@keyframes icStar{0%{transform:rotate(0) scale(1)}55%{transform:rotate(72deg) scale(1.22)}100%{transform:rotate(0) scale(1)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-star{animation:icStar .6s ease}
+@keyframes icGear{from{transform:rotate(0)}to{transform:rotate(120deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-gear{animation:icGear .7s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes icSpark{0%,100%{transform:scale(1) rotate(0);opacity:1}45%{transform:scale(1.3) rotate(14deg);opacity:.75}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-sparkles path{animation:icSpark .6s ease}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-sparkles path:nth-child(2){animation-delay:.1s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-sparkles path:nth-child(3){animation-delay:.2s}
+/* paleta: tintas pulam; carimbo carimba; selo marcha; coral balança */
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-palette circle:not(:first-child){animation:icSquare .5s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-palette circle:nth-child(3){animation-delay:.08s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-palette circle:nth-child(4){animation-delay:.16s}
+@keyframes icStamp{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(2.6px) scale(.94)}70%{transform:translateY(-1.4px) scale(1.05)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-stamp{animation:icStamp .55s ease;transform-origin:50% 100%}
+@keyframes icScallop{to{stroke-dashoffset:-11}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-scallop path:first-child{animation:icScallop .7s linear}
+@keyframes icCoral{0%,100%{transform:rotate(0)}35%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-coral{animation:icCoral .65s ease;transform-origin:50% 100%}
+@keyframes icBinder{0%,100%{transform:translateY(0)}45%{transform:translateY(-2.2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-binder circle{animation:icBinder .55s ease}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-binder circle:last-of-type{animation-delay:.09s}
+/* visto desenha, caixa marca, x gira, desfazer volta */
+@keyframes icCheck{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-check path{animation:icCheck .5s ease;stroke-dasharray:26}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-checkSq path{animation:icCheck .5s ease .08s backwards;stroke-dasharray:26}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-checkSq rect{animation:icSquare .5s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes icX{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-x{animation:icX .45s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes icUndo{0%,100%{transform:rotate(0)}45%{transform:rotate(-24deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-undo{animation:icUndo .55s ease;transform-origin:35% 40%}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-rotate{animation:icGear .7s ease}
+/* pontos pulam em cascata, ajuda balança, pessoa acena */
+@keyframes icDot{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-more,.icn-dots) circle{animation:icDot .5s ease}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-more,.icn-dots) circle:nth-child(2){animation-delay:.08s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-more,.icn-dots) circle:nth-child(3){animation-delay:.16s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-more,.icn-dots) circle:nth-child(4){animation-delay:.24s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-more,.icn-dots) circle:nth-child(5){animation-delay:.32s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-more,.icn-dots) circle:nth-child(6){animation-delay:.4s}
+@keyframes icHelp{0%,100%{transform:rotate(0)}30%{transform:rotate(-10deg)}65%{transform:rotate(8deg)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-help{animation:icHelp .6s ease}
+@keyframes icHead{0%,100%{transform:translateY(0)}45%{transform:translateY(-2px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-user,.icn-circleUser) circle:first-of-type{animation:icHead .55s ease}
+/* comando roda, grafo pulsa os nós, foco aperta, expandir abre */
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-command{animation:icGear .8s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-graph,.icn-network) circle,
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-network rect{animation:icSquare .55s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-graph,.icn-network) :is(circle,rect):nth-child(2){animation-delay:.09s}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) :is(.icn-graph,.icn-network) :is(circle,rect):nth-child(3){animation-delay:.18s}
+@keyframes icFocus{0%,100%{transform:scale(1)}45%{transform:scale(.82)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-focus{animation:icFocus .55s ease}
+@keyframes icExpand{0%,100%{transform:scale(1)}45%{transform:scale(1.18)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-expand{animation:icExpand .55s ease}
+@keyframes icBookmark{0%,100%{transform:translateY(0)}45%{transform:translateY(2.6px)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-bookmark{animation:icBookmark .55s ease}
+@keyframes icTable{0%,100%{transform:scale(1,1)}45%{transform:scale(1.06,.9)}}
+body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn-table{animation:icTable .55s ease}
+@media(prefers-reduced-motion:reduce){
+ body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn,
+ body :is(button,a,[role="button"]):is(:hover,:focus-visible,:active,.icon-play) .icn :is(path,circle,rect,line){animation:none!important}
+}
+
+/* Barra inicial legível em TODOS os temas (Jean): superfície
+   sólida, tinta forte, placeholder escuro, ícones cheios —
+   nada de vidro translúcido nem letra apagada no topo. */
+body{--top-bg:var(--ds-card);--top-control:var(--ds-panel);--top-ink:var(--ds-ink);
+  --top-muted:var(--ds-ink-2);--top-border:color-mix(in srgb,var(--ds-ink) 55%,transparent)}
+body.skin-carimbo{--top-bg:#f7ecd9;--top-control:#fffaf0;--top-ink:#3f2817;--top-muted:#65452c;--top-border:#6b452a}
+[data-theme=dark] body.skin-carimbo{--top-bg:#2d2016;--top-control:#3a2b20;--top-ink:#fff3df;--top-muted:#e4cdaa;--top-border:#e8d9bd}
+body.skin-selo{--top-bg:#fbf1dc;--top-control:#fffaf0;--top-ink:#4a2a1a;--top-muted:#6b422a;--top-border:#6b3d28}
+[data-theme=dark] body.skin-selo{--top-bg:#2d2016;--top-control:#3a2b20;--top-ink:#f6e8d2;--top-muted:#e4cdaa;--top-border:#e8d9bd}
+body.skin-coral{--top-bg:#fffaf2;--top-control:#f7ecdc;--top-ink:#211d1a;--top-muted:#55483f;--top-border:#a98a6d}
+[data-theme=dark] body.skin-coral{--top-bg:#2a211c;--top-control:#382b23;--top-ink:#fff5ea;--top-muted:#e0cbb6;--top-border:#a98a6d}
+body.skin-blocos{--top-bg:#fff8ea;--top-control:#fffdf7;--top-ink:#17130f;--top-muted:#453b31;--top-border:#17130f}
+[data-theme=dark] body.skin-blocos{--top-bg:#2b2118;--top-control:#382a1f;--top-ink:#fff4e2;--top-muted:#e8d8c2;--top-border:#fff4e2}
+body.skin-fichario{--top-bg:#fff7e8;--top-control:#fffdf7;--top-ink:#2e1d12;--top-muted:#5f4632;--top-border:#4a3425}
+[data-theme=dark] body.skin-fichario{--top-bg:#2d2118;--top-control:#3a2b20;--top-ink:#fff3df;--top-muted:#e0c9a8;--top-border:#e8d9bd}
+body .topbox{background-color:var(--top-bg)!important;color:var(--top-ink);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body .topbox :is(.search,.apoie,.accountbtn,.iconbtn,.circle,.minbtn,.helpbtn,.modefab){
+  background:var(--top-control)!important;color:var(--top-ink)!important;
+  border:1.5px solid var(--top-border)!important;opacity:1!important;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body .topbox .search input{color:var(--top-ink)!important;opacity:1}
+body .topbox .search input::placeholder{color:var(--top-muted)!important;opacity:1}
+body .topbox :is(.search,.apoie,.accountbtn,.iconbtn,.circle,.minbtn) .icn{color:var(--top-ink);opacity:1}
+body .topbox .apoie{font-weight:900}
+body .topbox .apoie .icn{color:#237a46;fill:#237a46}
+[data-theme=dark] body .topbox .apoie .icn{color:#2af5c8;fill:#2af5c8}
+body.minimal .topbox .apoie .icn{color:var(--top-ink);fill:var(--top-ink)}
+body.skin-coral .topbox .apoie .icn{color:#b53428;fill:#b53428}
+[data-theme=dark] body.skin-coral .topbox .apoie .icn{color:#ff8a76;fill:#ff8a76}
+body .topbox .minbtn.on{background:var(--ds-soft)!important;color:var(--top-ink)!important}
+body .topbox .nova-main{font-weight:900}
+body.skin-coral .topbox .nova-main{background:#b53428!important;color:#fff!important}
+body.skin-blocos .topbox .nova-main{background:#b03f0e!important;color:#fff!important}
+[data-theme=dark] body.skin-coral .topbox .nova-main{background:#ff6a55!important;color:#2b130e!important}
+[data-theme=dark] body.skin-blocos .topbox .nova-main{background:#ff7a33!important;color:#2b1508!important}
+body #chipsRow .chip{background:var(--top-control)!important;color:var(--top-ink)!important;
+  border:1.5px solid var(--top-border)!important;opacity:1!important;font-weight:800;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body #chipsRow .chip .icn{color:var(--top-ink);opacity:1}
+body #chipsRow .chip.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important;border-color:var(--top-border)!important}
+body #chipsRow .chip.on .icn{color:var(--ds-on-accent)}
+body.skin-carimbo #chipsRow .chip.on{background:#6f4b2e!important;color:#fff6e8!important}
+body.skin-carimbo #chipsRow .chip.on .icn{color:#fff6e8}
+[data-theme=dark] body.skin-carimbo #chipsRow .chip.on{background:#e8cf9f!important;color:#2b1d12!important}
+[data-theme=dark] body.skin-carimbo #chipsRow .chip.on .icn{color:#2b1d12}
+/* barra da nota e de ferramentas no mesmo padrão sólido */
+body :is(.notebar,.writebar-pill,.writebar-x){background:var(--top-bg)!important;color:var(--top-ink)!important;
+  border:1.5px solid var(--top-border)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+body .notebar :is(.iconbtn,.modefab,.helpbtn){background:var(--top-control)!important;
+  color:var(--top-ink)!important;border:1.5px solid var(--top-border)!important;opacity:1!important}
+body .notebar .seg{background:var(--top-control)!important;border:1.5px solid var(--top-border)!important}
+body .notebar .seg button{color:var(--top-ink)!important;font-weight:800;opacity:1}
+body .notebar .seg button.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
+body.skin-carimbo .notebar .seg button.on{background:#6f4b2e!important;color:#fff6e8!important}
+[data-theme=dark] body.skin-carimbo .notebar .seg button.on{background:#e8cf9f!important;color:#2b1d12!important}
+body .writebar-pill button{color:var(--top-ink)!important;opacity:1}
+body .writebar-pill button .icn{color:var(--top-ink)}
