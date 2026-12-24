@@ -1700,3 +1700,27 @@ input:focus,textarea:focus,select:focus{outline:none;
 .note-card .nc-prev.nc-prev-full,.note-card .gprev.nc-prev-full{
   display:block!important;-webkit-line-clamp:unset!important;
   overflow:visible!important;white-space:pre-line;overflow-wrap:anywhere}
+
+
+/* ---------- 61. PÍLULA ESCONDIDA: PRESSIONAR O CARD (1.60) ----------
+   .../fixar/lixeira não ficam expostos. Pressionar e segurar o
+   card mostra a pílula (só daquele card); pressionar de novo,
+   tocar fora ou rolar esconde. Arrastar a pílula continua. */
+.note-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.note-card .cardacts,.note-card .gtopacts{
+  padding:2px 4px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-card) 86%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid color-mix(in srgb,var(--ds-border) 35%,transparent);
+  box-shadow:0 6px 18px rgba(23,64,44,.16);
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  scale:.82;transform-origin:center;
+  transition:opacity .22s ease,visibility .22s,scale .28s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.note-card.acts-shown .cardacts,.note-card.acts-shown .gtopacts{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;scale:1}
+.note-card.acts-pressing{box-shadow:0 0 0 2px color-mix(in srgb,var(--ds-accent,#2f6b4f) 45%,transparent),var(--ds-shadow-card,0 8px 24px rgba(23,64,44,.12))}
+.grid2 .view-lista .cardacts,.mixedgrid .view-lista .cardacts{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+@media(prefers-reduced-motion:reduce){
+  .note-card .cardacts,.note-card .gtopacts{transition:none}}

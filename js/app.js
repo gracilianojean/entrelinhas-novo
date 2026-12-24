@@ -181,7 +181,7 @@ function setShow(n,k,v,mode){mode=mode==="grade"?"grade":"lista";
  n.cardShow=cur}
 function effFmt(n){return(curFmt==="lista"||curFmt==="grade")&&(n.viewMode==="lista"||n.viewMode==="grade")?n.viewMode:curFmt}
 function adjCls(n){const a=n.cardAdj||{};return [a.size?"adj-"+a.size:"",a.side?"adj-lado-"+a.side:"",a.radius?"adj-canto-"+a.radius:"",a.title?"adj-tit-"+a.title:""].filter(Boolean).join(" ")}
-function actsAttr(n){const p=n.actsPos;return p&&isFinite(p.x)&&isFinite(p.y)?` data-acts="${n.id}" title="Arrasta a pílula para qualquer lugar · dois toques repõem" style="left:${Math.max(0,Math.min(100,p.x))}%;top:${Math.max(0,Math.min(100,p.y))}%"`:` data-acts="${n.id}" title="Arrasta a pílula para qualquer lugar · dois toques repõem"`}
+function actsAttr(n){const p=n.actsPos;return p&&isFinite(p.x)&&isFinite(p.y)?` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem" style="left:${Math.max(0,Math.min(100,p.x))}%;top:${Math.max(0,Math.min(100,p.y))}%"`:` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem"`}
 function actsCls(n){return n.actsPos&&isFinite(n.actsPos.x)&&isFinite(n.actsPos.y)?" acts-free":""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
@@ -290,7 +290,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Toca em ⋯ para mover a nota · desliza o card para a direita para ver as opções":DB.prefs.format==="galeria"?"Desliza o card para a direita para ver as opções":DB.prefs.format==="kanban"?"Arrasta uma nota pela alça para outra coluna (coleção).":"⋮⋮ arrasta para mover · desliza o card → opções · arrasta os chips para onde quiseres"}</div>`}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card para mostrar ⋯ · fixar · lixeira · desliza para a direita para ver as opções":DB.prefs.format==="galeria"?"Pressiona o card para mostrar ⋯ · fixar · lixeira · desliza para a direita para ver as opções":DB.prefs.format==="kanban"?"Pressiona o card para mostrar ⋯ · fixar · lixeira · arrasta pela alça para outra coluna.":"Pressiona o card para mostrar ⋯ · fixar · lixeira · ⋮⋮ arrasta para mover · desliza → opções"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -530,23 +530,36 @@ function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).inclu
   m.querySelectorAll("[data-atag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.atag?(filter.tag===b.dataset.atag?null:b.dataset.atag):null;closeModal();renderSide()})};
  draw("");m.querySelector("#tagQ").oninput=e=>draw(e.target.value);
  setTimeout(()=>m.querySelector("#tagQ").focus(),80)}
+function hideCardActs(except){$$(".note-card.acts-shown").forEach(c=>{if(c!==except)c.classList.remove("acts-shown")})}
 function bindCards(root){if(!root)return;
- root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false;
-  card.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,.handle,.gcover"))return;sx=e.clientX;sy=e.clientY;dx=0;sw=false});
+ root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null;
+  const cancelPress=()=>{if(pressTimer)clearTimeout(pressTimer);pressTimer=0;pressId=null;card.classList.remove("acts-pressing")};
+  card.addEventListener("pointerdown",e=>{
+   if(e.target.closest("[data-acts],button,input,.handle,[data-tape]"))return;
+   sx=e.clientX;sy=e.clientY;dx=0;sw=false;pressId=e.pointerId;
+   if(!card.querySelector("[data-acts]"))return;
+   card.classList.add("acts-pressing");
+   pressTimer=setTimeout(()=>{pressTimer=0;card.classList.remove("acts-pressing");
+    const show=!card.classList.contains("acts-shown");hideCardActs(card);
+    card.classList.toggle("acts-shown",show);
+    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,700);
+    if(navigator.vibrate)navigator.vibrate(show?12:6)},450)});
   let raf=0,lastE=null;
   card.addEventListener("pointermove",e=>{if(!sx)return;dx=e.clientX-sx;const dy=e.clientY-sy;
+   if(pressTimer&&Math.hypot(dx,dy)>10)cancelPress();
    if(!sw&&Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)*1.4){sw=true;card.classList.add("swiping")}
    if(sw){e.preventDefault();lastE=dx;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const cl=Math.max(-110,Math.min(110,lastE));card.style.transform=`translateX(${cl}px)`;
     card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""})}});
-  const end=()=>{if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
+  const end=()=>{cancelPress();if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,350);sx=0;sw=false;
    if(n&&dx>70){if(navigator.vibrate)navigator.vibrate(10);noteOptions(n)}
    else if(n&&dx<-70){n.trashed=true;touch(n);renderSide();toast("Na lixeira")}};
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
+  card.addEventListener("pointerleave",e=>{if(pressId===e.pointerId)cancelPress()});
   card.addEventListener("contextmenu",e=>e.preventDefault())});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
  root.querySelectorAll("[data-opts]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.opts);if(n)noteOptions(n)});
- root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.coverdel);if(n)coverModal(n)});
+ root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n)});
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);renderSide();toast(n.pinned?"Fixada":"Desafixada")});
  root.querySelectorAll("[data-trash]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.trash);n.trashed=true;touch(n);if(cur===n.id){cur=null;$("#main").innerHTML=""}renderSide();toast("Na lixeira")});
  root.querySelectorAll("[data-drag]").forEach(h=>{h.addEventListener("pointerdown",ev=>{ev.preventDefault();ev.stopPropagation();const card=h.closest(".note-card");card.classList.add("dragging");if(navigator.vibrate)navigator.vibrate(8);
@@ -1207,6 +1220,9 @@ document.addEventListener("dblclick",e=>{
  const el=e.target.closest&&e.target.closest("[data-acts]");if(!el)return;
  const n=note(el.dataset.acts);if(!n||!n.actsPos)return;
  e.preventDefault();e.stopPropagation();delete n.actsPos;save();renderSide();toast("Pílula de volta ao lugar")},true);
+document.addEventListener("pointerdown",e=>{const card=e.target.closest&&e.target.closest(".note-card");hideCardActs(card&&card.classList.contains("acts-shown")?card:null)},true);
+document.addEventListener("scroll",()=>hideCardActs(null),{capture:true,passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideCardActs(null)});
 applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
