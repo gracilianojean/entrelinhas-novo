@@ -817,7 +817,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap">${washi(n,0)}<div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa"><span class="covertitle">${esc(n.title)}</span></div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa">${ic('palette')} Ajustar capa</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
+  ${n.cover?`<div class="coverwrap" id="coverWrap" style="transform:translate(${coverPos(n).x}px,${coverPos(n).y}px)">${washi(n,0)}<div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa"><span class="covertitle">${esc(n.title)}</span></div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa" aria-label="Ajustar capa">${ic('palette')}</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
@@ -863,7 +863,26 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.querySelectorAll("[data-parent]").forEach(b=>b.onclick=()=>openNote(b.dataset.parent));
  {const sb=main.querySelector("[data-subnew]");if(sb)sb.onclick=()=>createSubpage(n)}
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
- const ce=$("#coverEl");if(ce)ce.onclick=()=>coverModal(n);
+ const ce=$("#coverEl");if(ce){let suppressCoverClick=false;
+  ce.onclick=()=>{if(suppressCoverClick){suppressCoverClick=false;return}coverModal(n)};
+  /* mover a capa pra qualquer lugar (1.76): segurar e arrastar
+     sobe/desce/lado; posição guardada por nota. Toque abre o ajuste. */
+  ce.addEventListener("pointerdown",e=>{const wrap=$("#coverWrap");if(!wrap)return;
+   const start=coverPos(n),sx=e.clientX,sy=e.clientY;let armed=false,dragged=false;
+   const arm=setTimeout(()=>{armed=true;wrap.classList.add("cover-dragging");if(navigator.vibrate)navigator.vibrate(12)},320);
+   const tm=ev=>{if(armed)ev.preventDefault()};
+   ce.addEventListener("touchmove",tm,{passive:false});
+   const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(!armed){if(Math.hypot(dx,dy)>10)clearTimeout(arm);return}
+    ev.preventDefault();dragged=true;
+    const x=Math.max(-140,Math.min(140,start.x+dx)),y=Math.max(-90,Math.min(260,start.y+dy));
+    n.coverPos={x:Math.round(x),y:Math.round(y)};
+    wrap.style.transform=`translate(${n.coverPos.x}px,${n.coverPos.y}px)`};
+   const up=()=>{clearTimeout(arm);wrap.classList.remove("cover-dragging");
+    ce.removeEventListener("touchmove",tm);
+    removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);
+    if(dragged){suppressCoverClick=true;save();toast("Capa movida")}};
+   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})}
  const cab=$("#coverAdjustBtn");if(cab)cab.onclick=e=>{e.stopPropagation();coverModal(n)};
  bindRemPanel(n);
  {const _b=$("#bookBtn");if(_b)_b.onclick=()=>showBook([n])}
@@ -1023,6 +1042,8 @@ function coverTextColor(n){if(/^#[0-9a-f]{6}$/i.test(n.coverText||""))return n.c
  return n.cover==="gen"?(isLightTone(coverTone(n))?"#173d2c":"#f8f5ee"):"#f8f5ee"}
 function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
  return n.cover==="gen"?`background-color:${coverTone(n)}${tx}`:n.cover?`background-image:url(${n.cover});background-size:cover;background-position:center;background-repeat:no-repeat${tx}`:""}
+function coverPos(n){const q=n.coverPos||{};const cl=(v,a,b)=>isFinite(v)?Math.max(a,Math.min(b,v)):0;
+ return{x:cl(q.x,-140,140),y:cl(q.y,-90,260)}}
 function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
  const foto=n.cover&&n.cover!=="gen"?n.cover:"";
  const m=modal(`<div class="covermodal"><div class="row covhead"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
@@ -1034,6 +1055,8 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
  <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
  <p class="covweb-src">Fontes livres, sem chave: Openverse e Wikimedia Commons. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
+ <section class="covsec"><div class="sh-lab">Posição da capa — ou segura e arrasta a capa na nota</div>
+ <div class="covpos">${[["0,-16","↑ Subir"],["0,16","↓ Descer"],["-16,0","← Esquerda"],["16,0","Direita →"],["centro","Centro"]].map(([k,l])=>`<button class="chip" data-covpos="${k}">${l}</button>`).join("")}</div></section>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
@@ -1050,6 +1073,14 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  [".covtones",".covtexts",".covpats"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
  bindCoverWeb(m,n,prev,()=>{fotoAtiva=true;upd()});
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
+ m.querySelectorAll("[data-covpos]").forEach(b=>b.onclick=()=>{const q=coverPos(n);
+  if(b.dataset.covpos==="centro")n.coverPos={x:0,y:0};
+  else{const[dx,dy]=b.dataset.covpos.split(",").map(Number);
+   n.coverPos={x:Math.max(-140,Math.min(140,q.x+dx)),y:Math.max(-90,Math.min(260,q.y+dy))}}
+  if(navigator.vibrate)navigator.vibrate(5);save();
+  const wrap=document.querySelector("#coverWrap");
+  if(wrap)wrap.style.transform=`translate(${n.coverPos.x}px,${n.coverPos.y}px)`;
+  prev.style.transform=`translate(${n.coverPos.x/3}px,${n.coverPos.y/3}px)`});
  m.querySelector("#covSave").onclick=()=>{n.cover="gen";n.coverTone=tone;n.coverPattern=pat;n.coverText=txt==="auto"?"":txt;touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
  m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
  const del=m.querySelector("#covDel");if(del)del.onclick=()=>{n.cover="";touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa apagada")}}
@@ -1229,7 +1260,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
-  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, Ajustar capa fica no cantinho dela: cor, desenho, cor da letra, enviar imagem, fotos da internet (Openverse/Wikimedia, pesquisável) ou apagar.'],
+  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, o ícone miúdo de paleta no cantinho dela ajusta (segura e arrasta a capa para mover para qualquer lugar): cor, desenho, cor da letra, enviar imagem, fotos da internet (Openverse/Wikimedia, pesquisável) ou apagar.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}

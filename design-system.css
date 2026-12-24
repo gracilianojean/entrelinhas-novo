@@ -2344,3 +2344,27 @@ body.minimal .addcoverlink,body.minimal .coveradjust{display:none!important}
  #chipsRow .chip:nth-child(5){animation-delay:.18s}}
 @media(prefers-reduced-motion:reduce){
  #chipsRow .chip,#chipsRow .chip .icn,#chipsRow .maisplus{transition:none;animation:none}}
+
+/* ---------- 74. AJUSTAR CAPA AINDA MAIS DISCRETO (1.76) ----------
+   Sem texto: só o ícone de paleta, miúdo e quase transparente
+   no cantinho da capa; Adicionar capa menor e mais apagado. */
+.coveradjust{right:8px;bottom:8px;width:28px;height:28px;padding:0;
+  justify-content:center;border-radius:50%;
+  border-color:color-mix(in srgb,#fff 28%,transparent);
+  background:color-mix(in srgb,#10241a 26%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:.62;box-shadow:none}
+.coveradjust .icn{width:13px;height:13px}
+.coveradjust:active{opacity:1;transform:scale(.92)}
+.addcoverlink{gap:4px;padding:3px 1px;font-size:10.5px;font-weight:600;opacity:.55}
+.addcoverlink .icn{width:12px;height:12px}
+.addcoverlink:active{opacity:1}
+
+.coverwrap{transition:transform .28s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.coverwrap.cover-dragging{transition:none;z-index:30;position:relative;
+  filter:drop-shadow(0 14px 22px rgba(16,36,26,.35))}
+.coverwrap.cover-dragging .cover{cursor:grabbing}
+#coverEl{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.covpos{display:flex;gap:6px;flex-wrap:wrap}
+.covpos .chip{height:30px;padding:0 11px;font-size:11px}
+@media(prefers-reduced-motion:reduce){.coverwrap{transition:none}}
