@@ -731,7 +731,7 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
  root.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=()=>showPDF(b.dataset.pdf));
  root.querySelectorAll("[data-delatt]").forEach(b=>b.onclick=()=>confirmBox("Apagar este arquivo da nota?","Apagar",async()=>{await delFile(b.dataset.delatt);await delFile(b.dataset.delatt+":sync");fileMeta[b.dataset.delatt]={name:(fileMeta[b.dataset.delatt]||{}).name||"arquivo",deleted:true,updated:Date.now()};saveMeta();const n=note(cur);n.body=n.body.replace(`[[arquivo:${b.dataset.delatt}]]`,"");touch(n);renderNote()}))}
 /* ---------- nota aberta ---------- */
-function openNote(id,m){hideWriteBar();vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
+function openNote(id,m){vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
 function counts(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
 const ATTRE=/^\s*\[\[arquivo:[^\]]+\]\]\s*$/;
@@ -802,7 +802,7 @@ function editValRow(n,i){const vb=valuesBlock(n);if(!vb)return;const r=i>=0?vb.r
 function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerHTML="";return}
  if(n.locked&&!unlocked.has(n.id)){main.innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${ic('lock')} ${esc(n.title)}</b><span class="fabslot" data-fabslot="main"></span></div>
  <div class="paper"><div class="modal" style="margin:40px auto"><h3>Nota trancada</h3><input type="password" id="lockPw" placeholder="Senha"><button class="btn" id="lockGo" style="width:100%">Abrir</button></div></div>`;
-  $("#backBtn").onclick=goList;renderFab();$("#lockGo").onclick=async()=>{try{n.body=await decryptBody(n,$("#lockPw").value);unlocked.add(n.id);renderNote()}catch(e){toast("Senha errada")}};return}
+  $("#backBtn").onclick=goList;renderFab();hideWriteBar();$("#lockGo").onclick=async()=>{try{n.body=await decryptBody(n,$("#lockPw").value);unlocked.add(n.id);renderNote()}catch(e){toast("Senha errada")}};return}
  const c=counts(n);const noteMode=noteModeOf(n);const outline=[...(n.body||"").matchAll(/^#{1,3} (.+)$/gm)].map(m=>m[1]);
  const related=live().filter(o=>o.id!==n.id&&(tagsOf(o).some(t=>tagsOf(n).includes(t))||linksOf(o).includes(n.title)||linksOf(n).includes(o.title))).slice(0,5);
  const mentioned=live().filter(o=>o.id!==n.id&&linksOf(o).includes(n.title));
@@ -913,7 +913,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.querySelectorAll("[data-outline]").forEach(b=>b.onclick=()=>{switchNoteMode(n,"nota",false);const ed=$("#editor");if(!ed)return;const i=Math.max(0,ed.value.indexOf(b.dataset.outline));ed.focus();ed.setSelectionRange(i,i)});
  hydrateAttachments(main);renderLinkPreviews(n);
  if(mode==="editar"&&noteMode==="nota"&&$("#editor"))bindEditor(n);
- renderFab();
+ renderFab();if(mode==="editar")showWriteBar();else hideWriteBar();
 }
 function goList(){hideWriteBar();vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
 function insertText(n,text){if(noteModeOf(n)==="checklist"&&cur===n.id){flushNoteInputs(n);n.body=(n.body||"")+text;snapshot(n);touch(n);switchNoteMode(n,"nota");return}const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
@@ -1352,7 +1352,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
  ${sec('command','Ferramentas',[
-  ['Onde ficam','Escrevendo na nota, a barra de ferramentas aparece em cima do teclado e some quando paras de escrever. Também no ícone de quadradinhos → Ferramentas.'],
+  ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
   ['Voz e áudio','Ditado em português e gravação de áudio dentro da nota (pede permissão).'],
   ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Logado, fotos e arquivos sincronizam entre aparelhos (foto vai comprimida; arquivo muito grande pode ficar só neste aparelho — o estado fica na conta).'],
@@ -1387,7 +1387,7 @@ function showApoie(){const p=window.ENTRELINHAS_PIX;
  m.querySelector("#pixCopyKey").onclick=()=>{navigator.clipboard.writeText(p.key);toast("Chave copiada")};
  m.querySelector("#pixCopyCode").onclick=()=>{navigator.clipboard.writeText(p.payload);toast("Código Pix copiado")}}
 /* ---------- painéis ---------- */
-function showPanel(html){view="panel";document.body.dataset.view="panel";$("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Entrelinhas</b><span class="fabslot" data-fabslot="main"></span></div><div class="view">${html}</div>`;$("#backBtn").onclick=goList;bindCards($("#main"));renderFab()}
+function showPanel(html){hideWriteBar();view="panel";document.body.dataset.view="panel";$("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Entrelinhas</b><span class="fabslot" data-fabslot="main"></span></div><div class="view">${html}</div>`;$("#backBtn").onclick=goList;bindCards($("#main"));renderFab()}
 function showTasks(){const all=[];live().forEach(n=>tasksOf(n).forEach(t=>all.push({...t,note:n})));
  const groups={"Atrasadas":all.filter(t=>!t.done&&t.due&&t.due<today()),"Hoje":all.filter(t=>!t.done&&t.due===today()),"A fazer":all.filter(t=>!t.done&&(!t.due||t.due>today())),"Feitas":all.filter(t=>t.done)};
  showPanel(Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>`<div class="sec-lab">${k} (${v.length})</div>`+v.sort((a,b)=>b.prio-a.prio).map(t=>`<div class="task ${t.done?"done":""}"><span class="box" style="background:${t.done?"#1f6f5b":"none"}">${t.done?"✓":""}</span><span class="tt grow">${esc(t.text)}${t.due?`<span class="due">📅 ${t.due.split("-").reverse().join("/")}</span>`:""}</span><button class="chip" data-open="${t.note.id}">${esc(t.note.title)}</button></div>`).join("")).join("")||'<div class="empty">Sem tarefas.</div>')}
@@ -1411,7 +1411,7 @@ function showBook(notes){if(!notes.length){toast("Escolhe notas primeiro");retur
  <button class="chip" id="bkExport">${ic('download')} Exportar livro (.md)</button></div>`);
  render();document.addEventListener("click",function h(e){const dot=e.target.closest&&e.target.closest("[data-bkdot]");if(dot){bookPage=+dot.dataset.bkdot;render()}else if(e.target.id==="bkPrev"&&bookPage>0){bookPage--;render()}else if(e.target.id==="bkNext"&&bookPage<pages.length-1){bookPage++;render()}
  else if(e.target.id==="bkExport")download("livro.md",notes.map(n=>"# "+n.title+"\n\n"+n.body).join("\n\n---\n\n"),"text/markdown")})}
-function showGraph(){view="graph";document.body.dataset.view="graph";
+function showGraph(){hideWriteBar();view="graph";document.body.dataset.view="graph";
  $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Grafo</b><span class="fabslot" data-fabslot="main"></span><button class="chip" id="gLink">${ic('link')} Interligar</button></div>
  <div class="view"><canvas class="graph" id="graphC"></canvas></div>`;
  $("#backBtn").onclick=goList;renderFab();
@@ -1461,7 +1461,7 @@ function showGraph(){view="graph";document.body.dataset.view="graph";
   if(drag&&!drag.pan&&moved<8){if(drag.ghost){const nn=newNote();nn.title=drag.title;touch(nn);openNote(nn.id,"editar")}else openNote(drag.n.id)}
   drag=null;downAt=null};
  c.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(2.6,zoom*(e.deltaY<0?1.1:.9)));t0=Date.now();draw()}}
-function showCanvas(){view="canvas";document.body.dataset.view="canvas";
+function showCanvas(){hideWriteBar();view="canvas";document.body.dataset.view="canvas";
  $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Canvas</b><span class="fabslot" data-fabslot="main"></span><button class="chip" id="cvAdd">+ Nota</button></div>
  <div class="view"><div class="canvas-wrap" id="cvWrap"><svg id="cvSvg" style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div>`;
  $("#backBtn").onclick=goList;renderFab();
@@ -2081,15 +2081,15 @@ function initExtras(){
  if(!DB.prefs.onboarded)setTimeout(()=>{if(!document.querySelector(".modal"))showGuide(0)},1500)}
 window.__entrelinhasTest={nextRepeatAt,parseFrontmatter,unzipEntries,wrapCanvasText,relTime,pickSyncFiles};
 
-/* Barra de ferramentas ao escrever (estilo Obsidian, 42579/42580):
-   aparece só com o cursor na nota (teclado aberto), encostada em
-   cima do teclado; some ao parar de escrever / fechar no X. */
+/* Barra de ferramentas mostrada na nota em Editar (pedido Jean):
+   pequena/discreta, fica visível sem teclado e sobe para cima do
+   teclado ao escrever; some em Ler e fora da nota. */
 let writeBar=null;
 function writeBarPos(){if(!writeBar)return;const vv=window.visualViewport;
  const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
  writeBar.style.bottom=(kb+8)+"px"}
 function hideWriteBar(){if(writeBar)writeBar.classList.remove("show")}
-function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note")return;
+function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="editar"){hideWriteBar();return}
  if(!writeBar){writeBar=document.createElement("div");writeBar.className="writebar";writeBar.setAttribute("role","toolbar");writeBar.setAttribute("aria-label","Ferramentas de escrita");
   writeBar.innerHTML=`<div class="writebar-pill">
    <button data-wb="arquivo" title="Arquivo / foto" aria-label="Arquivo ou foto">${ic('clip')}</button>
@@ -2107,9 +2107,9 @@ function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note")return;
   writeBar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.preventDefault()});
   writeBar.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{const k=b.dataset.wb;const nn=cur&&note(cur);if(!nn)return;
    const ed=$("#editor");
-   if(k==="fechar"){hideWriteBar();if(document.activeElement)document.activeElement.blur();return}
-   if(k==="arquivo"){hideWriteBar();pickFile(nn);return}
-   if(k==="fontes"){hideWriteBar();fontPicker();return}
+   if(k==="fechar"){if(document.activeElement)document.activeElement.blur();setTimeout(showWriteBar,80);return}
+   if(k==="arquivo"){pickFile(nn);return}
+   if(k==="fontes"){fontPicker();return}
    if(k==="ligar"){linkMenu(b,nn);return}
    if(k==="voz"){dictate(nn);return}
    if(k==="checklist"){switchNoteMode(nn,noteModeOf(nn)==="checklist"?"nota":"checklist");return}
@@ -2119,8 +2119,7 @@ function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note")return;
    if(k==="tag"){insertText(nn," #");return}})}
  writeBarPos();writeBar.classList.add("show")}
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("#editor,#noteTitle,[data-tasktext],#checkNew"))showWriteBar()});
-document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;
- if(!a||!(a.matches&&a.matches("#editor,#noteTitle,[data-tasktext],#checkNew")))hideWriteBar()},60)});
+document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode==="editar")showWriteBar();else hideWriteBar()},60)});
 if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
@@ -2157,9 +2156,9 @@ function renderFab(){let fab=fabEl||document.getElementById("modeFab");
     mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{if(ed&&mode==="editar"){const st=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(st,en)||"texto";ed.value=ed.value.slice(0,st)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value)}else n.body=(n.body||"")+`<mark style="background:${h.dataset.hl}">texto</mark>`;snapshot(n);touch(n);closeMenus()});return}
    closeMenus();t[2]&&t[2](b)});
   m.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const k=b.dataset.fm;closeMenus();
-   if(k==="escrever"){newNote()}else if(k==="notas"){view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="fontes"){fontPicker()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
+   if(k==="escrever"){newNote()}else if(k==="notas"){hideWriteBar();view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="fontes"){fontPicker()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
    else if(k==="lereditar"){if(cur){mode=mode==="editar"?"ler":"editar";renderNote()}}
-   else{DB.prefs.format=k;save();view="list";document.body.dataset.view="list";renderSide()}})}}
+   else{hideWriteBar();DB.prefs.format=k;save();view="list";document.body.dataset.view="list";renderSide()}})}}
 addEventListener("resize",()=>renderFab());
 addEventListener("orientationchange",()=>setTimeout(renderFab,60));
 function ensureFabVisible(){const fab=fabEl||document.getElementById("modeFab");
