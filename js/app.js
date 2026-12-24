@@ -347,7 +347,6 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
-  <div class="dlappwrap eximrow"><button class="dlapp" id="exportAllBtn">${ic('download')} Exportar tudo</button><button class="dlapp" id="importAllBtn">${ic('upload')} Importar tudo</button></div>
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
@@ -397,8 +396,6 @@ function bindSide(){
  $("#helpBtn").onclick=showHelp;
  $("#apoieBtn").onclick=e=>{likeBurst(e.currentTarget);if(navigator.vibrate)navigator.vibrate(8);setTimeout(showApoie,reducedMotion()?0:240)};
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
- const exb=$("#exportAllBtn");if(exb)exb.onclick=()=>backupMenu();
- const imb=$("#importAllBtn");if(imb)imb.onclick=()=>importFile();
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  const mb=$("#minimalBtn");if(mb)mb.onclick=()=>{DB.prefs.minimal=!DB.prefs.minimal;document.body.classList.add("minimal-fade");applyTheme();save();mb.classList.toggle("on",!!DB.prefs.minimal);mb.setAttribute("aria-checked",!!DB.prefs.minimal);if(navigator.vibrate)navigator.vibrate(8);setTimeout(()=>document.body.classList.remove("minimal-fade"),700);toast(DB.prefs.minimal?"Modo minimalista ligado":"Modo minimalista desligado")};
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Obsidian","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
@@ -1347,7 +1344,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Logado, fotos e arquivos sincronizam entre aparelhos (foto vai comprimida; arquivo muito grande pode ficar só neste aparelho — o app avisa).'],
   ['Desenho e digitalizar','Desenha na nota ou fotografa texto para virar escrita (confere o resultado).'],
   ['Exportar','Markdown (.md), PDF, imagem do poema e modo livro com páginas.'],
-  ['Exportar e importar tudo','Botões Exportar tudo / Importar tudo no começo da lista (e no menu +): um ficheiro com notas, coleções, capas, anexos, histórico e ajustes — sem conta nem senha. Importar mescla e não apaga nada; também aceita .md, .txt e zip do Obsidian.'],
+  ['Exportar e importar tudo','No menu + da barra de chips, Exportar tudo / Importar tudo: um ficheiro com notas, coleções, capas, anexos, histórico e ajustes — sem conta nem senha. Importar mescla e não apaga nada; também aceita .md, .txt e zip do Obsidian.'],
   ['Compartilhar poema','No ⋯ da nota: cartão bonito com capa, fonte e a tua assinatura, pronto para Instagram/WhatsApp.'],
   ['Widget e compartilhar para cá','No Android: widget de nova nota/lembretes na tela inicial, e Compartilhar de outros apps pode mandar texto/foto direto para uma nota nova.'],
   ['Canvas','Quadro livre para espalhar notas e ligar ideias.'],
@@ -2032,7 +2029,7 @@ const GUIDE_STEPS=[
  {icon:"grid",title:"Pressiona e arrasta",
   text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Grade e os outros modos ficam no chip do formato."},
  {icon:"bell",title:"Lembrete e confiança",
-  text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. Exportar tudo / Importar tudo ficam no começo da lista."}];
+  text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. Exportar tudo / Importar tudo ficam no menu + da barra de chips."}];
 function showGuide(step){step=step||0;const s=GUIDE_STEPS[step],last=step===GUIDE_STEPS.length-1;
  const m=modal(`<div class="guide">
  <div class="guide-ic">${ic(s.icon)}</div>
@@ -2058,7 +2055,7 @@ function initExtras(){
  rollOverdueRepeats();scheduleReminders();
  autoBackupSnapshot(false);
  if(DB.prefs.lastBackup&&Date.now()-DB.prefs.lastBackup>30*864e5&&live().length>=5)
-  setTimeout(()=>toast("Faz um mês do último backup — toca em Exportar tudo",4200),2600);
+  setTimeout(()=>toast("Faz um mês do último backup — Exportar tudo está no menu +",4200),2600);
  if(!DB.prefs.onboarded)setTimeout(()=>{if(!document.querySelector(".modal"))showGuide(0)},1500)}
 window.__entrelinhasTest={nextRepeatAt,parseFrontmatter,unzipEntries,wrapCanvasText,relTime,pickSyncFiles};
 
