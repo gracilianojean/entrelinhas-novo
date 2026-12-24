@@ -181,6 +181,8 @@ function setShow(n,k,v,mode){mode=mode==="grade"?"grade":"lista";
  n.cardShow=cur}
 function effFmt(n){return(curFmt==="lista"||curFmt==="grade")&&(n.viewMode==="lista"||n.viewMode==="grade")?n.viewMode:curFmt}
 function adjCls(n){const a=n.cardAdj||{};return [a.size?"adj-"+a.size:"",a.side?"adj-lado-"+a.side:"",a.radius?"adj-canto-"+a.radius:"",a.title?"adj-tit-"+a.title:""].filter(Boolean).join(" ")}
+function actsAttr(n){const p=n.actsPos;return p&&isFinite(p.x)&&isFinite(p.y)?` data-acts="${n.id}" title="Arrasta a pílula para qualquer lugar · dois toques repõem" style="left:${Math.max(0,Math.min(100,p.x))}%;top:${Math.max(0,Math.min(100,p.y))}%"`:` data-acts="${n.id}" title="Arrasta a pílula para qualquer lugar · dois toques repõem"`}
+function actsCls(n){return n.actsPos&&isFinite(n.actsPos.x)&&isFinite(n.actsPos.y)?" acts-free":""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,fmt)}${fmt==="grade"?"":`<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>`}
@@ -191,7 +193,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
   ${ci&&effShow(n,"checklist",fmt)?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effShow(n,"date",fmt)?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
- <span class="cardacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
+ <span class="cardacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
@@ -203,7 +205,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  ${effShow(n,"tags")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
  ${ci&&effShow(n,"checklist")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
- <span class="gtopacts"><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
+ <span class="gtopacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
 function newCollection(){let style="normal";
  const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
  <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
@@ -1176,6 +1178,35 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.
   el.classList.remove("tape-dragging");el.classList.add("tape-dropped");setTimeout(()=>el.classList.remove("tape-dropped"),450);
   if(moved){save();const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",sup,true),350)}};
  el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
+
+/* Pílula .../fixar/lixeira movível para qualquer lugar do card (1.58):
+   toque normal clica nos botões; arrastar move e guarda por nota. */
+document.addEventListener("pointerdown",e=>{
+ const el=e.target.closest&&e.target.closest("[data-acts]");if(!el)return;
+ const card=el.closest(".note-card");if(!card)return;const n=note(el.dataset.acts);if(!n)return;
+ e.stopPropagation();
+ const sx=e.clientX,sy=e.clientY;let dragging=false;
+ const move=ev=>{
+  if(!dragging&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<9)return;
+  if(!dragging){dragging=true;el.classList.add("acts-free","acts-dragging");if(navigator.vibrate)navigator.vibrate(8);try{el.setPointerCapture(ev.pointerId)}catch(_){}}
+  ev.preventDefault();
+  const r=card.getBoundingClientRect(),pr=el.getBoundingClientRect();
+  const hw=pr.width/2,hh=pr.height/2;
+  const cx=Math.max(r.left+hw+2,Math.min(r.right-hw-2,ev.clientX));
+  const cy=Math.max(r.top+hh+2,Math.min(r.bottom-hh-2,ev.clientY));
+  const x=(cx-r.left)/r.width*100,y=(cy-r.top)/r.height*100;
+  el.style.left=x+"%";el.style.top=y+"%";
+  n.actsPos={x:Math.round(x*10)/10,y:Math.round(y*10)/10}};
+ const up=()=>{
+  el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
+  if(dragging){el.classList.remove("acts-dragging");el.classList.add("acts-dropped");setTimeout(()=>el.classList.remove("acts-dropped"),450);save();
+   const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});
+   setTimeout(()=>document.removeEventListener("click",sup,true),350)}};
+ el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
+document.addEventListener("dblclick",e=>{
+ const el=e.target.closest&&e.target.closest("[data-acts]");if(!el)return;
+ const n=note(el.dataset.acts);if(!n||!n.actsPos)return;
+ e.preventDefault();e.stopPropagation();delete n.actsPos;save();renderSide();toast("Pílula de volta ao lugar")},true);
 applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();

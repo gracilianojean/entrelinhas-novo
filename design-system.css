@@ -1641,3 +1641,54 @@ input:focus,textarea:focus,select:focus{outline:none;
   .notebar .seg button{padding-left:10px;padding-right:10px}
 }
 @media(prefers-reduced-motion:reduce){.modefab.docked{transition:none}}
+
+
+/* ---------- 58. PÍLULA DE AÇÕES MOVÍVEL (1.58) ----------
+   .../fixar/lixeira arrasta para qualquer lugar do card; posição
+   guardada por nota. Toque normal continua clicando nos botões. */
+.note-card .cardacts,.note-card .gtopacts{
+  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;z-index:6}
+.note-card .cardacts:active,.note-card .gtopacts:active{cursor:grabbing}
+.note-card .cardacts.acts-free,.note-card .gtopacts.acts-free{
+  position:absolute!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;width:fit-content;height:fit-content;
+  max-width:calc(100% - 8px);display:flex!important;align-items:center;
+  justify-content:center;gap:2px;padding:2px 4px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-card) 82%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid color-mix(in srgb,var(--ds-border) 35%,transparent);
+  box-shadow:0 6px 18px rgba(23,64,44,.16)}
+.note-card .acts-free .iconbtn{position:static;width:26px;height:26px;
+  flex:0 0 26px;min-height:0;padding:0;background:transparent}
+.note-card .acts-free .icn{width:15px;height:15px}
+.note-card .acts-dragging{transform:translate(-50%,-50%) scale(1.1)!important;
+  box-shadow:0 14px 30px rgba(23,64,44,.28)!important;transition:none!important}
+.note-card .acts-dropped{animation:dsActsDrop .45s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+@keyframes dsActsDrop{0%{transform:translate(-50%,-50%) scale(1.12)}
+  60%{transform:translate(-50%,-50%) scale(.96)}
+  100%{transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.note-card .acts-dropped{animation:none}}
+
+/* ---------- 59. FONTES SEM CORTAR (1.58) ----------
+   Causa (captura 42536): .fontlist é flex em coluna com altura
+   máxima e os botões encolhiam (flex-shrink) até cortar o texto.
+   Linhas com altura própria, sem encolher; lista rola. */
+.fontlist{display:flex;flex-direction:column;gap:6px;
+  max-height:min(58dvh,520px);overflow-y:auto;overflow-x:hidden;
+  padding:2px 2px 6px;overscroll-behavior:contain}
+.fontrow{flex:0 0 auto!important;min-height:54px;height:auto;
+  align-items:center!important;line-height:1.25;padding:10px 14px;
+  overflow:visible}
+.fontrow>span{flex:1 1 auto;min-width:0;white-space:normal;
+  overflow-wrap:break-word}
+.fontrow small{flex:0 1 auto;min-width:0;text-align:right;line-height:1.25}
+.fontsizerow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.fontsizerow>span{flex:0 1 auto;min-width:0;white-space:nowrap;
+  font-size:13.5px;font-weight:700}
+.fontsizerow .chip{flex:0 0 auto;width:44px;min-width:44px;padding:0 6px}
+.fontsizerow .uislider{flex:1 1 60px;min-width:52px}
+.fontsizerow b{flex:0 0 auto;min-width:24px;text-align:center}
+@media(max-width:380px){.fontsizerow>span{font-size:12.5px}
+  .fontrow{font-size:17px}.fontrow small{display:none}}
