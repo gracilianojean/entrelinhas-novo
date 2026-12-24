@@ -2678,3 +2678,25 @@ body.minimal::after{content:"";display:block!important;position:fixed;inset:0;z-
   backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);
   box-shadow:0 4px 16px rgba(23,64,44,.12)}
 .writebar-x .icn{width:16px;height:16px}
+
+/* ---------- 1.88 modo verde: bordas do minimalista + granulado cheio ----------
+   Jean: no modo verde (claro creme/verde e noturno turquesa) as notas
+   têm as mesmas bordas do minimalista — 1px inteiro, sem sombra —
+   e o mesmo granulado cheio por cima da tela toda. */
+body:not(.minimal) .note-card:not(.obsrow){
+  border:1px solid var(--ds-border);box-shadow:none}
+body:not(.minimal)::after{content:"";display:block;position:fixed;inset:0;z-index:45;
+  pointer-events:none;opacity:.95;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .16 0 0 0 0 .18 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-theme=dark] body:not(.minimal)::after{mix-blend-mode:screen;opacity:.72;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .92 0 0 0 0 .94 0 0 0 .30 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* opção retirar texto da capa (1.88): chips discretos no modal */
+.covtextrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.covtextrow .chip{height:28px;min-height:28px;font-size:10.5px}
+.covletters{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:3px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.covletters::-webkit-scrollbar{display:none}
+.covletter{flex:0 0 24px;width:24px;height:24px;border-radius:50%;cursor:pointer;padding:0;
+  border:1.5px solid color-mix(in srgb,var(--ds-ink) 22%,transparent);
+  transition:transform .16s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)),box-shadow .18s}
+.covletter:active{transform:scale(.88)}
+.covletter.on{transform:scale(1.12);box-shadow:0 0 0 2px var(--ds-card),0 0 0 3.5px var(--ds-accent)}

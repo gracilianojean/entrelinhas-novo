@@ -1045,7 +1045,7 @@ function coverCls(n){return n.cover==="gen"?` cov-${coverPat(n)}`:""}
    por nota (coverFont), fita dentro da capa (coverTape) e
    desenho por cima da foto (coverDrawing) são opções no modal. */
 function coverFont(n){return FONTS.find(f=>f[0]===n.coverFont)||FONTS[0]}
-function coverTitleHTML(n,cls){const f=coverFont(n);if(f[0]!=="garamond"&&f[0]!=="sistema")loadWebFonts();
+function coverTitleHTML(n,cls){if(n.cover&&n.coverShowText===false)return"";const f=coverFont(n);if(f[0]!=="garamond"&&f[0]!=="sistema")loadWebFonts();
  return `<span class="${cls||"covertitle"}" style="font-family:${f[2].replace(/"/g,"&quot;")}">${esc(n.title||"Sem título")}</span>`}
 function coverTapeHTML(n){if(!n.coverTape)return"";const rot=tapeRot(n)===null?-2.5:tapeRot(n);
  if(n.sticker)return `<span class="covertape coversticker" aria-hidden="true" style="--tape-rot:${rot}deg">${esc(n.sticker)}</span>`;
@@ -1085,6 +1085,8 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  <div class="row covhead"><h3 style="flex:1;margin:0">Capa</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
  <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n):`background-color:${tone};color:${coverTextColor(n)}`}">${coverOverlayHTML(n)}${foto?`<small class="covhint">arrasta pra enquadrar · pinça pra zoom</small>`:""}</div>
  <div class="covfontrow"><span class="covfontlab">${ic('type')} Fonte</span><div class="covfonts" id="covFonts">${FONTS.map(([k,l,st])=>`<button class="covfont ${coverFont(n)[0]===k?"on":""}" data-covfont="${k}" title="${esc(l)}" aria-label="Fonte ${esc(l)}" style="font-family:${st.replace(/"/g,"&quot;")}"><b>Aa</b><small>${esc(l.replace(/ \(.*\)$/,""))}</small></button>`).join("")}</div></div>
+ <div class="covtextrow"><span class="covfontlab">${ic('type')} Texto</span><button class="chip minichip ${n.coverShowText===false?"":"on"}" data-covtext="on">Com texto</button><button class="chip minichip ${n.coverShowText===false?"on":""}" data-covtext="off">Sem texto</button></div>
+ <div class="covtextrow covletterrow"><span class="covfontlab">${ic('palette')} Letra</span><div class="covletters">${COVER_TEXT.map(([v,l])=>`<button class="covletter ${(n.coverText||"auto")===v?"on":""}" data-covletter="${v}" title="${l}" aria-label="Cor da letra ${l}" style="${v==="auto"?"background:linear-gradient(135deg,#173d2c 50%,#f8f5ee 50%)":`background:${v}`}"></button>`).join("")}</div></div>
  <div class="covtabs covtabs4" role="tablist">${[["cores","palette","Cores"],["foto","image","Foto"],["fita","bookmark","Fita"],["desenho","sparkles","Desenho"]].map(([k,icn,l],i)=>`<button role="tab" data-covtab="${k}" class="${(foto?k==="foto":k==="cores")?"on":""}">${ic(icn)} ${l}</button>`).join("")}<i class="covtab-ind" style="transform:translateX(${foto?100:0}%)"></i></div>
  <section class="covpane ${foto?"":"on"}" data-covpane="cores">
   <div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone&&!foto?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div>
@@ -1119,6 +1121,8 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  const refresh=()=>{
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",!fotoAtiva&&b.dataset.tone===tone));
   m.querySelectorAll("[data-covfont]").forEach(b=>b.classList.toggle("on",coverFont(n)[0]===b.dataset.covfont));
+  m.querySelectorAll("[data-covtext]").forEach(b=>b.classList.toggle("on",(b.dataset.covtext==="on")!==(n.coverShowText===false)));
+  m.querySelectorAll("[data-covletter]").forEach(b=>b.classList.toggle("on",(n.coverText||"auto")===b.dataset.covletter));
   m.querySelectorAll("[data-covtape]").forEach(b=>b.classList.toggle("on",(b.dataset.covtape==="on")===!!n.coverTape));
   m.querySelectorAll("[data-covtrot]").forEach(b=>b.classList.toggle("on",(tapeRot(n)||0)===+b.dataset.covtrot));
   m.querySelectorAll("[data-covtapec]").forEach(b=>b.classList.toggle("on",tapeCor()===b.dataset.covtapec));
@@ -1135,7 +1139,7 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
   prev.querySelectorAll(".coverdrawing,.covertape,.covertitle").forEach(x=>x.remove());
   prev.insertAdjacentHTML("afterbegin",coverOverlayHTML(n));
   const ttl=prev.querySelector(".covertitle");
-  if(ttl)ttl.style.color=fotoAtiva?"#fffefa":(isLightTone(tone)?"#173d2c":"#f8f5ee");
+  if(ttl)ttl.style.color=coverTextColor(n);
   if(hint&&!fotoAtiva)hint.remove();
   refresh()};
  const pickTone=t=>{tone=t;fotoAtiva=false;
@@ -1145,6 +1149,10 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n);
  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>pickTone(b.dataset.tone));
  {const any=m.querySelector("#covAny");if(any)any.oninput=()=>pickTone(any.value)}
  m.querySelectorAll("[data-covfont]").forEach(b=>b.onclick=()=>{n.coverFont=b.dataset.covfont;
+  if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
+ m.querySelectorAll("[data-covtext]").forEach(b=>b.onclick=()=>{n.coverShowText=b.dataset.covtext==="on";
+  if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
+ m.querySelectorAll("[data-covletter]").forEach(b=>b.onclick=()=>{n.coverText=b.dataset.covletter;
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
  m.querySelectorAll("[data-covtab]").forEach((b,i)=>b.onclick=()=>{
   m.querySelectorAll("[data-covtab]").forEach(x=>x.classList.toggle("on",x===b));
