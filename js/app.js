@@ -143,8 +143,8 @@ function previewHTML(n,full){if(n.locked)return esc("Nota trancada");
   .replace(/<a href="#" class="(wikilink|tagpill)"[^>]*>([^<]*)<\/a>/g,'<span class="$1">$2</span>')}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
-function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""},"Checklist":{title:"Nova checklist",body:"",noteMode:"checklist"}};const t=tpls[tpl]||tpls["Em branco"];
- const n={id:uid(),title:t.title,body:t.body,noteMode:t.noteMode||"nota",folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};
+function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""},"Checklist":{title:"Nova checklist",body:"",noteMode:"checklist"},"Obsidian":{title:"Nova nota",body:"",viewMode:"notas"}};const t=tpls[tpl]||tpls["Em branco"];
+ const n={id:uid(),title:t.title,body:t.body,noteMode:t.noteMode||"nota",folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};if(t.viewMode)n.viewMode=t.viewMode;
  DB.notes.unshift(n);save();openNote(n.id,"editar");return n}
 function subpagesOf(n){return live().filter(o=>o.parentId===n.id).sort((a,b)=>a.created-b.created)}
 function createSubpage(n){promptBox("Nome da subpágina","Nova subpágina",title=>{if(!title)return;
@@ -345,6 +345,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}</button></div>
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
+  <div class="dlappwrap eximrow"><button class="dlapp" id="exportAllBtn">${ic('download')} Exportar tudo</button><button class="dlapp" id="importAllBtn">${ic('upload')} Importar tudo</button></div>
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
@@ -394,8 +395,10 @@ function bindSide(){
  $("#helpBtn").onclick=showHelp;
  $("#apoieBtn").onclick=e=>{likeBurst(e.currentTarget);if(navigator.vibrate)navigator.vibrate(8);setTimeout(showApoie,reducedMotion()?0:240)};
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
+ const exb=$("#exportAllBtn");if(exb)exb.onclick=()=>backupMenu();
+ const imb=$("#importAllBtn");if(imb)imb.onclick=()=>importFile();
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
- $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
+ $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Obsidian","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
  $$("[data-pcol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.pcol||null;renderSide()});
@@ -410,7 +413,7 @@ function bindSide(){
  $("#maisBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
   const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div>`
-  +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar`],["backup",`${ic('download')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
+  +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar tudo`],["backup",`${ic('download')} Exportar tudo`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
   const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
@@ -817,7 +820,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
  <div class="paper" id="paper">
-  ${n.cover?`<div class="coverwrap" id="coverWrap" style="transform:translate(${coverPos(n).x}px,${coverPos(n).y}px)">${washi(n,0)}<div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa"><span class="covertitle">${esc(n.title)}</span></div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa" aria-label="Ajustar capa">${ic('palette')}</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
+  ${n.cover?`<div class="coverwrap" id="coverWrap" style="transform:translate(${coverPos(n).x}px,${coverPos(n).y}px)"><div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa"></div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa" aria-label="Ajustar capa">${ic('palette')}</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
@@ -1067,15 +1070,9 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  <section class="covsec"><div class="sh-lab">${ic('type')} Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('image')} Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('search')} Fotos da internet</div>
- <div class="covsrcs" aria-label="Fonte das fotos"><button class="chip on" data-covsrc="livres">Livres</button><button class="chip" data-covsrc="openverse">Openverse</button><button class="chip" data-covsrc="wikimedia">Wikimedia</button><button class="chip covsrc-pin" data-covsrc="pinterest">Pinterest</button></div>
  <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
  <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
- <div class="covpin" id="covPin" hidden>
- <p class="covpin-tx">O Pinterest não deixa pesquisar as fotos dentro de outros apps sem conta aprovada, por isso a pesquisa abre lá. Escolhe a foto e volta: cola o link da imagem ou envia a imagem guardada.</p>
- <div class="covpin-acts"><button class="btn" id="covPinOpen">Abrir pesquisa no Pinterest</button><button class="btn ghost" id="covPinUpload">${ic('upload')} Enviar imagem guardada</button></div>
- <div class="covweb-row covpin-row"><input type="url" id="covPinUrl" placeholder="Cola o link da imagem (não o link do pin)" autocomplete="off"><button class="btn ghost" id="covPinUse">Usar link</button></div>
- <p class="covweb-src">No Pinterest, abre o pin e copia o endereço da imagem — ou guarda a imagem no aparelho e envia aqui. Confere os direitos da foto antes de usar.</p></div>
- <p class="covweb-src" id="covWebSrc">Fontes livres, sem chave: Openverse e Wikimedia Commons. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
+ <p class="covweb-src" id="covWebSrc">Fotos livres do Wikimedia Commons, sem chave. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
  ${foto?`<section class="covsec"><div class="sh-lab">${ic('image')} Enquadramento da foto — arrasta ou pinça na prévia</div>
  <div class="covframe"><div class="covpos">
  <button class="chip ${coverImg(n).fit==="cover"&&!coverImg(n).z?"on":""}" data-covfit="cover">Preencher</button>
@@ -1215,28 +1212,18 @@ function tapeModal(n){closeMenus();const cor=n.tapeColor||"#7fae8f",pat=n.tapePa
   rotIn.oninput=()=>setRot(+rotIn.value);rotIn.onchange=()=>{touch(n);renderSide();if(cur===n.id)renderNote()}}
  m.querySelectorAll("[data-trot]").forEach(b=>b.onclick=()=>{setRot(+b.dataset.trot);if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide();if(cur===n.id)renderNote()})}
 
-/* fotos da internet (1.75): fontes automáticas sem chave.
-   Openverse (CC/domínio público, anónimo ~200/dia) + Wikimedia
-   Commons (origin=*). Unsplash/Pexels pedem chave — fora, honesto.
-   Pinterest (1.79): a API oficial exige conta business, app
-   aprovado e OAuth, e a busca é só dos pins da própria conta;
-   scraping/extração automática é proibido nos termos. Por isso
-   NÃO raspamos o Pinterest: a fonte Pinterest abre a pesquisa lá
-   e aceita colar o link direto da imagem ou enviar a imagem
-   guardada. A foto escolhida é baixada e guardada na nota
-   (sincroniza como capa de foto); não fica só um link. */
+/* fotos da internet: Wikimedia Commons, sem chave. A foto
+   escolhida é baixada e guardada na nota (sincroniza como
+   capa de foto); não fica só um link. */
 const COVER_WEB_TERMS=["flores","mar","céu","natureza","café","livros","montanhas","praia","jardim","lua","cidade antiga","campo"];
-async function coverWebSearch(q,src){
- const out=[];src=src||"livres";
- if(src==="livres"||src==="openverse")try{const r=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(q)+"&page_size=12&license_type=all&mature=false");
-  if(r.ok){const j=await r.json();(j.results||[]).forEach(x=>{const thumb=x.thumbnail||x.url;if(x.url&&thumb)out.push({thumb,full:x.url,title:x.title||"",credit:(x.creator||"")+(x.license?" · CC "+String(x.license).toUpperCase():""),src:"Openverse"})})}}catch(e){}
- if(src==="livres"||src==="wikimedia")try{const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=500";
+async function coverWebSearch(q){
+ const out=[];
+ try{const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=18&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=500";
   const r=await fetch(u);if(r.ok){const j=await r.json();((j.query||{}).pages||[]).forEach(pg=>{const ii=(pg.imageinfo||[])[0];
    if(ii&&ii.thumburl&&/^image\/(jpeg|png|webp)/.test(ii.mime||"")){const em=ii.extmetadata||{};
     const artist=String((em.Artist||{}).value||"").replace(/<[^>]*>/g,"").trim();
     out.push({thumb:ii.thumburl,full:ii.url,title:String(pg.title||"").replace(/^File:/,"").replace(/\.[a-z]+$/i,""),
      credit:artist+(((em.LicenseShortName||{}).value)?" · "+em.LicenseShortName.value:""),src:"Wikimedia Commons"})}})}}catch(e){}
- /* mistura as duas fontes, sem repetir */
  const seen=new Set(),mix=[];out.forEach(x=>{if(!seen.has(x.full)){seen.add(x.full);mix.push(x)}});
  return mix.slice(0,18)}
 async function coverFromWeb(n,item){toast("A baixar a foto…");
@@ -1256,43 +1243,15 @@ async function coverFromWeb(n,item){toast("A baixar a foto…");
    return}catch(e){}}
  toast("Não consegui baixar essa foto — tenta outra")}
 function bindCoverWeb(m,n,prev,onPick){const box=m.querySelector("#covWeb"),inp=m.querySelector("#covWebQ"),go=m.querySelector("#covWebGo");
- if(!box||!inp)return;let seq=0,src="livres";
- const pinBox=m.querySelector("#covPin"),srcNote=m.querySelector("#covWebSrc");
+ if(!box||!inp)return;let seq=0;
  const seed=(tagsOf(n)[0]||"").trim()||COVER_WEB_TERMS[Math.floor(Math.random()*COVER_WEB_TERMS.length)];
- const query=()=>inp.value.trim()||seed;
- const openPinterest=()=>{const a=document.createElement("a");
-  a.href="https://www.pinterest.com/search/pins/?q="+encodeURIComponent(query());
-  a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
  const run=async q=>{const my=++seq;box.innerHTML='<p class="covweb-hint">A pesquisar…</p>';
-  const items=await coverWebSearch(q,src);if(my!==seq||!box.isConnected)return;
+  const items=await coverWebSearch(q);if(my!==seq||!box.isConnected)return;
   if(!items.length){box.innerHTML='<p class="covweb-hint">Nada encontrado agora — tenta outra palavra (precisa de internet).</p>';return}
   box.innerHTML=items.map((x,i)=>`<button class="covweb-item" data-covweb="${i}" title="${esc(x.title)} — ${esc(x.credit)} · ${esc(x.src)}"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('button').remove()"><small>${esc(x.src)}</small></button>`).join("");
   box.querySelectorAll("[data-covweb]").forEach(b=>b.onclick=()=>coverFromWeb(n,items[+b.dataset.covweb]))};
- const setSrc=v=>{src=v;seq++;
-  m.querySelectorAll("[data-covsrc]").forEach(b=>b.classList.toggle("on",b.dataset.covsrc===v));
-  const pin=v==="pinterest";
-  if(pinBox)pinBox.hidden=!pin;box.hidden=pin;
-  if(srcNote)srcNote.hidden=pin;
-  go.textContent=pin?"Abrir no Pinterest":"Pesquisar";
-  if(navigator.vibrate)navigator.vibrate(5);
-  if(!pin)run(query())};
- m.querySelectorAll("[data-covsrc]").forEach(b=>b.onclick=()=>setSrc(b.dataset.covsrc));
- go.onclick=()=>{if(src==="pinterest"){openPinterest();return}
-  const q=inp.value.trim();if(q)run(q);else inp.focus()};
+ go.onclick=()=>{const q=inp.value.trim();if(q)run(q);else inp.focus()};
  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.onclick()}};
- const pinOpen=m.querySelector("#covPinOpen");if(pinOpen)pinOpen.onclick=openPinterest;
- const pinUp=m.querySelector("#covPinUpload");
- if(pinUp)pinUp.onclick=()=>{closeModal();pickCover(n)};
- const pinUrl=m.querySelector("#covPinUrl"),pinUse=m.querySelector("#covPinUse");
- const useLink=()=>{const u=(pinUrl.value||"").trim();let url;
-  try{url=new URL(u)}catch(e){toast("Cola um link válido da imagem");pinUrl.focus();return}
-  if(!/^https?:$/.test(url.protocol)){toast("Cola um link válido da imagem");return}
-  if(/(^|\.)pinterest\.[a-z.]+$/i.test(url.hostname)||url.hostname==="pin.it"){
-   toast("Esse é o link do pin — copia o endereço da imagem ou guarda e envia a imagem");return}
-  const isPin=/pinimg\.com$/i.test(url.hostname);
-  coverFromWeb(n,{full:u,thumb:u,title:"",credit:"",src:isPin?"Pinterest":"Link colado"})};
- if(pinUse)pinUse.onclick=useLink;
- if(pinUrl)pinUrl.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();useLink()}};
  inp.placeholder="Pesquisar foto… (sugestões: "+seed+")";run(seed)}
 function coverMenu(anchor,n){coverModal(n)}/* modal do Space; menu antigo abaixo, sem uso */
 function coverMenuOld(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
@@ -1400,7 +1359,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
-  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, o ícone miúdo de paleta no cantinho dela ajusta (segura e arrasta a capa para mover para qualquer lugar): cor, desenho, cor da letra, enviar imagem, fotos da internet (Openverse/Wikimedia pesquisável; Pinterest abre a pesquisa lá e aceita colar o link da imagem ou enviar a imagem guardada), enquadramento da foto (arrasta na prévia ou Foto inteira para não cortar nada) ou apagar.'],
+  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, o ícone miúdo de paleta no cantinho dela ajusta (segura e arrasta a capa para mover para qualquer lugar): cor, desenho, cor da letra, enviar imagem, fotos da internet do Wikimedia Commons, pesquisáveis, enquadramento da foto (arrasta na prévia ou Foto inteira para não cortar nada) ou apagar.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
@@ -1411,7 +1370,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Logado, fotos e arquivos sincronizam entre aparelhos (foto vai comprimida; arquivo muito grande pode ficar só neste aparelho — o app avisa).'],
   ['Desenho e digitalizar','Desenha na nota ou fotografa texto para virar escrita (confere o resultado).'],
   ['Exportar','Markdown (.md), PDF, imagem do poema e modo livro com páginas.'],
-  ['Backup e importar','No menu +: backup completo com fotos, cópias automáticas neste aparelho e importar .md, .txt, backup ou zip do Obsidian (pastas viram coleções, anexos vêm ligados).'],
+  ['Exportar e importar tudo','Botões Exportar tudo / Importar tudo no começo da lista (e no menu +): um ficheiro com notas, coleções, capas, anexos, histórico e ajustes — sem conta nem senha. Importar mescla e não apaga nada; também aceita .md, .txt e zip do Obsidian.'],
   ['Compartilhar poema','No ⋯ da nota: cartão bonito com capa, fonte e a tua assinatura, pronto para Instagram/WhatsApp.'],
   ['Widget e compartilhar para cá','No Android: widget de nova nota/lembretes na tela inicial, e Compartilhar de outros apps pode mandar texto/foto direto para uma nota nova.'],
   ['Canvas','Quadro livre para espalhar notas e ligar ideias.'],
@@ -1540,12 +1499,16 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 function importFile(){const i=document.createElement("input");i.type="file";
  i.accept=".zip,.md,.txt,.json,application/zip";i.multiple=true;
  i.onchange=()=>{if(i.files.length)importFilesList([...i.files])};i.click()}
-function backupMenu(){const snaps=snapshotList();
- const m=modal(`<h3>${ic('save')} Backup e importar</h3>
+function exportCounts(){const files=Object.values(fileMeta).filter(m=>!m.deleted).length;
+ const covers=DB.notes.filter(n=>n.cover&&n.cover!=="gen").length+DB.collections.filter(c=>c.cover).length;
+ return{notes:DB.notes.length,collections:DB.collections.length,files,covers}}
+function backupMenu(){const snaps=snapshotList();const c=exportCounts();
+ const m=modal(`<h3>${ic('save')} Exportar e importar tudo</h3>
  ${syncStatusHTML()}
- <p class="syncnote">Último backup baixado: <b>${DB.prefs.lastBackup?relTime(DB.prefs.lastBackup):"ainda não"}</b>. Cópia automática neste aparelho: <b>${snaps[0]?relTime(snaps[0].at):"ainda não"}</b> (guarda as 5 últimas, sem sair daqui).</p>
- <button class="btn" id="bkDl" style="width:100%">${ic('download')} Baixar backup completo (com fotos)</button>
- <button class="btn ghost" id="bkIm" style="width:100%;margin-top:10px">${ic('upload')} Importar Obsidian (.zip) / .md / backup</button>
+ <p class="syncnote">Um ficheiro só com <b>${c.notes} notas</b> (arquivadas, escondidas e lixeira incluídas), <b>${c.collections} coleções</b>, <b>${c.covers} capas</b>, <b>${c.files} anexos</b>, histórico de versões, canvas, estatísticas e os ajustes do app (tema, formato, fonte, chips…). A conta e a senha <b>não</b> vão no ficheiro.</p>
+ <button class="btn" id="bkDl" style="width:100%">${ic('download')} Exportar tudo</button>
+ <button class="btn ghost" id="bkIm" style="width:100%;margin-top:10px">${ic('upload')} Importar tudo</button>
+ <p class="syncnote">Importar <b>mescla e não apaga nada</b>: nota que já existe fica com a versão mais recente, e antes de importar guardo uma cópia automática neste aparelho. Também aceita .zip do Obsidian, .md e .txt. Último backup baixado: <b>${DB.prefs.lastBackup?relTime(DB.prefs.lastBackup):"ainda não"}</b>. Cópia automática neste aparelho: <b>${snaps[0]?relTime(snaps[0].at):"ainda não"}</b> (5 últimas).</p>
  ${snaps.length?`<div class="lab" style="margin-top:14px">Cópias automáticas neste aparelho</div>`+snaps.map(sn=>`<div class="snaprow"><span class="grow">${new Date(sn.at).toLocaleString("pt-BR")}<small>${sn.notes} notas</small></span><button class="chip" data-snap="${sn.id}">Restaurar</button></div>`).join(""):""}
  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
  m.querySelector("#bkDl").onclick=downloadBackup;
@@ -1655,7 +1618,7 @@ async function fbAuth(path,email,pw){const r=await fetch(`https://identitytoolki
 function showLogin(){if(DB.user){const m=modal(`<h3>${ic('user')} ${esc(DB.user.email)}</h3>
  ${syncStatusHTML()}${largeFilesNote()}
  <button class="btn" id="lgSync" style="width:100%">Sincronizar agora</button>
- <div class="row" style="margin-top:10px"><button class="btn ghost grow" id="lgBackup">${ic('download')} Backup</button><button class="btn ghost grow" id="lgImport">${ic('upload')} Importar</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn ghost grow" id="lgBackup">${ic('download')} Exportar tudo</button><button class="btn ghost grow" id="lgImport">${ic('upload')} Importar tudo</button></div>
  <button class="btn ghost" id="lgOut" style="width:100%;margin-top:10px">Sair (notas ficam neste aparelho)</button>`);
   m.querySelector("#lgBackup").onclick=()=>{closeModal();backupMenu()};
   m.querySelector("#lgImport").onclick=()=>{closeModal();importFile()};
@@ -1762,11 +1725,78 @@ function syncStatusInner(){
 function syncStatusHTML(){return`<div class="syncstatus" id="syncStatus" role="status">${syncStatusInner()}</div>`}
 function largeFilesNote(){if(!DB.user||!subcolDenied())return"";
  return`<p class="syncnote">Arquivos grandes: a regra <code>users/{uid}/files/**</code> ainda não está publicada no Firebase, por isso arquivo acima do limite da conta fica só neste aparelho (o app avisa). Publicar essa regra uma vez no console do Firebase destrava — sem nova versão do app.</p>`}
-async function downloadBackup(){toast("A preparar backup com fotos…");const files=[];
- for(const[id,meta]of Object.entries(fileMeta)){if(meta.deleted){files.push({id,...meta});continue}
-  const blob=await getFile(id);if(blob)files.push({id,name:meta.name,type:meta.type,size:meta.size,updated:meta.updated||0,data:await blobToB64(blob)})}
- download("entrelinhas-backup.json",JSON.stringify({...DB,user:undefined,files},null,1),"application/json");
- DB.prefs.lastBackup=Date.now();save();toast("Backup com fotos baixado")}
+/* ---------- exportar / importar TUDO (1.81) ----------
+   Exporta um JSON só: notas (todas, incl. arquivadas/escondidas/
+   lixeira, com histórico), coleções e capas, pastas, canvas,
+   estatísticas, ajustes (prefs), anexos em base64 e cache de
+   previews de link. Conta/senha/token NUNCA vão no ficheiro.
+   Importar mescla por id sem apagar: vence a versão mais recente
+   de cada nota/coleção; versões antigas são unidas; ajustes só
+   são aplicados vindos de um export completo. */
+async function mergeDB(d,opts){opts=opts||{};const src=(d&&d.db&&d.db.notes)?d.db:d;
+ const rep={notesNew:0,notesUpdated:0,collections:0,files:0,prefs:false};
+ if(!src||!Array.isArray(src.notes))return rep;
+ const byId=new Map(DB.notes.map(n=>[n.id,n]));
+ for(const inc of src.notes){if(!inc||!inc.id)continue;const local=byId.get(inc.id);
+  if(!local){DB.notes.push(inc);byId.set(inc.id,inc);rep.notesNew++}
+  else if((inc.updated||0)>(local.updated||0)){
+   const vers=[...(inc.versions||[]),...(local.versions||[])];
+   const seen=new Set();const mergedVers=vers.filter(v=>{const k=(v.t||0)+"|"+(v.title||"")+"|"+(v.body||"");if(seen.has(k))return false;seen.add(k);return true})
+    .sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,50);
+   const keepCover=(!inc.cover&&inc.coverOmitted&&local.cover)?local.cover:inc.cover;
+   Object.assign(local,inc,{versions:mergedVers,cover:keepCover});delete local.coverOmitted;rep.notesUpdated++}
+  else if(inc.versions&&inc.versions.length){
+   const vers=[...(local.versions||[]),...inc.versions];const seen=new Set();
+   local.versions=vers.filter(v=>{const k=(v.t||0)+"|"+(v.title||"")+"|"+(v.body||"");if(seen.has(k))return false;seen.add(k);return true})
+    .sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,50)}}
+ const colById=new Map(DB.collections.map(c=>[c.id,c]));
+ for(const inc of (src.collections||[])){if(!inc||!inc.id)continue;const local=colById.get(inc.id);
+  if(!local){DB.collections.push(inc);colById.set(inc.id,inc);rep.collections++}
+  else if((inc.updated||0)>(local.updated||0)){Object.assign(local,inc);rep.collections++}}
+ const tomb=new Map((DB.deletedCols||[]).map(x=>[x.id,x]));
+ for(const t of (src.deletedCols||[])){if(t&&t.id&&(!tomb.has(t.id)||(t.updated||0)>(tomb.get(t.id).updated||0)))tomb.set(t.id,t)}
+ DB.deletedCols=[...tomb.values()];
+ DB.collections=DB.collections.filter(c=>{const t=tomb.get(c.id);return!t||(c.updated||0)>=(t.updated||0)});
+ const foldById=new Map((DB.folders||[]).map(f=>[f.id,f]));
+ for(const inc of (src.folders||[])){if(inc&&inc.id&&!foldById.has(inc.id)){DB.folders.push(inc);foldById.set(inc.id,inc)}}
+ const canvasKeys=new Set((DB.canvas||[]).map(c=>c.noteId));
+ for(const inc of (src.canvas||[])){if(inc&&inc.noteId&&!canvasKeys.has(inc.noteId)){DB.canvas.push(inc);canvasKeys.add(inc.noteId)}}
+ if(src.stats)for(const[k,v]of Object.entries(src.stats))DB.stats[k]=Math.max(DB.stats[k]||0,+v||0);
+ const incomingFiles=Array.isArray(d.files)?d.files:(Array.isArray(src.files)?src.files:[]);
+ for(const f of incomingFiles){if(!f||!f.id)continue;const meta=fileMeta[f.id];
+  if(f.deleted){if(!meta||(f.updated||0)>=(meta.updated||0))fileMeta[f.id]={name:f.name||(meta||{}).name||"arquivo",deleted:true,updated:f.updated||Date.now()};continue}
+  if(f.data&&(!meta||meta.deleted||(f.updated||0)>=(meta.updated||0)||!(await getFile(f.id)))){
+   try{await putFile(f.id,b64ToBlob(f.data,f.type));
+    fileMeta[f.id]={name:f.name||"arquivo",type:f.type||"application/octet-stream",size:f.size||0,updated:f.updated||Date.now()};
+    rep.files++}catch(e){}}
+  else if(!meta&&f.name)fileMeta[f.id]={name:f.name,type:f.type||"application/octet-stream",size:f.size||0,updated:f.updated||0,cloud:!!f.cloud}}
+ if(d.fileMeta)for(const[k,v]of Object.entries(d.fileMeta))if(!fileMeta[k])fileMeta[k]=v;
+ if(d.links&&typeof d.links==="object"){Object.assign(linkCache,d.links);
+  try{localStorage.setItem("entrelinhas-novo-links",JSON.stringify(linkCache))}catch(e){}}
+ const fullExport=!!(d._export&&d._export.kind==="tudo");
+ if((opts.prefs||fullExport)&&src.prefs&&typeof src.prefs==="object"){
+  const keep={lastBackup:DB.prefs.lastBackup,onboarded:true};
+  DB.prefs=Object.assign({},DB.prefs,src.prefs,keep);rep.prefs=true;
+  if(typeof applyTheme==="function")applyTheme();if(typeof applyFont==="function")applyFont()}
+ saveMeta();return rep}
+async function downloadBackup(){toast("A preparar exportação com tudo…");const files=[];let missing=0;
+ for(const[id,meta]of Object.entries(fileMeta)){if(meta.deleted){files.push({id,name:meta.name,deleted:true,updated:meta.updated||0});continue}
+  const blob=await getFile(id);
+  if(blob)files.push({id,name:meta.name,type:meta.type,size:meta.size,updated:meta.updated||0,data:await blobToB64(blob)});
+  else missing++}
+ const c=exportCounts();
+ const payload={...DB,user:undefined,files,fileMeta,links:linkCache,
+  _export:{app:"entrelinhas-novo",kind:"tudo",version:2,exportedAt:new Date().toISOString(),
+   counts:{...c,files:files.filter(f=>f.data).length,missing}}};
+ const name="entrelinhas-tudo-"+new Date().toISOString().slice(0,10)+".json";
+ const text=JSON.stringify(payload);
+ if(window.AndroidBridge&&AndroidBridge.shareFile){
+  AndroidBridge.shareFile(btoa(unescape(encodeURIComponent(text))),name,"application/json");
+  DB.prefs.lastBackup=Date.now();save();
+  toast(`Exportado: ${c.notes} notas, ${c.collections} coleções, ${payload._export.counts.files} anexos`+(missing?` (${missing} anexo(s) não estavam neste aparelho)`:""),4200);return}
+ download(name,text,"application/json");
+ DB.prefs.lastBackup=Date.now();save();
+ toast(`Exportado: ${c.notes} notas, ${c.collections} coleções, ${payload._export.counts.files} anexos`+(missing?` (${missing} anexo(s) não estavam neste aparelho)`:""),4200)}
 function snapshotList(){try{return JSON.parse(localStorage.getItem("entrelinhas-novo-snapshots")||"[]")}catch(e){return[]}}
 async function autoBackupSnapshot(force){try{
  const list=snapshotList(),last=list[0];
@@ -1967,14 +1997,14 @@ async function importObsidianEntries(entries,report){
    reminder:null,versions:[],locked:false});
   report.notes++}
  saveMeta()}
-async function importFilesList(files){const report={notes:0,files:0,skipped:0,ignored:0,backups:0};
+async function importFilesList(files){const report={notes:0,files:0,skipped:0,ignored:0,backups:0,merged:null};
  await autoBackupSnapshot(true);
  for(const f of files){
   try{
    if(/\.zip$/i.test(f.name)){toast("A abrir o zip do Obsidian…");
     await importObsidianEntries(await unzipEntries(f),report)}
    else if(/\.json$/i.test(f.name)){const d=JSON.parse(await f.text());
-    if(d.notes){await mergeDB(d);report.backups++}else toast("JSON sem notas do Entrelinhas")}
+    if(d.notes||(d.db&&d.db.notes)){report.merged=await mergeDB(d);report.backups++}else toast("JSON sem notas do Entrelinhas")}
    else if(/\.(md|txt)$/i.test(f.name)){
     await importObsidianEntries([{path:f.name,bytes:new Uint8Array(await f.arrayBuffer())}],report)}
    else toast("Formato não importado: "+f.name)}
@@ -1982,7 +2012,7 @@ async function importFilesList(files){const report={notes:0,files:0,skipped:0,ig
  save();renderSide();goList();
  const m=modal(`<h3>${ic('upload')} Importação pronta</h3>
  <div class="importreport">
- <p><b>${report.notes}</b> nota(s) nova(s)${report.backups?` · <b>${report.backups}</b> backup(s) mesclado(s)`:""}</p>
+ <p><b>${report.notes+(report.merged?report.merged.notesNew:0)}</b> nota(s) nova(s)${report.merged?` · <b>${report.merged.notesUpdated}</b> atualizada(s) · <b>${report.merged.collections}</b> coleção(ões) · <b>${report.merged.files}</b> anexo(s) do ficheiro${report.merged.prefs?" · ajustes aplicados":""}`:""}</p>
  <p><b>${report.files}</b> anexo(s) ligado(s) às notas · <b>${report.skipped}</b> repetida(s) pulada(s)</p>
  <p class="syncnote">Pastas do Obsidian viraram coleções; [[links]], #tags, apelidos e propriedades vieram junto. Nada foi apagado — antes de importar, guardei uma cópia automática neste aparelho.</p></div>
  <button class="btn" style="width:100%" onclick="closeModal()">Ver as notas</button>`);
@@ -2025,7 +2055,7 @@ const GUIDE_STEPS=[
  {icon:"grid",title:"Pressiona e arrasta",
   text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Grade e os outros modos ficam no chip do formato."},
  {icon:"bell",title:"Lembrete e confiança",
-  text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. No menu + ficam Backup e Importar (inclusive zip do Obsidian)."}];
+  text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. Exportar tudo / Importar tudo ficam no começo da lista."}];
 function showGuide(step){step=step||0;const s=GUIDE_STEPS[step],last=step===GUIDE_STEPS.length-1;
  const m=modal(`<div class="guide">
  <div class="guide-ic">${ic(s.icon)}</div>
@@ -2051,7 +2081,7 @@ function initExtras(){
  rollOverdueRepeats();scheduleReminders();
  autoBackupSnapshot(false);
  if(DB.prefs.lastBackup&&Date.now()-DB.prefs.lastBackup>30*864e5&&live().length>=5)
-  setTimeout(()=>toast("Faz um mês do último backup — menu + → Backup",4200),2600);
+  setTimeout(()=>toast("Faz um mês do último backup — toca em Exportar tudo",4200),2600);
  if(!DB.prefs.onboarded)setTimeout(()=>{if(!document.querySelector(".modal"))showGuide(0)},1500)}
 window.__entrelinhasTest={nextRepeatAt,parseFrontmatter,unzipEntries,wrapCanvasText,relTime,pickSyncFiles};
 
