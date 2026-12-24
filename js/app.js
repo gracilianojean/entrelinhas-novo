@@ -279,7 +279,7 @@ function chipsHTML(){const fmtLabel={lista:"Lista",grade:"Grade",galeria:"Galeri
 function panelHTML(){if(!panelOpen)return"";
  if(panelOpen==="tags"){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).includes(t)).length;
   const tags=[...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))].sort((a,b)=>cnt(b)-cnt(a));
-  return`<div class="inlinepanel"><input type="text" id="tagQ2" placeholder="Buscar tag…"><div class="tagcloud" id="tagCloud2">${tags.map(t=>`<button class="tagmini ${filter.tag===t?"on":""}" data-ptag="${esc(t)}">#${esc(t)} <span>${cnt(t)}</span></button>`).join("")||'<p class="muted">Nenhuma tag.</p>'}</div></div>`}
+  return`<div class="inlinepanel"><input type="text" id="tagQ2" placeholder="Buscar tag…"><div class="tagcloud" id="tagCloud2"><button class="tagmini ${!filter.tag?"on":""}" data-ptag="">Todas <span>${live().filter(n=>!n.hidden).length}</span></button>${tags.map(t=>`<button class="tagmini ${filter.tag===t?"on":""}" data-ptag="${esc(t)}">#${esc(t)} <span>${cnt(t)}</span></button>`).join("")}</div></div>`}
  const cnt=c=>live().filter(n=>!n.hidden&&(n.collections||[]).includes(c.id)).length;
  const sem=live().filter(n=>!n.hidden&&!(n.collections||[]).length).length;
  return`<div class="inlinepanel"><div class="chips panelchips">
@@ -379,7 +379,7 @@ function bindSide(){
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
  $$("[data-pcol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.pcol||null;renderSide()});
- $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=filter.tag===b.dataset.ptag?null:b.dataset.ptag;renderSide()});
+ $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=!b.dataset.ptag||filter.tag===b.dataset.ptag?null:b.dataset.ptag;renderSide()});
  const pnc=$("#panelNewCol");if(pnc)pnc.onclick=newCollection;
  const tq2=$("#tagQ2");if(tq2)tq2.oninput=()=>{const q=tq2.value.toLowerCase();$$("#tagCloud2 .tagmini").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"":"none")};
  $$(".inlinepanel [data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>{DB.collections=DB.collections.filter(c=>c.id!==b.dataset.coldel);DB.notes.forEach(n=>n.collections=(n.collections||[]).filter(x=>x!==b.dataset.coldel));if(filter.col===b.dataset.coldel)filter.col=null;save();renderSide();toast("Coleção apagada")}));
@@ -1082,7 +1082,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Opções ⋯','Abrir, Recolher, Excluir só a checklist e Desfazer a última alteração.'],
   ['Datas e prioridade','Itens podem ter data e prioridade; aparecem também em Tarefas.']])}
  ${sec('layers','Organizar',[
-  ['Coleções e Tags','Chips no topo: filtra por coleção ou #tag. Tocar em Coleções/Tags mostra todas.'],
+  ['Coleções e Tags','Chips no topo: filtra por coleção ou #tag. Para voltar a ver tudo, toca em Todas — ou toca de novo na tag escolhida.'],
   ['Ordenar','Por data, título ou manual, e por período: hoje, 7 dias ou 30 dias.'],
   ['Busca','Procura no título e no texto. Também aceita tag:poema e colecao:Nome.'],
   ['Subpáginas','Dentro da nota, + Nova cria página ligada; dentro dela voltas à nota mãe.'],
