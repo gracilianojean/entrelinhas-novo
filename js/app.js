@@ -57,7 +57,7 @@ const fmtDate=t=>new Date(t).toLocaleDateString("pt-BR",{day:"numeric",month:"sh
 let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
 if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false,fontFamily:"garamond"},user:null};
-DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,linkPreview:true,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
+DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,linkPreview:true,onboarded:false,shareHandle:"@gracilianojean",lastBackup:0,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
@@ -930,7 +930,7 @@ function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
 }
 
-function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("layers"),"Nova subpágina",()=>createSubpage(n)],[ic("checkSq"),"Tarefa",()=>switchNoteMode(n,"checklist")],["✓","Checklist",()=>switchNoteMode(n,"checklist")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")]]}
+function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("layers"),"Nova subpágina",()=>createSubpage(n)],[ic("checkSq"),"Tarefa",()=>switchNoteMode(n,"checklist")],["✓","Checklist",()=>switchNoteMode(n,"checklist")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")],[ic("send"),"Compartilhar",()=>sharePoem(n)]]}
 function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
  const wiki=before.match(/\[\[([^\]]*)$/),slash=before.match(/(?:^|\n)\/(\w*)$/);
  closeMenus();
@@ -946,7 +946,7 @@ function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
    sem caixas de texto — marcar é por chips de horário */
 let remPanelOpen=false;
 function upcomingReminders(){const now=Date.now(),out=[];
- live().forEach(o=>{if(o.reminder&&o.reminder>now-6e4)out.push({at:o.reminder,note:o,label:o.title||"Sem título"});
+ live().forEach(o=>{if(o.reminder&&o.reminder>now-6e4)out.push({at:o.reminder,note:o,label:o.title||"Sem título",repeat:o.reminderRepeat||""});
   tasksOf(o).forEach(t=>{if(t.done||!t.due)return;const at=new Date(t.due+"T09:00:00").getTime();
    if(at>now-864e5)out.push({at,note:o,label:t.text||o.title,task:true})})});
  return out.sort((a,b)=>a.at-b.at).slice(0,8)}
@@ -960,16 +960,18 @@ function remPresets(){const now=new Date(),at=(addDays,h,m)=>{const d=new Date(n
 function remPanelHTML(n){const ups=upcomingReminders();
  return`<section class="rempanel" aria-label="Próximos lembretes">
   <button class="rempanel-head" id="remCollapse"><span>${ic('bell')} Próximos lembretes</span><span class="remchev">${ic('chev')}</span></button>
-  ${ups.length?`<div class="remlist">${ups.map(u=>`<button class="remrow" data-remopen="${u.note.id}"><span class="remrow-ic">${ic(u.task?'checkSq':'bell')}</span><span class="remrow-tx"><b>${esc(u.label)}</b>${u.task?`<small>${esc(u.note.title||"Sem título")}</small>`:""}</span><span class="remrow-when">${remWhen(u.at)}</span></button>`).join("")}</div>`
+  ${ups.length?`<div class="remlist">${ups.map(u=>`<button class="remrow" data-remopen="${u.note.id}"><span class="remrow-ic">${ic(u.task?'checkSq':'bell')}</span><span class="remrow-tx"><b>${esc(u.label)}</b>${u.task?`<small>${esc(u.note.title||"Sem título")}</small>`:""}</span><span class="remrow-when">${remWhen(u.at)}${u.repeat?`<small>${REPEAT_LABEL[u.repeat]||""}</small>`:""}</span></button>`).join("")}</div>`
    :`<p class="remempty">Nenhum lembrete a caminho.</p>`}
   <div class="remset"><span class="remset-lab">${n.reminder?"Trocar o desta nota":"Marcar nesta nota"}</span>
-  <div class="remchips">${remPresets().map(([l,t])=>`<button class="chip minichip" data-remset="${t}">${l}</button>`).join("")}${n.reminder?`<button class="chip minichip remdel" id="remDel">${ic('trash')} Apagar</button>`:""}</div></div>
+  <div class="remchips">${remPresets().map(([l,t])=>`<button class="chip minichip" data-remset="${t}">${l}</button>`).join("")}${n.reminder?`<button class="chip minichip remdel" id="remDel">${ic('trash')} Apagar</button>`:""}</div>
+  <div class="remrepeat"><span class="remset-lab">Repete</span><div class="remchips">${Object.entries(REPEAT_LABEL).map(([k,l])=>`<button class="chip minichip ${(n.reminderRepeat||"")===k?"on":""}" data-remrepeat="${k}">${l}</button>`).join("")}</div></div></div>
  </section>`}
 function bindRemPanel(n){const p=$(".rempanel");if(!p)return;
  const col=p.querySelector("#remCollapse");if(col)col.onclick=()=>{remPanelOpen=false;if(navigator.vibrate)navigator.vibrate(5);renderNote()};
  p.querySelectorAll("[data-remopen]").forEach(b=>b.onclick=()=>{if(b.dataset.remopen!==n.id)openNote(b.dataset.remopen)});
- p.querySelectorAll("[data-remset]").forEach(b=>b.onclick=()=>{n.reminder=+b.dataset.remset;touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete marcado · "+remWhen(n.reminder))});
- const d=p.querySelector("#remDel");if(d)d.onclick=()=>{n.reminder=null;touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete apagado")}}
+ p.querySelectorAll("[data-remset]").forEach(b=>b.onclick=()=>{n.reminder=+b.dataset.remset;touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete marcado · "+remWhen(n.reminder)+(n.reminderRepeat?" · "+REPEAT_LABEL[n.reminderRepeat]:""))});
+ p.querySelectorAll("[data-remrepeat]").forEach(b=>b.onclick=()=>{n.reminderRepeat=b.dataset.remrepeat||"";touch(n);scheduleReminders();renderNote();toast(n.reminderRepeat?"Repete: "+REPEAT_LABEL[n.reminderRepeat]:"Lembrete sem repetição")});
+ const d=p.querySelector("#remDel");if(d)d.onclick=()=>{n.reminder=null;n.reminderRepeat="";touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete apagado")}}
 function reminderMenu(anchor,n){closeMenus();remPanelOpen=!remPanelOpen;
  if(cur!==n.id){cur=n.id;view="note";document.body.dataset.view="note"}
  if(navigator.vibrate)navigator.vibrate(5);renderNote();
@@ -983,7 +985,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="dup">${ic('copy')} Duplicar</button><button data-k="arq">${ic('archive')} Arquivar</button>
  <button data-k="hide">${ic('eye')} ${n.hidden?"Mostrar de volta":"Esconder nota"}</button>
  <button data-k="hist">↺ Histórico de versões</button>
- <button data-k="img">${ic('image')} Imagem do poema</button><button data-k="pdf">${ic('download')} Exportar PDF</button><button data-k="md">${ic('download')} Exportar .md</button>
+ <button data-k="share">${ic('send')} Compartilhar poema</button><button data-k="img">${ic('image')} Imagem do poema</button><button data-k="pdf">${ic('download')} Exportar PDF</button><button data-k="md">${ic('download')} Exportar .md</button>
  <div class="lab">Propriedades</div>
  <input type="text" id="prEstado" placeholder="Estado" value="${esc(n.props.estado||"")}">
  <input type="text" id="prTipo" placeholder="Tipo" value="${esc(n.props.tipo||"")}">
@@ -1009,7 +1011,8 @@ function noteMenu(anchor,n){const m=menu(anchor,`
   else if(k==="arq"){n.archived=true;touch(n);cur=null;goList();toast("Arquivada")}
   else if(k==="hide"){n.hidden=!n.hidden;touch(n);cur=null;goList();toast(n.hidden?"Nota escondida":"Nota de volta")}
   else if(k==="hist")showHistory(n);
-  else if(k==="img")poemImage(n);
+  else if(k==="share")sharePoem(n);
+  else if(k==="img")sharePoem(n);
   else if(k==="pdf"){mode="ler";renderNote();setTimeout(()=>print(),300)}
   else if(k==="md")download((n.title||"nota")+".md",n.body,"text/markdown");
   else if(k==="capa")coverMenu(anchor,n);
@@ -1335,13 +1338,7 @@ function replaceBox(n){const m=modal(`<h3>Procurar e substituir</h3><input type=
  m.querySelector("#rpGo").onclick=()=>{const a=m.querySelector("#rpA").value;if(!a)return;snapshot(n);n.body=n.body.split(a).join(m.querySelector("#rpB").value);touch(n);closeModal();renderNote()}}
 function showHistory(n){const m=modal(`<h3>Histórico de versões</h3>${(n.versions||[]).length?n.versions.map((v,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--soft)"><span class="grow">${new Date(v.t).toLocaleString("pt-BR")}<br><small style="color:var(--muted)">${esc((v.body||"").slice(0,60))}</small></span><button class="chip" data-restore="${i}">Restaurar</button></div>`).join(""):"<p>Sem versões ainda.</p>"}<button class="btn ghost" style="margin-top:12px" onclick="closeModal()">Fechar</button>`);
  m.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{snapshot(n);const v=n.versions[+b.dataset.restore];n.title=v.title;n.body=v.body;touch(n);closeModal();renderNote();renderSide();toast("Versão restaurada")})}
-function poemImage(n){const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
- x.fillStyle="#f8f5ee";x.fillRect(0,0,1080,1350);x.fillStyle="#17402c";x.textAlign="center";
- x.font="700 64px Georgia";x.fillText(n.title,540,170,940);x.font="42px Georgia";
- const lines=[];(n.body||"").replace(/[#>*`[\]]/g,"").split("\n").forEach(l=>{let cur="";l.split(" ").forEach(w=>{if((cur+" "+w).length>34){lines.push(cur);cur=w}else cur=cur?cur+" "+w:w});lines.push(cur)});
- lines.slice(0,20).forEach((l,i)=>x.fillText(l,540,290+i*58,940));
- x.font="30px Georgia";x.fillStyle="#35654a";x.fillText("Entrelinhas",540,1280);
- c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(n.title||"poema")+".png";a.click()},"image/png")}
+function poemImage(n){sharePoem(n)}
 /* ---------- cadeado (AES-GCM + PBKDF2) ---------- */
 async function keyFrom(pw,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
@@ -1393,7 +1390,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
-  ['Modo minimalista','No menu do formato (Lista/Grade…): visual limpo, sem fitas, sombras nem enfeites. Liga e desliga quando quiseres.'],
+  ['Modo minimalista','No menu do formato (Lista/Grade…): branco e cinza, limpo, sem fitas, sombras nem enfeites. Liga e desliga quando quiseres.'],
   ['Preview de link','No menu do formato e no ⋯ da nota: escolhe se a prévia dos links aparece ou não.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
@@ -1414,12 +1411,15 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Logado, fotos e arquivos sincronizam entre aparelhos (foto vai comprimida; arquivo muito grande pode ficar só neste aparelho — o app avisa).'],
   ['Desenho e digitalizar','Desenha na nota ou fotografa texto para virar escrita (confere o resultado).'],
   ['Exportar','Markdown (.md), PDF, imagem do poema e modo livro com páginas.'],
-  ['Backup e importar','No menu +: exporta tudo e importa .md, .txt ou backup.'],
+  ['Backup e importar','No menu +: backup completo com fotos, cópias automáticas neste aparelho e importar .md, .txt, backup ou zip do Obsidian (pastas viram coleções, anexos vêm ligados).'],
+  ['Compartilhar poema','No ⋯ da nota: cartão bonito com capa, fonte e a tua assinatura, pronto para Instagram/WhatsApp.'],
+  ['Widget e compartilhar para cá','No Android: widget de nova nota/lembretes na tela inicial, e Compartilhar de outros apps pode mandar texto/foto direto para uma nota nova.'],
   ['Canvas','Quadro livre para espalhar notas e ligar ideias.'],
   ['Escrita','Estatísticas de palavras e dias de escrita.'],
   ['Nota trancada','Senha na nota. É uma tranca simples, não é cofre nem biometria.']])}
  ${sec('bell','Lembretes e conta',[
-  ['Lembrete','Toca em Lembrete para ver os próximos lembretes e recolher; marcar é por chips de horário, sem caixas de texto. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
+  ['Lembrete','Toca em Lembrete para ver os próximos e recolher; marcar é por chips, com repetição todo dia/semana/mês e adiar na notificação. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
+  ['Guia rápido','As 4 telinhas da primeira vez, de novo quando quiseres.'],
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite da conta o app avisa o que ficou só neste aparelho.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
@@ -1427,7 +1427,9 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Apoie o projeto','Pix de valor livre para o Jean, se quiseres apoiar.']])}
  </div><button class="btn" id="helpOk" style="width:100%">Entendi</button>`);
  m.classList.add("help-modal");
- m.querySelector("#helpClose").onclick=closeModal;m.querySelector("#helpOk").onclick=closeModal}
+ m.querySelector("#helpClose").onclick=closeModal;m.querySelector("#helpOk").onclick=closeModal;
+ const gb=document.createElement("button");gb.className="btn ghost";gb.style.cssText="width:100%;margin-top:9px";gb.textContent="Ver guia rápido de novo";
+ gb.onclick=()=>showGuide(0);m.appendChild(gb)}
 /* ---------- Apoie ---------- */
 function showApoie(){const p=window.ENTRELINHAS_PIX;
  const m=modal(`<h3>${ic('heart')} Apoie o projeto</h3><p style="color:var(--muted)">Pix de valor livre, direto para o Jean.</p>
@@ -1535,31 +1537,20 @@ function quickSearch(){const m=modal(`<input type="text" id="qsIn" placeholder="
   out.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{closeModal();openNote(b.dataset.open)})};
  render("");inp.oninput=()=>render(inp.value)}
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();quickSearch()}});
-function importFile(){const i=document.createElement("input");i.type="file";i.accept=".md,.txt,.json";i.multiple=true;
- i.onchange=async()=>{for(const f of i.files){const t=await f.text();
-  if(f.name.endsWith(".json")){try{const d=JSON.parse(t);if(d.notes){await mergeDB(d);toast("Backup importado")}}catch(e){toast("JSON inválido")}}
-  else{const n=newNote();n.title=f.name.replace(/\.(md|txt)$/,"");n.body=t;touch(n)}}
-  save();renderSide();goList()};i.click()}
-async function mergeDB(d){
- (d.deletedCols||[]).forEach(t=>{const ex=(DB.deletedCols||[]).find(x=>x.id===t.id);if(!ex||t.updated>ex.updated){DB.deletedCols=[...(DB.deletedCols||[]).filter(x=>x.id!==t.id),t];DB.collections=DB.collections.filter(c=>c.id!==t.id)}});
- (d.notes||[]).forEach(n=>{const ex=note(n.id);if(!ex){n.versions=n.versions||[];DB.notes.push(n)}
-  else if(n.updated>ex.updated){const vers=ex.versions,coverLocal=ex.cover;Object.assign(ex,n);if(!n.versions||!n.versions.length)ex.versions=vers||[];if(n.coverOmitted&&coverLocal&&coverLocal!=="gen")ex.cover=coverLocal;delete ex.coverOmitted}
-  else if(n.updated===ex.updated&&n.cover&&n.cover!=="gen"&&(!ex.cover||ex.cover==="gen")){ex.cover=n.cover;ex.coverText=n.coverText||ex.coverText}});
- (d.folders||[]).forEach(f=>{const ex=DB.folders.find(x=>x.id===f.id);if(!ex)DB.folders.push(f);else if((f.updated||0)>(ex.updated||0))Object.assign(ex,f)});
- (d.collections||[]).forEach(c=>{if((DB.deletedCols||[]).some(t=>t.id===c.id&&t.updated>=(c.updated||0)))return;const ex=DB.collections.find(x=>x.id===c.id);
-  if(!ex)DB.collections.push(c);else if((c.updated||0)>(ex.updated||0)){const coverLocal=ex.cover;Object.assign(ex,c);if(c.coverOmitted&&coverLocal)ex.cover=coverLocal;delete ex.coverOmitted}
-  else if((c.updated||0)===(ex.updated||0)&&c.cover&&!ex.cover)ex.cover=c.cover});
- if(d.canvas&&d.canvas.length&&!DB.canvas.length)DB.canvas=d.canvas;
- for(const f of (d.files||[])){if(!f||!f.id)continue;const local=fileMeta[f.id];
-  if(f.deleted){if(!local||(f.updated||0)>=(local.updated||0)){await delFile(f.id);await delFile(f.id+":sync");fileMeta[f.id]={name:f.name||"arquivo",deleted:true,updated:f.updated||Date.now()}}continue}
-  if(f.data&&(!local||local.deleted||(f.updated||0)>(local.updated||0)||!(await getFile(f.id)))){
-   await putFile(f.id,b64ToBlob(f.data,f.type));fileMeta[f.id]={name:f.name||"arquivo",type:f.type||"application/octet-stream",size:f.size||0,updated:f.updated||Date.now(),cloud:!!f.cloud,cloudUpdated:f.cloud?(f.updated||0):0}}}
- saveMeta();save()}
-function backupMenu(){const m=modal(`<h3>Backup</h3><button class="btn" id="bkDl" style="width:100%">${ic('download')} Baixar backup completo</button>
- <button class="btn ghost" id="bkIm" style="width:100%;margin-top:10px">${ic('upload')} Importar backup / .md</button>
+function importFile(){const i=document.createElement("input");i.type="file";
+ i.accept=".zip,.md,.txt,.json,application/zip";i.multiple=true;
+ i.onchange=()=>{if(i.files.length)importFilesList([...i.files])};i.click()}
+function backupMenu(){const snaps=snapshotList();
+ const m=modal(`<h3>${ic('save')} Backup e importar</h3>
+ ${syncStatusHTML()}
+ <p class="syncnote">Último backup baixado: <b>${DB.prefs.lastBackup?relTime(DB.prefs.lastBackup):"ainda não"}</b>. Cópia automática neste aparelho: <b>${snaps[0]?relTime(snaps[0].at):"ainda não"}</b> (guarda as 5 últimas, sem sair daqui).</p>
+ <button class="btn" id="bkDl" style="width:100%">${ic('download')} Baixar backup completo (com fotos)</button>
+ <button class="btn ghost" id="bkIm" style="width:100%;margin-top:10px">${ic('upload')} Importar Obsidian (.zip) / .md / backup</button>
+ ${snaps.length?`<div class="lab" style="margin-top:14px">Cópias automáticas neste aparelho</div>`+snaps.map(sn=>`<div class="snaprow"><span class="grow">${new Date(sn.at).toLocaleString("pt-BR")}<small>${sn.notes} notas</small></span><button class="chip" data-snap="${sn.id}">Restaurar</button></div>`).join(""):""}
  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
- m.querySelector("#bkDl").onclick=async()=>{toast("A preparar backup com fotos…");const files=[];for(const[id,meta]of Object.entries(fileMeta)){if(meta.deleted){files.push({id,...meta});continue}const blob=await getFile(id);if(blob)files.push({id,name:meta.name,type:meta.type,size:meta.size,updated:meta.updated||0,data:await blobToB64(blob)})}download("entrelinhas-backup.json",JSON.stringify({...DB,user:undefined,files},null,1),"application/json");toast("Backup com fotos baixado")};
- m.querySelector("#bkIm").onclick=()=>{closeModal();importFile()}}
+ m.querySelector("#bkDl").onclick=downloadBackup;
+ m.querySelector("#bkIm").onclick=()=>{closeModal();importFile()};
+ m.querySelectorAll("[data-snap]").forEach(b=>b.onclick=()=>{closeModal();restoreSnapshot(b.dataset.snap)})}
 /* ---------- preview de link ---------- */
 const linkCache={};try{Object.assign(linkCache,JSON.parse(localStorage.getItem("entrelinhas-novo-links")||"{}"))}catch(e){}
 function linkPreviewOn(n){return n.linkPreview!==undefined?!!n.linkPreview:DB.prefs.linkPreview!==false}
@@ -1576,16 +1567,22 @@ async function renderLinkPreviews(n){const box=$("#linkPreviews");if(!box)return
 /* ---------- lembretes ---------- */
 let remTimers=[];
 function scheduleReminders(){remTimers.forEach(clearTimeout);remTimers=[];
- if(window.AndroidBridge&&AndroidBridge.scheduleReminders){try{AndroidBridge.scheduleReminders(JSON.stringify(live().filter(n=>n.reminder&&n.reminder>Date.now()).map(n=>({id:n.id,title:n.title,at:n.reminder}))))}catch(e){}}
+ rollOverdueRepeats();
+ if(window.AndroidBridge&&AndroidBridge.scheduleReminders){try{AndroidBridge.scheduleReminders(JSON.stringify(live().filter(n=>n.reminder&&n.reminder>Date.now()).map(n=>({id:n.id,title:n.title,at:n.reminder,repeat:n.reminderRepeat||"",body:preview(n)}))))}catch(e){}}
  live().filter(n=>n.reminder).forEach(n=>{const ms=n.reminder-Date.now();if(ms>0&&ms<2147483647)remTimers.push(setTimeout(()=>fireReminder(n),ms))})}
 function fireReminder(n){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,a.currentTime);o.start();o.stop(a.currentTime+.6)}catch(e){}
  navigator.vibrate&&navigator.vibrate([200,100,200]);
  if(window.Notification&&Notification.permission==="granted")new Notification(n.title,{body:preview(n)});
  const m=modal(`<h3>${ic('bell')} ${esc(n.title)}</h3><p style="font-family:var(--serif);font-size:18px">${esc(preview(n))}</p>
- <div class="row"><button class="btn grow" id="rmOpen">Abrir nota</button><button class="btn ghost" id="rmSnooze">Adiar 10 min</button><button class="btn ghost" id="rmDone">Concluir</button></div>`);
+ ${n.reminderRepeat?`<p class="syncnote">Repete: ${REPEAT_LABEL[n.reminderRepeat]}</p>`:""}
+ <div class="row"><button class="btn grow" id="rmOpen">Abrir nota</button><button class="btn ghost" id="rmDone">Concluir</button></div>
+ <div class="row" style="margin-top:9px"><button class="btn ghost grow" id="rmS10">Adiar 10 min</button><button class="btn ghost grow" id="rmS60">Adiar 1 hora</button><button class="btn ghost grow" id="rmSTom">Amanhã 9h</button></div>`);
+ const snooze=ms=>{n.reminder=Date.now()+ms;touch(n);closeModal();scheduleReminders();renderSide();toast("Adiado · "+remWhen(n.reminder))};
  m.querySelector("#rmOpen").onclick=()=>{closeModal();openNote(n.id)};
- m.querySelector("#rmSnooze").onclick=()=>{n.reminder=Date.now()+600000;touch(n);closeModal();scheduleReminders();renderSide()};
- m.querySelector("#rmDone").onclick=()=>{n.reminder=null;touch(n);closeModal();renderSide()}}
+ m.querySelector("#rmS10").onclick=()=>snooze(600000);
+ m.querySelector("#rmS60").onclick=()=>snooze(3600000);
+ m.querySelector("#rmSTom").onclick=()=>{const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);n.reminder=d.getTime();touch(n);closeModal();scheduleReminders();renderSide();toast("Adiado · "+remWhen(n.reminder))};
+ m.querySelector("#rmDone").onclick=()=>{if(n.reminderRepeat){n.reminder=nextRepeatAt(n.reminder,n.reminderRepeat);toast("Próximo · "+remWhen(n.reminder))}else n.reminder=null;touch(n);closeModal();scheduleReminders();renderSide()}}
 /* ---------- login opcional + sync (Firebase REST) ---------- */
 
 /* ---------- sync de fotos/arquivos (1.73) ----------
@@ -1655,9 +1652,13 @@ async function cloudDownloadFiles(token){if(subcolDenied())return;
 const FB=window.ENTRELINHAS_FIREBASE||null;
 async function fbAuth(path,email,pw){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${FB.apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
  const j=await r.json();if(!r.ok)throw new Error((j.error||{}).message||"erro");return j}
-function showLogin(){if(DB.user){const m=modal(`<h3>${ic('user')} ${esc(DB.user.email)}</h3><p style="color:var(--muted)">Notas, capas de foto e anexos sincronizados nesta conta.</p>
+function showLogin(){if(DB.user){const m=modal(`<h3>${ic('user')} ${esc(DB.user.email)}</h3>
+ ${syncStatusHTML()}${largeFilesNote()}
  <button class="btn" id="lgSync" style="width:100%">Sincronizar agora</button>
+ <div class="row" style="margin-top:10px"><button class="btn ghost grow" id="lgBackup">${ic('download')} Backup</button><button class="btn ghost grow" id="lgImport">${ic('upload')} Importar</button></div>
  <button class="btn ghost" id="lgOut" style="width:100%;margin-top:10px">Sair (notas ficam neste aparelho)</button>`);
+  m.querySelector("#lgBackup").onclick=()=>{closeModal();backupMenu()};
+  m.querySelector("#lgImport").onclick=()=>{closeModal();importFile()};
   m.querySelector("#lgSync").onclick=async()=>{try{localStorage.removeItem("entrelinhas-novo-subcol-denied")}catch(e){}const a=await syncPull();const b=await syncPush(true);closeModal();renderSide();if(cur)renderNote();toast(a&&b&&b.ok?(b.omitted&&b.omitted.length?"Sincronizado — ficou só neste aparelho: "+b.omitted.join(", "):"Sincronizado, fotos incluídas"):"Sync falhou — nada foi apagado, tenta de novo")};
   m.querySelector("#lgOut").onclick=()=>{DB.user=null;save();closeModal();renderSide()};return}
  const m=modal(`<h3>Entrar</h3><p style="color:var(--muted)">Opcional — sem conta, tudo fica neste aparelho. Com conta, notas, capas de foto e anexos sincronizam entre aparelhos.</p>
@@ -1680,7 +1681,7 @@ async function fbToken(){if(!DB.user)return null;
  const j=await r.json();if(r.ok){DB.user.token=j.id_token;DB.user.refresh=j.refresh_token;try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){}}return DB.user.token}
 let syncT=null,syncRunning=false,syncQueued=false,lastOmittedKey="";
 function syncPush(now){if(!FB||!DB.user)return Promise.resolve({ok:false});clearTimeout(syncT);
- const run=async()=>{if(syncRunning){syncQueued=true;return{ok:true,queued:true}}syncRunning=true;
+ const run=async()=>{if(syncRunning){syncQueued=true;return{ok:true,queued:true}}syncRunning=true;setSyncState("syncing");
   try{await prepareSyncCovers();const token=await fbToken();if(!token)throw new Error("sem token");
    const entries=[];const cloudJobs=[];
    for(const[id,meta]of Object.entries(fileMeta)){
@@ -1717,16 +1718,342 @@ function syncPush(now){if(!FB||!DB.user)return Promise.resolve({ok:false});clear
    const key=omitted.join("|");
    if(omitted.length&&key!==lastOmittedKey)toast("Notas sincronizadas. Ficou só neste aparelho (limite da conta): "+omitted.join(", "),4200);
    lastOmittedKey=key;
+   setSyncState(omitted.length?"partial":"ok",{omitted});
    return{ok:true,omitted}}
-  catch(e){toast("Sync falhou — nada foi apagado neste aparelho. Tenta de novo com internet.",3600);return{ok:false}}
+  catch(e){setSyncState("error",{msg:String(e&&e.message||e)});toast("Sync falhou — nada foi apagado neste aparelho. Tenta de novo com internet.",3600);return{ok:false}}
   finally{syncRunning=false;if(syncQueued){syncQueued=false;syncPush(true)}}};
  if(now)return run();syncT=setTimeout(run,4000);return Promise.resolve({ok:true,queued:true})}
-async function syncPull(){if(!FB||!DB.user)return false;try{const token=await fbToken();if(!token)return false;
+async function syncPull(){if(!FB||!DB.user)return false;setSyncState("syncing");try{const token=await fbToken();if(!token){setSyncState("error");return false}
  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/users/${DB.user.uid}`,{headers:{Authorization:"Bearer "+token}});
  if(r.ok){const j=await r.json();const raw=j.fields&&j.fields.data&&j.fields.data.stringValue;
   if(raw)await mergeDB(JSON.parse(raw))}
  await cloudDownloadFiles(token);
- renderSide();if(cur&&note(cur))renderNote();return r.ok}catch(e){return false}}
+ renderSide();if(cur&&note(cur))renderNote();
+ if(r.ok&&syncState.state==="syncing")setSyncState("ok",{omitted:syncState.omitted||[]});
+ if(!r.ok)setSyncState("error");
+ return r.ok}catch(e){setSyncState("error");return false}}
+
+
+/* ============================================================
+   1.80 — as seis melhorias
+   1 sync/backup fortes · 2 compartilhar poema bonito
+   3 widget + receber compartilhamento · 4 importar Obsidian
+   5 lembrete recorrente/adiar · 6 primeira vez guiada
+   ============================================================ */
+
+/* ---------- 1. estado do sync + backup ---------- */
+let syncState={state:"idle",at:0,omitted:[],msg:""};
+try{Object.assign(syncState,JSON.parse(localStorage.getItem("entrelinhas-novo-syncstate")||"{}"))}catch(e){}
+function setSyncState(state,extra){syncState={...syncState,state,at:Date.now(),...(extra||{})};
+ try{localStorage.setItem("entrelinhas-novo-syncstate",JSON.stringify(syncState))}catch(e){}
+ const el=$("#syncStatus");if(el)el.innerHTML=syncStatusInner()}
+function relTime(at){if(!at)return"ainda não";const s=Math.max(0,Math.round((Date.now()-at)/1000));
+ if(s<50)return"agora mesmo";if(s<3600)return"há "+Math.max(1,Math.round(s/60))+" min";
+ if(s<86400)return"há "+Math.round(s/3600)+" h";return"há "+Math.round(s/86400)+" dia(s)"}
+function syncStatusInner(){
+ if(!DB.user)return`<span class="syncdot local"></span><span><b>Só neste aparelho</b><small>Sem conta, nada sai daqui. Entra na conta para sincronizar entre aparelhos.</small></span>`;
+ if(!navigator.onLine)return`<span class="syncdot err"></span><span><b>Sem internet</b><small>As notas ficam guardadas aqui e sincronizam quando a internet voltar.</small></span>`;
+ const st=syncState.state,om=syncState.omitted||[];
+ if(st==="syncing")return`<span class="syncdot busy"></span><span><b>A sincronizar…</b><small>Notas, capas e anexos desta conta.</small></span>`;
+ if(st==="error")return`<span class="syncdot err"></span><span><b>Sync falhou ${relTime(syncState.at)}</b><small>Nada foi apagado neste aparelho. Toca em Sincronizar agora para tentar de novo.</small></span>`;
+ if(st==="partial"||om.length)return`<span class="syncdot warn"></span><span><b>Sincronizado ${relTime(syncState.at)}, com limite</b><small>Ficou só neste aparelho: ${esc(om.join(", "))}. Arquivo grande precisa da regra de arquivos publicada no Firebase (ver abaixo).</small></span>`;
+ if(st==="ok")return`<span class="syncdot ok"></span><span><b>Sincronizado ${relTime(syncState.at)}</b><small>Notas, capas de foto e anexos nesta conta.</small></span>`;
+ return`<span class="syncdot ok"></span><span><b>Conta ligada</b><small>Toca em Sincronizar agora para conferir entre aparelhos.</small></span>`}
+function syncStatusHTML(){return`<div class="syncstatus" id="syncStatus" role="status">${syncStatusInner()}</div>`}
+function largeFilesNote(){if(!DB.user||!subcolDenied())return"";
+ return`<p class="syncnote">Arquivos grandes: a regra <code>users/{uid}/files/**</code> ainda não está publicada no Firebase, por isso arquivo acima do limite da conta fica só neste aparelho (o app avisa). Publicar essa regra uma vez no console do Firebase destrava — sem nova versão do app.</p>`}
+async function downloadBackup(){toast("A preparar backup com fotos…");const files=[];
+ for(const[id,meta]of Object.entries(fileMeta)){if(meta.deleted){files.push({id,...meta});continue}
+  const blob=await getFile(id);if(blob)files.push({id,name:meta.name,type:meta.type,size:meta.size,updated:meta.updated||0,data:await blobToB64(blob)})}
+ download("entrelinhas-backup.json",JSON.stringify({...DB,user:undefined,files},null,1),"application/json");
+ DB.prefs.lastBackup=Date.now();save();toast("Backup com fotos baixado")}
+function snapshotList(){try{return JSON.parse(localStorage.getItem("entrelinhas-novo-snapshots")||"[]")}catch(e){return[]}}
+async function autoBackupSnapshot(force){try{
+ const list=snapshotList(),last=list[0];
+ if(!force&&(!DB.notes.length||(last&&Date.now()-last.at<864e5)))return null;
+ const id="__snapshot_"+Date.now();
+ const payload=JSON.stringify({at:Date.now(),db:{...DB,user:undefined},fileMeta});
+ await putFile(id,new Blob([payload],{type:"application/json"}));
+ const next=[{id,at:Date.now(),notes:DB.notes.length},...list].slice(0,5);
+ for(const old of list.slice(4))await delFile(old.id);
+ localStorage.setItem("entrelinhas-novo-snapshots",JSON.stringify(next));
+ return next[0]}catch(e){return null}}
+async function restoreSnapshot(id){const blob=await getFile(id);if(!blob){toast("Cópia não encontrada neste aparelho");return}
+ try{const d=JSON.parse(await blob.text());await autoBackupSnapshot(true);
+  if(d.fileMeta)for(const[k,v]of Object.entries(d.fileMeta))if(!fileMeta[k])fileMeta[k]=v;
+  await mergeDB(d.db||d);saveMeta();save();renderSide();if(cur)renderNote();
+  toast("Cópia restaurada — nada foi apagado, foi mesclado")}catch(e){toast("Não consegui restaurar essa cópia")}}
+
+/* ---------- 5. lembrete recorrente ---------- */
+const REPEAT_LABEL={"":"Não repete",daily:"Todo dia",weekly:"Toda semana",monthly:"Todo mês"};
+function nextRepeatAt(at,repeat,after){if(!repeat)return at;const d=new Date(at);let guard=0;
+ while(d.getTime()<=(after===undefined?Date.now():after)&&guard++<400){
+  if(repeat==="daily")d.setDate(d.getDate()+1);
+  else if(repeat==="weekly")d.setDate(d.getDate()+7);
+  else if(repeat==="monthly")d.setMonth(d.getMonth()+1);
+  else break}
+ return d.getTime()}
+function rollOverdueRepeats(){let changed=false;
+ live().forEach(n=>{if(n.reminder&&n.reminderRepeat&&n.reminder<Date.now()-6e4){
+  n.reminder=nextRepeatAt(n.reminder,n.reminderRepeat);changed=true}});
+ if(changed)save();return changed}
+
+/* ---------- 2. compartilhar poema bonito ---------- */
+function poemPlainText(n){return previewClean(n.body||"").replace(/\n{3,}/g,"\n\n").trim()}
+function wrapCanvasText(x,text,maxW){const out=[];
+ for(const raw of String(text||"").split("\n")){if(!raw.trim()){out.push("");continue}
+  let line="";for(const w of raw.trim().split(/\s+/)){
+   const t=line?line+" "+w:w;
+   if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}
+  out.push(line)}
+ return out}
+async function poemCanvas(n){try{await document.fonts.ready}catch(e){}
+ const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const dark=DB.prefs.theme==="dark",tone=coverTone(n),lightTone=isLightTone(tone);
+ x.fillStyle=dark?"#0d2419":"#f8f5ee";x.fillRect(0,0,W,H);
+ /* granulado discreto, determinístico */
+ let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ x.fillStyle=dark?"rgba(248,245,238,.05)":"rgba(23,64,44,.05)";
+ for(let i=0;i<900;i++)x.fillRect(rnd()*W,rnd()*H,2,2);
+ /* faixa da capa */
+ const bandH=330;x.save();x.beginPath();x.rect(0,0,W,bandH);x.clip();
+ x.fillStyle=tone;x.fillRect(0,0,W,bandH);
+ if(n.cover&&n.cover!=="gen"){try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=n.cover});
+   const q=coverImg(n),sc=Math.max(W/img.width,bandH/img.height)*(q.z?q.z/100:1);
+   const dw=img.width*sc,dh=img.height*sc;
+   x.drawImage(img,(W-dw)*(q.x/100),(bandH-dh)*(q.y/100),dw,dh)}catch(e){}}
+ else{x.fillStyle=lightTone?"rgba(23,64,44,.16)":"rgba(248,245,238,.18)";
+  for(let i=0;i<26;i++){x.beginPath();x.arc((i%9)*135+40,Math.floor(i/9)*130+50,26,0,7);x.fill()}}
+ x.restore();
+ x.fillStyle="#2f6b4f";x.fillRect(0,bandH,W,6);
+ const ink=dark?"#f0ead8":"#173d2c",muted=dark?"#a8cba0":"#4e8563";
+ x.textAlign="center";x.fillStyle=ink;
+ x.font="700 66px 'EB Garamond',Georgia,serif";
+ const titleLines=wrapCanvasText(x,n.title||"Sem título",900).slice(0,2);
+ titleLines.forEach((l,i)=>x.fillText(l,W/2,bandH+105+i*72));
+ let y=bandH+105+titleLines.length*72+36;
+ x.strokeStyle=muted;x.lineWidth=2;x.beginPath();x.moveTo(W/2-70,y-28);x.lineTo(W/2+70,y-28);x.stroke();
+ const body=poemPlainText(n);
+ let size=46,lines=[];
+ while(size>=28){x.font=size+"px 'EB Garamond',Georgia,serif";
+  lines=wrapCanvasText(x,body,880);
+  if(y+lines.length*(size*1.42)<=H-170)break;size-=4}
+ x.font=size+"px 'EB Garamond',Georgia,serif";x.fillStyle=ink;
+ const maxLines=Math.max(1,Math.floor((H-170-y)/(size*1.42)));
+ const shown=lines.slice(0,maxLines);
+ shown.forEach((l,i)=>{if(l)x.fillText(i===maxLines-1&&lines.length>maxLines?l+" …":l,W/2,y+i*size*1.42)});
+ x.font="600 34px 'EB Garamond',Georgia,serif";x.fillStyle=muted;
+ x.fillText((DB.prefs.shareHandle||"@gracilianojean")+"  ·  Entrelinhas",W/2,H-64);
+ return c}
+async function sharePoem(n){if(n.locked){toast("Destranca a nota para compartilhar");return}
+ const m=modal(`<h3>${ic('send')} Compartilhar poema</h3>
+ <div class="shareprev" id="sharePrev"><p class="covweb-hint">A montar o cartão…</p></div>
+ <label class="sharehandle"><span>Assinatura no cartão</span>
+ <input type="text" id="shareHandle" value="${esc(DB.prefs.shareHandle||"@gracilianojean")}" autocomplete="off"></label>
+ <div class="row shareacts"><button class="btn grow" id="shareGo">${ic('send')} Compartilhar</button>
+ <button class="btn ghost grow" id="shareDl">${ic('download')} Baixar PNG</button></div>
+ <button class="btn ghost" id="shareCopy" style="width:100%;margin-top:9px">${ic('copy')} Copiar texto do poema</button>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.classList.add("share-modal");
+ let blob=null,url="";
+ const render=async()=>{const c=await poemCanvas(n);
+  blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+  const p=m.querySelector("#sharePrev");if(p)p.innerHTML=`<img src="${url}" alt="Cartão do poema ${esc(n.title||"")}">`};
+ await render();
+ const hi=m.querySelector("#shareHandle");
+ hi.onchange=async()=>{DB.prefs.shareHandle=hi.value.trim()||"@gracilianojean";save();await render()};
+ const fileName=()=>((n.title||"poema").replace(/[\\/:*?"<>|]/g,"").trim()||"poema")+".png";
+ m.querySelector("#shareDl").onclick=()=>{if(!blob)return;const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=fileName();a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Cartão baixado")};
+ m.querySelector("#shareCopy").onclick=async()=>{try{await navigator.clipboard.writeText((n.title?n.title+"\n\n":"")+poemPlainText(n));toast("Texto copiado")}catch(e){toast("Não deu para copiar aqui")}};
+ m.querySelector("#shareGo").onclick=async()=>{if(!blob)return;
+  if(window.AndroidBridge&&AndroidBridge.shareImage){
+   try{AndroidBridge.shareImage(await blobToB64(blob),fileName());return}catch(e){}}
+  const file=new File([blob],fileName(),{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:n.title||"Poema",text:poemPlainText(n).slice(0,240)});return}catch(e){if(e&&e.name==="AbortError")return}}
+  if(navigator.share){try{await navigator.share({title:n.title||"Poema",text:poemPlainText(n)});return}catch(e){if(e&&e.name==="AbortError")return}}
+  m.querySelector("#shareDl").click();toast("Baixei o cartão — anexa onde quiseres")}}
+
+/* ---------- 4. importar Obsidian (zip/.md) ---------- */
+function parseFrontmatter(text){const s=String(text||"");
+ const m=s.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/);if(!m)return{meta:{},body:s};
+ const meta={};let key=null;
+ for(const line of m[1].split(/\r?\n/)){
+  const item=line.match(/^\s+-\s+(.+)$/);
+  if(item&&key){meta[key]=[].concat(meta[key]||[],item[1].trim().replace(/^["']|["']$/g,""));continue}
+  const kv=line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);if(!kv)continue;
+  key=kv[1].toLowerCase();let v=kv[2].trim();
+  if(v.startsWith("[")&&v.endsWith("]"))meta[key]=v.slice(1,-1).split(",").map(z=>z.trim().replace(/^["']|["']$/g,"")).filter(Boolean);
+  else if(v)meta[key]=v.replace(/^["']|["']$/g,"");
+  else meta[key]=[]}
+ return{meta,body:s.slice(m[0].length)}}
+async function unzipEntries(file){const buf=await file.arrayBuffer(),dv=new DataView(buf),u8=new Uint8Array(buf);
+ let eocd=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)
+  if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+ if(eocd<0)throw new Error("zip inválido");
+ const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
+ if(count>3000)throw new Error("zip com arquivos demais");
+ const dec=new TextDecoder("utf-8"),out=[];let total=0;
+ for(let k=0;k<count;k++){
+  if(dv.getUint32(off,true)!==0x02014b50)break;
+  const method=dv.getUint16(off+10,true),comp=dv.getUint32(off+20,true),
+   uncomp=dv.getUint32(off+24,true),nl=dv.getUint16(off+28,true),
+   el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),
+   local=dv.getUint32(off+42,true);
+  const path=dec.decode(u8.subarray(off+46,off+46+nl));
+  off+=46+nl+el+cl;
+  if(path.endsWith("/")||path.includes("__MACOSX/"))continue;
+  total+=uncomp;if(total>80*1048576)throw new Error("zip grande demais (máx. 80 MB aberto)");
+  const lnl=dv.getUint16(local+26,true),lel=dv.getUint16(local+28,true);
+  const start=local+30+lnl+lel,data=u8.subarray(start,start+comp);
+  let bytes;
+  if(method===0)bytes=data.slice();
+  else if(method===8){if(typeof DecompressionStream==="undefined")throw new Error("navegador sem descompactar zip");
+   const ds=new DecompressionStream("deflate-raw");
+   bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+  else continue;
+  out.push({path,bytes})}
+ return out}
+const MIME_BY_EXT={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",pdf:"application/pdf",mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",mp4:"video/mp4",txt:"text/plain",md:"text/markdown"};
+function collectionByName(name){if(!name)return null;
+ let c=DB.collections.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(!c){c={id:uid(),name,updated:Date.now()};DB.collections.push(c)}
+ return c}
+async function importObsidianEntries(entries,report){
+ const attach=new Map();
+ for(const e of entries){const base=e.path.split("/").pop().toLowerCase();
+  if(/\.(png|jpe?g|gif|webp|svg|pdf|mp3|m4a|wav|mp4)$/i.test(base)&&!attach.has(base))attach.set(base,e)}
+ const fileIdFor=async ref=>{const base=decodeURIComponent(String(ref).split("/").pop()).toLowerCase();
+  const e=attach.get(base);if(!e)return null;
+  if(e._id)return e._id;
+  const id=uid(),ext=(base.split(".").pop()||"").toLowerCase();
+  const type=MIME_BY_EXT[ext]||"application/octet-stream";
+  await putFile(id,new Blob([e.bytes],{type}));
+  fileMeta[id]={name:e.path.split("/").pop(),type,size:e.bytes.length,updated:Date.now()};
+  e._id=id;report.files++;return id};
+ for(const e of entries){
+  const parts=e.path.split("/").filter(Boolean);
+  if(parts.some(p=>p===".obsidian"||p===".trash")){report.ignored++;continue}
+  if(!/\.(md|txt)$/i.test(e.path))continue;
+  const text=new TextDecoder("utf-8").decode(e.bytes);
+  const{meta,body:rawBody}=parseFrontmatter(text);
+  let body=rawBody;
+  for(const m of[...body.matchAll(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)]){
+   const id=await fileIdFor(m[1].trim());
+   if(id)body=body.split(m[0]).join(`[[arquivo:${id}]]`)}
+  for(const m of[...body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)]){
+   if(/^https?:/i.test(m[2]))continue;
+   const id=await fileIdFor(m[2]);
+   if(id)body=body.split(m[0]).join(`[[arquivo:${id}]]`)}
+  const fileTitle=parts[parts.length-1].replace(/\.(md|txt)$/i,"");
+  const title=String([].concat(meta.title||[])[0]||fileTitle);
+  if(DB.notes.some(n=>!n.trashed&&n.title===title&&(n.body||"")===body)){report.skipped++;continue}
+  const folder=parts.slice(0,-1).join(" · ");
+  const col=folder?collectionByName(folder):null;
+  const tags=[].concat(meta.tags||meta.tag||[]).map(t=>String(t).replace(/^#/,"").trim()).filter(Boolean);
+  const tagLine=tags.filter(t=>!body.includes("#"+t)).map(t=>"#"+t).join(" ");
+  if(tagLine)body=body.replace(/\s+$/,"")+"\n\n"+tagLine+"\n";
+  const created=Date.parse([].concat(meta.created||meta.date||[])[0]||"")||Date.now();
+  const props={};for(const[k,v]of Object.entries(meta))
+   if(!["title","tags","tag","aliases","alias","created","date","cssclasses"].includes(k))
+    props[k]=[].concat(v).join(", ");
+  DB.notes.unshift({id:uid(),title,body,noteMode:"nota",folder:null,
+   collections:col?[col.id]:[],pinned:false,archived:false,trashed:false,
+   created,updated:Date.now(),order:Date.now()+report.notes,color:"",cover:"",
+   props,aliases:[].concat(meta.aliases||meta.alias||[]).map(String),
+   reminder:null,versions:[],locked:false});
+  report.notes++}
+ saveMeta()}
+async function importFilesList(files){const report={notes:0,files:0,skipped:0,ignored:0,backups:0};
+ await autoBackupSnapshot(true);
+ for(const f of files){
+  try{
+   if(/\.zip$/i.test(f.name)){toast("A abrir o zip do Obsidian…");
+    await importObsidianEntries(await unzipEntries(f),report)}
+   else if(/\.json$/i.test(f.name)){const d=JSON.parse(await f.text());
+    if(d.notes){await mergeDB(d);report.backups++}else toast("JSON sem notas do Entrelinhas")}
+   else if(/\.(md|txt)$/i.test(f.name)){
+    await importObsidianEntries([{path:f.name,bytes:new Uint8Array(await f.arrayBuffer())}],report)}
+   else toast("Formato não importado: "+f.name)}
+  catch(e){toast("Não consegui importar "+f.name+" — "+(e.message||"erro"))}}
+ save();renderSide();goList();
+ const m=modal(`<h3>${ic('upload')} Importação pronta</h3>
+ <div class="importreport">
+ <p><b>${report.notes}</b> nota(s) nova(s)${report.backups?` · <b>${report.backups}</b> backup(s) mesclado(s)`:""}</p>
+ <p><b>${report.files}</b> anexo(s) ligado(s) às notas · <b>${report.skipped}</b> repetida(s) pulada(s)</p>
+ <p class="syncnote">Pastas do Obsidian viraram coleções; [[links]], #tags, apelidos e propriedades vieram junto. Nada foi apagado — antes de importar, guardei uma cópia automática neste aparelho.</p></div>
+ <button class="btn" style="width:100%" onclick="closeModal()">Ver as notas</button>`);
+ return report}
+
+/* ---------- 3. receber compartilhamento / ações ---------- */
+async function handleIncomingShare(p){if(!p)return;
+ const title=String(p.title||"").trim(),text=String(p.text||"").trim(),url=String(p.url||"").trim();
+ if(!title&&!text&&!url&&!p.imageB64)return;
+ const firstLine=(text.split("\n").find(l=>l.trim())||"").trim();
+ const n={id:uid(),title:title||firstLine.slice(0,80)||"Nota compartilhada",
+  body:[text,url&&!text.includes(url)?url:""].filter(Boolean).join("\n\n"),
+  noteMode:"nota",folder:null,collections:[],pinned:false,archived:false,trashed:false,
+  created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",
+  props:{},aliases:[],reminder:null,versions:[],locked:false};
+ DB.notes.unshift(n);save();
+ if(p.imageB64){try{const blob=b64ToBlob(p.imageB64,p.imageType||"image/jpeg");
+   await attachFile(n,new File([blob],p.imageName||"imagem.jpg",{type:blob.type}));return}
+  catch(e){}}
+ openNote(n.id,"editar");toast("Nota criada do compartilhamento")}
+function handleIncomingAction(a){if(!a)return;
+ if(a==="new"){newNote();return}
+ if(a==="reminders"){const first=upcomingReminders()[0];
+  if(first){openNote(first.note.id);remPanelOpen=true;renderNote()}
+  else toast("Nenhum lembrete a caminho — marca um numa nota");return}
+ if(String(a).startsWith("open:")){const id=String(a).slice(5);
+  if(note(id))openNote(id)}}
+function pullAndroidPending(){try{
+ if(window.AndroidBridge&&AndroidBridge.getPendingShare){
+  const s=AndroidBridge.getPendingShare();if(s)handleIncomingShare(JSON.parse(s))}
+ if(window.AndroidBridge&&AndroidBridge.getPendingAction){
+  const a=AndroidBridge.getPendingAction();if(a)handleIncomingAction(a)}}catch(e){}}
+
+/* ---------- 6. primeira vez guiada ---------- */
+const GUIDE_STEPS=[
+ {icon:"edit",title:"Escreve sem caixa",
+  text:"Toca em NOVA NOTA e escreve direto na página. Guarda sozinho. Nota e Checklist alternam sem apagar nada."},
+ {icon:"link",title:"Liga as ideias",
+  text:"Escreve [[nome da nota]] ou toca no ícone de ligação. No ícone de quadradinhos, o Grafo mostra o mapa das notas ligadas."},
+ {icon:"grid",title:"Pressiona e arrasta",
+  text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Grade e os outros modos ficam no chip do formato."},
+ {icon:"bell",title:"Lembrete e confiança",
+  text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. No menu + ficam Backup e Importar (inclusive zip do Obsidian)."}];
+function showGuide(step){step=step||0;const s=GUIDE_STEPS[step],last=step===GUIDE_STEPS.length-1;
+ const m=modal(`<div class="guide">
+ <div class="guide-ic">${ic(s.icon)}</div>
+ <h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+ <div class="guide-dots" aria-hidden="true">${GUIDE_STEPS.map((_,i)=>`<i class="${i===step?"on":""}"></i>`).join("")}</div>
+ <div class="row guide-acts">
+  <button class="btn ghost" id="guideSkip">${last?"Fechar":"Pular"}</button>
+  <button class="btn grow" id="guideNext">${last?"Começar":"Próximo"}</button></div></div>`);
+ const done=()=>{DB.prefs.onboarded=true;save();closeModal()};
+ m.querySelector("#guideSkip").onclick=done;
+ m.querySelector("#guideNext").onclick=()=>{if(last)done();else showGuide(step+1)}}
+function initExtras(){
+ window.__entrelinhasPending=pullAndroidPending;
+ window.__entrelinhasShare=handleIncomingShare;
+ try{const q=new URLSearchParams(location.search);
+  if(q.has("share_title")||q.has("share_text")||q.has("share_url")){
+   handleIncomingShare({title:q.get("share_title")||"",text:q.get("share_text")||"",url:q.get("share_url")||""});
+   history.replaceState(null,"",location.pathname)}
+  else if(q.get("action")){handleIncomingAction(q.get("action"));
+   history.replaceState(null,"",location.pathname)}}catch(e){}
+ pullAndroidPending();
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullAndroidPending()});
+ rollOverdueRepeats();scheduleReminders();
+ autoBackupSnapshot(false);
+ if(DB.prefs.lastBackup&&Date.now()-DB.prefs.lastBackup>30*864e5&&live().length>=5)
+  setTimeout(()=>toast("Faz um mês do último backup — menu + → Backup",4200),2600);
+ if(!DB.prefs.onboarded)setTimeout(()=>{if(!document.querySelector(".modal"))showGuide(0)},1500)}
+window.__entrelinhasTest={nextRepeatAt,parseFrontmatter,unzipEntries,wrapCanvasText,relTime,pickSyncFiles};
 
 /* Barra de ferramentas ao escrever (estilo Obsidian, 42579/42580):
    aparece só com o cursor na nota (teclado aberto), encostada em
@@ -1772,7 +2099,7 @@ if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
 function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;document.body.classList.toggle("minimal",!!DB.prefs.minimal);
- document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
+ document.querySelector('meta[name=theme-color]').content=DB.prefs.minimal?(DB.prefs.theme==="dark"?"#09090b":"#ffffff"):DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
@@ -1826,7 +2153,7 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.
   if(moved){save();const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",sup,true),350)}};
  el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
 
-applyTheme();applyFont();renderSide();renderFab();scheduleReminders();
+applyTheme();applyFont();renderSide();renderFab();scheduleReminders();initExtras();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});

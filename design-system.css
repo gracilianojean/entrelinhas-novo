@@ -2432,3 +2432,89 @@ input[type=search]:focus,input[type=search]:focus-visible{
   box-shadow:none!important;transform:none!important}
 #noteTitle{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.covsrcs .chip{transition:none}}
+
+/* ---------- 78. SEIS MELHORIAS (1.80) ----------
+   Sync/backup com estado visível, compartilhar poema,
+   importar Obsidian, lembrete recorrente, guia inicial.
+   Mesmos tokens do Design System; nada de cor nova solta. */
+.syncstatus{display:flex;gap:10px;align-items:flex-start;margin:10px 0 12px;
+  padding:11px 12px;border-radius:var(--ds-radius-xl,18px);
+  background:var(--ds-soft);border:var(--ds-border-width) solid var(--ds-border-color)}
+.syncstatus b{display:block;font-size:13.5px;color:var(--ds-ink)}
+.syncstatus small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--ds-muted)}
+.syncdot{flex:none;width:11px;height:11px;margin-top:4px;border-radius:50%;
+  background:var(--ds-muted)}
+.syncdot.ok{background:#2f9e63;box-shadow:0 0 0 4px color-mix(in srgb,#2f9e63 18%,transparent)}
+.syncdot.warn{background:#d99a26;box-shadow:0 0 0 4px color-mix(in srgb,#d99a26 20%,transparent)}
+.syncdot.err{background:var(--ds-danger,#c0392b);box-shadow:0 0 0 4px color-mix(in srgb,#c0392b 16%,transparent)}
+.syncdot.busy{background:#2f6b4f;animation:dsSyncPulse 1s ease-in-out infinite}
+.syncdot.local{background:var(--ds-muted)}
+@keyframes dsSyncPulse{50%{transform:scale(1.35);opacity:.55}}
+.syncnote{font-size:12.5px;line-height:1.5;color:var(--ds-muted);margin:8px 0}
+.syncnote code{font-size:11.5px;word-break:break-all}
+.snaprow{display:flex;align-items:center;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--ds-border-color);font-size:13px;color:var(--ds-ink)}
+.snaprow small{display:block;color:var(--ds-muted);font-size:11.5px}
+.importreport p{margin:6px 0;font-size:14px;color:var(--ds-ink)}
+.share-modal .shareprev{border-radius:var(--ds-radius-xl,18px);overflow:hidden;
+  border:var(--ds-border-width) solid var(--ds-border-color);background:var(--ds-soft)}
+.share-modal .shareprev img{display:block;width:100%;height:auto}
+.sharehandle{display:flex;align-items:center;gap:10px;margin:12px 0 4px;
+  font-size:12.5px;font-weight:700;color:var(--ds-muted)}
+.sharehandle input{flex:1;min-width:0}
+.shareacts{margin-top:10px}
+.remrepeat{margin-top:10px}
+.remrow-when small{display:block;font-size:10px;color:var(--ds-muted);text-align:right}
+.guide{text-align:center;padding:6px 2px 2px}
+.guide-ic{width:64px;height:64px;margin:4px auto 12px;display:grid;place-items:center;
+  border-radius:50%;background:var(--ds-soft);color:var(--ds-accent,#2f6b4f);
+  border:var(--ds-border-width) solid var(--ds-border-color)}
+.guide-ic .icn{width:30px;height:30px}
+.guide h3{margin:0 0 8px}
+.guide p{margin:0 auto;max-width:34ch;font-size:14.5px;line-height:1.55;color:var(--ds-ink)}
+.guide-dots{display:flex;gap:7px;justify-content:center;margin:18px 0 16px}
+.guide-dots i{width:8px;height:8px;border-radius:50%;background:var(--ds-border-color);
+  transition:transform .25s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)),background .2s}
+.guide-dots i.on{background:var(--ds-accent,#2f6b4f);transform:scale(1.35)}
+.guide-acts{gap:9px}
+@media(prefers-reduced-motion:reduce){
+  .syncdot.busy{animation:none}.guide-dots i{transition:none}}
+
+/* ---------- 79. MINIMALISTA BRANCO/CINZA (1.80) ----------
+   Pedido do Jean: no modo minimalista, branco e cinza —
+   sem creme, sem verde, sem granulado. Claro: branco/cinza
+   claro; noturno: cinza-escuro/branco. Capas e cor escolhida
+   de cada nota ficam (são conteúdo da pessoa). */
+body.minimal{
+  --ds-bg:#ffffff; --ds-panel:#f4f4f5; --ds-card:#ffffff;
+  --ds-ink:#18181b; --ds-ink-2:#3f3f46; --ds-muted:#71717a;
+  --ds-accent:#3f3f46; --ds-accent-2:#27272a; --ds-on-accent:#ffffff;
+  --ds-border:#e4e4e7; --ds-soft:#f4f4f5; --ds-soft-2:#fafafa;
+  --ds-glass:rgba(255,255,255,.9);
+  --ds-shadow-card:none; --ds-shadow-pop:0 14px 34px rgba(24,24,27,.14);
+  --ds-shadow-hard:2px 2px 0 var(--ds-ink);
+  --bg:var(--ds-bg); --panel:var(--ds-panel); --card:var(--ds-card);
+  --ink:var(--ds-ink); --ink2:var(--ds-ink-2); --muted:var(--ds-muted);
+  --accent:var(--ds-accent); --accent2:var(--ds-accent-2);
+  --border:var(--ds-border); --soft:var(--ds-soft); --soft2:var(--ds-soft-2);
+  --glass:var(--ds-glass); --shadow:var(--ds-shadow-pop);
+  background:#ffffff;color:#18181b}
+[data-theme=dark] body.minimal{
+  --ds-bg:#09090b; --ds-panel:#18181b; --ds-card:#18181b;
+  --ds-ink:#fafafa; --ds-ink-2:#d4d4d8; --ds-muted:#a1a1aa;
+  --ds-accent:#e4e4e7; --ds-accent-2:#fafafa; --ds-on-accent:#18181b;
+  --ds-border:#27272a; --ds-soft:#27272a; --ds-soft-2:#1c1c1f;
+  --ds-glass:rgba(24,24,27,.92);
+  --ds-shadow-pop:0 14px 34px rgba(0,0,0,.5);
+  --ds-shadow-hard:2px 2px 0 var(--ds-accent);
+  background:#09090b;color:#fafafa}
+body.minimal::after{display:none!important}
+body.minimal .note-card{background:var(--ds-card);border-color:var(--ds-border)}
+body.minimal .chip.on{background:var(--ds-soft);border-color:var(--ds-ink-2)}
+[data-theme=dark] body.minimal .chip.on{background:var(--ds-accent);color:var(--ds-on-accent)}
+body.minimal .apoie{border-color:var(--ds-ink);background:var(--ds-card);color:var(--ds-ink)}
+body.minimal .apoie .icn{color:var(--ds-ink)}
+body.minimal .menu,body.minimal .modal{box-shadow:0 8px 24px rgba(24,24,27,.12)!important;
+  background:var(--ds-card);color:var(--ds-ink)}
+body.minimal .syncdot.ok{background:#52525b;box-shadow:0 0 0 4px rgba(82,82,91,.16)}
+body.minimal .syncdot.busy{background:#3f3f46}
