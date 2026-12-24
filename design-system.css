@@ -1884,3 +1884,56 @@ input:focus,textarea:focus,select:focus{outline:none;
    mover é pressionar e arrastar / setas da barra rápida. */
 .note-card .handle{display:none!important}
 .kcard-head{padding-left:2px}
+
+/* ---------- 65. AJUSTES NO ⋯ + CARD CLARO LEGÍVEL (1.64) ----------
+   Tamanho/lado/formato saíram da barra rápida ao pressionar
+   (só ficam mover ←/→); continuam dentro do ⋯, em
+   "Formato desta nota" e "Ajustar esta nota".
+   Causa (captura 42547): card com cor clara (ex.: #caffbf) no
+   modo escuro herdava a letra branca do tema — ilegível.
+   Agora o card colorido ganha card-light/card-dark pela
+   luminância da cor e a letra acompanha o fundo do card,
+   nos dois temas: título, preview, tags, data, checklist,
+   links, cabeçalho kanban, galeria e pílulas. */
+.note-card.card-light{
+  --ds-ink:#173d2c;--ds-ink-2:#2c4a38;--ds-muted:#36503f;
+  --ds-accent:#1f6f5b;--ds-accent-2:#14532d;--ds-border:#7a9a84;
+  --ink:#173d2c;--ink2:#2c4a38;--muted:#36503f;
+  --accent:#1f6f5b;--accent2:#14532d;--border:#7a9a84;
+  color:#173d2c}
+.note-card.card-dark{
+  --ds-ink:#f4f7fa;--ds-ink-2:#d7e0ea;--ds-muted:#b8c6d4;
+  --ds-accent:#2af5c8;--ds-accent-2:#2af5c8;--ds-border:#5a6b7d;
+  --ink:#f4f7fa;--ink2:#d7e0ea;--muted:#b8c6d4;
+  --accent:#2af5c8;--accent2:#2af5c8;--border:#5a6b7d;
+  color:#f4f7fa}
+.note-card.card-light .gfoot,.note-card.card-dark .gfoot{background:transparent}
+.note-card.card-light .hiddenpill,.note-card.card-light .tagpill{
+  background:rgba(23,61,44,.12);color:#173d2c;border-color:rgba(23,61,44,.3)}
+.note-card.card-dark .hiddenpill,.note-card.card-dark .tagpill{
+  background:rgba(244,247,250,.14);color:#f4f7fa;border-color:rgba(244,247,250,.35)}
+.note-card.card-light .kcard-head small{background:rgba(23,61,44,.12);color:#173d2c}
+.note-card.card-dark .kcard-head small{background:rgba(244,247,250,.14);color:#f4f7fa}
+.note-card.card-light .bar{background:rgba(23,61,44,.2)}
+.note-card.card-light .bar i{background:#1f6f5b}
+.note-card.card-dark .bar{background:rgba(244,247,250,.25)}
+.note-card.card-light .nc-prev code,.note-card.card-light .gprev code{
+  background:rgba(23,61,44,.12);color:#173d2c}
+.note-card.card-dark .nc-prev code,.note-card.card-dark .gprev code{
+  background:rgba(244,247,250,.16);color:#f4f7fa}
+.note-card.card-light .pv-q{border-left-color:rgba(23,61,44,.35)}
+.note-card.card-dark .pv-q{border-left-color:rgba(244,247,250,.4)}
+.note-card.card-dark .nc-prev mark,.note-card.card-dark .gprev mark{color:#173d2c}
+/* pílula ⋯/fixar/lixeira e barra rápida acompanham o card */
+.note-card.card-light .cardacts,.note-card.card-light .gtopacts,
+.note-card.card-light .cardquick{
+  background:rgba(255,254,250,.9);border-color:rgba(23,61,44,.25)}
+.note-card.card-light .cardacts .iconbtn,.note-card.card-light .gtopacts .iconbtn{
+  color:#173d2c}
+.note-card.card-light .cardquick button{background:rgba(23,61,44,.1);color:#173d2c}
+.note-card.card-dark .cardacts,.note-card.card-dark .gtopacts,
+.note-card.card-dark .cardquick{
+  background:rgba(22,29,40,.9);border-color:rgba(244,247,250,.3)}
+.note-card.card-dark .cardacts .iconbtn,.note-card.card-dark .gtopacts .iconbtn{
+  color:#f4f7fa}
+.note-card.card-dark .cardquick button{background:rgba(244,247,250,.14);color:#f4f7fa}

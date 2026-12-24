@@ -218,15 +218,15 @@ function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.fin
 function adjCls(n){const a=n.cardAdj||{};return [a.size?"adj-"+a.size:"",a.side?"adj-lado-"+a.side:"",a.radius?"adj-canto-"+a.radius:"",a.title?"adj-tit-"+a.title:""].filter(Boolean).join(" ")}
 function actsAttr(n){const p=n.actsPos;return p&&isFinite(p.x)&&isFinite(p.y)?` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem" style="left:${Math.max(0,Math.min(100,p.x))}%;top:${Math.max(0,Math.min(100,p.y))}%"`:` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem"`}
 function actsCls(n){return n.actsPos&&isFinite(n.actsPos.x)&&isFinite(n.actsPos.y)?" acts-free":""}
-function quickHTML(n){const a=n.cardAdj||{};
+/* Barra rápida ao pressionar: só mover ←/→. Tamanho, lado e
+   formato ficam dentro do ⋯ (Formato/Ajustar esta nota). */
+function quickHTML(n){
  return`<span class="cardquick" data-quick="${n.id}">
   <button data-qmove="-1" title="Mover para trás" aria-label="Mover para trás">←</button>
-  <button data-qmove="1" title="Mover para a frente" aria-label="Mover para a frente">→</button>
-  <button data-qsize title="Tamanho: ${a.size||"normal"} — toca para mudar">Tamanho</button>
-  <button data-qside title="Lado: ${a.side==="esq"?"esquerdo":a.side==="dir"?"direito":"automático"} — toca para mudar">Lado</button>
-  <button data-qfmt title="Formato: ${n.viewMode?MODE_LABEL[n.viewMode]:"automático"} — toca para mudar">Formato</button></span>`}
+  <button data-qmove="1" title="Mover para a frente" aria-label="Mover para a frente">→</button></span>`}
+function cardToneCls(n){return n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?(isLightTone(n.color)?" card-light":" card-dark"):""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
- return`<article class="note-card view-${fmt} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
+ return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,fmt)}
  ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
@@ -240,7 +240,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover","galeria")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
- return`<article class="note-card gcard view-galeria ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
+ return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,"galeria")}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
  ${effShow(n,"preview","galeria")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
@@ -332,7 +332,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="galeria"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="kanban"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · pressiona e arrasta para outra coluna.":"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · desliza → opções"}</div>`}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card: ⋯ · fixar · lixeira · mover":DB.prefs.format==="galeria"?"Pressiona o card: ⋯ · fixar · lixeira · mover":DB.prefs.format==="kanban"?"Pressiona o card: ⋯ · fixar · lixeira · mover · pressiona e arrasta para outra coluna.":"Pressiona o card: ⋯ · fixar · lixeira · mover · desliza → opções"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -618,14 +618,7 @@ function bindCards(root){if(!root)return;
  const reshown=id=>{renderSide();const c=document.querySelector(`#noteList .note-card[data-id="${id}"]`);if(c)c.classList.add("acts-shown")};
  root.querySelectorAll("[data-quick]").forEach(bar=>{const n=note(bar.dataset.quick);if(!n)return;
   bar.querySelectorAll("[data-qmove]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ns=filtered(),i=ns.findIndex(x=>x.id===n.id);
-   if(moveNoteTo(n,i+ +b.dataset.qmove)){if(navigator.vibrate)navigator.vibrate(6);reshown(n.id)}else toast("Já está no limite")});
-  const cyc=(key,vals,labels)=>{n.cardAdj=n.cardAdj||{};const cur=n.cardAdj[key]||"";const nxt=vals[(vals.indexOf(cur)+1)%vals.length];
-   if(nxt)n.cardAdj[key]=nxt;else delete n.cardAdj[key];save();if(navigator.vibrate)navigator.vibrate(6);reshown(n.id);toast(labels[nxt||""])};
-  bar.querySelector("[data-qsize]").onclick=e=>{e.stopPropagation();cyc("size",["","compacto","grande"],{"":"Tamanho normal",compacto:"Tamanho compacto",grande:"Tamanho grande"})};
-  bar.querySelector("[data-qside]").onclick=e=>{e.stopPropagation();cyc("side",["","esq","dir"],{"":"Lado automático",esq:"Lado esquerdo",dir:"Lado direito"})};
-  bar.querySelector("[data-qfmt]").onclick=e=>{e.stopPropagation();const vals=["","lista","grade","galeria","kanban"];
-   const nxt=vals[(vals.indexOf(n.viewMode||"")+1)%vals.length];if(nxt)n.viewMode=nxt;else delete n.viewMode;
-   save();if(navigator.vibrate)navigator.vibrate(6);reshown(n.id);toast(nxt?"Formato: "+MODE_LABEL[nxt]:"Formato automático")}});
+   if(moveNoteTo(n,i+ +b.dataset.qmove)){if(navigator.vibrate)navigator.vibrate(6);reshown(n.id)}else toast("Já está no limite")})});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
  root.querySelectorAll("[data-opts]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.opts);if(n)noteOptions(n)});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n)});
@@ -1083,9 +1076,9 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
  ${sec('grid','Modos e cards',[
   ['Lista, Grade, Galeria','Três jeitos de ver as notas. A escolha fica guardada.'],
   ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
-  ['Cada nota independente','Pressiona o card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
+  ['Cada nota independente','No ⋯ do card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
-  ['Gestos no card','Pressionar mostra ⋯, fixar, lixeira e ajustes; pressionar e arrastar move. Deslizar → opções; deslizar ← lixeira.'],
+  ['Gestos no card','Pressionar mostra ⋯, fixar, lixeira e mover ←/→; pressionar e arrastar move. Tamanho, lado e formato ficam dentro do ⋯. Deslizar → opções; deslizar ← lixeira.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
   ['Ícone de ligação','Na barra da nota, liga esta nota a outra sem escrever código.'],
