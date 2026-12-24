@@ -188,54 +188,66 @@ const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez","coracoes","estrelas","circulos","diagonal","confete","listrasv","gradefina","meialua","flores","arcos"];
 const STICKERS=[["","Sem adesivo"],["★","Estrela"],["♥","Coração"],["❧","Folha"],["✿","Flor"],["☾","Lua"],["●","Círculo"],["✦","Brilho"],["◆","Losango"],["▲","Triângulo"],["■","Quadrado"],["✚","Cruz"],["☀","Sol"],["☁","Nuvem"],["♣","Trevo"],["♠","Espada"],["♦","Diamante"],["❀","Florzinha"],["✧","Estrelinha"],["☘","Trevo da sorte"],["⚘","Flor do campo"]];
 let curFmt="lista";
-function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return mode==="grade"?n.tapeGrade!==false:n.tape!==false}
+const CARD_MODES=["lista","grade","galeria","kanban"];
+const MODE_LABEL={lista:"Lista",grade:"Grade",galeria:"Galeria",kanban:"Kanban"};
+function tapeField(mode){return mode==="grade"?"tapeGrade":mode==="galeria"?"tapeGaleria":mode==="kanban"?"tapeKanban":"tape"}
+function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return n[tapeField(mode)]!==false}
 function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(10,Math.min(90,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(92,p.y)):0}}
 function washi(n,i,mode){if(!tapeOn(n,mode))return"";const pos=tapePos(n),st=`left:${pos.x}%;top:${pos.y}%`;
  if(n.sticker)return`<span class="sticker" data-tape="${n.id}" title="Arrasta para qualquer lado" style="${st}">${esc(n.sticker)}</span>`;
- if(mode!=="grade"&&n.tape===false)return"";
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
  const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
  return`<span class="washi tape-${pat}" data-tape="${n.id}" title="Arrasta para qualquer lado" style="background-color:${cor};${st};--tape-rot:${h%2?2.5:-2.5}deg"></span>`}
 function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
-function showStore(n,mode){return mode==="grade"?n.cardShowGrade:n.cardShow}
+function showField(mode){return mode==="grade"?"cardShowGrade":mode==="galeria"?"cardShowGaleria":mode==="kanban"?"cardShowKanban":"cardShow"}
+function showStore(n,mode){return n[showField(mode)]}
 function effShow(n,k,mode){mode=mode||curFmt;const st=showStore(n,mode);if(st&&k in st)return!!st[k];
- if(mode==="grade"&&n.cardShow&&k in n.cardShow&&!n.cardShowGrade)return!!n.cardShow[k];
+ if(mode!=="lista"&&n.cardShow&&k in n.cardShow&&!st)return!!n.cardShow[k];
  if(k==="preview")return effCardView(n)!=="titulo";if(k==="checklist")return effCardView(n)!=="titulo";if(k==="date")return!effHideDate(n);return true}
 function showState(n,mode){return{preview:effShow(n,"preview",mode),checklist:effShow(n,"checklist",mode),date:effShow(n,"date",mode),tags:effShow(n,"tags",mode),cover:effShow(n,"cover",mode)}}
-function setShow(n,k,v,mode){mode=mode==="grade"?"grade":"lista";
- const other=mode==="grade"?"lista":"grade";
- if(!showStore(n,other)){const frozen=showState(n,other);if(other==="grade")n.cardShowGrade=frozen;else n.cardShow=frozen}
- const cur=showState(n,mode);cur[k]=v;
- if(mode==="grade"){n.cardShowGrade=cur;return}
- n.cardShow=cur}
-function effFmt(n){return(curFmt==="lista"||curFmt==="grade")&&(n.viewMode==="lista"||n.viewMode==="grade")?n.viewMode:curFmt}
+function setShow(n,k,v,mode){mode=CARD_MODES.includes(mode)?mode:"lista";
+ const before={};CARD_MODES.forEach(m=>before[m]=showState(n,m));before[mode][k]=v;
+ CARD_MODES.forEach(m=>{if(m===mode||!showStore(n,m))n[showField(m)]=before[m]})}
+function effFmt(n){return CARD_MODES.includes(curFmt)&&CARD_MODES.includes(n.viewMode)?n.viewMode:curFmt}
+function cardFor(n,i){return effFmt(n)==="galeria"?galleryCardHTML(n,i):cardHTML(n,i)}
+function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.find(c=>c.id===id)).filter(Boolean);
+ const name=cols.length?cols.map(c=>c.name).join(" · "):"Sem coleção";
+ const cnt=live().filter(x=>!x.hidden&&!x.trashed&&!x.archived&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length;
+ return`<div class="kcard-head">${ic('columns')}<span>${esc(name)}</span><small>${cnt}</small></div>`}
 function adjCls(n){const a=n.cardAdj||{};return [a.size?"adj-"+a.size:"",a.side?"adj-lado-"+a.side:"",a.radius?"adj-canto-"+a.radius:"",a.title?"adj-tit-"+a.title:""].filter(Boolean).join(" ")}
 function actsAttr(n){const p=n.actsPos;return p&&isFinite(p.x)&&isFinite(p.y)?` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem" style="left:${Math.max(0,Math.min(100,p.x))}%;top:${Math.max(0,Math.min(100,p.y))}%"`:` data-acts="${n.id}" title="Pressiona o card para mostrar/esconder · arrasta a pílula · dois toques repõem"`}
 function actsCls(n){return n.actsPos&&isFinite(n.actsPos.x)&&isFinite(n.actsPos.y)?" acts-free":""}
+function quickHTML(n){const a=n.cardAdj||{};
+ return`<span class="cardquick" data-quick="${n.id}">
+  <button data-qmove="-1" title="Mover para trás" aria-label="Mover para trás">←</button>
+  <button data-qmove="1" title="Mover para a frente" aria-label="Mover para a frente">→</button>
+  <button data-qsize title="Tamanho: ${a.size||"normal"} — toca para mudar">Tamanho</button>
+  <button data-qside title="Lado: ${a.side==="esq"?"esquerdo":a.side==="dir"?"direito":"automático"} — toca para mudar">Lado</button>
+  <button data-qfmt title="Formato: ${n.viewMode?MODE_LABEL[n.viewMode]:"automático"} — toca para mudar">Formato</button></span>`}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
  ${washi(n,i,fmt)}${fmt==="grade"?"":`<span class="handle" data-drag="${n.id}" title="Arrastar">${ic('dots')}</span>`}
- ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
+ ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${effShow(n,"preview",fmt)&&preview(n,(n.cardAdj||{}).lines==="toda")?`<div class="nc-prev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}" ${(n.cardAdj||{}).lines&& (n.cardAdj||{}).lines!=="toda"?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</div>`:""}${effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
   ${ci&&effShow(n,"checklist",fmt)?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effShow(n,"date",fmt)?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
- <span class="cardacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
+ <span class="cardacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn ${n.pinned?"on":""}" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span>${quickHTML(n)}</article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
- const cover=!effShow(n,"cover")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
+ const cover=!effShow(n,"cover","galeria")?"":n.cover&&n.cover!=="gen"?`<div class="gcover" data-coverdel="${n.id}" title="Mudar capa" style="background-image:url(${n.cover})"></div>`
   :n.cover==="gen"?`<div class="gcover gen${coverCls(n)}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}"><span class="gtitle-cover">${esc(n.title||"")}</span></div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa"><span class="gtitle-cover">${esc(n.title||"")}</span><span class="gnocover">SEM CAPA — PRESSIONA PARA CRIAR</span></div>`;
- return`<article class="note-card gcard ${adjCls(n)}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
- ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
+ return`<article class="note-card gcard view-galeria ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
+ ${washi(n,i,"galeria")}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
- ${effShow(n,"preview")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
- ${effShow(n,"tags")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
- ${ci&&effShow(n,"checklist")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
- ${effShow(n,"date")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
- <span class="gtopacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span></article>`}
+ ${effShow(n,"preview","galeria")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
+ ${effShow(n,"tags","galeria")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
+ ${ci&&effShow(n,"checklist","galeria")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
+ ${effShow(n,"date","galeria")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
+ <span class="gtopacts${actsCls(n)}"${actsAttr(n)}><button class="iconbtn" data-opts="${n.id}" title="Opções">${ic('more')}</button><button class="iconbtn" data-pin="${n.id}" title="Fixar">${ic('pin')}</button><button class="iconbtn" data-trash="${n.id}" title="Lixeira">${ic('trash')}</button></span>${quickHTML(n)}</article>`}
 function newCollection(){let style="normal";
  const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
  <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
@@ -296,9 +308,9 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
   somaHTML=`<section class="valcard"><div class="valfoot" style="border:0;padding:4px 0"><span>SOMA · ${esc(colObj.name).toUpperCase()}</span><b>${fmtVal(tot)}</b></div></section>`}
  if(!ns.length)listHTML=`<div class="empty viewempty"><b>${filter.q?"Nada encontrado":"Nenhuma nota aqui"}</b><span>${filter.q?"Tenta outra palavra ou limpa a busca.":filter.col||filter.tag?"Este filtro ainda não tem notas.":"Toca em Nova nota para começar."}</span>${filter.q?`<button class="chip" data-clearq>Limpar busca</button>`:`<button class="chip on" data-emptynew>+ Nova nota</button>`}</div>`;
- else if(fmt==="galeria")listHTML=`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
- else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardHTML).join("")}</div>`;
- else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>{const items=ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length);return`<div class="kcol" data-kcol="${c.id||""}"><div class="khead"><span>${esc(c.name)}</span><small>${items.length}</small></div>${items.map(cardHTML).join("")||'<div class="kempty">Sem notas aqui — arrasta uma para cá</div>'}</div>`}).join("")}</div>`}
+ else if(fmt==="galeria")listHTML=ns.some(n=>CARD_MODES.includes(n.viewMode)&&n.viewMode!=="galeria")?`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`:`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
+ else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardFor).join("")}</div>`;
+ else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>{const items=ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length);return`<div class="kcol" data-kcol="${c.id||""}"><div class="khead"><span>${esc(c.name)}</span><small>${items.length}</small></div>${items.map(cardFor).join("")||'<div class="kempty">Sem notas aqui — arrasta uma para cá</div>'}</div>`}).join("")}</div>`}
  else if(fmt==="calendario"){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1),y=base.getFullYear(),mo=base.getMonth(),first=base.getDay(),days=new Date(y,mo+1,0).getDate();
   const sel=(calSel&&calSel.y===y&&calSel.m===mo)?calSel.d:(calOffset===0?now.getDate():1);
   const inMonth=ns.filter(n=>{const t=new Date(n.updated);return t.getFullYear()===y&&t.getMonth()===mo});
@@ -308,7 +320,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   listHTML=`<div class="calhead"><button class="iconbtn" data-calnav="-1" aria-label="Mês anterior">${ic('back')}</button><div class="grow"><div class="caltitle">${base.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</div><small>${inMonth.length} ${inMonth.length===1?"nota":"notas"} neste mês</small></div>${calOffset!==0?`<button class="chip" data-caltoday>Hoje</button>`:""}<button class="iconbtn calnext" data-calnav="1" aria-label="Mês seguinte">${ic('back')}</button></div><div class="calweek">${["dom","seg","ter","qua","qui","sex","sáb"].map(d=>`<span>${d}</span>`).join("")}</div><div class="cal">${cells}</div><div class="sec-lab callab">${sel} de ${base.toLocaleDateString("pt-BR",{month:"long"})} · ${dayNotes.length} ${dayNotes.length===1?"nota":"notas"}</div><div id="calList">${dayNotes.map(cardHTML).join("")||'<div class="viewempty small"><span>Nenhuma nota neste dia.</span></div>'}</div>`}
  else if(fmt==="tempo"){const startToday=new Date();startToday.setHours(0,0,0,0);const buckets=[["Hoje",startToday.getTime()],["Ontem",startToday.getTime()-864e5],["Últimos 7 dias",startToday.getTime()-7*864e5],["Últimos 30 dias",startToday.getTime()-30*864e5],["Mais antigas",-Infinity]];
   const used=new Set();listHTML='<div class="tempo-wrap">'+buckets.map(([label,from],bi)=>{const to=bi===0?Infinity:buckets[bi-1][1];const items=ns.filter(n=>!used.has(n.id)&&n.updated>=from&&n.updated<to);items.forEach(n=>used.add(n.id));return items.length?`<section class="tempo-group"><div class="tempo-head"><span class="tempo-dot"></span><span>${label}</span><small>${items.length}</small></div>${items.map(cardHTML).join("")}</section>`:""}).join("")+'</div>'}
- else listHTML=`<div class="mixedgrid">${ns.map(cardHTML).join("")}</div>`;
+ else listHTML=`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`;
  listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
  $("#side").innerHTML=`
@@ -320,7 +332,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card para mostrar ⋯ · fixar · lixeira · desliza para a direita para ver as opções":DB.prefs.format==="galeria"?"Pressiona o card para mostrar ⋯ · fixar · lixeira · desliza para a direita para ver as opções":DB.prefs.format==="kanban"?"Pressiona o card para mostrar ⋯ · fixar · lixeira · arrasta pela alça para outra coluna.":"Pressiona o card para mostrar ⋯ · fixar · lixeira · ⋮⋮ arrasta para mover · desliza → opções"}</div>`}
+ ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()+`<div class="hint">${DB.prefs.format==="grade"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="galeria"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato":DB.prefs.format==="kanban"?"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · arrasta pela alça para outra coluna.":"Pressiona o card: ⋯ · fixar · lixeira · mover · tamanho · lado · formato · desliza → opções"}</div>`}
  ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
  <div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
@@ -433,7 +445,7 @@ function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.i
 function noteOptions(n,keepScroll,instant){
  const PAT_LABEL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos"};
  const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
- const shMode=(DB.prefs.format==="lista"||DB.prefs.format==="grade")?(n.viewMode||DB.prefs.format):"lista";const shList=DB.prefs.format==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
+ const shMode=CARD_MODES.includes(DB.prefs.format)?(CARD_MODES.includes(n.viewMode)?n.viewMode:DB.prefs.format):"lista";const shList=DB.prefs.format==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
  const act=(k,icon,label,cls)=>`<button class="shact ${cls||""}" data-o="${k}">${ic(icon)}<span>${label}</span></button>`;
  const o=$("#overlay");
  o.innerHTML=`<div class="modal-bg sheet-bg"><div class="sheet sheet-space" role="dialog" aria-label="Opções da nota">
@@ -461,8 +473,8 @@ function noteOptions(n,keepScroll,instant){
   </div>
   <p class="sh-hint">Mover fica aqui dentro do ⋯ — na grade já não há botão de mover no card.</p>`:""}
   <div class="sh-lab">${ic('grid')} Formato desta nota</div>
-  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["grade","Grade"]].map(([k,l])=>`<button class="shtog ${(n.viewMode||"")===k?"on":""}" data-oview="${k}">${(n.viewMode||"")===k?ic('check'):""}${l}</button>`).join("")}</div>
-  <p class="sh-hint">Só esta nota muda — as outras ficam como estão. Lista ocupa a largura toda; grade ocupa meia largura, mesmo no modo lista.</p>
+  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(n.viewMode||"")===k?"on":""}" data-oview="${k}">${(n.viewMode||"")===k?ic('check'):""}${l}</button>`).join("")}</div>
+  <p class="sh-hint">Só esta nota muda — as outras ficam como estão. Lista e galeria ocupam a largura toda; grade e kanban ocupam meia largura, misturados no mesmo ecrã.</p>
   <div class="sh-lab">${ic('grid')} Ajustar esta nota</div>
   ${[["size","Tamanho",[["","Normal"],["compacto","Compacto"],["grande","Grande"]]],
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
@@ -471,12 +483,12 @@ function noteOptions(n,keepScroll,instant){
      ["lines","Preview",[["","Normal"],["1","1 linha"],["2","2 linhas"],["4","4 linhas"],["toda","Texto todo"]]]]
     .map(([k,lab,opts])=>`<div class="sh-adjrow"><span>${lab}</span><div class="sh-togs">${opts.map(([v,l])=>`<button class="shtog ${String((n.cardAdj||{})[k]||"")===v?"on":""}" data-oadj="${k}:${v}">${l}</button>`).join("")}</div></div>`).join("")}
   <p class="sh-hint">Tamanho, lado, cantos, título e preview — só desta nota, em qualquer modo.</p>
-  <div class="sh-lab">${ic('eye')} No card desta nota · ${shMode==="grade"?"Grade":"Lista"}</div>
+  <div class="sh-lab">${ic('eye')} No card desta nota · ${MODE_LABEL[shMode]}</div>
   <div class="sh-togs">${tog("preview","Preview")}${tog("checklist","% checklist")}${tog("date","Data")}${tog("tags","Tags")}${tog("cover","Capa")}
    <button class="shtog ${tapeOn(n,shMode)?"on":""}" data-otape="toggle">${tapeOn(n,shMode)?ic('check'):""}Fita</button>
    <button class="shtog troca" data-oscroll="fita"><span class="sh-swatch tape-${pat}" style="background-color:${cor}"></span>Trocar fita</button>
   </div>
-  <p class="sh-hint">Vale só para o modo ${shMode==="grade"?"grade":"lista"} — o outro modo não muda. Esconder a capa aqui não apaga — ela continua dentro da nota.</p>
+  <p class="sh-hint">Vale só para o formato ${MODE_LABEL[shMode].toLowerCase()} desta nota — os outros formatos não mudam. Esconder a capa aqui não apaga — ela continua dentro da nota.</p>
   <div class="sh-lab" id="shFita">Cor da fita</div>
   <div class="sh-stripes">${["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8",...TAPE_CORES.filter(c=>!["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8"].includes(c))].map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-otapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" title="Tom de verde" aria-label="Cor da fita"></button>`).join("")}</div>
   <div class="sh-lab">Padrão da fita</div>
@@ -510,13 +522,13 @@ function noteOptions(n,keepScroll,instant){
  bg.querySelectorAll("[data-oshow]").forEach(b=>b.onclick=()=>{setShow(n,b.dataset.oshow,!effShow(n,b.dataset.oshow,shMode),shMode);save();again()});
  bg.querySelectorAll("[data-oadj]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.oadj.split(":");n.cardAdj=n.cardAdj||{};if(v)n.cardAdj[k]=v;else delete n.cardAdj[k];if(navigator.vibrate)navigator.vibrate(5);save();again()});
  bg.querySelectorAll("[data-oview]").forEach(b=>b.onclick=()=>{if(b.dataset.oview)n.viewMode=b.dataset.oview;else delete n.viewMode;if(navigator.vibrate)navigator.vibrate(6);save();again()});
- bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;delete n.cardAdj;if(shMode==="grade"){delete n.cardShowGrade;delete n.tapeGrade}else{delete n.cardShow;delete n.cardView;delete n.hideDate}save();again()};
+ bg.querySelector("[data-oreset]").onclick=()=>{delete n.viewMode;delete n.cardAdj;delete n[showField(shMode)];delete n[tapeField(shMode)];if(shMode==="lista"){delete n.cardView;delete n.hideDate}save();again()};
  bg.querySelectorAll("[data-oscroll]").forEach(b=>b.onclick=()=>{const t=bg.querySelector("#shFita");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
  bg.querySelectorAll("[data-ocol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.ocol);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.ocol);touch(n);again()});
  bg.querySelectorAll("[data-ocover]").forEach(b=>b.onclick=()=>{if(b.dataset.ocover==="foto"){close();pickCover(n)}else if(b.dataset.ocover==="ajustar"){close();setTimeout(()=>coverModal(n),270)}else{n.cover="";touch(n);renderSide();if(cur===n.id)renderNote();toast("Capa apagada");again()}});
- bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{if(shMode==="grade"){n.tapeGrade=n.tapeGrade===false?true:false}else{n.tape=n.tape===false?true:false;if(n.tape)n.sticker=""}save();again()});
- bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n.tape=true;if(shMode==="grade")n.tapeGrade=true;n.sticker="";save();again()});
- bg.querySelectorAll("[data-otapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.otapep;n.tape=true;if(shMode==="grade")n.tapeGrade=true;n.sticker="";save();again()});
+ bg.querySelectorAll("[data-otape]").forEach(b=>b.onclick=()=>{const f=tapeField(shMode);n[f]=n[f]===false?true:false;if(n[f])n.sticker="";save();again()});
+ bg.querySelectorAll("[data-otapec]").forEach(b=>b.onclick=()=>{n.tapeColor=b.dataset.otapec;n[tapeField(shMode)]=true;n.sticker="";save();again()});
+ bg.querySelectorAll("[data-otapep]").forEach(b=>b.onclick=()=>{n.tapePattern=b.dataset.otapep;n[tapeField(shMode)]=true;n.sticker="";save();again()});
  bg.querySelectorAll("[data-ostick]").forEach(b=>b.onclick=()=>{n.sticker=n.sticker===b.dataset.ostick?"":b.dataset.ostick;save();again()});
  bg.querySelectorAll("[data-ocolor]").forEach(b=>b.onclick=()=>{n.color=b.dataset.ocolor;save();again()});
  bg.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;
@@ -573,20 +585,46 @@ function bindCards(root){if(!root)return;
     const show=!card.classList.contains("acts-shown");hideCardActs(card);
     card.classList.toggle("acts-shown",show);
     card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,700);
+    if(show){card.dataset.pressMove="1";card.style.touchAction="none"}
     if(navigator.vibrate)navigator.vibrate(show?12:6)},450)});
   let raf=0,lastE=null;
   card.addEventListener("pointermove",e=>{if(!sx)return;dx=e.clientX-sx;const dy=e.clientY-sy;
+   if(card.dataset.pressMove&&Math.hypot(dx,dy)>14){e.preventDefault();card.classList.add("dragging");
+    const el=document.elementFromPoint(e.clientX,e.clientY);const over=el&&el.closest?el.closest(".note-card"):null;
+    if(over&&over!==card&&over.parentNode===card.parentNode){const r=over.getBoundingClientRect();
+     const sameRow=Math.abs(e.clientY-(r.top+r.height/2))<r.height/2;
+     const before=sameRow?e.clientX<r.left+r.width/2:e.clientY<r.top+r.height/2;
+     const ref=before?over:over.nextSibling;
+     if(ref!==card&&card.nextSibling!==ref){over.parentNode.insertBefore(card,ref);card.dataset.pressMoved="1";if(navigator.vibrate)navigator.vibrate(4)}}
+    return}
    if(pressTimer&&Math.hypot(dx,dy)>10)cancelPress();
    if(!sw&&Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)*1.4){sw=true;card.classList.add("swiping")}
    if(sw){e.preventDefault();lastE=dx;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const cl=Math.max(-110,Math.min(110,lastE));card.style.transform=`translateX(${cl}px)`;
     card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""})}});
-  const end=()=>{cancelPress();if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
+  const end=()=>{cancelPress();card.style.touchAction="";
+   if(card.dataset.pressMoved){delete card.dataset.pressMove;delete card.dataset.pressMoved;card.classList.remove("dragging");
+    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,350);sx=0;
+    $$("#noteList .note-card").forEach((c,i)=>{const n=note(c.dataset.id);if(n)n.order=i});
+    DB.prefs.sort="manual";save();renderSide();toast("Nota movida");return}
+   delete card.dataset.pressMove;
+   if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,350);sx=0;sw=false;
    if(n&&dx>70){if(navigator.vibrate)navigator.vibrate(10);noteOptions(n)}
    else if(n&&dx<-70){n.trashed=true;touch(n);renderSide();toast("Na lixeira")}};
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
   card.addEventListener("pointerleave",e=>{if(pressId===e.pointerId)cancelPress()});
   card.addEventListener("contextmenu",e=>e.preventDefault())});
+ const reshown=id=>{renderSide();const c=document.querySelector(`#noteList .note-card[data-id="${id}"]`);if(c)c.classList.add("acts-shown")};
+ root.querySelectorAll("[data-quick]").forEach(bar=>{const n=note(bar.dataset.quick);if(!n)return;
+  bar.querySelectorAll("[data-qmove]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ns=filtered(),i=ns.findIndex(x=>x.id===n.id);
+   if(moveNoteTo(n,i+ +b.dataset.qmove)){if(navigator.vibrate)navigator.vibrate(6);reshown(n.id)}else toast("Já está no limite")});
+  const cyc=(key,vals,labels)=>{n.cardAdj=n.cardAdj||{};const cur=n.cardAdj[key]||"";const nxt=vals[(vals.indexOf(cur)+1)%vals.length];
+   if(nxt)n.cardAdj[key]=nxt;else delete n.cardAdj[key];save();if(navigator.vibrate)navigator.vibrate(6);reshown(n.id);toast(labels[nxt||""])};
+  bar.querySelector("[data-qsize]").onclick=e=>{e.stopPropagation();cyc("size",["","compacto","grande"],{"":"Tamanho normal",compacto:"Tamanho compacto",grande:"Tamanho grande"})};
+  bar.querySelector("[data-qside]").onclick=e=>{e.stopPropagation();cyc("side",["","esq","dir"],{"":"Lado automático",esq:"Lado esquerdo",dir:"Lado direito"})};
+  bar.querySelector("[data-qfmt]").onclick=e=>{e.stopPropagation();const vals=["","lista","grade","galeria","kanban"];
+   const nxt=vals[(vals.indexOf(n.viewMode||"")+1)%vals.length];if(nxt)n.viewMode=nxt;else delete n.viewMode;
+   save();if(navigator.vibrate)navigator.vibrate(6);reshown(n.id);toast(nxt?"Formato: "+MODE_LABEL[nxt]:"Formato automático")}});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
  root.querySelectorAll("[data-opts]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.opts);if(n)noteOptions(n)});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n)});

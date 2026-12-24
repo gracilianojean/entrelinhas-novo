@@ -1777,3 +1777,66 @@ input:focus,textarea:focus,select:focus{outline:none;
   background:var(--ds-soft-2,#edf2e4);border-radius:6px;
   padding:1px 5px;font-size:.85em}
 .nc-prev mark,.gprev mark,.sh-prev mark{border-radius:3px;padding:0 2px}
+
+/* ---------- 63. CADA CARD: LISTA/GRADE/GALERIA/KANBAN (1.62) ----------
+   Formato por nota com 4 opções, misturadas no mesmo ecrã:
+   lista e galeria = largura toda; grade e kanban = meia.
+   Kanban no card: cabeçalho da coleção (nome + contagem),
+   capa larga e preview, como na coluna do modo Kanban.
+   Pressionar o card mostra, além da pílula ⋯/fixar/lixeira,
+   a barra rápida: mover ←/→, Tamanho, Lado e Formato
+   (tocar muda e mostra o valor); pressionar e arrastar move. */
+.mixedgrid>.view-galeria,.grid2>.view-galeria{grid-column:1/-1;min-width:0}
+.mixedgrid .view-kanban,.grid2 .view-kanban{
+  flex-direction:column;align-items:stretch;position:relative;
+  padding:10px 10px 14px;min-height:150px;min-width:0}
+.mixedgrid .view-kanban .grow,.grid2 .view-kanban .grow{margin-top:6px;min-width:0;padding-right:0}
+.mixedgrid .view-kanban .cardthumb,.grid2 .view-kanban .cardthumb{
+  width:100%;height:64px;flex:none;border-radius:13px;margin-bottom:2px}
+.mixedgrid .view-kanban .nc-title,.grid2 .view-kanban .nc-title{
+  font-size:16px;line-height:1.25}
+.mixedgrid .view-kanban .nc-prev,.grid2 .view-kanban .nc-prev{
+  font-size:13.5px;line-height:1.45;-webkit-line-clamp:4}
+.mixedgrid .view-kanban .handle,.grid2 .view-kanban .handle{
+  display:grid!important;place-items:center;position:absolute;left:5px;top:5px;
+  width:22px;height:26px;border-radius:8px;color:var(--ds-muted);
+  touch-action:none;cursor:grab;z-index:4;
+  background:color-mix(in srgb,var(--ds-card) 82%,transparent)}
+.mixedgrid .view-kanban .handle .icn,.grid2 .view-kanban .handle .icn{width:13px;height:13px}
+.mixedgrid .view-kanban .cardacts,.grid2 .view-kanban .cardacts{
+  top:auto;bottom:7px;right:8px;transform:none;width:fit-content;height:fit-content}
+.mixedgrid .view-kanban .prog,.grid2 .view-kanban .prog{flex-wrap:wrap;font-size:10.5px}
+.mixedgrid .view-kanban .prog .bar,.grid2 .view-kanban .prog .bar{flex:1 1 100%}
+.kcard-head{display:flex;align-items:center;gap:6px;min-width:0;
+  padding:1px 2px 7px 24px;margin-bottom:7px;
+  border-bottom:1.5px solid color-mix(in srgb,var(--ds-border) 45%,transparent);
+  font-size:10.5px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ds-muted)}
+.kcard-head .icn{width:13px;height:13px;flex:0 0 13px}
+.kcard-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcard-head small{display:grid;place-items:center;min-width:20px;height:20px;
+  padding:0 6px;border-radius:999px;background:var(--ds-soft);
+  color:var(--ds-ink);font-size:10.5px}
+.kanban .kcard-head{display:none}
+.kanban .view-galeria{margin:0}
+.kanban .view-galeria .gcover{height:120px}
+.kanban .view-lista,.kanban .view-grade{min-width:0}
+.gallery>.view-lista,.gallery>.view-grade,.gallery>.view-kanban{margin:0}
+.cardquick{position:absolute;left:8px;bottom:8px;z-index:7;
+  display:flex;flex-wrap:wrap;gap:3px;max-width:calc(100% - 16px);
+  padding:3px;border-radius:14px;
+  background:color-mix(in srgb,var(--ds-card) 88%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid color-mix(in srgb,var(--ds-border) 35%,transparent);
+  box-shadow:0 6px 18px rgba(23,64,44,.16);
+  opacity:0;visibility:hidden;pointer-events:none;scale:.85;
+  transform-origin:bottom left;
+  transition:opacity .22s ease,visibility .22s,scale .28s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.note-card.acts-shown .cardquick{opacity:1;visibility:visible;pointer-events:auto;scale:1}
+.cardquick button{height:26px;min-height:26px;padding:0 8px;border:0;
+  border-radius:999px;background:var(--ds-soft);color:var(--ds-ink);
+  font-size:10.5px;font-weight:800;cursor:pointer;
+  transition:transform .18s var(--ds-spring,cubic-bezier(.2,1.4,.3,1)),background .18s}
+.cardquick button:active{transform:scale(.9);background:var(--ds-accent);color:var(--ds-on-accent)}
+@media(prefers-reduced-motion:reduce){.cardquick,.cardquick button{transition:none}}
