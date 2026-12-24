@@ -3977,3 +3977,48 @@ body.skin-carimbo .notebar .seg button.on{background:#6f4b2e!important;color:#ff
 [data-theme=dark] body.skin-carimbo .notebar .seg button.on{background:#e8cf9f!important;color:#2b1d12!important}
 body .writebar-pill button{color:var(--top-ink)!important;opacity:1}
 body .writebar-pill button .icn{color:var(--top-ink)}
+
+/* ---------- 2.04 contraste dos botões em TODOS os temas (Jean) ----------
+   Causa do "Copiar chave" ilegível: a regra genérica de menus/modais
+   (2.00) pintava TODO botão lá dentro com --menu-ink, vencendo a cor
+   do botão primário — letra escura no botão escuro (claro) e letra
+   branca no botão claro (escuro). Botão primário/perigo/ghost volta
+   a mandar na própria cor, dentro e fora de menu/modal/folha, nos 8
+   temas (Verde, Minimalista, Cottagecore, Carimbo, Selo, Coral,
+   Blocos, Fichário), claro e noturno. Pares conferidos (WCAG):
+   primário >=4,7:1 em todos; perigo claro/branco >=5,7:1 e
+   perigo escuro/tinta escura >=7,6:1. */
+body{--ds-on-danger:#ffffff}
+[data-theme=dark] body{--ds-on-danger:#2b130e}
+body :is(.btn,.bigbtn):not(.ghost):not(.danger){
+  background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
+body :is(.btn,.bigbtn).danger{
+  background:var(--ds-danger)!important;color:var(--ds-on-danger)!important}
+body :is(.btn,.bigbtn).ghost{background:transparent!important;
+  color:var(--ds-ink)!important;
+  border:1.5px solid color-mix(in srgb,var(--ds-ink) 55%,transparent)!important}
+body :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.suggest)
+  :is(.btn,.bigbtn).ghost{color:var(--menu-ink)!important;
+  border-color:var(--menu-border)!important}
+body :is(.menu,.fabmenu,.fmtmenu) :is(.btn,.bigbtn):not(.ghost):hover{
+  background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
+body :is(.menu,.fabmenu,.fmtmenu) :is(.btn,.bigbtn).danger:hover{
+  background:var(--ds-danger)!important;color:var(--ds-on-danger)!important}
+body :is(.menu,.fabmenu,.fmtmenu) :is(.btn,.bigbtn).ghost:hover{
+  background:var(--menu-hover)!important;color:var(--menu-ink)!important}
+body :is(.btn,.bigbtn) .icn{color:inherit;opacity:1}
+/* selecionados dentro de menu/modal: mesma proteção */
+body :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.suggest)
+  :is(.propchips button.on,.shtog.on,.sh-col.on,.sh-stick.on,.periodchip.on){
+  background:var(--ds-accent-2)!important;color:var(--ds-on-accent)!important;
+  border-color:var(--ds-accent-2)!important}
+[data-theme=dark] body :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.suggest)
+  :is(.propchips button.on,.shtog.on,.sh-col.on,.sh-stick.on,.periodchip.on){
+  background:var(--ds-accent)!important;border-color:var(--ds-accent)!important}
+body .propchips button.on{background:var(--ds-accent-2);color:var(--ds-on-accent)}
+[data-theme=dark] body .propchips button.on{background:var(--ds-accent)}
+/* Carimbo claro: chip ativo era creme sobre bege (1,4:1) */
+body.skin-carimbo :is(.chip.on,.tagchip.on,.tagmini.on,.colchip.on,.notechips .chip.on){
+  background:#6f4b2e!important;border-color:#6f4b2e!important;color:#fff6e8!important}
+[data-theme=dark] body.skin-carimbo :is(.chip.on,.tagchip.on,.tagmini.on,.colchip.on,.notechips .chip.on){
+  background:#e8cf9f!important;border-color:#e8cf9f!important;color:#2b1d12!important}
