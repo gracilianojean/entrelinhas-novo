@@ -2555,3 +2555,56 @@ body.minimal-fade .modal,body.minimal-fade .checkcard,body.minimal-fade .paper{
   .minbtn,.minbtn .icn{animation:none;transition:none}
   .minbtn:active::after{animation:none}
   body.minimal-fade,body.minimal-fade *{transition:none!important}}
+
+/* ---------- 1.84 capa refeita: só cores e fotos, fluido ---------- */
+.cov2 .covpreview{position:relative;height:150px;margin-top:10px;overflow:hidden;
+  transition:background-color .3s ease;animation:dsRise .35s cubic-bezier(.2,.9,.25,1) backwards}
+.cov2 .covhint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  color:#fff;background:rgba(0,0,0,.38);padding:3px 9px;border-radius:999px;
+  backdrop-filter:blur(4px);pointer-events:none;animation:covHint 2.6s ease forwards}
+@keyframes covHint{0%,70%{opacity:1}100%{opacity:0}}
+.covtabs{position:relative;display:flex;margin:14px 0 12px;padding:3px;
+  background:var(--ds-soft);border-radius:999px}
+.covtabs button{flex:1;position:relative;z-index:1;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;height:34px;border:0;background:transparent;cursor:pointer;
+  font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ds-muted);border-radius:999px;transition:color .25s,transform .15s}
+.covtabs button:active{transform:scale(.96)}
+.covtabs button.on{color:var(--ds-ink)}
+.covtabs .icn{width:15px;height:15px}
+.covtab-ind{position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);
+  background:var(--ds-card);border-radius:999px;box-shadow:0 2px 8px rgba(23,64,44,.14);
+  transition:transform .38s cubic-bezier(.2,1.25,.3,1)}
+.covtab-ind.right{transform:translateX(100%)}
+.covpane{display:none}
+.covpane.on{display:block;animation:covPane .32s cubic-bezier(.2,.9,.25,1) backwards}
+@keyframes covPane{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cov2 .covtones{display:flex;flex-wrap:wrap;gap:9px;max-height:196px;overflow-y:auto;
+  padding:4px 2px;scrollbar-width:none}
+.cov2 .covtones::-webkit-scrollbar{display:none}
+.cov2 .covtone{width:34px;height:34px;flex:0 0 34px;border-radius:50%;cursor:pointer;
+  border:2px solid color-mix(in srgb,var(--ds-ink) 12%,transparent);padding:0;
+  transition:transform .18s cubic-bezier(.2,1.4,.3,1),box-shadow .18s}
+.cov2 .covtone:hover{transform:scale(1.12)}
+.cov2 .covtone:active{transform:scale(.9)}
+.cov2 .covtone.on{transform:scale(1.14);
+  box-shadow:0 0 0 2px var(--ds-card),0 0 0 4.5px var(--ds-ink)}
+.cov2 .covcustom{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;
+  border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--ds-ink) 35%,transparent);
+  font-size:11.5px;font-weight:800;cursor:pointer;transition:transform .15s}
+.cov2 .covcustom:active{transform:scale(.95)}
+.cov2 .covcustom input{width:18px;height:18px;border:0;padding:0;background:none;cursor:pointer}
+.cov2 .covweb{max-height:238px;overflow-y:auto;scrollbar-width:none}
+.cov2 .covweb::-webkit-scrollbar{display:none}
+.cov2 .covupload{width:100%;margin-top:10px;border-radius:999px}
+.covfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.covdel{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;cursor:pointer;
+  font:inherit;font-size:12px;font-weight:700;color:#b3402e;padding:8px 4px;opacity:.85;
+  transition:opacity .2s,transform .15s}
+.covdel:hover{opacity:1}.covdel:active{transform:scale(.95)}
+.covdel .icn{width:14px;height:14px}
+.covdone{border-radius:999px;padding:0 26px;min-height:42px}
+@media(prefers-reduced-motion:reduce){
+  .cov2 .covpreview,.covpane.on,.cov2 .covhint{animation:none}
+  .covtab-ind,.cov2 .covtone{transition:none}}

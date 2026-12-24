@@ -1060,67 +1060,64 @@ function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
  return`background-color:${coverTone(n)};background-image:url(${n.cover});background-size:${coverSize(q)};background-position:${q.x}% ${q.y}%;background-repeat:no-repeat${tx}`}
 function coverPos(n){const q=n.coverPos||{};const cl=(v,a,b)=>isFinite(v)?Math.max(a,Math.min(b,v)):0;
  return{x:cl(q.x,-140,140),y:cl(q.y,-90,260)}}
-function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
+/* Capa refeita (1.84): só cores e fotos, fluido e intuitivo.
+   Tocar numa cor ou foto aplica na hora — sem Guardar/Cancelar.
+   Arrastar/pinça na prévia enquadra a foto. */
+function coverModal(n){closeMenus();let tone=coverTone(n);const pat=coverPat(n);
  const foto=n.cover&&n.cover!=="gen"?n.cover:"";
- const m=modal(`<div class="covermodal"><div class="row covhead"><h3 style="flex:1;margin:0">Capa da nota</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
- <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n):`background-color:${tone}`}"><span>${esc(n.title||"Sem título")}</span></div>
- <section class="covsec"><div class="sh-lab">${ic('palette')} Cor da capa</div><div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div></section>
- <section class="covsec"><div class="sh-lab">${ic('search')} Fotos da internet</div>
- <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
- <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
-</section>
- <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
- <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
- const prev=m.querySelector("#covPrev");
- let fotoAtiva=!!foto;
- const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;if(fotoAtiva){const q=coverImg(n);prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
-  prev.querySelector("span").style.color=txt==="auto"?(isLightTone(tone)?"#173d2c":"#f8f5ee"):txt;
-   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone))};
-  m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{tone=b.dataset.tone;prev.style.backgroundImage="none";fotoAtiva=false;const any=m.querySelector("#covAny");if(any)any.value=tone;upd()});
- {const any=m.querySelector("#covAny");if(any)any.oninput=()=>{tone=any.value;prev.style.backgroundImage="none";fotoAtiva=false;upd()}}
- upd();
- /* enquadramento (1.77): arrastar na prévia + sliders + fit.
-    Guarda na hora; vale dentro da nota, no card e na galeria. */
+ const m=modal(`<div class="covermodal cov2">
+ <div class="row covhead"><h3 style="flex:1;margin:0">Capa</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
+ <div class="covpreview ${foto?"foto":`cov-${pat}`}${isLightTone(tone)?" light":""}" id="covPrev" style="${foto?coverStyle(n):`background-color:${tone}`}"><span>${esc(n.title||"Sem título")}</span>${foto?`<small class="covhint">arrasta pra enquadrar · pinça pra zoom</small>`:""}</div>
+ <div class="covtabs" role="tablist"><button role="tab" data-covtab="cores" class="${foto?"":"on"}">${ic('palette')} Cores</button><button role="tab" data-covtab="fotos" class="${foto?"on":""}">${ic('image')} Fotos</button><i class="covtab-ind ${foto?"right":""}"></i></div>
+ <section class="covpane ${foto?"":"on"}" data-covpane="cores">
+  <div class="covtones"><label class="covcustom" title="Escolher qualquer cor"><input type="color" id="covAny" value="${tone}"><b>Qualquer cor</b></label>${COVER_TONES.map(t=>`<button class="covtone ${t===tone&&!foto?"on":""}" data-tone="${t}" style="background:${t}" aria-label="Cor ${t}"></button>`).join("")}</div>
+ </section>
+ <section class="covpane ${foto?"on":""}" data-covpane="fotos">
+  <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto…" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
+  <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
+  <button class="btn ghost covupload" id="covUpload">${ic('upload')} Enviar imagem do aparelho</button>
+ </section>
+ <div class="covfoot">${n.cover?`<button class="covdel" id="covDel">${ic('trash')} Apagar capa</button>`:`<span></span>`}<button class="btn covdone" id="covDone">Pronto</button></div>
+ </div>`);
+ const prev=m.querySelector("#covPrev");let fotoAtiva=!!foto,saveT=null;
+ const applyLater=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{touch(n);renderSide()},220)};
+ const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");
+  prev.style.backgroundColor=tone;
+  if(fotoAtiva){const q=coverImg(n);prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
+  prev.querySelector("span").style.color=isLightTone(tone)&&!fotoAtiva?"#173d2c":"#f8f5ee";
+  m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",!fotoAtiva&&b.dataset.tone===tone))};
+ const pickTone=t=>{tone=t;fotoAtiva=false;prev.style.backgroundImage="none";
+  const hint=prev.querySelector(".covhint");if(hint)hint.remove();
+  n.cover="gen";n.coverTone=t;n.coverPattern=pat;
+  const any=m.querySelector("#covAny");if(any)any.value=t;
+  if(navigator.vibrate)navigator.vibrate(5);upd();applyLater()};
+ m.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>pickTone(b.dataset.tone));
+ {const any=m.querySelector("#covAny");if(any)any.oninput=()=>pickTone(any.value)}
+ m.querySelectorAll("[data-covtab]").forEach(b=>b.onclick=()=>{
+  m.querySelectorAll("[data-covtab]").forEach(x=>x.classList.toggle("on",x===b));
+  m.querySelectorAll("[data-covpane]").forEach(x=>x.classList.toggle("on",x.dataset.covpane===b.dataset.covtab));
+  m.querySelector(".covtab-ind").classList.toggle("right",b.dataset.covtab==="fotos");
+  if(navigator.vibrate)navigator.vibrate(4)});
+ const done=()=>{clearTimeout(saveT);touch(n);closeModal();renderSide();if(cur===n.id)renderNote()};
+ m.querySelector("#covX").onclick=done;m.querySelector("#covDone").onclick=done;
+ m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
+ const del=m.querySelector("#covDel");
+ if(del)del.onclick=()=>{n.cover="";touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa apagada")};
+ /* enquadrar: arrastar + pinça + rodinha + toque duplo na prévia */
  if(foto){let imgRatio=0;const im=new Image();
-  im.onload=()=>{if(im.naturalHeight){imgRatio=im.naturalWidth/im.naturalHeight;applyFrame()}};im.src=foto;
-  /* largura % equivalente ao fit atual na prévia, para a pinça
-     começar sem salto (panorama/contain incluídos) */
+  im.onload=()=>{if(im.naturalHeight)imgRatio=im.naturalWidth/im.naturalHeight};im.src=foto;
   const baseZ=()=>{const q=coverImg(n);if(q.z)return q.z;
    const r=prev.getBoundingClientRect(),A=r.width/Math.max(1,r.height);
    if(!imgRatio)return 100;
    const w=q.fit==="contain"?Math.min(100,imgRatio/A*100):Math.max(100,imgRatio/A*100);
    return Math.max(10,Math.min(400,Math.round(w)))};
-  const applyFrame=()=>{const q=coverImg(n);
-   if(fotoAtiva){prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%"}
-   const xi=m.querySelector("#covImgX"),yi=m.querySelector("#covImgY"),
-    zi=m.querySelector("#covImgZ"),zv=m.querySelector("#covImgZVal");
-   if(xi)xi.value=q.x;if(yi)yi.value=q.y;
-   if(zi)zi.value=q.z||baseZ();if(zv)zv.textContent=q.z?q.z+"%":"—";
-   m.querySelectorAll("[data-covfit]").forEach(b=>b.classList.toggle("on",!q.z&&b.dataset.covfit===q.fit));
-   const ce=document.querySelector("#coverEl");
-   if(ce&&cur===n.id){ce.style.backgroundSize=coverSize(q);ce.style.backgroundPosition=q.x+"% "+q.y+"%"}};
   const setFrame=(x,y,fit,z)=>{const q=coverImg(n);
    n.coverImg={x:Math.max(0,Math.min(100,Math.round(x===undefined?q.x:x))),
-    y:Math.max(0,Math.min(100,Math.round(y===undefined?q.y:y))),
-    fit:fit||q.fit};
+    y:Math.max(0,Math.min(100,Math.round(y===undefined?q.y:y))),fit:fit||q.fit};
    const zz=z===undefined?q.z:z;
    if(zz)n.coverImg.z=Math.max(10,Math.min(400,Math.round(zz)));
-   applyFrame()};
-  const xi=m.querySelector("#covImgX"),yi=m.querySelector("#covImgY"),zi=m.querySelector("#covImgZ");
-  if(xi)xi.oninput=()=>setFrame(+xi.value,undefined);
-  if(yi)yi.oninput=()=>setFrame(undefined,+yi.value);
-  if(zi)zi.oninput=()=>setFrame(undefined,undefined,undefined,+zi.value);
-  [xi,yi,zi].forEach(el=>{if(el)el.onchange=()=>{touch(n);renderSide()}});
-  m.querySelectorAll("[data-covzoom]").forEach(b=>b.onclick=()=>{
-   setFrame(undefined,undefined,undefined,(coverImg(n).z||baseZ())+ +b.dataset.covzoom);
-   if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide()});
-  m.querySelectorAll("[data-covfit]").forEach(b=>b.onclick=()=>{
-   /* Imagem toda: contain centrado, foto inteira sem cortar */
-   if(b.dataset.covfit==="contain")setFrame(50,50,"contain",null);
-   else setFrame(undefined,undefined,"cover",null);
-   if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide()});
-  const cen=m.querySelector("[data-covframe]");if(cen)cen.onclick=()=>{setFrame(50,50);touch(n);renderSide()};
-  prev.classList.add("covdrag");prev.title="Arrasta para enquadrar · pinça para zoom";
+   if(fotoAtiva){const q2=coverImg(n);prev.style.backgroundSize=coverSize(q2);prev.style.backgroundPosition=q2.x+"% "+q2.y+"%"}};
+  prev.classList.add("covdrag");
   const pts=new Map();let gesture=null,moved=false;
   prev.addEventListener("pointerdown",e=>{if(!fotoAtiva)return;e.preventDefault();
    try{prev.setPointerCapture(e.pointerId)}catch(_){}
@@ -1141,7 +1138,6 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
    else if(gesture.mode==="pan"&&pts.size===1){const dx=e.clientX-gesture.sx,dy=e.clientY-gesture.sy;
     if(Math.hypot(dx,dy)>3)moved=true;if(!moved)return;
     const f=Math.max(.4,(q0.z||100)/100);
-    /* arrastar a foto para a direita mostra a parte da esquerda */
     setFrame(q0.x-dx/Math.max(1,r.width)*100/f,q0.y-dy/Math.max(1,r.height)*100/f)}});
   const endPtr=e=>{pts.delete(e.pointerId);
    if(pts.size===1){const[pt]=[...pts.values()];
@@ -1155,16 +1151,10 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
    clearTimeout(prev._zw);prev._zw=setTimeout(()=>{touch(n);renderSide()},350)},{passive:false});
   prev.addEventListener("dblclick",()=>{if(!fotoAtiva)return;const q=coverImg(n);
    if(q.z)setFrame(50,50,"contain",null);else setFrame(50,50,undefined,200);
-   if(navigator.vibrate)navigator.vibrate(6);touch(n);renderSide()});
-  applyFrame()}
- [".covtones"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
- bindCoverWeb(m,n,prev,()=>{fotoAtiva=true;upd()});
- m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
- m.querySelector("#covSave").onclick=()=>{n.coverTone=tone;n.coverText=txt==="auto"?"":txt;
-  if(!fotoAtiva){n.cover="gen";n.coverPattern=pat}
-  touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa guardada")};
- m.querySelector("#covUpload").onclick=()=>{closeModal();pickCover(n)};
- const del=m.querySelector("#covDel");if(del)del.onclick=()=>{n.cover="";touch(n);closeModal();renderSide();if(cur===n.id)renderNote();toast("Capa apagada")}}
+   if(navigator.vibrate)navigator.vibrate(6);touch(n);renderSide()})}
+ const tones=m.querySelector(".covtones"),on=tones&&tones.querySelector(".on");
+ if(tones&&on)tones.scrollTop=Math.max(0,on.offsetTop-tones.clientHeight/2);
+ bindCoverWeb(m,n,prev,()=>{fotoAtiva=true;upd()});upd()}
 
 function tapeModal(n){closeMenus();const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
  const PL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos"};
@@ -1333,7 +1323,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
-  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data. Com capa, o ícone miúdo no cantinho abre só cores e fotos: cor da capa, pesquisar foto da internet ou enviar imagem. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
+  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data. Com capa, o ícone miúdo no cantinho abre Cores e Fotos: tocar numa cor ou foto aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
