@@ -3486,3 +3486,35 @@ body.skin-fichario :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.sugg
 .sh-stick.stickup small{font-size:9px;line-height:1}
 .sheet2 .sh-stick.imgstick,.sheet-space .sh-stick.imgstick{flex-basis:42px;width:42px;height:42px}
 .sheet2 .sh-stick.stickup,.sheet-space .sh-stick.stickup{flex-basis:42px;width:42px;height:42px}
+
+/* 1.97: Tons — fileira de pílulas deslizável e animada (Jean) */
+.tonepills{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:5px 22px 7px 2px;
+  scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tonepills::-webkit-scrollbar{display:none}
+.tonepill{flex:0 0 auto;scroll-snap-align:start;border:1.5px solid color-mix(in srgb,var(--ds-ink) 55%,transparent);
+  border-radius:999px;padding:7px 13px;font:600 12px/1 var(--ds-font-ui,inherit);white-space:nowrap;cursor:pointer;
+  box-shadow:0 2px 7px rgba(62,44,31,.16);
+  animation:toneIn .45s cubic-bezier(.2,1.35,.35,1) both;animation-delay:calc(var(--i)*38ms);
+  transition:transform .22s cubic-bezier(.2,1.4,.35,1),box-shadow .22s ease,outline-color .18s ease;
+  outline:2.5px solid transparent;outline-offset:2px}
+.tonepill:hover{transform:translateY(-2px) scale(1.05)}
+.tonepill:active{transform:scale(.93)}
+.tonepill.on{outline-color:var(--ds-accent-2,var(--ds-ink));transform:scale(1.07);
+  box-shadow:0 5px 14px rgba(62,44,31,.28)}
+@keyframes toneIn{from{opacity:0;transform:translateX(26px) scale(.82)}to{opacity:1;transform:translateX(0) scale(1)}}
+.tonepill.on{animation:toneIn .45s cubic-bezier(.2,1.35,.35,1) both,tonePop .5s cubic-bezier(.2,1.6,.35,1) calc(var(--i)*38ms + .3s) both}
+@keyframes tonePop{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.tonepill,.tonepill.on{animation:none;transition:none}}
+
+/* 1.97: Tons dentro da nota — a folha pinta com o tom escolhido */
+.paper{transition:background-color .45s ease,color .45s ease}
+.paper.tone-light{--ds-ink:#3e2c1f;--ds-ink-2:#57402c;--ds-muted:#6d5540;
+  --ink:#3e2c1f;--ink2:#57402c;--muted:#6d5540;color:#3e2c1f;border-radius:22px}
+.paper.tone-dark{--ds-ink:#fbf6ea;--ds-ink-2:#f0e2cc;--ds-muted:#e2cfae;
+  --ink:#fbf6ea;--ink2:#f0e2cc;--muted:#e2cfae;color:#fbf6ea;border-radius:22px}
+.paper.tone-light :is(#noteTitle,#editor,#reader,.meta,.props),
+.paper.tone-dark :is(#noteTitle,#editor,#reader,.meta,.props){color:inherit}
+.paper.tone-light #editor::placeholder,.paper.tone-light #noteTitle::placeholder{color:rgba(62,44,31,.45)}
+.paper.tone-dark #editor::placeholder,.paper.tone-dark #noteTitle::placeholder{color:rgba(251,246,234,.5)}
+@media(prefers-reduced-motion:reduce){.paper{transition:none}}

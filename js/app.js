@@ -197,6 +197,11 @@ const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#
 /* 1.94: tons Cottagecore como OPÇÃO de cor da nota (Jean) — mesmos
    tons pastel/marrom do tema; as cores de sempre continuam. */
 const COTTAGE_CORES=[["#fbf6ea","Creme"],["#f7e3cf","Pêssego"],["#f6dcd6","Rosa chá"],["#dcead9","Menta"],["#dbe4ea","Azul-cinza"],["#f3e8c8","Manteiga"],["#e6dded","Lavanda"],["#c9d8bd","Sálvia"],["#eec9b8","Terracota clara"],["#eadfc8","Areia"],["#55704f","Sálvia escura"],["#8a5a36","Marrom"],["#b3543f","Terracota"],["#3e2c1f","Marrom escuro"]];
+/* 1.97: só Tons (Jean) — sem as cores antigas da nota; fileira de
+   pílulas deslizável e animada, primeira opção nos menus. */
+function tonePillsHTML(n,attr){const cur=n.color||"";
+ const pill=(c,l,i)=>`<button class="tonepill ${cur===c?"on":""}" ${attr}="${c}" style="--i:${i};background:${c||"var(--ds-card)"};color:${["#55704f","#8a5a36","#b3543f","#3e2c1f"].includes(c)?"#fbf6ea":"#3e2c1f"}" title="Tons · ${l}" aria-label="Tom ${l}" aria-pressed="${cur===c}">${cur===c?"✓ ":""}${l}</button>`;
+ return `<div class="tonepills" role="group" aria-label="Tons">${pill("","Sem cor",0)}${COTTAGE_CORES.map(([c,l],i)=>pill(c,l,i+1)).join("")}</div>`}
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez","coracoes","estrelas","circulos","diagonal","confete","listrasv","gradefina","meialua","flores","arcos"];
 /* 1.96: fitas/ícones das imagens do Jean (recortados, fundo transparente)
    + upload de fita/ícone próprio. Imagem embutida: vai no site, APK e backup. */
@@ -558,6 +563,8 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
   <div class="sh-cols">${DB.collections.map(c=>`<button class="sh-col ${(n.collections||[]).includes(c.id)?"on":""}" data-ocol="${c.id}">${(n.collections||[]).includes(c.id)?ic('check'):""}${esc(c.name)}</button>`).join("")}<button class="sh-col sh-colnew" data-ocolnew="1">+ Nova coleção</button></div>
   </section>
   <section class="covpane shpane ${tab==="capa"?"on":""}" data-shpane="capa">
+  <div class="sh-lab">Tons</div>
+  ${tonePillsHTML(n,"data-ocolor")}
   <div class="sh-lab" id="shCapa">${ic('image')} Capa dentro e fora — independentes</div>
   <div class="sh-covpair">
    ${[["in","Dentro da nota"],["out","Fora · no card"]].map(([w,lab])=>`<button class="sh-covside" data-ocover="ajustar-${w}" title="Ajustar capa ${lab}"><span class="sh-coverprev ${coverOf(n,w)==="gen"?"gen"+coverCls(n,w):coverOf(n,w)?"foto":"sem"}" style="${coverStyle(n,w)}">${coverOf(n,w)?coverOverlayHTML(n,null,w):coverTitleHTML(n,null,w)}${coverOf(n,w)?"":`<small>Adicionar capa</small>`}</span><small>${lab}</small></button>`).join("")}
@@ -570,10 +577,6 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
    ${n.cover?`<button class="shtog danger" data-ocover="remover-in">${ic('trash')}Apagar dentro</button>`:""}
    ${coverOf(n,"out")?`<button class="shtog danger" data-ocover="remover-out">${ic('trash')}Apagar fora</button>`:""}
   </div>
-  <div class="sh-lab">Cor do card</div>
-  <div class="sh-colors">${["",...HL].map(c=>`<button class="sh-color ${(n.color||"")===c?"on":""}" data-ocolor="${c}" style="background:${c||"var(--ds-card)"}" title="Cor do card" aria-label="Cor do card"></button>`).join("")}</div>
-  <div class="sh-lab">Tons Cottagecore</div>
-  <div class="sh-colors">${COTTAGE_CORES.map(([c,l])=>`<button class="sh-color ${(n.color||"")===c?"on":""}" data-ocolor="${c}" style="background:${c}" title="Cottagecore · ${l}" aria-label="Cor Cottagecore ${l}"></button>`).join("")}</div>
   </section>
  </div></div>`;
  const bg=o.querySelector(".sheet-bg"),sheet=o.querySelector(".sheet");
@@ -867,7 +870,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="topLinkBtn" title="Interligar" aria-label="Interligar">${ic('link')}</button><button class="iconbtn helpbtn" id="helpBtnNote" title="Funções do app" aria-label="Explicar as funções do app">${ic('help')}</button>
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
- <div class="paper" id="paper">
+ <div class="paper${n.color?` tone-${isLightTone(n.color)?"light":"dark"}`:""}" id="paper"${n.color?` style="background:${n.color}"`:""}>
   ${n.cover?`<div class="coverwrap" id="coverWrap" style="transform:translate(${coverPos(n).x}px,${coverPos(n).y}px)"><div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa">${coverOverlayHTML(n)}</div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa" aria-label="Ajustar capa">${ic('palette')}</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
@@ -1032,6 +1035,7 @@ function linkMenu(anchor,n){const m=menu(anchor,`<div class="lab">Interligar</di
   m.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const o=note(b.dataset.id);if(!linksOf(n).includes(o.title)){n.body=(n.body||"")+`\n[[${o.title}]]`;snapshot(n);touch(n)}closeMenus();renderNote();toast("Notas ligadas")})};
  render("");m.querySelector("#linkQ").oninput=e=>render(e.target.value);m.querySelector("#linkQ").focus()}
 function noteMenu(anchor,n){const m=menu(anchor,`
+ <div class="lab">Tons</div>${tonePillsHTML(n,"data-color")}
  <button data-k="foco">${ic('expand')} Modo foco</button>
  <button data-k="dup">${ic('copy')} Duplicar</button><button data-k="arq">${ic('archive')} Arquivar</button>
  <button data-k="hide">${ic('eye')} ${n.hidden?"Mostrar de volta":"Esconder nota"}</button>
@@ -1042,8 +1046,6 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <input type="text" id="prTipo" placeholder="Tipo" value="${esc(n.props.tipo||"")}">
  <input type="text" id="prAutor" placeholder="Autor" value="${esc(n.props.autor||"")}">
  <input type="text" id="prAlias" placeholder="Apelidos (vírgulas)" value="${esc((n.aliases||[]).join(", "))}">
- <div class="lab">Cor da nota</div><div class="hlcolors">${["",...HL].map(c=>`<button data-color="${c}" style="background:${c||"#fff"}"></button>`).join("")}</div>
- <div class="lab">Tons Cottagecore</div><div class="hlcolors">${COTTAGE_CORES.map(([c,l])=>`<button data-color="${c}" style="background:${c}" title="Cottagecore · ${l}" aria-label="Cor Cottagecore ${l}"></button>`).join("")}</div>
  <button data-k="capa">${ic('image')} Capa da nota</button><button data-k="desenho">${ic('edit')} Desenho</button>
  <button data-k="audio">${ic('mic')} Gravar áudio</button><button data-k="ocr">${ic('camera')} Digitalizar → texto</button>
  <button data-k="livro">${ic('book')} Modo livro</button>
@@ -1055,7 +1057,7 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="lixo" style="color:var(--danger)">${ic('trash')} Lixeira</button>`);
  ["Estado","Tipo","Autor"].forEach(k=>m.querySelector("#pr"+k).onchange=e=>{n.props[k.toLowerCase()]=e.target.value;touch(n)});
  m.querySelector("#prAlias").onchange=e=>{n.aliases=e.target.value.split(",").map(s=>s.trim()).filter(Boolean);touch(n)};
- m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();closeMenus()});
+ m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();renderNote();closeMenus()});
  m.querySelectorAll("[data-coltog]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.coltog);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.coltog);touch(n);closeMenus();renderSide()});
  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();const k=b.dataset.k;
   if(k==="foco"){document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});switchNoteMode(n,"nota")}
@@ -1433,7 +1435,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Capa da nota','O nome aparece sempre na capa — dentro da nota, no card e na galeria. O ícone miúdo no cantinho abre Cores, Foto (só upload do aparelho), Fita e Desenho, com a fonte do nome numa tira discreta. Tocar aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa dentro e fora','São independentes: no modal da capa, alterna Dentro da nota / Fora · no card e muda cada uma sem mexer na outra (cor, foto, fita, desenho, fonte e texto). Tocar na capa dentro da nota edita a de dentro; tocar na capa do card edita a de fora.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. A fita fica quieta no lugar dela.'],
-  ['Cor do card','No ⋯ do card (aba Capa) ou no ⋯ da nota, muda a cor de fundo só daquela nota — cores de sempre e, como opção, os Tons Cottagecore (pastel e marrom do tema).']])}
+  ['Tons','Primeira opção no ⋯ da nota e na aba Capa do ⋯ do card: fileira de pílulas deslizável com os tons pastel e marrom; muda a cor de fundo só daquela nota. Sem cor volta ao normal.']])}
  ${sec('command','Ferramentas',[
   ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
