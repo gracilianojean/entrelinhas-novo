@@ -3722,3 +3722,20 @@ body.skin-fichario{--menu-bg:#fffaf0;--menu-ink:#2e1d12;--menu-muted:#5f4632;
   color:var(--menu-ink)}
 :is(.menu,.modal,.sheet-space,.sheet2,.fabmenu,.fmtmenu,.suggest) :is(input,textarea)::placeholder{
   color:var(--menu-muted);opacity:1}
+
+/* ---------- 2.01 propriedades no menu: discreto e recolhido (Jean) ---------- */
+.propstoggle{min-height:30px!important;padding:6px 10px!important;font-size:11px!important}
+.propstoggle .grow{flex:1;text-align:left;font-weight:700;text-transform:none;letter-spacing:0}
+.propchev{font-size:16px;line-height:1;opacity:.65;transition:transform .25s var(--ds-spring,cubic-bezier(.2,1.45,.35,1))}
+.propstoggle.open .propchev{transform:rotate(90deg)}
+.propeditwrap{animation:propsWrapIn .28s var(--ds-spring,cubic-bezier(.2,1.45,.35,1))}
+@keyframes propsWrapIn{from{opacity:0;transform:translateY(-4px) scale(.99)}to{opacity:1;transform:none}}
+.propeditwrap .switchrow{min-height:30px!important;padding:5px 10px!important;font-size:11px!important}
+.propedit{gap:1px;padding:2px 4px 3px}
+.propedit label{gap:7px}
+.propedit label>span{flex-basis:52px;font-size:9px}
+.propedit input{padding:4px 9px!important;margin:1px 0!important;font-size:12px;min-height:28px}
+.propchips{gap:4px;padding:2px 0 4px 59px}
+.propchips button{height:21px;padding:0 8px;font-size:10.5px}
+.prophint{margin:1px 0 1px 59px;font-size:9.5px}
+@media(prefers-reduced-motion:reduce){.propeditwrap{animation:none}.propchev{transition:none}}

@@ -1048,6 +1048,8 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="hist">↺ Histórico de versões</button>
  <button data-k="share">${ic('send')} Compartilhar poema</button><button data-k="img">${ic('image')} Imagem do poema</button><button data-k="pdf">${ic('download')} Exportar PDF</button><button data-k="md">${ic('download')} Exportar .md</button>
  <div class="lab">Propriedades</div>
+ <button type="button" class="propstoggle" id="propsToggle" aria-expanded="false">${ic('eye')}<span class="grow">Estado · Tipo · Autor · Apelidos</span><span class="propchev" aria-hidden="true">›</span></button>
+ <div class="propeditwrap" id="propsWrap" hidden>
  <button data-k="propsvis" class="switchrow ${n.propsHidden?"":"on"}" role="switch" aria-checked="${!n.propsHidden}">${ic('eye')}<span class="grow">Mostrar propriedades nesta nota</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>
  <div class="propedit">
   <label><span>Estado</span><input type="text" id="prEstado" placeholder="ex.: Feito" value="${esc(n.props.estado||"")}"></label>
@@ -1057,7 +1059,8 @@ function noteMenu(anchor,n){const m=menu(anchor,`
   <label><span>Autor</span><input type="text" id="prAutor" placeholder="Quem escreveu" value="${esc(n.props.autor||"")}"></label>
   <div class="propchips"><button data-prchip="autor" data-prval="Jean" class="${n.props.autor==="Jean"?"on":""}">Jean</button></div>
   <label><span>Apelidos</span><input type="text" id="prAlias" placeholder="separados por vírgula" value="${esc((n.aliases||[]).join(", "))}"></label>
-  <p class="prophint">Apelido acha a nota por outro nome. Na busca: estado:feito · tipo:poema · autor:jean</p>
+  <p class="prophint">Na busca: estado:feito · tipo:poema · autor:jean</p>
+ </div>
  </div>
  <button data-k="capa">${ic('image')} Capa da nota</button><button data-k="desenho">${ic('edit')} Desenho</button>
  <button data-k="audio">${ic('mic')} Gravar áudio</button><button data-k="ocr">${ic('camera')} Digitalizar → texto</button>
@@ -1068,6 +1071,8 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="linkprev" class="switchrow ${linkPreviewOn(n)?"on":""}" role="switch" aria-checked="${linkPreviewOn(n)}">${ic('link')}<span class="grow">Preview de link nesta nota</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>
  <div class="lab">Coleções</div>${DB.collections.map(c=>`<button data-coltog="${c.id}">${(n.collections||[]).includes(c.id)?"●":"○"} ${esc(c.name)}</button>`).join("")||''}
  <button data-k="lixo" style="color:var(--danger)">${ic('trash')} Lixeira</button>`);
+ {const t=m.querySelector("#propsToggle"),w=m.querySelector("#propsWrap");
+  if(t&&w)t.onclick=e=>{e.preventDefault();e.stopPropagation();const open=w.hidden;w.hidden=!open;t.setAttribute("aria-expanded",String(open));t.classList.toggle("open",open);if(navigator.vibrate)navigator.vibrate(5)}}
  ["Estado","Tipo","Autor"].forEach(k=>{const inp=m.querySelector("#pr"+k);
   inp.onchange=()=>{n.props[k.toLowerCase()]=inp.value.trim();touch(n);renderNote()};
   inp.oninput=()=>{n.props[k.toLowerCase()]=inp.value;save();
