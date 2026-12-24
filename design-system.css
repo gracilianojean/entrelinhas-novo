@@ -1724,3 +1724,56 @@ input:focus,textarea:focus,select:focus{outline:none;
   position:absolute;right:8px;top:50%;transform:translateY(-50%)}
 @media(prefers-reduced-motion:reduce){
   .note-card .cardacts,.note-card .gtopacts{transition:none}}
+
+
+/* ---------- 62. PREVIEW DA GRADE LEGÍVEL (1.61) ----------
+   Causa (captura 42539): overflow-wrap:anywhere partia palavras
+   e domínios no meio ("gith/ub.io"), e o respiro de baixo da
+   grade (para a pílula exposta) deixava a preview apertada.
+   Agora: quebra só entre palavras (domínio quebra depois do
+   ponto), 4 linhas na grade, letra e respiro certos. */
+.note-card .nc-prev,.note-card .gprev{
+  overflow-wrap:normal!important;word-break:normal!important;
+  hyphens:none;text-wrap:pretty}
+.note-card .nc-prev.nc-prev-full,.note-card .gprev.nc-prev-full{
+  overflow-wrap:normal!important;word-break:normal!important}
+.mixedgrid .view-grade .nc-prev,.grid2 .view-grade .nc-prev,
+.grid2 .note-card:not(.view-lista) .nc-prev,.kanban .nc-prev{
+  font-size:13.5px;line-height:1.45;-webkit-line-clamp:4;margin-top:4px}
+.mixedgrid .view-grade,.grid2 .view-grade,
+.grid2 .note-card:not(.view-lista){padding-bottom:14px}
+.kanban .note-card{padding-bottom:14px}
+.mixedgrid .view-grade .nc-meta,.grid2 .view-grade .nc-meta,
+.grid2 .note-card:not(.view-lista) .nc-meta,.kanban .nc-meta{
+  font-size:11px;white-space:normal;overflow:visible;text-overflow:clip}
+@media(max-width:380px){
+  .mixedgrid .view-grade .grow,.grid2 .view-grade .grow,
+  .grid2 .note-card:not(.view-lista) .grow{padding-right:0}}
+
+
+/* Preview como dentro da nota (1.61): mesma fonte escolhida e
+   tamanho proporcional ao da nota, cor do texto da nota,
+   formatação do Ler. */
+.note-card .nc-prev,.note-card .gprev,.sh-prev{
+  font-family:var(--serif)!important;color:var(--ds-ink);
+  line-height:1.45;font-size:clamp(14px,calc(var(--note-font,20px)*.78),19px)}
+.mixedgrid .view-grade .nc-prev,.grid2 .view-grade .nc-prev,
+.grid2 .note-card:not(.view-lista) .nc-prev,.kanban .nc-prev{
+  font-size:clamp(13.5px,calc(var(--note-font,20px)*.72),17.5px)}
+.note-card.adj-compacto .nc-prev{font-size:12.5px}
+.note-card.adj-grande .nc-prev{font-size:clamp(15px,calc(var(--note-font,20px)*.85),20px)}
+.nc-prev .pv-h,.gprev .pv-h,.sh-prev .pv-h{font-weight:800}
+.nc-prev .pv-q,.gprev .pv-q,.sh-prev .pv-q{
+  border-left:3px solid var(--ds-soft,#dfe8d8);padding-left:8px;
+  color:var(--ds-ink-2)}
+.nc-prev .pv-link,.gprev .pv-link,.sh-prev .pv-link{
+  color:var(--ds-accent-2,#1f6f5b);text-decoration:underline;
+  text-underline-offset:2px}
+.nc-prev .wikilink,.gprev .wikilink,.sh-prev .wikilink{
+  color:var(--ds-accent-2,#1f6f5b);font-weight:700}
+.nc-prev .tagpill,.gprev .tagpill,.sh-prev .tagpill{
+  font-size:.78em;padding:0 7px;white-space:nowrap}
+.nc-prev code,.gprev code,.sh-prev code{
+  background:var(--ds-soft-2,#edf2e4);border-radius:6px;
+  padding:1px 5px;font-size:.85em}
+.nc-prev mark,.gprev mark,.sh-prev mark{border-radius:3px;padding:0 2px}

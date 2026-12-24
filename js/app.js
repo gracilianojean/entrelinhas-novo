@@ -88,7 +88,7 @@ function previewClean(s){return String(s||"")
  .replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1")
  .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
  .replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"")
- .replace(/https?:\/\/([^\s/)]+)\S*/g,"$1")
+ .replace(/https?:\/\/([^\s/)]+)\S*/g,(m,d)=>d.replace(/\./g,".\u200b"))
  .replace(/(?:^|\s)#[\p{L}\p{N}_\/-]+/gu," ")}
 function previewLine(s){let t=previewClean(s).trim();
  if(/^[-:| ]+$/.test(t)&&t.includes("-"))return"";
@@ -110,6 +110,36 @@ function preview(n,full){if(n.locked)return"Nota trancada";
   if(out[out.length-1]===t)continue;
   out.push(t);if(!full&&out.length>=3)break}
  return out.join("\n")}
+/* Preview como dentro da nota: mesma fonte/tamanho proporcional,
+   versos e formatação do Ler (negrito, itálico, marca-texto,
+   links, tags), sem links clicáveis dentro do card. */
+function previewHTML(n,full){if(n.locked)return esc("Nota trancada");
+ const ci=checkInfo(n);
+ if(ci){const names=ci.names.map(previewLine).filter(Boolean);if(names.length)return esc(names.join(", "))}
+ const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
+ const title=norm(n.title||"");const out=[];let content=0,inCode=false;
+ for(const raw of String(n.body||"").split("\n")){
+  if(/^```valores/.test(raw)){inCode=true;continue}
+  if(/^```/.test(raw)){inCode=!inCode;continue}
+  if(inCode)continue;
+  if(/^\s*[-*] \[(?: |x|X)\] /.test(raw))continue;
+  if(/^\s*\[\[arquivo:[^\]]+\]\]\s*$/.test(raw)){const id=raw.match(/\[\[arquivo:([^\]]+)\]\]/)[1];const nm=(typeof fileMeta!=="undefined"&&fileMeta[id]||{}).name;out.push(nm&&nm!=="arquivo"?nm:"Arquivo anexado");content++;if(!full&&content>=3)break;continue}
+  if(!raw.trim()){if(out.length&&out[out.length-1]!=="")out.push("");continue}
+  const plain=previewLine(raw);if(!plain)continue;
+  if(!content&&title&&norm(plain)===title)continue;
+  out.push(raw.trim());content++;if(!full&&content>=3)break}
+ while(out.length&&out[out.length-1]==="")out.pop();
+ return out.map(L=>{
+  if(L==="")return "";
+  if(/^\|.*\|$/.test(L))return esc(previewLine(L));
+  const h=L.match(/^(#{1,3})\s+(.+)$/);if(h)return `<span class="pv-h">${inline(h[2],n)}</span>`;
+  if(/^>\s?/.test(L))return `<span class="pv-q">${inline(L.replace(/^>\s?/,""),n)}</span>`;
+  const li=L.match(/^[-*+]\s+(.+)$/);if(li)return `<span class="pv-li">• ${inline(li[1],n)}</span>`;
+  const ol=L.match(/^(\d+)[.)]\s+(.+)$/);if(ol)return `<span class="pv-li">${ol[1]}. ${inline(ol[2],n)}</span>`;
+  return inline(L.replace(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1").replace(/\[\[arquivo:[^\]]+\]\]/g,"Arquivo anexado"),n)
+ }).join("<br>")
+  .replace(/<a href="(https?:\/\/[^"]+)"[^>]*>[^<]*<\/a>/g,(m,u)=>{try{return `<span class="pv-link">${esc(new URL(u).hostname.replace(/\./g,".\u200b"))}</span>`}catch(e){return `<span class="pv-link">${esc(u)}</span>`}})
+  .replace(/<a href="#" class="(wikilink|tagpill)"[^>]*>([^<]*)<\/a>/g,'<span class="$1">$2</span>')}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""},"Checklist":{title:"Nova checklist",body:"",noteMode:"checklist"}};const t=tpls[tpl]||tpls["Em branco"];
@@ -189,7 +219,7 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
  ${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:n.cover&&effShow(n,"cover",fmt)?`<span class="cardthumb ${n.cover==="gen"?"gen"+coverCls(n):""}" data-coverdel="${n.id}" title="Mudar capa" style="${coverStyle(n)}">${n.cover==="gen"?esc(n.title||""):""}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
-  ${effShow(n,"preview",fmt)&&preview(n,(n.cardAdj||{}).lines==="toda")?`<div class="nc-prev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}" ${(n.cardAdj||{}).lines&& (n.cardAdj||{}).lines!=="toda"?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${esc(preview(n,(n.cardAdj||{}).lines==="toda"))}</div>`:""}${effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
+  ${effShow(n,"preview",fmt)&&preview(n,(n.cardAdj||{}).lines==="toda")?`<div class="nc-prev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}" ${(n.cardAdj||{}).lines&& (n.cardAdj||{}).lines!=="toda"?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</div>`:""}${effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
   ${ci&&effShow(n,"checklist",fmt)?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total}&nbsp; ${100-ci.falta}% feita · falta ${ci.falta}%</span></div>`:""}
   <div class="nc-meta">${effShow(n,"date",fmt)?fmtDate(n.updated):""}${n.reminder?" &nbsp;"+ic('bell'):""}</div>
  </div>
@@ -201,7 +231,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  return`<article class="note-card gcard ${adjCls(n)}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms">
  ${washi(n,i)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
- ${effShow(n,"preview")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${esc(preview(n,(n.cardAdj||{}).lines==="toda"))}</span>`:""}
+ ${effShow(n,"preview")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
  ${effShow(n,"tags")&&tags.length?`<span class="nc-tags">${tags.map(t=>"#"+esc(t)).join(" ")}</span>`:""}
  ${ci&&effShow(n,"checklist")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
@@ -218,7 +248,7 @@ function newCollection(){let style="normal";
  setTimeout(()=>m.querySelector("#ncName").focus(),80)}
 const FONTS=[["garamond","EB Garamond","\"EB Garamond\",serif"],["lora","Lora","\"Lora\",serif"],["playfair","Playfair Display","\"Playfair Display\",serif"],["crimson","Crimson Pro","\"Crimson Pro\",serif"],["baskerville","Libre Baskerville","\"Libre Baskerville\",serif"],["merriweather","Merriweather","\"Merriweather\",serif"],["cormorant","Cormorant Garamond","\"Cormorant Garamond\",serif"],["spectral","Spectral","\"Spectral\",serif"],["source-serif","Source Serif 4","\"Source Serif 4\",serif"],["noto-serif","Noto Serif","\"Noto Serif\",serif"],["pt-serif","PT Serif","\"PT Serif\",serif"],["bitter","Bitter","\"Bitter\",serif"],["vollkorn","Vollkorn","\"Vollkorn\",serif"],["cardo","Cardo","\"Cardo\",serif"],["alice","Alice","\"Alice\",serif"],["arvo","Arvo","\"Arvo\",serif"],["zilla","Zilla Slab","\"Zilla Slab\",serif"],["roboto-slab","Roboto Slab","\"Roboto Slab\",serif"],["inter","Inter","\"Inter\",sans-serif"],["nunito","Nunito Sans","\"Nunito Sans\",sans-serif"],["roboto","Roboto","\"Roboto\",sans-serif"],["open-sans","Open Sans","\"Open Sans\",sans-serif"],["lato","Lato","\"Lato\",sans-serif"],["montserrat","Montserrat","\"Montserrat\",sans-serif"],["poppins","Poppins","\"Poppins\",sans-serif"],["raleway","Raleway","\"Raleway\",sans-serif"],["work-sans","Work Sans","\"Work Sans\",sans-serif"],["dm-sans","DM Sans","\"DM Sans\",sans-serif"],["karla","Karla","\"Karla\",sans-serif"],["mulish","Mulish","\"Mulish\",sans-serif"],["quicksand","Quicksand","\"Quicksand\",sans-serif"],["comfortaa","Comfortaa","\"Comfortaa\",sans-serif"],["caveat","Caveat (mão)","\"Caveat\",cursive"],["dancing","Dancing Script","\"Dancing Script\",cursive"],["great-vibes","Great Vibes","\"Great Vibes\",cursive"],["pacifico","Pacifico","\"Pacifico\",cursive"],["amatic","Amatic SC","\"Amatic SC\",cursive"],["shadows","Shadows Into Light","\"Shadows Into Light\",cursive"],["patrick","Patrick Hand","\"Patrick Hand\",cursive"],["architex","Architects Daughter","\"Architects Daughter\",cursive"],["typewriter","Special Elite (máquina)","\"Special Elite\",monospace"],["courier-prime","Courier Prime","\"Courier Prime\",monospace"],["ibm-mono","IBM Plex Mono","\"IBM Plex Mono\",monospace"],["space-mono","Space Mono","\"Space Mono\",monospace"],["sistema","Sistema","system-ui,sans-serif"]];
 function applyFont(){const f=FONTS.find(x=>x[0]===DB.prefs.fontFamily)||FONTS[0];
- document.documentElement.style.setProperty("--serif",f[2]);if(f[0]!=="garamond"&&f[0]!=="sistema")loadWebFonts()}
+ document.documentElement.style.setProperty("--serif",f[2]);document.documentElement.style.setProperty("--note-font",(DB.prefs.font||20)+"px");if(f[0]!=="garamond"&&f[0]!=="sistema")loadWebFonts()}
 function loadWebFonts(){if(document.getElementById("webfonts"))return;const fams=FONTS.map(f=>f[2].match(/"([^"]+)"/)).filter(Boolean).map(m=>m[1]).filter(x=>!["EB Garamond"].includes(x));
  const l=document.createElement("link");l.id="webfonts";l.rel="stylesheet";
  l.href="https://fonts.googleapis.com/css2?"+fams.map(x=>"family="+encodeURIComponent(x)+":wght@400;700").join("&")+"&display=swap";document.head.appendChild(l)}
@@ -227,7 +257,7 @@ function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS
  <div class="fontlist">
  ${FONTS.map(([k,l,st])=>`<button class="fontrow ${DB.prefs.fontFamily===k?"on":""}" data-font="${k}" style="font-family:${st.replace(/"/g,"&quot;")}"><span>${l}</span><small>Poesia é toda sutileza</small></button>`).join("")}</div>`);
  const fszRange=m.querySelector("#fszRange"),fszVal=m.querySelector("#fszVal");
- const setFontSize=v=>{DB.prefs.font=Math.max(15,Math.min(30,Math.round(v)));if(fszRange){fszRange.value=DB.prefs.font;fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%")}if(fszVal)fszVal.textContent=DB.prefs.font;const ed=$("#editor"),rd=$("#reader");if(ed)ed.style.fontSize=DB.prefs.font+"px";if(rd)rd.style.fontSize=DB.prefs.font+"px";save()};
+ const setFontSize=v=>{DB.prefs.font=Math.max(15,Math.min(30,Math.round(v)));if(fszRange){fszRange.value=DB.prefs.font;fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%")}if(fszVal)fszVal.textContent=DB.prefs.font;const ed=$("#editor"),rd=$("#reader");if(ed)ed.style.fontSize=DB.prefs.font+"px";if(rd)rd.style.fontSize=DB.prefs.font+"px";document.documentElement.style.setProperty("--note-font",DB.prefs.font+"px");save()};
  if(fszRange){fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%");fszRange.oninput=()=>setFontSize(+fszRange.value)}
  m.querySelectorAll("[data-fsz]").forEach(b=>b.onclick=()=>setFontSize(DB.prefs.font+ +b.dataset.fsz));
  m.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{DB.prefs.fontFamily=b.dataset.font;save();applyFont();closeModal();renderSide();if(cur)renderNote();toast("Fonte guardada")})}
@@ -411,7 +441,7 @@ function noteOptions(n,keepScroll,instant){
   <div class="sh-head">
    <span class="sh-thumb ${n.cover&&n.cover!=="gen"?"foto":""}" style="${n.cover&&n.cover!=="gen"?`background-image:url(${n.cover});`:""}color:${coverTextColor(n)}">${n.cover&&n.cover!=="gen"?"":`<span>${esc(n.title||"Sem título")}</span>`}</span>
    <span class="sh-headtx"><span class="sh-title">${esc(n.title||"Sem título")}</span>
-   ${preview(n)?`<span class="sh-prev">${esc(preview(n))}</span>`:""}
+   ${preview(n)?`<span class="sh-prev">${previewHTML(n)}</span>`:""}
    <span class="sh-date">${fmtDate(n.updated)}</span></span>
    <button class="sh-x" data-oclose aria-label="Fechar">${ic('x')}</button>
   </div>
