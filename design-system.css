@@ -2381,3 +2381,25 @@ body.minimal .addcoverlink,body.minimal .coveradjust{display:none!important}
   color:var(--ds-muted);font-weight:800}
 .covslider span{flex:none;width:30px;text-align:center}
 .covslider input[type=range]{flex:1;min-width:0;accent-color:var(--ds-accent,#2f6b4f);height:28px}
+
+/* ---------- 76. OBSIDIAN POR NOTA + ZOOM DA CAPA (1.78) ----------
+   Modo renomeado para Obsidian e também formato de cada nota:
+   linha só com o nome, largura toda misturada nos outros modos.
+   Capa: pinça/zoom e Imagem toda (contain, nada cortado). */
+.note-card.obsrow{height:46px;min-height:46px;max-height:46px;margin:0;
+  padding:0 14px;display:flex;align-items:center;background:transparent;
+  border:0;border-radius:12px;box-shadow:none}
+.note-card.obsrow.sel{background:var(--ds-soft)}
+.note-card.obsrow:active{background:var(--ds-soft-2)}
+.mixedgrid>.view-notas,.grid2>.view-notas{grid-column:1/-1;min-width:0}
+.grid2.packed>.note-card.view-notas.adj-lado-esq,
+.mixedgrid.packed>.note-card.view-notas.adj-lado-esq,
+.grid2.packed>.note-card.view-notas.adj-lado-dir,
+.mixedgrid.packed>.note-card.view-notas.adj-lado-dir{grid-column:1/-1}
+.kanban .view-notas,.gallery>.view-notas{margin:0}
+.covzoom{gap:8px}
+.covzoom>span{width:auto}
+.covzoom .minichip{flex:none;width:30px;height:30px;padding:0;
+  display:grid;place-items:center;font-size:16px}
+.covzoom b{flex:none;min-width:44px;text-align:right;font-size:12px;
+  color:var(--ds-ink)}

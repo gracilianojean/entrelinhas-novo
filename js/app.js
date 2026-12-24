@@ -189,9 +189,9 @@ const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez","coracoes","estrelas","circulos","diagonal","confete","listrasv","gradefina","meialua","flores","arcos"];
 const STICKERS=[["","Sem adesivo"],["★","Estrela"],["♥","Coração"],["❧","Folha"],["✿","Flor"],["☾","Lua"],["●","Círculo"],["✦","Brilho"],["◆","Losango"],["▲","Triângulo"],["■","Quadrado"],["✚","Cruz"],["☀","Sol"],["☁","Nuvem"],["♣","Trevo"],["♠","Espada"],["♦","Diamante"],["❀","Florzinha"],["✧","Estrelinha"],["☘","Trevo da sorte"],["⚘","Flor do campo"]];
 let curFmt="lista";
-const CARD_MODES=["lista","grade","galeria","kanban"];
-const MODE_LABEL={lista:"Lista",grade:"Grade",galeria:"Galeria",kanban:"Kanban"};
-function tapeField(mode){return mode==="grade"?"tapeGrade":mode==="galeria"?"tapeGaleria":mode==="kanban"?"tapeKanban":"tape"}
+const CARD_MODES=["lista","notas","grade","galeria","kanban"];
+const MODE_LABEL={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban"};
+function tapeField(mode){return mode==="grade"?"tapeGrade":mode==="galeria"?"tapeGaleria":mode==="kanban"?"tapeKanban":mode==="notas"?"tapeObsidian":"tape"}
 function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return n[tapeField(mode)]!==false}
 function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(10,Math.min(90,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(92,p.y)):0}}
 function tapeRot(n){const r=+n.tapeRot;return isFinite(r)?Math.max(-180,Math.min(180,r)):null}
@@ -203,7 +203,7 @@ function washi(n,i,mode){if(!tapeOn(n,mode))return"";const pos=tapePos(n),st=`le
  return`<span class="washi tape-${pat}" data-tape="${n.id}" title="Arrasta para qualquer lado" style="background-color:${cor};${st};--tape-rot:${rotDeg}deg"></span>`}
 function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
-function showField(mode){return mode==="grade"?"cardShowGrade":mode==="galeria"?"cardShowGaleria":mode==="kanban"?"cardShowKanban":"cardShow"}
+function showField(mode){return mode==="grade"?"cardShowGrade":mode==="galeria"?"cardShowGaleria":mode==="kanban"?"cardShowKanban":mode==="notas"?"cardShowObsidian":"cardShow"}
 function showStore(n,mode){return n[showField(mode)]}
 function effShow(n,k,mode){mode=mode||curFmt;const st=showStore(n,mode);if(st&&k in st)return!!st[k];
  if(mode!=="lista"&&n.cardShow&&k in n.cardShow&&!st)return!!n.cardShow[k];
@@ -213,7 +213,7 @@ function setShow(n,k,v,mode){mode=CARD_MODES.includes(mode)?mode:"lista";
  const before={};CARD_MODES.forEach(m=>before[m]=showState(n,m));before[mode][k]=v;
  CARD_MODES.forEach(m=>{if(m===mode||!showStore(n,m))n[showField(m)]=before[m]})}
 function effFmt(n){return CARD_MODES.includes(curFmt)&&CARD_MODES.includes(n.viewMode)?n.viewMode:curFmt}
-function cardFor(n,i){return effFmt(n)==="galeria"?galleryCardHTML(n,i):cardHTML(n,i)}
+function cardFor(n,i){const f=effFmt(n);return f==="notas"?obsRowHTML(n,i):f==="galeria"?galleryCardHTML(n,i):cardHTML(n,i)}
 function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.find(c=>c.id===id)).filter(Boolean);
  const name=cols.length?cols.map(c=>c.name).join(" · "):"Sem coleção";
  const cnt=live().filter(x=>!x.hidden&&!x.trashed&&!x.archived&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length;
@@ -248,7 +248,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  ${ci&&effShow(n,"checklist","galeria")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date","galeria")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
 </article>`}
-/* Modo Notas (estilo Obsidian, captura 42578): linhas todas do
+/* Modo Obsidian (captura 42578): linhas todas do
    mesmo tamanho, só o nome da nota; coleções como pastas que
    abrem/fecham. Os outros modos ficam como estavam. */
 function obsRowHTML(n,i,indent){return`<article class="note-card view-notas obsrow ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*30,300)}ms;margin-left:${indent||0}px"><div class="grow obsrow-in" data-open="${n.id}">${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">`:""}<span class="obsname" style="display:inline">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</span></div></article>`}
@@ -286,7 +286,7 @@ function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS
  if(fszRange){fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%");fszRange.oninput=()=>setFontSize(+fszRange.value)}
  m.querySelectorAll("[data-fsz]").forEach(b=>b.onclick=()=>setFontSize(DB.prefs.font+ +b.dataset.fsz));
  m.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{DB.prefs.fontFamily=b.dataset.font;save();applyFont();closeModal();renderSide();if(cur)renderNote();toast("Fonte guardada")})}
-function chipsHTML(){const fmtLabel={lista:"Lista",notas:"Notas",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
+function chipsHTML(){const fmtLabel={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
  const nTags=new Set(live().filter(n=>!n.hidden).flatMap(tagsOf)).size;
  const defs={mais:`<button class="chip maischip" data-menu data-chip="mais" id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span></button>`,
  colecoes:`<button class="chip ${panelOpen==="colecoes"||filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length}</button>`,
@@ -413,7 +413,7 @@ function bindSide(){
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar`],["backup",`${ic('download')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
-  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Notas","Só o nome, estilo Obsidian"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
+  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
@@ -493,8 +493,8 @@ function noteOptions(n,keepScroll,instant){
   </div>
   <p class="sh-hint">Mover fica aqui dentro do ⋯ — na grade já não há botão de mover no card.</p>`:""}
   <div class="sh-lab">${ic('grid')} Formato desta nota</div>
-  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(n.viewMode||"")===k?"on":""}" data-oview="${k}">${(n.viewMode||"")===k?ic('check'):""}${l}</button>`).join("")}</div>
-  <p class="sh-hint">Só esta nota muda — as outras ficam como estão. Lista e galeria ocupam a largura toda; grade e kanban ocupam meia largura, misturados no mesmo ecrã.</p>
+  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(n.viewMode||"")===k?"on":""}" data-oview="${k}">${(n.viewMode||"")===k?ic('check'):""}${l}</button>`).join("")}</div>
+  <p class="sh-hint">Só esta nota muda — as outras ficam como estão. Lista, Obsidian e galeria ocupam a largura toda; grade e kanban ocupam meia largura, misturados no mesmo ecrã. Obsidian é só o nome da nota.</p>
   <div class="sh-lab">${ic('grid')} Ajustar esta nota</div>
   ${[["size","Tamanho",[["","Normal"],["compacto","Compacto"],["grande","Grande"]]],
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
@@ -1044,12 +1044,16 @@ function coverTextColor(n){if(/^#[0-9a-f]{6}$/i.test(n.coverText||""))return n.c
    0-100%, fit cover=preenche (pode cortar) / contain=foto inteira
    (nada cortado, fundo na cor da capa). Guardado por nota. */
 function coverImg(n){const q=n.coverImg||{};const cl=v=>isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):50;
- return{x:cl(q.x),y:cl(q.y),fit:q.fit==="contain"?"contain":"cover"}}
+ return{x:cl(q.x),y:cl(q.y),fit:q.fit==="contain"?"contain":"cover",
+  z:isFinite(q.z)&&q.z>0?Math.max(10,Math.min(400,Math.round(q.z))):null}}
+/* zoom da capa (1.78): z = largura da foto em % da capa.
+   Sem z vale o fit: cover=preenche, contain=imagem toda. */
+function coverSize(q){return q.z?q.z+"% auto":q.fit}
 function coverStyle(n){const tx=`;color:${coverTextColor(n)}`;
  if(n.cover==="gen")return`background-color:${coverTone(n)}${tx}`;
  if(!n.cover)return"";
  const q=coverImg(n);
- return`background-color:${coverTone(n)};background-image:url(${n.cover});background-size:${q.fit};background-position:${q.x}% ${q.y}%;background-repeat:no-repeat${tx}`}
+ return`background-color:${coverTone(n)};background-image:url(${n.cover});background-size:${coverSize(q)};background-position:${q.x}% ${q.y}%;background-repeat:no-repeat${tx}`}
 function coverPos(n){const q=n.coverPos||{};const cl=(v,a,b)=>isFinite(v)?Math.max(a,Math.min(b,v)):0;
  return{x:cl(q.x,-140,140),y:cl(q.y,-90,260)}}
 function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^#[0-9a-f]{6}$/i.test(n.coverText||"")?n.coverText:"auto";
@@ -1063,21 +1067,22 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
  <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
  <p class="covweb-src">Fontes livres, sem chave: Openverse e Wikimedia Commons. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
- ${foto?`<section class="covsec"><div class="sh-lab">${ic('image')} Enquadramento da foto — arrasta a foto na prévia</div>
+ ${foto?`<section class="covsec"><div class="sh-lab">${ic('image')} Enquadramento da foto — arrasta ou pinça na prévia</div>
  <div class="covframe"><div class="covpos">
- <button class="chip ${coverImg(n).fit==="cover"?"on":""}" data-covfit="cover">Preencher</button>
- <button class="chip ${coverImg(n).fit==="contain"?"on":""}" data-covfit="contain">Foto inteira (não corta)</button>
+ <button class="chip ${coverImg(n).fit==="cover"&&!coverImg(n).z?"on":""}" data-covfit="cover">Preencher</button>
+ <button class="chip ${coverImg(n).fit==="contain"&&!coverImg(n).z?"on":""}" data-covfit="contain">Imagem toda (não corta)</button>
  <button class="chip" data-covframe="centro">Centro</button></div>
+ <label class="covslider covzoom"><span>Zoom</span><button type="button" class="chip minichip" data-covzoom="-25" aria-label="Diminuir zoom">−</button><input type="range" id="covImgZ" min="10" max="400" step="5" value="${coverImg(n).z||100}" aria-label="Zoom da foto da capa"><button type="button" class="chip minichip" data-covzoom="25" aria-label="Aumentar zoom">+</button><b id="covImgZVal">${coverImg(n).z?coverImg(n).z+"%":"—"}</b></label>
  <label class="covslider"><span>← →</span><input type="range" id="covImgX" min="0" max="100" step="1" value="${coverImg(n).x}" aria-label="Mover foto para os lados"></label>
  <label class="covslider"><span>↑ ↓</span><input type="range" id="covImgY" min="0" max="100" step="1" value="${coverImg(n).y}" aria-label="Mover foto para cima e para baixo"></label>
- <p class="covweb-src">Preencher cobre a capa toda e arrastar escolhe a parte que aparece. Foto inteira mostra a foto toda, sem cortar nada.</p></div></section>`:""}
+ <p class="covweb-src">Pinça na prévia ou usa o Zoom para aproximar/afastar; arrastar escolhe a parte que aparece. Imagem toda enquadra a foto inteira, sem cortar nada.</p></div></section>`:""}
  <section class="covsec"><div class="sh-lab">Posição da capa — ou segura e arrasta a capa na nota</div>
  <div class="covpos">${[["0,-16","↑ Subir"],["0,16","↓ Descer"],["-16,0","← Esquerda"],["16,0","Direita →"],["centro","Centro"]].map(([k,l])=>`<button class="chip" data-covpos="${k}">${l}</button>`).join("")}</div></section>
  <div class="covacts"><button class="btn" id="covSave">✓ Guardar capa</button><button class="btn ghost" id="covUpload">${ic('upload')} Enviar imagem</button>
  <button class="btn danger" id="covDel">${ic('trash')} Apagar capa</button><button class="btn ghost" id="covCancel">Cancelar</button></div></div>`);
  const prev=m.querySelector("#covPrev");
  let fotoAtiva=!!foto;
- const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;if(fotoAtiva){const q=coverImg(n);prev.style.backgroundSize=q.fit;prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
+ const upd=()=>{prev.className=`covpreview ${fotoAtiva?"foto":`cov-${pat}`}`+(isLightTone(tone)?" light":"");prev.style.backgroundColor=tone;if(fotoAtiva){const q=coverImg(n);prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%";prev.style.backgroundRepeat="no-repeat"}
   prev.querySelector("span").style.color=txt==="auto"?(isLightTone(tone)?"#173d2c":"#f8f5ee"):txt;
   m.querySelectorAll("[data-ctext]").forEach(b=>b.classList.toggle("on",b.dataset.ctext===txt));
   m.querySelectorAll("[data-tone]").forEach(b=>b.classList.toggle("on",b.dataset.tone===tone));
@@ -1088,37 +1093,82 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  m.querySelectorAll("[data-ctext]").forEach(b=>b.onclick=()=>{txt=b.dataset.ctext;if(navigator.vibrate)navigator.vibrate(5);upd()});upd();
  /* enquadramento (1.77): arrastar na prévia + sliders + fit.
     Guarda na hora; vale dentro da nota, no card e na galeria. */
- if(foto){const applyFrame=()=>{const q=coverImg(n);
-   if(fotoAtiva){prev.style.backgroundSize=q.fit;prev.style.backgroundPosition=q.x+"% "+q.y+"%"}
-   const xi=m.querySelector("#covImgX"),yi=m.querySelector("#covImgY");
+ if(foto){let imgRatio=0;const im=new Image();
+  im.onload=()=>{if(im.naturalHeight){imgRatio=im.naturalWidth/im.naturalHeight;applyFrame()}};im.src=foto;
+  /* largura % equivalente ao fit atual na prévia, para a pinça
+     começar sem salto (panorama/contain incluídos) */
+  const baseZ=()=>{const q=coverImg(n);if(q.z)return q.z;
+   const r=prev.getBoundingClientRect(),A=r.width/Math.max(1,r.height);
+   if(!imgRatio)return 100;
+   const w=q.fit==="contain"?Math.min(100,imgRatio/A*100):Math.max(100,imgRatio/A*100);
+   return Math.max(10,Math.min(400,Math.round(w)))};
+  const applyFrame=()=>{const q=coverImg(n);
+   if(fotoAtiva){prev.style.backgroundSize=coverSize(q);prev.style.backgroundPosition=q.x+"% "+q.y+"%"}
+   const xi=m.querySelector("#covImgX"),yi=m.querySelector("#covImgY"),
+    zi=m.querySelector("#covImgZ"),zv=m.querySelector("#covImgZVal");
    if(xi)xi.value=q.x;if(yi)yi.value=q.y;
-   m.querySelectorAll("[data-covfit]").forEach(b=>b.classList.toggle("on",b.dataset.covfit===q.fit));
+   if(zi)zi.value=q.z||baseZ();if(zv)zv.textContent=q.z?q.z+"%":"—";
+   m.querySelectorAll("[data-covfit]").forEach(b=>b.classList.toggle("on",!q.z&&b.dataset.covfit===q.fit));
    const ce=document.querySelector("#coverEl");
-   if(ce&&cur===n.id){ce.style.backgroundSize=q.fit;ce.style.backgroundPosition=q.x+"% "+q.y+"%"}};
-  const setFrame=(x,y,fit)=>{const q=coverImg(n);
+   if(ce&&cur===n.id){ce.style.backgroundSize=coverSize(q);ce.style.backgroundPosition=q.x+"% "+q.y+"%"}};
+  const setFrame=(x,y,fit,z)=>{const q=coverImg(n);
    n.coverImg={x:Math.max(0,Math.min(100,Math.round(x===undefined?q.x:x))),
     y:Math.max(0,Math.min(100,Math.round(y===undefined?q.y:y))),
-    fit:fit||q.fit};applyFrame()};
-  const xi=m.querySelector("#covImgX"),yi=m.querySelector("#covImgY");
+    fit:fit||q.fit};
+   const zz=z===undefined?q.z:z;
+   if(zz)n.coverImg.z=Math.max(10,Math.min(400,Math.round(zz)));
+   applyFrame()};
+  const xi=m.querySelector("#covImgX"),yi=m.querySelector("#covImgY"),zi=m.querySelector("#covImgZ");
   if(xi)xi.oninput=()=>setFrame(+xi.value,undefined);
   if(yi)yi.oninput=()=>setFrame(undefined,+yi.value);
-  [xi,yi].forEach(el=>{if(el)el.onchange=()=>{touch(n);renderSide()}});
-  m.querySelectorAll("[data-covfit]").forEach(b=>b.onclick=()=>{setFrame(undefined,undefined,b.dataset.covfit);
+  if(zi)zi.oninput=()=>setFrame(undefined,undefined,undefined,+zi.value);
+  [xi,yi,zi].forEach(el=>{if(el)el.onchange=()=>{touch(n);renderSide()}});
+  m.querySelectorAll("[data-covzoom]").forEach(b=>b.onclick=()=>{
+   setFrame(undefined,undefined,undefined,(coverImg(n).z||baseZ())+ +b.dataset.covzoom);
+   if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide()});
+  m.querySelectorAll("[data-covfit]").forEach(b=>b.onclick=()=>{
+   /* Imagem toda: contain centrado, foto inteira sem cortar */
+   if(b.dataset.covfit==="contain")setFrame(50,50,"contain",null);
+   else setFrame(undefined,undefined,"cover",null);
    if(navigator.vibrate)navigator.vibrate(5);touch(n);renderSide()});
   const cen=m.querySelector("[data-covframe]");if(cen)cen.onclick=()=>{setFrame(50,50);touch(n);renderSide()};
-  prev.classList.add("covdrag");prev.title="Arrasta para enquadrar a foto";
-  prev.addEventListener("pointerdown",e=>{if(!fotoAtiva)return;
-   const r=prev.getBoundingClientRect(),q0=coverImg(n),sx=e.clientX,sy=e.clientY;let moved=false;
+  prev.classList.add("covdrag");prev.title="Arrasta para enquadrar · pinça para zoom";
+  const pts=new Map();let gesture=null,moved=false;
+  prev.addEventListener("pointerdown",e=>{if(!fotoAtiva)return;e.preventDefault();
    try{prev.setPointerCapture(e.pointerId)}catch(_){}
-   const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
-    if(Math.hypot(dx,dy)>3)moved=true;if(!moved)return;ev.preventDefault();
+   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   const r=prev.getBoundingClientRect(),q0=coverImg(n);
+   if(pts.size===1){gesture={mode:"pan",r,q0,sx:e.clientX,sy:e.clientY};moved=false}
+   else if(pts.size===2){const[a,b]=[...pts.values()];
+    gesture={mode:"pinch",r,q0,d0:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),
+     z0:q0.z||baseZ(),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};moved=true}});
+  prev.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)||!gesture)return;
+   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault();
+   const{r,q0}=gesture;
+   if(gesture.mode==="pinch"&&pts.size>=2){const[a,b]=[...pts.values()];
+    const d=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    const z=gesture.z0*d/gesture.d0,f=Math.max(.4,z/100);
+    setFrame(q0.x-(mx-gesture.mx)/Math.max(1,r.width)*100/f,
+     q0.y-(my-gesture.my)/Math.max(1,r.height)*100/f,undefined,z);moved=true}
+   else if(gesture.mode==="pan"&&pts.size===1){const dx=e.clientX-gesture.sx,dy=e.clientY-gesture.sy;
+    if(Math.hypot(dx,dy)>3)moved=true;if(!moved)return;
+    const f=Math.max(.4,(q0.z||100)/100);
     /* arrastar a foto para a direita mostra a parte da esquerda */
-    setFrame(q0.x-dx/Math.max(1,r.width)*100,q0.y-dy/Math.max(1,r.height)*100)};
-   const up=()=>{prev.removeEventListener("pointermove",mv);
-    prev.removeEventListener("pointerup",up);prev.removeEventListener("pointercancel",up);
-    if(moved){touch(n);renderSide();if(navigator.vibrate)navigator.vibrate(6)}};
-   prev.addEventListener("pointermove",mv);
-   prev.addEventListener("pointerup",up);prev.addEventListener("pointercancel",up)})}
+    setFrame(q0.x-dx/Math.max(1,r.width)*100/f,q0.y-dy/Math.max(1,r.height)*100/f)}});
+  const endPtr=e=>{pts.delete(e.pointerId);
+   if(pts.size===1){const[pt]=[...pts.values()];
+    gesture={mode:"pan",r:prev.getBoundingClientRect(),q0:coverImg(n),sx:pt.x,sy:pt.y};return}
+   if(pts.size===0){gesture=null;
+    if(moved){touch(n);renderSide();if(navigator.vibrate)navigator.vibrate(6)}moved=false}};
+  prev.addEventListener("pointerup",endPtr);
+  prev.addEventListener("pointercancel",endPtr);
+  prev.addEventListener("wheel",e=>{if(!fotoAtiva)return;e.preventDefault();
+   setFrame(undefined,undefined,undefined,(coverImg(n).z||baseZ())*(e.deltaY<0?1.1:.9));
+   clearTimeout(prev._zw);prev._zw=setTimeout(()=>{touch(n);renderSide()},350)},{passive:false});
+  prev.addEventListener("dblclick",()=>{if(!fotoAtiva)return;const q=coverImg(n);
+   if(q.z)setFrame(50,50,"contain",null);else setFrame(50,50,undefined,200);
+   if(navigator.vibrate)navigator.vibrate(6);touch(n);renderSide()});
+  applyFrame()}
  [".covtones",".covtexts",".covpats"].forEach(sel=>{const box=m.querySelector(sel),on=box&&box.querySelector(".on");if(box&&on)box.scrollLeft=Math.max(0,on.offsetLeft-(box.clientWidth-on.clientWidth)/2)});
  bindCoverWeb(m,n,prev,()=>{fotoAtiva=true;upd()});
  m.querySelector("#covX").onclick=closeModal;m.querySelector("#covCancel").onclick=closeModal;
@@ -1299,9 +1349,9 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
   ['Propriedades e apelidos','No ⋯: estado, tipo, autor e apelidos para encontrar a nota por outro nome.']])}
  ${sec('grid','Modos e cards',[
-  ['Lista, Notas, Grade, Galeria','Jeitos de ver as notas. Notas é estilo Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
+  ['Lista, Obsidian, Grade, Galeria','Jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
   ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
-  ['Cada nota independente','No ⋯ do card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
+  ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
   ['Modo minimalista','No menu do formato (Lista/Grade…): visual limpo, sem fitas, sombras nem enfeites. Liga e desliga quando quiseres.'],
@@ -1705,7 +1755,7 @@ function renderFab(){let fab=fabEl||document.getElementById("modeFab");
   const fonteAtual=(FONTS.find(f=>f[0]===DB.prefs.fontFamily)||FONTS[0])[1];
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button><button class="fabfont" data-fm="fontes">${ic('type')} Fontes · ${esc(fonteAtual)}</button></div>`
    +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
-   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Notas"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
+   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Obsidian"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
    );m.classList.add("fabmenu");
