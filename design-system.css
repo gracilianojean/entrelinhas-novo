@@ -2403,3 +2403,32 @@ body.minimal .addcoverlink,body.minimal .coveradjust{display:none!important}
   display:grid;place-items:center;font-size:16px}
 .covzoom b{flex:none;min-width:44px;text-align:right;font-size:12px;
   color:var(--ds-ink)}
+
+/* ---------- 77. PINTEREST NA BUSCA DE CAPAS + SEM CONTORNO DE FOCO (1.79) ----------
+   Pinterest sem scraping: chip de fonte abre a pesquisa lá e
+   aceita colar o link da imagem / enviar imagem guardada.
+   Título e busca sem caixa/contorno ao focar (42597/42598). */
+.covsrcs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.covsrcs .chip{height:28px;min-height:28px;padding:0 11px;font-size:11px}
+.covsrcs .covsrc-pin.on{background:#b0232e;border-color:#b0232e;color:#fff}
+.covpin{margin-top:10px;padding:11px 12px;border-radius:var(--ds-radius-xl,18px);
+  background:var(--ds-soft);border:var(--ds-border-width) solid var(--ds-border-color)}
+.covpin[hidden]{display:none}
+.covpin-tx{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--ds-ink)}
+.covpin-acts{display:flex;gap:7px;flex-wrap:wrap}
+.covpin-acts .btn{border-radius:999px;min-height:36px;padding:0 14px;font-size:12.5px}
+.covpin-row{margin-top:8px}
+.covpin-row input{font-size:12.5px}
+#noteTitle:focus,#noteTitle:focus-visible,
+#editor:focus,#editor:focus-visible,
+.search input:focus,.search input:focus-visible,
+#q:focus,#q:focus-visible,#qsIn:focus,#qsIn:focus-visible,
+#tagQ2:focus,#tagQ2:focus-visible,#linkQ:focus,#linkQ:focus-visible,
+#covWebQ:focus,#covWebQ:focus-visible,#covPinUrl:focus,#covPinUrl:focus-visible,
+input[type=search]:focus,input[type=search]:focus-visible{
+  outline:none!important;box-shadow:none!important;animation:none!important;
+  -webkit-tap-highlight-color:transparent}
+.search:focus-within,.searchbox:focus-within{
+  box-shadow:none!important;transform:none!important}
+#noteTitle{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:reduce){.covsrcs .chip{transition:none}}

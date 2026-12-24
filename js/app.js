@@ -1064,9 +1064,15 @@ function coverModal(n){closeMenus();let tone=coverTone(n),pat=coverPat(n),txt=/^
  <section class="covsec"><div class="sh-lab">${ic('type')} Cor da letra</div><div class="covtexts">${COVER_TEXT.map(([k,l])=>`<button class="covtext ${k===txt?"on":""}" data-ctext="${k}" title="${l}" aria-label="Cor da letra: ${l}">${k==="auto"?`<span class="covtext-auto">A</span>`:`<span style="background:${k}"></span>`}<small>${l}</small></button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('image')} Desenho</div><div class="covpats">${COVER_PAT.map(([k,l])=>`<button class="chip ${k===pat?"on":""}" data-pat="${k}">${l}</button>`).join("")}</div></section>
  <section class="covsec"><div class="sh-lab">${ic('search')} Fotos da internet</div>
+ <div class="covsrcs" aria-label="Fonte das fotos"><button class="chip on" data-covsrc="livres">Livres</button><button class="chip" data-covsrc="openverse">Openverse</button><button class="chip" data-covsrc="wikimedia">Wikimedia</button><button class="chip covsrc-pin" data-covsrc="pinterest">Pinterest</button></div>
  <div class="covweb-row"><input type="search" id="covWebQ" placeholder="Pesquisar foto… (ex.: flores, mar, café)" autocomplete="off"><button class="btn ghost" id="covWebGo">Pesquisar</button></div>
  <div class="covweb" id="covWeb"><p class="covweb-hint">A carregar sugestões…</p></div>
- <p class="covweb-src">Fontes livres, sem chave: Openverse e Wikimedia Commons. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
+ <div class="covpin" id="covPin" hidden>
+ <p class="covpin-tx">O Pinterest não deixa pesquisar as fotos dentro de outros apps sem conta aprovada, por isso a pesquisa abre lá. Escolhe a foto e volta: cola o link da imagem ou envia a imagem guardada.</p>
+ <div class="covpin-acts"><button class="btn" id="covPinOpen">Abrir pesquisa no Pinterest</button><button class="btn ghost" id="covPinUpload">${ic('upload')} Enviar imagem guardada</button></div>
+ <div class="covweb-row covpin-row"><input type="url" id="covPinUrl" placeholder="Cola o link da imagem (não o link do pin)" autocomplete="off"><button class="btn ghost" id="covPinUse">Usar link</button></div>
+ <p class="covweb-src">No Pinterest, abre o pin e copia o endereço da imagem — ou guarda a imagem no aparelho e envia aqui. Confere os direitos da foto antes de usar.</p></div>
+ <p class="covweb-src" id="covWebSrc">Fontes livres, sem chave: Openverse e Wikimedia Commons. Toca numa foto para usar de capa; o crédito fica guardado na nota.</p></section>
  ${foto?`<section class="covsec"><div class="sh-lab">${ic('image')} Enquadramento da foto — arrasta ou pinça na prévia</div>
  <div class="covframe"><div class="covpos">
  <button class="chip ${coverImg(n).fit==="cover"&&!coverImg(n).z?"on":""}" data-covfit="cover">Preencher</button>
@@ -1209,14 +1215,19 @@ function tapeModal(n){closeMenus();const cor=n.tapeColor||"#7fae8f",pat=n.tapePa
 /* fotos da internet (1.75): fontes automáticas sem chave.
    Openverse (CC/domínio público, anónimo ~200/dia) + Wikimedia
    Commons (origin=*). Unsplash/Pexels pedem chave — fora, honesto.
-   A foto escolhida é baixada e guardada na nota (sincroniza como
-   capa de foto); não fica só um link. */
+   Pinterest (1.79): a API oficial exige conta business, app
+   aprovado e OAuth, e a busca é só dos pins da própria conta;
+   scraping/extração automática é proibido nos termos. Por isso
+   NÃO raspamos o Pinterest: a fonte Pinterest abre a pesquisa lá
+   e aceita colar o link direto da imagem ou enviar a imagem
+   guardada. A foto escolhida é baixada e guardada na nota
+   (sincroniza como capa de foto); não fica só um link. */
 const COVER_WEB_TERMS=["flores","mar","céu","natureza","café","livros","montanhas","praia","jardim","lua","cidade antiga","campo"];
-async function coverWebSearch(q){
- const out=[];
- try{const r=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(q)+"&page_size=12&license_type=all&mature=false");
+async function coverWebSearch(q,src){
+ const out=[];src=src||"livres";
+ if(src==="livres"||src==="openverse")try{const r=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(q)+"&page_size=12&license_type=all&mature=false");
   if(r.ok){const j=await r.json();(j.results||[]).forEach(x=>{const thumb=x.thumbnail||x.url;if(x.url&&thumb)out.push({thumb,full:x.url,title:x.title||"",credit:(x.creator||"")+(x.license?" · CC "+String(x.license).toUpperCase():""),src:"Openverse"})})}}catch(e){}
- try{const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=500";
+ if(src==="livres"||src==="wikimedia")try{const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=500";
   const r=await fetch(u);if(r.ok){const j=await r.json();((j.query||{}).pages||[]).forEach(pg=>{const ii=(pg.imageinfo||[])[0];
    if(ii&&ii.thumburl&&/^image\/(jpeg|png|webp)/.test(ii.mime||"")){const em=ii.extmetadata||{};
     const artist=String((em.Artist||{}).value||"").replace(/<[^>]*>/g,"").trim();
@@ -1242,15 +1253,43 @@ async function coverFromWeb(n,item){toast("A baixar a foto…");
    return}catch(e){}}
  toast("Não consegui baixar essa foto — tenta outra")}
 function bindCoverWeb(m,n,prev,onPick){const box=m.querySelector("#covWeb"),inp=m.querySelector("#covWebQ"),go=m.querySelector("#covWebGo");
- if(!box||!inp)return;let seq=0;
+ if(!box||!inp)return;let seq=0,src="livres";
+ const pinBox=m.querySelector("#covPin"),srcNote=m.querySelector("#covWebSrc");
+ const seed=(tagsOf(n)[0]||"").trim()||COVER_WEB_TERMS[Math.floor(Math.random()*COVER_WEB_TERMS.length)];
+ const query=()=>inp.value.trim()||seed;
+ const openPinterest=()=>{const a=document.createElement("a");
+  a.href="https://www.pinterest.com/search/pins/?q="+encodeURIComponent(query());
+  a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
  const run=async q=>{const my=++seq;box.innerHTML='<p class="covweb-hint">A pesquisar…</p>';
-  const items=await coverWebSearch(q);if(my!==seq||!box.isConnected)return;
+  const items=await coverWebSearch(q,src);if(my!==seq||!box.isConnected)return;
   if(!items.length){box.innerHTML='<p class="covweb-hint">Nada encontrado agora — tenta outra palavra (precisa de internet).</p>';return}
   box.innerHTML=items.map((x,i)=>`<button class="covweb-item" data-covweb="${i}" title="${esc(x.title)} — ${esc(x.credit)} · ${esc(x.src)}"><img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('button').remove()"><small>${esc(x.src)}</small></button>`).join("");
   box.querySelectorAll("[data-covweb]").forEach(b=>b.onclick=()=>coverFromWeb(n,items[+b.dataset.covweb]))};
- go.onclick=()=>{const q=inp.value.trim();if(q)run(q);else inp.focus()};
+ const setSrc=v=>{src=v;seq++;
+  m.querySelectorAll("[data-covsrc]").forEach(b=>b.classList.toggle("on",b.dataset.covsrc===v));
+  const pin=v==="pinterest";
+  if(pinBox)pinBox.hidden=!pin;box.hidden=pin;
+  if(srcNote)srcNote.hidden=pin;
+  go.textContent=pin?"Abrir no Pinterest":"Pesquisar";
+  if(navigator.vibrate)navigator.vibrate(5);
+  if(!pin)run(query())};
+ m.querySelectorAll("[data-covsrc]").forEach(b=>b.onclick=()=>setSrc(b.dataset.covsrc));
+ go.onclick=()=>{if(src==="pinterest"){openPinterest();return}
+  const q=inp.value.trim();if(q)run(q);else inp.focus()};
  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.onclick()}};
- const seed=(tagsOf(n)[0]||"").trim()||COVER_WEB_TERMS[Math.floor(Math.random()*COVER_WEB_TERMS.length)];
+ const pinOpen=m.querySelector("#covPinOpen");if(pinOpen)pinOpen.onclick=openPinterest;
+ const pinUp=m.querySelector("#covPinUpload");
+ if(pinUp)pinUp.onclick=()=>{closeModal();pickCover(n)};
+ const pinUrl=m.querySelector("#covPinUrl"),pinUse=m.querySelector("#covPinUse");
+ const useLink=()=>{const u=(pinUrl.value||"").trim();let url;
+  try{url=new URL(u)}catch(e){toast("Cola um link válido da imagem");pinUrl.focus();return}
+  if(!/^https?:$/.test(url.protocol)){toast("Cola um link válido da imagem");return}
+  if(/(^|\.)pinterest\.[a-z.]+$/i.test(url.hostname)||url.hostname==="pin.it"){
+   toast("Esse é o link do pin — copia o endereço da imagem ou guarda e envia a imagem");return}
+  const isPin=/pinimg\.com$/i.test(url.hostname);
+  coverFromWeb(n,{full:u,thumb:u,title:"",credit:"",src:isPin?"Pinterest":"Link colado"})};
+ if(pinUse)pinUse.onclick=useLink;
+ if(pinUrl)pinUrl.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();useLink()}};
  inp.placeholder="Pesquisar foto… (sugestões: "+seed+")";run(seed)}
 function coverMenu(anchor,n){coverModal(n)}/* modal do Space; menu antigo abaixo, sem uso */
 function coverMenuOld(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}const m=menu(anchor,`<div class="lab">Capa da nota</div>
@@ -1364,7 +1403,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Grafo','No ícone de quadradinhos: mapa visual das notas ligadas.'],
   ['Incorporar nota','Nas Ferramentas, mostra outra nota dentro desta.']])}
  ${sec('image','Capas, fitas e adesivos',[
-  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, o ícone miúdo de paleta no cantinho dela ajusta (segura e arrasta a capa para mover para qualquer lugar): cor, desenho, cor da letra, enviar imagem, fotos da internet (Openverse/Wikimedia, pesquisável), enquadramento da foto (arrasta na prévia ou Foto inteira para não cortar nada) ou apagar.'],
+  ['Capa da nota','Sem capa, o Adicionar capa fica discreto ao lado da data e a barra Lembrete/Nota/Checklist sobe. Com capa, o ícone miúdo de paleta no cantinho dela ajusta (segura e arrasta a capa para mover para qualquer lugar): cor, desenho, cor da letra, enviar imagem, fotos da internet (Openverse/Wikimedia pesquisável; Pinterest abre a pesquisa lá e aceita colar o link da imagem ou enviar a imagem guardada), enquadramento da foto (arrasta na prévia ou Foto inteira para não cortar nada) ou apagar.'],
   ['Capa no card','A mesma capa aparece no card e na galeria; dá para esconder só no card.'],
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
