@@ -13,6 +13,7 @@
 <script>try{var d=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null");if(d&&d.prefs&&d.prefs.theme)document.documentElement.dataset.theme=d.prefs.theme}catch(e){}</script>
 </head>
 <body data-view="list">
+<script>try{var d=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null");if(d&&d.prefs){if(d.prefs.cottage)document.body.classList.add("cottage");else if(d.prefs.minimal)document.body.classList.add("minimal")}}catch(e){}</script>
 <div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-e">E</div><div class="sp-name">Entrelinhas</div><div class="sp-line shimmer"></div><div class="dotwave sp-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <div id="app">
   <aside id="side"></aside>

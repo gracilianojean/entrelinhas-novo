@@ -58,7 +58,7 @@ const fmtDate=t=>new Date(t).toLocaleDateString("pt-BR",{day:"numeric",month:"sh
 let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
 if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false,fontFamily:"garamond"},user:null};
-DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,linkPreview:true,onboarded:false,shareHandle:"@gracilianojean",lastBackup:0,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
+DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,cottage:false,linkPreview:true,onboarded:false,shareHandle:"@gracilianojean",lastBackup:0,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
@@ -398,7 +398,7 @@ function bindSide(){
  $("#apoieBtn").onclick=e=>{likeBurst(e.currentTarget);if(navigator.vibrate)navigator.vibrate(8);setTimeout(showApoie,reducedMotion()?0:240)};
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
- const mb=$("#minimalBtn");if(mb)mb.onclick=()=>{DB.prefs.minimal=!DB.prefs.minimal;document.body.classList.add("minimal-fade");applyTheme();save();mb.classList.toggle("on",!!DB.prefs.minimal);mb.setAttribute("aria-checked",!!DB.prefs.minimal);if(navigator.vibrate)navigator.vibrate(8);setTimeout(()=>document.body.classList.remove("minimal-fade"),700);toast(DB.prefs.minimal?"Modo minimalista ligado":"Modo minimalista desligado")};
+ const mb=$("#minimalBtn");if(mb)mb.onclick=()=>{DB.prefs.minimal=!DB.prefs.minimal;if(DB.prefs.minimal)DB.prefs.cottage=false;document.body.classList.add("minimal-fade");applyTheme();save();mb.classList.toggle("on",!!DB.prefs.minimal);mb.setAttribute("aria-checked",!!DB.prefs.minimal);if(navigator.vibrate)navigator.vibrate(8);setTimeout(()=>document.body.classList.remove("minimal-fade"),700);toast(DB.prefs.minimal?"Modo minimalista ligado":"Modo minimalista desligado")};
  $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Obsidian","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join(""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
@@ -422,12 +422,15 @@ function bindSide(){
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
   +`<button data-tape="1" class="switchrow ${DB.prefs.tape===false?"":"on"}" role="switch" aria-checked="${DB.prefs.tape!==false}">${ic('sparkles')}<span class="grow">Fitinha verde</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
-  +`<button data-linkprev="1" class="switchrow ${DB.prefs.linkPreview===false?"":"on"}" role="switch" aria-checked="${DB.prefs.linkPreview!==false}">${ic('link')}<span class="grow">Preview de link</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`);
+  +`<button data-linkprev="1" class="switchrow ${DB.prefs.linkPreview===false?"":"on"}" role="switch" aria-checked="${DB.prefs.linkPreview!==false}">${ic('link')}<span class="grow">Preview de link</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
+  +`<div class="lab">Tema</div>`
+  +[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"]].map(([k,icn,l,d])=>{const on=k==="cottage"?!!DB.prefs.cottage:k==="minimal"?!!DB.prefs.minimal:!DB.prefs.cottage&&!DB.prefs.minimal;return`<button data-skin="${k}" class="fmtitem ${on?"on":""}">${ic(icn)}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${on?ic('check'):""}</button>`}).join(""));
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.format=b.dataset.k;save();closeMenus();renderSide()});
   m.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{DB.prefs.cardView=b.dataset.cv;save();closeMenus();renderSide()});
   const hd=m.querySelector("[data-hd]");if(hd)hd.onclick=()=>{DB.prefs.hideDate=!DB.prefs.hideDate;save();closeMenus();renderSide()};
   m.classList.add("fmtmenu");m.style.left=Math.max(8,innerWidth-m.offsetWidth-8)+"px";const tp=m.querySelector("[data-tape]");if(tp)tp.onclick=()=>{DB.prefs.tape=DB.prefs.tape===false?true:false;save();closeMenus();renderSide()};
-  const lp=m.querySelector("[data-linkprev]");if(lp)lp.onclick=()=>{DB.prefs.linkPreview=DB.prefs.linkPreview===false?true:false;save();closeMenus();renderSide();if(cur)renderNote();toast(DB.prefs.linkPreview?"Preview de link ligada":"Preview de link desligada")}};
+  const lp=m.querySelector("[data-linkprev]");if(lp)lp.onclick=()=>{DB.prefs.linkPreview=DB.prefs.linkPreview===false?true:false;save();closeMenus();renderSide();if(cur)renderNote();toast(DB.prefs.linkPreview?"Preview de link ligada":"Preview de link desligada")};
+  m.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{const k=b.dataset.skin;DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal";document.body.classList.add("minimal-fade");applyTheme();save();closeMenus();renderSide();if(cur)renderNote();setTimeout(()=>document.body.classList.remove("minimal-fade"),700);toast(k==="cottage"?"Tema Cottagecore ligado":k==="minimal"?"Modo minimalista ligado":"Tema Verde ligado")})};
  $("#sortBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}
   const m=menu(e.currentTarget,`<div class="lab">Ordenar por</div>`
   +[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join("")
@@ -1380,6 +1383,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
   ['Modo minimalista','No botãozinho meio-cheio ao lado do sol/lua, no topo: branco e cinza, limpo, sem fitas, sombras nem enfeites. Liga e desliga quando quiseres.'],
+  ['Tema Cottagecore','No menu do formato (Lista/Grade…), em Tema: papel creme quadriculado, bordas marrom, cards bento em tons pastel e Nova Nota marrom escuro. Verde e Minimalista continuam lá; a escolha fica guardada e vale também no noturno, em marrom escuro.'],
   ['Preview de link','No menu do formato e no ⋯ da nota: escolhe se a prévia dos links aparece ou não.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
@@ -2197,8 +2201,8 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode
 if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
-function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;document.body.classList.toggle("minimal",!!DB.prefs.minimal);
- document.querySelector('meta[name=theme-color]').content=DB.prefs.minimal?(DB.prefs.theme==="dark"?"#09090b":"#ffffff"):DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
+function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;document.body.classList.toggle("minimal",!!DB.prefs.minimal&&!DB.prefs.cottage);document.body.classList.toggle("cottage",!!DB.prefs.cottage);
+ document.querySelector('meta[name=theme-color]').content=DB.prefs.cottage?(DB.prefs.theme==="dark"?"#211710":"#f1e7d3"):DB.prefs.minimal?(DB.prefs.theme==="dark"?"#09090b":"#ffffff"):DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}

@@ -2887,3 +2887,192 @@ body:not(.minimal)::after{content:"";display:block;position:fixed;inset:0;z-inde
 @media(prefers-reduced-motion:reduce){
   .sheet2>*,.sheet2 .shpane.on{animation:none!important}
   .covwhere-ind{transition:none!important}}
+
+/* ---------- 1.92 TEMA COTTAGECORE (opção) ----------
+   Jean: tema da captura como opção, layout igual — papel creme
+   quadriculado, bordas marrom fortes, cards bento em tons pastel,
+   Nova Nota/barras marrom escuro, rótulos pequenos em caixa-alta.
+   Sem marca nem textos da referência. Claro creme/marrom;
+   noturno marrom escuro/creme. Cor escolhida da nota continua
+   vencendo o pastel (fundo inline), capas são conteúdo. */
+body.cottage{
+  --ds-bg:#f1e7d3; --ds-panel:#eadfc8; --ds-card:#fbf6ea;
+  --ds-ink:#3a2a1e; --ds-ink-2:#5d4632; --ds-muted:#7a5f47;
+  --ds-accent:#3e2c1f; --ds-accent-2:#8a5a36; --ds-on-accent:#fbf3e2;
+  --ds-border:#3a2a1e; --ds-soft:#e7d9bd; --ds-soft-2:#f0e4cb;
+  --ds-danger:#a63d2a; --ds-glass:rgba(251,246,234,.94);
+  --ds-shadow-card:none; --ds-shadow-pop:0 14px 34px rgba(58,42,30,.22);
+  --ds-shadow-hard:2px 2px 0 var(--ds-ink);
+  --ds-border-color:color-mix(in srgb,var(--ds-ink) 82%,transparent);
+  --ds-radius-md:18px; --ds-radius-lg:20px; --ds-radius-xl:22px;
+  --bg:var(--ds-bg); --panel:var(--ds-panel); --card:var(--ds-card);
+  --ink:var(--ds-ink); --ink2:var(--ds-ink-2); --muted:var(--ds-muted);
+  --accent:var(--ds-accent); --accent2:var(--ds-accent-2);
+  --border:var(--ds-border); --soft:var(--ds-soft); --soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger); --glass:var(--ds-glass); --shadow:var(--ds-shadow-pop);
+  background-color:#f1e7d3;color:#3a2a1e;
+  background-image:
+    linear-gradient(rgba(58,42,30,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(58,42,30,.055) 1px,transparent 1px);
+  background-size:26px 26px}
+[data-theme=dark] body.cottage{
+  --ds-bg:#211710; --ds-panel:#2b1f16; --ds-card:#32241a;
+  --ds-ink:#f3e7d3; --ds-ink-2:#dcc7a8; --ds-muted:#b39a7d;
+  --ds-accent:#e8cf9f; --ds-accent-2:#c99a63; --ds-on-accent:#2b1d12;
+  --ds-border:#e8d9bd; --ds-soft:#3d2c1e; --ds-soft-2:#37281b;
+  --ds-danger:#ff9a82; --ds-glass:rgba(50,36,26,.94);
+  --ds-shadow-pop:0 14px 34px rgba(0,0,0,.5);
+  --ds-shadow-hard:2px 2px 0 var(--ds-accent);
+  --ds-border-color:color-mix(in srgb,var(--ds-ink) 72%,transparent);
+  background-color:#211710;color:#f3e7d3;
+  background-image:
+    linear-gradient(rgba(243,231,211,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(243,231,211,.05) 1px,transparent 1px);
+  background-size:26px 26px}
+/* granulado mais leve sobre o papel quadriculado */
+body.cottage::after{opacity:.5!important}
+[data-theme=dark] body.cottage::after{opacity:.42!important}
+/* topo = bloco bento do cabeçalho */
+body.cottage .topbox{background:var(--ds-card)!important;
+  border:1.5px solid var(--ds-ink);border-radius:22px;
+  box-shadow:0 2px 0 rgba(58,42,30,.14);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=dark] body.cottage .topbox{box-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.cottage .search{background:var(--ds-bg);
+  border:1.5px solid var(--ds-ink);border-radius:999px}
+body.cottage .apoie{background:var(--ds-card);border:1.5px solid var(--ds-ink);
+  box-shadow:none;color:var(--ds-ink)}
+body.cottage .apoie .icn{color:#b3543f}
+[data-theme=dark] body.cottage .apoie .icn{color:#e08a6d}
+body.cottage .accountbtn,body.cottage .iconbtn,body.cottage .circle{
+  background:var(--ds-card);border:1.5px solid var(--ds-ink);color:var(--ds-ink);
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.cottage .minbtn{border-color:transparent;background:transparent}
+body.cottage .minbtn.on{background:var(--ds-soft);border-color:var(--ds-ink)}
+body.cottage .nova-main{background:var(--ds-accent);color:var(--ds-on-accent);
+  border:1.5px solid var(--ds-ink);border-radius:999px;box-shadow:none;
+  letter-spacing:.1em}
+body.cottage .dlapp{background:transparent;border:1.5px solid var(--ds-ink);
+  color:var(--ds-ink);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* chips: pílulas contornadas; ativo sálvia */
+body.cottage #chipsRow .chip,body.cottage .chip,body.cottage .tagmini,
+body.cottage .colchip,body.cottage .minichip{
+  background:var(--ds-card);border:1.5px solid var(--ds-ink);color:var(--ds-ink);
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.cottage #chipsRow .chip.on,body.cottage .chip.on,body.cottage .tagmini.on,
+body.cottage .colchip.on{background:#55704f;border-color:var(--ds-ink);color:#fff}
+[data-theme=dark] body.cottage #chipsRow .chip.on,[data-theme=dark] body.cottage .chip.on,
+[data-theme=dark] body.cottage .tagmini.on,[data-theme=dark] body.cottage .colchip.on{
+  background:#7d9b74;color:#1d2a1a}
+body.cottage .sec-lab{letter-spacing:.14em;color:var(--ds-muted)}
+/* cards bento: borda forte, raio grande, pastel rotativo */
+body.cottage .note-card:not(.obsrow),body.cottage .gcard,body.cottage .colcard,
+body.cottage .checkcard,body.cottage .valcard,body.cottage .inlinepanel,
+body.cottage .folderrow{
+  border:1.5px solid var(--ds-ink);border-radius:20px;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.cottage .mixedgrid,body.cottage .grid2{gap:9px}
+body.cottage .mixedgrid>.note-card:nth-child(5n+1),body.cottage .grid2>.note-card:nth-child(5n+1),
+body.cottage .gallery>.note-card:nth-child(5n+1),body.cottage .kcol>.note-card:nth-child(5n+1),
+body.cottage #calList>.note-card:nth-child(5n+1),body.cottage .tempo-group>.note-card:nth-child(5n+1){background:#f7e3cf}
+body.cottage .mixedgrid>.note-card:nth-child(5n+2),body.cottage .grid2>.note-card:nth-child(5n+2),
+body.cottage .gallery>.note-card:nth-child(5n+2),body.cottage .kcol>.note-card:nth-child(5n+2),
+body.cottage #calList>.note-card:nth-child(5n+2),body.cottage .tempo-group>.note-card:nth-child(5n+2){background:#f6dcd6}
+body.cottage .mixedgrid>.note-card:nth-child(5n+3),body.cottage .grid2>.note-card:nth-child(5n+3),
+body.cottage .gallery>.note-card:nth-child(5n+3),body.cottage .kcol>.note-card:nth-child(5n+3),
+body.cottage #calList>.note-card:nth-child(5n+3),body.cottage .tempo-group>.note-card:nth-child(5n+3){background:#dcead9}
+body.cottage .mixedgrid>.note-card:nth-child(5n+4),body.cottage .grid2>.note-card:nth-child(5n+4),
+body.cottage .gallery>.note-card:nth-child(5n+4),body.cottage .kcol>.note-card:nth-child(5n+4),
+body.cottage #calList>.note-card:nth-child(5n+4),body.cottage .tempo-group>.note-card:nth-child(5n+4){background:#dbe4ea}
+body.cottage .mixedgrid>.note-card:nth-child(5n+5),body.cottage .grid2>.note-card:nth-child(5n+5),
+body.cottage .gallery>.note-card:nth-child(5n+5),body.cottage .kcol>.note-card:nth-child(5n+5),
+body.cottage #calList>.note-card:nth-child(5n+5),body.cottage .tempo-group>.note-card:nth-child(5n+5){background:#f3e8c8}
+[data-theme=dark] body.cottage .mixedgrid>.note-card:nth-child(5n+1),[data-theme=dark] body.cottage .grid2>.note-card:nth-child(5n+1),
+[data-theme=dark] body.cottage .gallery>.note-card:nth-child(5n+1),[data-theme=dark] body.cottage .kcol>.note-card:nth-child(5n+1),
+[data-theme=dark] body.cottage #calList>.note-card:nth-child(5n+1),[data-theme=dark] body.cottage .tempo-group>.note-card:nth-child(5n+1){background:#3a2a20}
+[data-theme=dark] body.cottage .mixedgrid>.note-card:nth-child(5n+2),[data-theme=dark] body.cottage .grid2>.note-card:nth-child(5n+2),
+[data-theme=dark] body.cottage .gallery>.note-card:nth-child(5n+2),[data-theme=dark] body.cottage .kcol>.note-card:nth-child(5n+2),
+[data-theme=dark] body.cottage #calList>.note-card:nth-child(5n+2),[data-theme=dark] body.cottage .tempo-group>.note-card:nth-child(5n+2){background:#3d2a2a}
+[data-theme=dark] body.cottage .mixedgrid>.note-card:nth-child(5n+3),[data-theme=dark] body.cottage .grid2>.note-card:nth-child(5n+3),
+[data-theme=dark] body.cottage .gallery>.note-card:nth-child(5n+3),[data-theme=dark] body.cottage .kcol>.note-card:nth-child(5n+3),
+[data-theme=dark] body.cottage #calList>.note-card:nth-child(5n+3),[data-theme=dark] body.cottage .tempo-group>.note-card:nth-child(5n+3){background:#2c3527}
+[data-theme=dark] body.cottage .mixedgrid>.note-card:nth-child(5n+4),[data-theme=dark] body.cottage .grid2>.note-card:nth-child(5n+4),
+[data-theme=dark] body.cottage .gallery>.note-card:nth-child(5n+4),[data-theme=dark] body.cottage .kcol>.note-card:nth-child(5n+4),
+[data-theme=dark] body.cottage #calList>.note-card:nth-child(5n+4),[data-theme=dark] body.cottage .tempo-group>.note-card:nth-child(5n+4){background:#2a3138}
+[data-theme=dark] body.cottage .mixedgrid>.note-card:nth-child(5n+5),[data-theme=dark] body.cottage .grid2>.note-card:nth-child(5n+5),
+[data-theme=dark] body.cottage .gallery>.note-card:nth-child(5n+5),[data-theme=dark] body.cottage .kcol>.note-card:nth-child(5n+5),
+[data-theme=dark] body.cottage #calList>.note-card:nth-child(5n+5),[data-theme=dark] body.cottage .tempo-group>.note-card:nth-child(5n+5){background:#3a3222}
+body.cottage .nc-title{color:var(--ds-ink)}
+body.cottage .nc-meta,body.cottage .meta{letter-spacing:.05em;text-transform:uppercase}
+body.cottage .nc-tags{color:#55704f;font-weight:700}
+[data-theme=dark] body.cottage .nc-tags{color:#a8c69e}
+body.cottage .pinmini{border:1.5px solid var(--ds-ink);background:var(--ds-card);color:var(--ds-ink)}
+body.cottage .pinmini.on{background:var(--ds-accent);color:var(--ds-on-accent)}
+body.cottage .pinmini.heartmini{background:transparent;border-color:transparent;color:var(--ds-muted)}
+body.cottage .pinmini.heartmini.on{background:transparent;color:#b3543f}
+[data-theme=dark] body.cottage .pinmini.heartmini.on{color:#e08a6d}
+body.cottage .cardthumb,body.cottage .cover,body.cottage .gcover{
+  border:1.5px solid var(--ds-ink);border-radius:16px;box-shadow:none}
+body.cottage .prog .bar{background:color-mix(in srgb,var(--ds-ink) 16%,transparent)}
+body.cottage .prog .bar i{background:#55704f}
+[data-theme=dark] body.cottage .prog .bar i{background:#7d9b74}
+/* Obsidian / kanban / calendário / vazio no mesmo bento */
+body.cottage .obslist .note-card.obsrow{background:var(--ds-card);
+  border:1.5px solid var(--ds-ink);border-radius:14px}
+body.cottage .obslist .obsrow.sel{background:var(--ds-soft)}
+body.cottage .kcol{background:color-mix(in srgb,var(--ds-card) 72%,transparent);
+  border:1.5px solid var(--ds-ink);border-radius:20px;padding:10px}
+body.cottage .khead{letter-spacing:.1em;text-transform:uppercase}
+body.cottage .kempty{border:1.5px dashed color-mix(in srgb,var(--ds-ink) 45%,transparent);
+  border-radius:16px;color:var(--ds-muted)}
+body.cottage .cal .calday{background:var(--ds-card);
+  border:1.5px solid color-mix(in srgb,var(--ds-ink) 55%,transparent);border-radius:14px;color:var(--ds-ink)}
+body.cottage .cal .calday.today{outline:2px solid #55704f;outline-offset:-2px}
+body.cottage .cal .calday.sel{background:var(--ds-accent);color:var(--ds-on-accent);border-color:var(--ds-ink)}
+body.cottage .viewempty{background:var(--ds-card);
+  border:1.5px dashed color-mix(in srgb,var(--ds-ink) 45%,transparent);border-radius:20px}
+/* nota: folha bento + barra marrom escuro (como a barra da captura) */
+body.cottage .paper{background:var(--ds-card);border:1.5px solid var(--ds-ink);
+  border-radius:24px;margin:10px 8px 0;box-shadow:0 2px 0 rgba(58,42,30,.12)}
+[data-theme=dark] body.cottage .paper{box-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.cottage .notebar{background:#3e2c1f!important;color:#fbf3e2;
+  border:1.5px solid #3a2a1e;border-radius:999px;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=dark] body.cottage .notebar{background:#17100b!important;color:#f3e7d3;border-color:#e8d9bd}
+body.cottage .notebar .iconbtn,body.cottage .notebar .modefab{
+  background:transparent;border-color:rgba(251,243,226,.55);color:#fbf3e2;box-shadow:none}
+body.cottage .notebar .seg{background:transparent;border-color:rgba(251,243,226,.45)}
+body.cottage .notebar .seg button{color:#fbf3e2}
+body.cottage .notebar .seg button.on{background:#fbf3e2;color:#3a2a1e}
+body.cottage .notebar .chip{background:transparent;border-color:rgba(251,243,226,.55);color:#fbf3e2}
+body.cottage .notechips .chip{background:var(--ds-card)}
+body.cottage .notechips .chip.on{background:#55704f;color:#fff}
+[data-theme=dark] body.cottage .notechips .chip.on{background:#7d9b74;color:#1d2a1a}
+body.cottage .writebar-pill,body.cottage .writebar-x{background:#3e2c1f;color:#fbf3e2;
+  border:1.5px solid #3a2a1e;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=dark] body.cottage .writebar-pill,[data-theme=dark] body.cottage .writebar-x{
+  background:#17100b;color:#f3e7d3;border-color:#e8d9bd}
+body.cottage .writebar-pill button{color:inherit}
+/* menus, modais, folha: cartão creme de borda forte, sem vidro */
+body.cottage .menu,body.cottage .modal,body.cottage .sheet-space,body.cottage .sheet2,
+body.cottage .fabmenu,body.cottage .fmtmenu,body.cottage .suggest{
+  background:var(--ds-card)!important;color:var(--ds-ink);
+  border:1.5px solid var(--ds-ink);border-radius:22px;
+  box-shadow:0 14px 34px rgba(58,42,30,.2);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.cottage .menu button.on,body.cottage .fabgrid button.on,body.cottage .fmtitem.on{
+  background:var(--ds-soft);color:var(--ds-ink)}
+body.cottage .btn,body.cottage .bigbtn{background:var(--ds-accent);color:var(--ds-on-accent);
+  border:1.5px solid var(--ds-ink);border-radius:999px;box-shadow:none}
+body.cottage .btn.ghost,body.cottage .bigbtn.ghost{background:transparent;color:var(--ds-ink);
+  border:1.5px solid var(--ds-ink)}
+body.cottage .toast{background:#3e2c1f;color:#fbf3e2;border:1.5px solid #3a2a1e;box-shadow:none}
+[data-theme=dark] body.cottage .toast{background:#e8cf9f;color:#2b1d12;border-color:#e8d9bd}
+body.cottage .modefab{background:var(--ds-card);border:1.5px solid var(--ds-ink);
+  color:var(--ds-ink);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.cottage .seg{border:1.5px solid var(--ds-ink);background:var(--ds-card)}
+body.cottage .seg button{color:var(--ds-ink)}
+body.cottage .seg button.on{background:var(--ds-accent);color:var(--ds-on-accent)}
+body.cottage input,body.cottage textarea,body.cottage select{color:var(--ds-ink)}
+body.cottage .menu input,body.cottage .menu select{border:1.5px solid var(--ds-ink);
+  background:var(--ds-bg);border-radius:14px}
+@media(prefers-reduced-motion:reduce){body.cottage .topbox,body.cottage .note-card{animation:none!important}}
