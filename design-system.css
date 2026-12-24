@@ -2183,3 +2183,50 @@ input:focus-visible,select:focus-visible{animation:dsFocusGlow .25s ease forward
 /* grafo limpo (1.72): pontos, linhas finas e nomes, sem enfeite */
 canvas.graph{background:transparent}
 .view:has(>canvas.graph){background:var(--ds-bg)}
+
+/* modo Notas estilo Obsidian (1.73): mesmo tamanho, só o nome */
+.obslist{display:flex;flex-direction:column;gap:2px}
+.obscol{display:flex;align-items:center;gap:6px;width:100%;height:46px;padding:0 12px;
+ background:transparent;border:0;border-radius:12px;color:var(--ds-ink);
+ font-size:16px;text-align:left;cursor:pointer}
+.obscol:active{background:var(--ds-soft-2)}
+.obscol-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obscol small{color:var(--ds-muted);font-size:12px}
+.obschev{display:inline-flex;transform:rotate(-90deg);transition:transform .22s ease;color:var(--ds-muted)}
+.obschev.open{transform:rotate(0)}
+.obschev .icn{width:16px;height:16px}
+.obscol-notes{border-left:1px solid var(--ds-border);margin-left:19px;padding-left:2px;
+ display:flex;flex-direction:column;gap:2px}
+.obslist .note-card.obsrow{height:46px;min-height:46px;max-height:46px;margin:0;padding:0 14px;
+ display:flex;align-items:center;background:transparent;border:0;border-radius:12px;box-shadow:none}
+.obslist .obsrow.sel{background:var(--ds-soft)}
+.obslist .obsrow:active{background:var(--ds-soft-2)}
+.obsrow-in{cursor:pointer;min-width:0;width:100%}
+.obsname{display:block;font-size:16px;line-height:1.25;color:var(--ds-ink);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obsname .icn{width:14px;height:14px;vertical-align:-2px}
+body.minimal .obslist .note-card.obsrow{background:transparent}
+
+/* barra de ferramentas ao escrever (1.73, estilo Obsidian) */
+.writebar{position:fixed;left:10px;right:10px;bottom:8px;z-index:80;
+ display:flex;align-items:center;gap:8px;pointer-events:none;
+ opacity:0;transform:translateY(14px);transition:opacity .22s ease,transform .22s var(--ds-spring,cubic-bezier(.2,1.4,.3,1))}
+.writebar.show{opacity:1;transform:none;pointer-events:auto}
+.writebar-pill{flex:1;min-width:0;display:flex;align-items:center;gap:2px;
+ overflow-x:auto;scrollbar-width:none;padding:6px 8px;border-radius:999px;
+ background:var(--ds-glass);backdrop-filter:blur(14px) saturate(1.4);
+ border:1px solid var(--ds-border-color);box-shadow:var(--ds-shadow-pop)}
+.writebar-pill::-webkit-scrollbar{display:none}
+.writebar-pill button{flex:none;width:44px;height:44px;border:0;border-radius:999px;
+ background:transparent;color:var(--ds-ink);display:grid;place-items:center;cursor:pointer}
+.writebar-pill button:active{background:var(--ds-soft)}
+.writebar-pill .icn{width:22px;height:22px}
+.wb-redo{display:inline-flex;transform:scaleX(-1)}
+.wb-aa{font-size:17px;font-weight:600}
+.wb-hash{font-size:20px;font-weight:600}
+.writebar-x{flex:none;width:56px;height:56px;border-radius:999px;
+ border:1px solid var(--ds-border-color);background:var(--ds-glass);
+ backdrop-filter:blur(14px) saturate(1.4);color:var(--ds-ink);
+ display:grid;place-items:center;box-shadow:var(--ds-shadow-pop);cursor:pointer}
+.writebar-x .icn{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){.writebar{transition:none}}

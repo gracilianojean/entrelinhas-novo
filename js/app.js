@@ -58,6 +58,7 @@ let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
 if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false,fontFamily:"garamond"},user:null};
 DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,linkPreview:true,chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
+DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
 let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,panelOpen=null,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
@@ -247,6 +248,19 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  ${ci&&effShow(n,"checklist","galeria")?`<span class="gprog">${ci.done}/${ci.total} · ${100-ci.falta}% feita · falta ${ci.falta}%</span>`:""}
  ${effShow(n,"date","galeria")?`<span class="gdate">${fmtDate(n.updated)}</span>`:""}</div></div>
 </article>`}
+/* Modo Notas (estilo Obsidian, captura 42578): linhas todas do
+   mesmo tamanho, só o nome da nota; coleções como pastas que
+   abrem/fecham. Os outros modos ficam como estavam. */
+function obsRowHTML(n,i,indent){return`<article class="note-card view-notas obsrow ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*30,300)}ms;margin-left:${indent||0}px"><div class="grow obsrow-in" data-open="${n.id}">${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">`:""}<span class="obsname" style="display:inline">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</span></div></article>`}
+function obsListHTML(ns){const closed=DB.prefs.notasClosed||{};let i=0;let html="";
+ const row=n=>obsRowHTML(n,i++,n.parentId?18:0);
+ for(const c of DB.collections){const items=ns.filter(n=>(n.collections||[]).includes(c.id));if(!items.length)continue;
+  const isClosed=!!closed[c.id];
+  html+=`<button class="obscol" data-obscol="${c.id}" aria-expanded="${!isClosed}"><span class="obschev ${isClosed?"":"open"}">${ic('chev')}</span><span class="obscol-name">${esc(c.name)}</span><small>${items.length}</small></button>`;
+  if(!isClosed)html+=`<div class="obscol-notes">${items.map(n=>obsRowHTML(n,i++,18+(n.parentId?18:0))).join("")}</div>`}
+ const root=ns.filter(n=>!(n.collections||[]).length);
+ html+=root.map(row).join("");
+ return`<div class="obslist">${html}</div>`}
 function newCollection(onCreate){let style="normal";
  const m=modal(`<h3>Nova coleção</h3><input type="text" id="ncName" placeholder="Nome da coleção">
  <label class="lab2">Estilo (opção)</label><div class="row" id="ncStyles" style="flex-wrap:wrap">
@@ -255,7 +269,7 @@ function newCollection(onCreate){let style="normal";
  m.querySelectorAll("[data-ncs]").forEach(b=>b.onclick=()=>{style=b.dataset.ncs;m.querySelectorAll("[data-ncs]").forEach(x=>x.classList.toggle("on",x===b))});
  m.querySelector("#ncNo").onclick=closeModal;
  m.querySelector("#ncYes").onclick=()=>{const v=m.querySelector("#ncName").value.trim();if(!v)return;
-  const col={id:uid(),name:v,style};DB.collections.push(col);if(onCreate)onCreate(col);save();colsOpen=true;closeModal();renderSide();toast(onCreate?"Nota adicionada à coleção":"Coleção criada")};
+  const col={id:uid(),name:v,style,updated:Date.now()};DB.collections.push(col);if(onCreate)onCreate(col);save();colsOpen=true;closeModal();renderSide();toast(onCreate?"Nota adicionada à coleção":"Coleção criada")};
  setTimeout(()=>m.querySelector("#ncName").focus(),80)}
 const FONTS=[["garamond","EB Garamond","\"EB Garamond\",serif"],["lora","Lora","\"Lora\",serif"],["playfair","Playfair Display","\"Playfair Display\",serif"],["crimson","Crimson Pro","\"Crimson Pro\",serif"],["baskerville","Libre Baskerville","\"Libre Baskerville\",serif"],["merriweather","Merriweather","\"Merriweather\",serif"],["cormorant","Cormorant Garamond","\"Cormorant Garamond\",serif"],["spectral","Spectral","\"Spectral\",serif"],["source-serif","Source Serif 4","\"Source Serif 4\",serif"],["noto-serif","Noto Serif","\"Noto Serif\",serif"],["pt-serif","PT Serif","\"PT Serif\",serif"],["bitter","Bitter","\"Bitter\",serif"],["vollkorn","Vollkorn","\"Vollkorn\",serif"],["cardo","Cardo","\"Cardo\",serif"],["alice","Alice","\"Alice\",serif"],["arvo","Arvo","\"Arvo\",serif"],["zilla","Zilla Slab","\"Zilla Slab\",serif"],["roboto-slab","Roboto Slab","\"Roboto Slab\",serif"],["inter","Inter","\"Inter\",sans-serif"],["nunito","Nunito Sans","\"Nunito Sans\",sans-serif"],["roboto","Roboto","\"Roboto\",sans-serif"],["open-sans","Open Sans","\"Open Sans\",sans-serif"],["lato","Lato","\"Lato\",sans-serif"],["montserrat","Montserrat","\"Montserrat\",sans-serif"],["poppins","Poppins","\"Poppins\",sans-serif"],["raleway","Raleway","\"Raleway\",sans-serif"],["work-sans","Work Sans","\"Work Sans\",sans-serif"],["dm-sans","DM Sans","\"DM Sans\",sans-serif"],["karla","Karla","\"Karla\",sans-serif"],["mulish","Mulish","\"Mulish\",sans-serif"],["quicksand","Quicksand","\"Quicksand\",sans-serif"],["comfortaa","Comfortaa","\"Comfortaa\",sans-serif"],["caveat","Caveat (mão)","\"Caveat\",cursive"],["dancing","Dancing Script","\"Dancing Script\",cursive"],["great-vibes","Great Vibes","\"Great Vibes\",cursive"],["pacifico","Pacifico","\"Pacifico\",cursive"],["amatic","Amatic SC","\"Amatic SC\",cursive"],["shadows","Shadows Into Light","\"Shadows Into Light\",cursive"],["patrick","Patrick Hand","\"Patrick Hand\",cursive"],["architex","Architects Daughter","\"Architects Daughter\",cursive"],["typewriter","Special Elite (máquina)","\"Special Elite\",monospace"],["courier-prime","Courier Prime","\"Courier Prime\",monospace"],["ibm-mono","IBM Plex Mono","\"IBM Plex Mono\",monospace"],["space-mono","Space Mono","\"Space Mono\",monospace"],["sistema","Sistema","system-ui,sans-serif"]];
 function applyFont(){const f=FONTS.find(x=>x[0]===DB.prefs.fontFamily)||FONTS[0];
@@ -272,7 +286,7 @@ function fontPicker(){loadWebFonts();const m=modal(`<h3>Fonte da nota · ${FONTS
  if(fszRange){fszRange.style.setProperty("--fill",((DB.prefs.font-15)/15*100)+"%");fszRange.oninput=()=>setFontSize(+fszRange.value)}
  m.querySelectorAll("[data-fsz]").forEach(b=>b.onclick=()=>setFontSize(DB.prefs.font+ +b.dataset.fsz));
  m.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{DB.prefs.fontFamily=b.dataset.font;save();applyFont();closeModal();renderSide();if(cur)renderNote();toast("Fonte guardada")})}
-function chipsHTML(){const fmtLabel={lista:"Lista",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
+function chipsHTML(){const fmtLabel={lista:"Lista",notas:"Notas",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"}[DB.prefs.format]||"Lista";
  const nTags=new Set(live().filter(n=>!n.hidden).flatMap(tagsOf)).size;
  const defs={mais:`<button class="chip maischip" data-menu data-chip="mais" id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span></button>`,
  colecoes:`<button class="chip ${panelOpen==="colecoes"||filter.col?"on":""}" data-chip="colecoes" id="colsChip">${ic('layers')} Coleções ${DB.collections.length}</button>`,
@@ -307,6 +321,7 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
   somaHTML=`<section class="valcard"><div class="valfoot" style="border:0;padding:4px 0"><span>SOMA · ${esc(colObj.name).toUpperCase()}</span><b>${fmtVal(tot)}</b></div></section>`}
  if(!ns.length)listHTML=`<div class="empty viewempty"><b>${filter.q?"Nada encontrado":"Nenhuma nota aqui"}</b><span>${filter.q?"Tenta outra palavra ou limpa a busca.":filter.col||filter.tag?"Este filtro ainda não tem notas.":"Toca em Nova nota para começar."}</span>${filter.q?`<button class="chip" data-clearq>Limpar busca</button>`:`<button class="chip on" data-emptynew>+ Nova nota</button>`}</div>`;
+ else if(fmt==="notas")listHTML=obsListHTML(ns);
  else if(fmt==="galeria")listHTML=ns.some(n=>CARD_MODES.includes(n.viewMode)&&n.viewMode!=="galeria")?`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`:`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
  else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardFor).join("")}</div>`;
  else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>{const items=ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length);return`<div class="kcol" data-kcol="${c.id||""}"><div class="khead"><span>${esc(c.name)}</span><small>${items.length}</small></div>${items.map(cardFor).join("")||'<div class="kempty">Sem notas aqui — arrasta uma para cá</div>'}</div>`}).join("")}</div>`}
@@ -384,20 +399,21 @@ function bindSide(){
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
  $$("[data-pcol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.pcol||null;renderSide()});
+ $$("[data-obscol]").forEach(b=>b.onclick=()=>{DB.prefs.notasClosed=DB.prefs.notasClosed||{};DB.prefs.notasClosed[b.dataset.obscol]=!DB.prefs.notasClosed[b.dataset.obscol];save();renderSide()});
  $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=!b.dataset.ptag||filter.tag===b.dataset.ptag?null:b.dataset.ptag;renderSide()});
  const pnc=$("#panelNewCol");if(pnc)pnc.onclick=newCollection;
  const tq2=$("#tagQ2");if(tq2)tq2.oninput=()=>{const q=tq2.value.toLowerCase();$$("#tagCloud2 .tagmini").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"":"none")};
- $$(".inlinepanel [data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>{DB.collections=DB.collections.filter(c=>c.id!==b.dataset.coldel);DB.notes.forEach(n=>n.collections=(n.collections||[]).filter(x=>x!==b.dataset.coldel));if(filter.col===b.dataset.coldel)filter.col=null;save();renderSide();toast("Coleção apagada")}));
- $$(".inlinepanel [data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=720;cv.height=420;const x=cv.getContext("2d");const sc=Math.max(720/img.width,420/img.height);x.drawImage(img,(720-img.width*sc)/2,(420-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.82);save();renderSide()};img.src=URL.createObjectURL(f)};i.click()});
- $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";save();renderSide();toast("Capa apagada")})});
+ $$(".inlinepanel [data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>{DB.deletedCols=[...(DB.deletedCols||[]).filter(x=>x.id!==b.dataset.coldel),{id:b.dataset.coldel,updated:Date.now()}];DB.collections=DB.collections.filter(c=>c.id!==b.dataset.coldel);DB.notes.forEach(n=>n.collections=(n.collections||[]).filter(x=>x!==b.dataset.coldel));if(filter.col===b.dataset.coldel)filter.col=null;save();renderSide();toast("Coleção apagada")}));
+ $$(".inlinepanel [data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=640;cv.height=374;const x=cv.getContext("2d");const sc=Math.max(640/img.width,374/img.height);x.drawImage(img,(640-img.width*sc)/2,(374-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.72);c.updated=Date.now();save();renderSide();if(DB.user)syncPush(true);toast(DB.user?"Capa a sincronizar…":"Capa guardada neste aparelho — entra na conta para sincronizar")};img.src=URL.createObjectURL(f)};i.click()});
+ $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";c.updated=Date.now();save();renderSide();toast("Capa apagada")})});
  bindChipDrag();
  $("#maisBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
   const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div>`
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar`],["backup",`${ic('download')} Backup`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
- $("#fmtBtn").onclick=e=>{const icons={lista:"list",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
-  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
+ $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
+  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Notas","Só o nome, estilo Obsidian"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por dia do mês"],["tempo","Tempo","Hoje, ontem e antes"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${DB.prefs.format===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${DB.prefs.format===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
@@ -569,10 +585,10 @@ function allColsModal(){const cnt=c=>live().filter(n=>!n.hidden&&(n.collections|
      <button class="colopen" data-acol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
      <span class="row" style="justify-content:center;gap:6px"><button class="chip" data-colcover="${c.id}">Capa</button><button class="chip" data-coldel="${c.id}">Apagar</button></span></div>`).join("");
   m.querySelectorAll("[data-acol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.acol||null;closeModal();renderSide()});
-  m.querySelectorAll("[data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";save();closeModal();allColsModal();toast("Capa apagada")})});
+  m.querySelectorAll("[data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";c.updated=Date.now();save();closeModal();allColsModal();toast("Capa apagada")})});
   m.querySelectorAll("[data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";
-   i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=720;cv.height=420;const x=cv.getContext("2d");const sc=Math.max(720/img.width,420/img.height);x.drawImage(img,(720-img.width*sc)/2,(420-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.8);save();closeModal();allColsModal()};img.src=URL.createObjectURL(f)};i.click()});
-  m.querySelectorAll("[data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>{DB.collections=DB.collections.filter(c=>c.id!==b.dataset.coldel);DB.notes.forEach(n=>n.collections=(n.collections||[]).filter(x=>x!==b.dataset.coldel));if(filter.col===b.dataset.coldel)filter.col=null;save();closeModal();renderSide()}))};
+   i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=640;cv.height=374;const x=cv.getContext("2d");const sc=Math.max(640/img.width,374/img.height);x.drawImage(img,(640-img.width*sc)/2,(374-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.72);c.updated=Date.now();save();closeModal();allColsModal();if(DB.user)syncPush(true);toast(DB.user?"Capa a sincronizar…":"Capa guardada neste aparelho — entra na conta para sincronizar")};img.src=URL.createObjectURL(f)};i.click()});
+  m.querySelectorAll("[data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>{DB.deletedCols=[...(DB.deletedCols||[]).filter(x=>x.id!==b.dataset.coldel),{id:b.dataset.coldel,updated:Date.now()}];DB.collections=DB.collections.filter(c=>c.id!==b.dataset.coldel);DB.notes.forEach(n=>n.collections=(n.collections||[]).filter(x=>x!==b.dataset.coldel));if(filter.col===b.dataset.coldel)filter.col=null;save();closeModal();renderSide()}))};
  draw("");m.querySelector("#colQ").oninput=e=>draw(e.target.value);
  m.querySelector("#colNew").onclick=()=>{closeModal();newCollection()};
  setTimeout(()=>m.querySelector("#colQ").focus(),80)}
@@ -700,7 +716,7 @@ function mdHTML(n){const lines=(n.body||"").split("\n");let out="",i=0,inList=fa
  out=out.replace(/ATT:([^\x01]+)/g,'<span class="attach" data-att="$1"></span>');
  return out}
 async function hydrateAttachments(root){for(const el of root.querySelectorAll("[data-att]")){const id=el.dataset.att,meta=fileMeta[id]||{name:"arquivo",type:"",size:0};
- const blob=await getFile(id);if(!blob){el.innerHTML=`<div class="filecard">${ic('clip')} <span class="grow"><b>${esc(meta.name&&meta.name!=="arquivo"?meta.name:"Arquivo anexado")}</b><br><small style="color:var(--muted)">Não está neste aparelho</small></span><button data-delatt="${id}" aria-label="Apagar">${ic('trash')}</button></div>`;continue}
+ const blob=await getFile(id);if(!blob){el.innerHTML=`<div class="filecard">${ic('clip')} <span class="grow"><b>${esc(meta.name&&meta.name!=="arquivo"?meta.name:"Arquivo anexado")}</b><br><small style="color:var(--muted)">${DB.user?"A sincronizar / não chegou ainda":"Não está neste aparelho — entra na conta para sincronizar"}</small></span><button data-delatt="${id}" aria-label="Apagar">${ic('trash')}</button></div>`;continue}
  const url=URL.createObjectURL(blob);const kb=meta.size>1048576?(meta.size/1048576).toFixed(1)+" MB":Math.round(meta.size/1024)+" KB";
  let inner="";
  if(meta.type.startsWith("image/"))inner=`<img src="${url}" alt="${esc(meta.name)}">`;
@@ -712,9 +728,9 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
  if(meta.type.startsWith("image/")||meta.type.startsWith("video/")||meta.type.startsWith("audio/"))inner+=`<div class="filecard" style="margin-top:6px"><span class="grow">${esc(meta.name)} · ${kb}</span><a href="${url}" download="${esc(meta.name)}">Baixar</a><button data-delatt="${id}">${ic('trash')}</button></div>`;
  el.innerHTML=inner}
  root.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=()=>showPDF(b.dataset.pdf));
- root.querySelectorAll("[data-delatt]").forEach(b=>b.onclick=()=>confirmBox("Apagar este arquivo da nota?","Apagar",async()=>{await delFile(b.dataset.delatt);delete fileMeta[b.dataset.delatt];saveMeta();const n=note(cur);n.body=n.body.replace(`[[arquivo:${b.dataset.delatt}]]`,"");touch(n);renderNote()}))}
+ root.querySelectorAll("[data-delatt]").forEach(b=>b.onclick=()=>confirmBox("Apagar este arquivo da nota?","Apagar",async()=>{await delFile(b.dataset.delatt);await delFile(b.dataset.delatt+":sync");fileMeta[b.dataset.delatt]={name:(fileMeta[b.dataset.delatt]||{}).name||"arquivo",deleted:true,updated:Date.now()};saveMeta();const n=note(cur);n.body=n.body.replace(`[[arquivo:${b.dataset.delatt}]]`,"");touch(n);renderNote()}))}
 /* ---------- nota aberta ---------- */
-function openNote(id,m){vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
+function openNote(id,m){hideWriteBar();vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
 function counts(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
 const ATTRE=/^\s*\[\[arquivo:[^\]]+\]\]\s*$/;
@@ -832,7 +848,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  </div>`;
  $("#backBtn").onclick=goList;
  $("#mEdit").onclick=()=>{if(noteModeOf(n)!=="nota"){switchNoteMode(n,"nota");return}mode="editar";renderNote();const e=$("#editor");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
- $("#mRead").onclick=()=>{flushNoteInputs(n);n.noteMode="nota";mode="ler";touch(n);renderNote()};
+ $("#mRead").onclick=()=>{hideWriteBar();flushNoteInputs(n);n.noteMode="nota";mode="ler";touch(n);renderNote()};
  $("#folderSel").onchange=e=>{const v=e.target.value;if(v){n.collections=n.collections||[];const i=n.collections.indexOf(v);i>=0?n.collections.splice(i,1):n.collections.push(v);touch(n);renderSide();renderNote()}};
  $("#topLinkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  $("#helpBtnNote").onclick=showHelp;
@@ -876,7 +892,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  if(mode==="editar"&&noteMode==="nota"&&$("#editor"))bindEditor(n);
  renderFab();
 }
-function goList(){vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
+function goList(){hideWriteBar();vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
 function insertText(n,text){if(noteModeOf(n)==="checklist"&&cur===n.id){flushNoteInputs(n);n.body=(n.body||"")+text;snapshot(n);touch(n);switchNoteMode(n,"nota");return}const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
 function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};const grow=()=>{if(!growRaf)growRaf=requestAnimationFrame(()=>{growRaf=0;growNow()})};growNow();
  let statBase=(n.body.match(/\S+/g)||[]).length;
@@ -961,8 +977,9 @@ function download(name,content,type){const a=document.createElement("a");a.href=
 /* ---------- arquivos ---------- */
 function pickFile(n,accept){const i=document.createElement("input");i.type="file";if(accept)i.accept=accept;i.onchange=()=>i.files[0]&&attachFile(n,i.files[0]);i.click()}
 async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior que 8 MB");return}
- const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size};saveMeta();
- insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();toast("Arquivo na nota")}
+ const id=uid();await putFile(id,file);fileMeta[id]={name:file.name,type:file.type||"application/octet-stream",size:file.size,updated:Date.now()};saveMeta();
+ insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();
+ if(DB.user){toast("Foto/arquivo a sincronizar…");syncPush(true)}else toast("Guardado neste aparelho — entra na conta para sincronizar")}
 
 const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES,"#8c1717","#cc1919","#ef3939","#ea8686","#eec4c4","#8c2e17","#cc3d19","#ef5d39","#ea9a86","#eeccc4","#8c4617","#cc6119","#ef8239","#eaae86","#eed5c4","#8c5d17","#cc8519","#efa639","#eac286","#eeddc4","#8c7517","#cca819","#efcb39","#ead686","#eee5c4","#8c8c17","#cccc19","#efef39","#eaea86","#eeeec4","#658c17","#91cc19","#b2ef39","#c8ea86","#e0eec4","#3e8c17","#55cc19","#76ef39","#a7ea86","#d2eec4","#178c17","#19cc19","#39ef39","#86ea86","#c4eec4","#178c48","#19cc64","#39ef85","#86eaaf","#c4eed5","#178c6f","#19cca0","#39efc1","#86ead1","#c4eee3","#17838c","#19bdcc","#39e0ef","#86e1ea","#c4eaee","#175b8c","#1982cc","#39a3ef","#86c0ea","#c4dcee","#17348c","#1946cc","#3966ef","#869fea","#c4ceee","#21178c","#2819cc","#4839ef","#8e86ea","#c7c4ee","#48178c","#6419cc","#8539ef","#af86ea","#d5c4ee","#6f178c","#a019cc","#c139ef","#d186ea","#e3c4ee","#8c1783","#cc19bd","#ef39e0","#ea86e1","#eec4ea","#8c175b","#cc1982","#ef39a3","#ea86c0","#eec4dc","#8c1734","#cc1946","#ef3966","#ea869f","#eec4ce","#000000","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#d1d5db","#f3f4f6","#ffffff","#f8f5ee","#78350f","#92400e","#b45309","#d97706","#f59e0b"])]; /* 1.51: todas as cores, fila rolável */
 const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"],["lisa","Lisa"],["zigzag","Zigzag"],["losangos","Losangos"],["brilho","Brilho"],["quadros","Quadros"],["xadrez","Xadrez"],["estrelas","Estrelas"],["diagonal","Diagonal"],["confete","Confete"],["listrasv","Listras V"],["gradefina","Grade fina"],["meialua","Meia-lua"],["flores","Flores"],["arcos","Arcos"],["nuvens","Nuvens"],["montanhas","Montanhas"],["rio","Rio"],["sol","Sol"],["lua","Lua"],["coracoes","Corações"]];
@@ -1031,9 +1048,9 @@ function coverMenuOld(anchor,n){if(menuOpenFor(anchor)){closeMenus();return}cons
 function pickCover(n){const i=document.createElement("input");i.type="file";i.accept="image/*";
  i.onchange=()=>{const f=i.files[0];if(!f)return;if(f.size>12*1048576){toast("Imagem maior que 12 MB");return}
   const url=URL.createObjectURL(f);const img=new Image();
-  img.onload=()=>{try{const c=document.createElement("canvas");c.width=900;c.height=450;const x=c.getContext("2d");
-   const sc=Math.max(900/img.width,450/img.height);x.drawImage(img,(900-img.width*sc)/2,(450-img.height*sc)/2,img.width*sc,img.height*sc);
-   n.cover=c.toDataURL("image/jpeg",.78);touch(n);renderNote();renderSide();toast("Capa guardada")}catch(e){toast("Não consegui usar essa imagem")}URL.revokeObjectURL(url)};
+  img.onload=()=>{try{const c=document.createElement("canvas");c.width=800;c.height=400;const x=c.getContext("2d");
+   const sc=Math.max(800/img.width,400/img.height);x.drawImage(img,(800-img.width*sc)/2,(400-img.height*sc)/2,img.width*sc,img.height*sc);
+   n.cover=c.toDataURL("image/jpeg",.72);touch(n);renderNote();renderSide();if(DB.user){toast("Capa a sincronizar…");syncPush(true)}else toast("Capa guardada neste aparelho — entra na conta para sincronizar")}catch(e){toast("Não consegui usar essa imagem")}URL.revokeObjectURL(url)};
   img.onerror=()=>{URL.revokeObjectURL(url);toast("Não consegui abrir essa imagem")};img.src=url};
  i.click()}
 async function showPDF(id){const blob=await getFile(id);if(!blob)return;const url=URL.createObjectURL(blob);let zoom=1;
@@ -1116,7 +1133,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
   ['Propriedades e apelidos','No ⋯: estado, tipo, autor e apelidos para encontrar a nota por outro nome.']])}
  ${sec('grid','Modos e cards',[
-  ['Lista, Grade, Galeria','Três jeitos de ver as notas. A escolha fica guardada.'],
+  ['Lista, Notas, Grade, Galeria','Jeitos de ver as notas. Notas é estilo Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
   ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
   ['Cada nota independente','No ⋯ do card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
@@ -1136,10 +1153,10 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. Arrasta para qualquer lado e gira do jeito que quiseres — deitada, virada, diagonal.'],
   ['Cor do card','No ⋯ do card, muda a cor de fundo só daquela nota.']])}
  ${sec('command','Ferramentas',[
-  ['Onde ficam','Ícone de quadradinhos na barra inicial → Ferramentas (à esquerda) e Grafo (à direita).'],
+  ['Onde ficam','Escrevendo na nota, a barra de ferramentas aparece em cima do teclado e some quando paras de escrever. Também no ícone de quadradinhos → Ferramentas.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
   ['Voz e áudio','Ditado em português e gravação de áudio dentro da nota (pede permissão).'],
-  ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Anexos ficam no aparelho.'],
+  ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Logado, fotos e arquivos sincronizam entre aparelhos (foto vai comprimida; arquivo muito grande pode ficar só neste aparelho — o app avisa).'],
   ['Desenho e digitalizar','Desenha na nota ou fotografa texto para virar escrita (confere o resultado).'],
   ['Exportar','Markdown (.md), PDF, imagem do poema e modo livro com páginas.'],
   ['Backup e importar','No menu +: exporta tudo e importa .md, .txt ou backup.'],
@@ -1149,7 +1166,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
  ${sec('bell','Lembretes e conta',[
   ['Lembrete','Chip Lembrete na nota marca dia e hora. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
-  ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Anexos não sobem no sync.'],
+  ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite da conta o app avisa o que ficou só neste aparelho.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
   ['Baixar app','No site, botão no começo baixa o APK Android.'],
   ['Apoie o projeto','Pix de valor livre para o Jean, se quiseres apoiar.']])}
@@ -1265,16 +1282,28 @@ function quickSearch(){const m=modal(`<input type="text" id="qsIn" placeholder="
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();quickSearch()}});
 function importFile(){const i=document.createElement("input");i.type="file";i.accept=".md,.txt,.json";i.multiple=true;
  i.onchange=async()=>{for(const f of i.files){const t=await f.text();
-  if(f.name.endsWith(".json")){try{const d=JSON.parse(t);if(d.notes){mergeDB(d);toast("Backup importado")}}catch(e){toast("JSON inválido")}}
+  if(f.name.endsWith(".json")){try{const d=JSON.parse(t);if(d.notes){await mergeDB(d);toast("Backup importado")}}catch(e){toast("JSON inválido")}}
   else{const n=newNote();n.title=f.name.replace(/\.(md|txt)$/,"");n.body=t;touch(n)}}
   save();renderSide();goList()};i.click()}
-function mergeDB(d){(d.notes||[]).forEach(n=>{const ex=note(n.id);if(!ex)DB.notes.push(n);else if(n.updated>ex.updated)Object.assign(ex,n)});
- (d.folders||[]).forEach(f=>{if(!DB.folders.some(x=>x.id===f.id))DB.folders.push(f)});
- (d.collections||[]).forEach(c=>{if(!DB.collections.some(x=>x.id===c.id))DB.collections.push(c)});save()}
+async function mergeDB(d){
+ (d.deletedCols||[]).forEach(t=>{const ex=(DB.deletedCols||[]).find(x=>x.id===t.id);if(!ex||t.updated>ex.updated){DB.deletedCols=[...(DB.deletedCols||[]).filter(x=>x.id!==t.id),t];DB.collections=DB.collections.filter(c=>c.id!==t.id)}});
+ (d.notes||[]).forEach(n=>{const ex=note(n.id);if(!ex){n.versions=n.versions||[];DB.notes.push(n)}
+  else if(n.updated>ex.updated){const vers=ex.versions,coverLocal=ex.cover;Object.assign(ex,n);if(!n.versions||!n.versions.length)ex.versions=vers||[];if(n.coverOmitted&&coverLocal&&coverLocal!=="gen")ex.cover=coverLocal;delete ex.coverOmitted}
+  else if(n.updated===ex.updated&&n.cover&&n.cover!=="gen"&&(!ex.cover||ex.cover==="gen")){ex.cover=n.cover;ex.coverText=n.coverText||ex.coverText}});
+ (d.folders||[]).forEach(f=>{const ex=DB.folders.find(x=>x.id===f.id);if(!ex)DB.folders.push(f);else if((f.updated||0)>(ex.updated||0))Object.assign(ex,f)});
+ (d.collections||[]).forEach(c=>{if((DB.deletedCols||[]).some(t=>t.id===c.id&&t.updated>=(c.updated||0)))return;const ex=DB.collections.find(x=>x.id===c.id);
+  if(!ex)DB.collections.push(c);else if((c.updated||0)>(ex.updated||0)){const coverLocal=ex.cover;Object.assign(ex,c);if(c.coverOmitted&&coverLocal)ex.cover=coverLocal;delete ex.coverOmitted}
+  else if((c.updated||0)===(ex.updated||0)&&c.cover&&!ex.cover)ex.cover=c.cover});
+ if(d.canvas&&d.canvas.length&&!DB.canvas.length)DB.canvas=d.canvas;
+ for(const f of (d.files||[])){if(!f||!f.id)continue;const local=fileMeta[f.id];
+  if(f.deleted){if(!local||(f.updated||0)>=(local.updated||0)){await delFile(f.id);await delFile(f.id+":sync");fileMeta[f.id]={name:f.name||"arquivo",deleted:true,updated:f.updated||Date.now()}}continue}
+  if(f.data&&(!local||local.deleted||(f.updated||0)>(local.updated||0)||!(await getFile(f.id)))){
+   await putFile(f.id,b64ToBlob(f.data,f.type));fileMeta[f.id]={name:f.name||"arquivo",type:f.type||"application/octet-stream",size:f.size||0,updated:f.updated||Date.now(),cloud:!!f.cloud,cloudUpdated:f.cloud?(f.updated||0):0}}}
+ saveMeta();save()}
 function backupMenu(){const m=modal(`<h3>Backup</h3><button class="btn" id="bkDl" style="width:100%">${ic('download')} Baixar backup completo</button>
  <button class="btn ghost" id="bkIm" style="width:100%;margin-top:10px">${ic('upload')} Importar backup / .md</button>
  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
- m.querySelector("#bkDl").onclick=()=>download("entrelinhas-backup.json",JSON.stringify({...DB,user:undefined},null,1),"application/json");
+ m.querySelector("#bkDl").onclick=async()=>{toast("A preparar backup com fotos…");const files=[];for(const[id,meta]of Object.entries(fileMeta)){if(meta.deleted){files.push({id,...meta});continue}const blob=await getFile(id);if(blob)files.push({id,name:meta.name,type:meta.type,size:meta.size,updated:meta.updated||0,data:await blobToB64(blob)})}download("entrelinhas-backup.json",JSON.stringify({...DB,user:undefined,files},null,1),"application/json");toast("Backup com fotos baixado")};
  m.querySelector("#bkIm").onclick=()=>{closeModal();importFile()}}
 /* ---------- preview de link ---------- */
 const linkCache={};try{Object.assign(linkCache,JSON.parse(localStorage.getItem("entrelinhas-novo-links")||"{}"))}catch(e){}
@@ -1303,15 +1332,80 @@ function fireReminder(n){try{const a=new AudioContext(),o=a.createOscillator(),g
  m.querySelector("#rmSnooze").onclick=()=>{n.reminder=Date.now()+600000;touch(n);closeModal();scheduleReminders();renderSide()};
  m.querySelector("#rmDone").onclick=()=>{n.reminder=null;touch(n);closeModal();renderSide()}}
 /* ---------- login opcional + sync (Firebase REST) ---------- */
+
+/* ---------- sync de fotos/arquivos (1.73) ----------
+   A conta guarda UM documento no Firestore (limite ~1 MB) e as regras
+   atuais só deixam esse documento: subcoleção/Storage dão 403/404
+   (testado 2026-12-24 com conta descartável). Por isso: capa e foto
+   de anexo vão comprimidas dentro do documento, com orçamento; o que
+   não couber fica neste aparelho e o app AVISA (nunca em silêncio).
+   Se a regra nova (users/{uid}/files/**) for publicada no Firebase,
+   os arquivos grandes sobem em pedaços automaticamente. */
+const SYNC_LIMIT=900000;
+function blobToB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(blob)})}
+function b64ToBlob(b64,type){const bin=atob(b64||"");const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||"application/octet-stream"})}
+function chunkStr(str,n){const out=[];for(let i=0;i<str.length;i+=n)out.push(str.slice(i,i+n));return out.length?out:[""]}
+function pickSyncFiles(list,budget){const inc=[],omit=[];let used=0;
+ for(const f of list){const cost=(f.data?f.data.length:0)+240;
+  if(!f.data||used+cost<=budget){inc.push(f);used+=cost}else omit.push(f)}
+ return{inc,omit,used}}
+async function compressImageBlob(blob,maxW,maxH,q){try{
+ const url=URL.createObjectURL(blob);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+ const sc=Math.min(1,maxW/img.width,maxH/img.height);
+ const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));
+ cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+ return await new Promise(res=>cv.toBlob(res,"image/jpeg",q))}catch(e){return null}}
+async function shrinkCover(dataUrl,w,h,maxLen){if(!dataUrl||dataUrl.length<=maxLen)return dataUrl;try{
+ const blob=b64ToBlob(dataUrl.split(",")[1]||"","image/jpeg");
+ const url=URL.createObjectURL(blob);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+ const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");
+ const sc=Math.max(w/img.width,h/img.height);x.drawImage(img,(w-img.width*sc)/2,(h-img.height*sc)/2,img.width*sc,img.height*sc);
+ URL.revokeObjectURL(url);const out=cv.toDataURL("image/jpeg",.68);
+ return out.length<dataUrl.length?out:dataUrl}catch(e){return dataUrl}}
+async function prepareSyncCovers(){let changed=false;
+ for(const n of DB.notes){if(n.cover&&n.cover!=="gen"&&n.cover.length>120000){const v=await shrinkCover(n.cover,800,400,120000);if(v!==n.cover){n.cover=v;changed=true}}}
+ for(const c of DB.collections){if(c.cover&&c.cover.length>90000){const v=await shrinkCover(c.cover,640,374,90000);if(v!==c.cover){c.cover=v;changed=true}}}
+ if(changed)try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){}}
+async function syncCopyBlob(id,meta){const cached=await getFile(id+":sync");if(cached)return cached;
+ const blob=await getFile(id);if(!blob)return null;
+ if((meta.type||"").startsWith("image/")&&blob.size>300000){const c=await compressImageBlob(blob,1280,1280,.72);
+  if(c&&c.size<blob.size){await putFile(id+":sync",c);return c}}
+ return blob.size<=650000?blob:null}
+function subcolDenied(){try{const t=+localStorage.getItem("entrelinhas-novo-subcol-denied")||0;return Date.now()-t<864e5}catch(e){return false}}
+function markSubcolDenied(){try{localStorage.setItem("entrelinhas-novo-subcol-denied",String(Date.now()))}catch(e){}}
+async function cloudUploadFile(token,id,meta,blob){const b64=await blobToB64(blob);const chunks=chunkStr(b64,700000);
+ for(let i=0;i<chunks.length;i++){const docId=chunks.length===1?id:id+"__"+i;
+  const fields={fileId:{stringValue:id},idx:{integerValue:String(i)},total:{integerValue:String(chunks.length)},
+   name:{stringValue:meta.name||"arquivo"},type:{stringValue:meta.type||blob.type||"application/octet-stream"},
+   size:{integerValue:String(meta.size||blob.size)},updated:{integerValue:String(meta.updated||Date.now())},data:{stringValue:chunks[i]}};
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/users/${DB.user.uid}/files/${encodeURIComponent(docId)}`,
+   {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({fields})});
+  if(!r.ok)return r.status}
+ return 200}
+async function cloudDownloadFiles(token){if(subcolDenied())return;
+ try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/users/${DB.user.uid}/files?pageSize=1000`,
+  {headers:{Authorization:"Bearer "+token}});
+  if(r.status===403){markSubcolDenied();return}if(!r.ok)return;
+  const j=await r.json();const groups={};
+  for(const d of (j.documents||[])){const f=d.fields||{};const id=f.fileId&&f.fileId.stringValue;if(!id)continue;
+   (groups[id]=groups[id]||[]).push({idx:+(f.idx&&f.idx.integerValue||0),total:+(f.total&&f.total.integerValue||1),
+    name:f.name&&f.name.stringValue,type:f.type&&f.type.stringValue,size:+(f.size&&f.size.integerValue||0),
+    updated:+(f.updated&&f.updated.integerValue||0),data:(f.data&&f.data.stringValue)||""})}
+  for(const[id,parts]of Object.entries(groups)){parts.sort((a,b)=>a.idx-b.idx);
+   if(parts.length<parts[0].total)continue;const meta=fileMeta[id];
+   if(meta&&!meta.deleted&&(meta.updated||0)>=parts[0].updated&&await getFile(id))continue;
+   await putFile(id,b64ToBlob(parts.map(x=>x.data).join(""),parts[0].type));
+   fileMeta[id]={name:parts[0].name||"arquivo",type:parts[0].type||"application/octet-stream",size:parts[0].size,updated:parts[0].updated,cloud:true,cloudUpdated:parts[0].updated}}
+  saveMeta()}catch(e){}}
 const FB=window.ENTRELINHAS_FIREBASE||null;
 async function fbAuth(path,email,pw){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${FB.apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
  const j=await r.json();if(!r.ok)throw new Error((j.error||{}).message||"erro");return j}
-function showLogin(){if(DB.user){const m=modal(`<h3>${ic('user')} ${esc(DB.user.email)}</h3><p style="color:var(--muted)">Notas sincronizadas nesta conta.</p>
+function showLogin(){if(DB.user){const m=modal(`<h3>${ic('user')} ${esc(DB.user.email)}</h3><p style="color:var(--muted)">Notas, capas de foto e anexos sincronizados nesta conta.</p>
  <button class="btn" id="lgSync" style="width:100%">Sincronizar agora</button>
  <button class="btn ghost" id="lgOut" style="width:100%;margin-top:10px">Sair (notas ficam neste aparelho)</button>`);
-  m.querySelector("#lgSync").onclick=async()=>{await syncPull();await syncPush(true);closeModal();renderSide();toast("Sincronizado")};
+  m.querySelector("#lgSync").onclick=async()=>{try{localStorage.removeItem("entrelinhas-novo-subcol-denied")}catch(e){}const a=await syncPull();const b=await syncPush(true);closeModal();renderSide();if(cur)renderNote();toast(a&&b&&b.ok?(b.omitted&&b.omitted.length?"Sincronizado — ficou só neste aparelho: "+b.omitted.join(", "):"Sincronizado, fotos incluídas"):"Sync falhou — nada foi apagado, tenta de novo")};
   m.querySelector("#lgOut").onclick=()=>{DB.user=null;save();closeModal();renderSide()};return}
- const m=modal(`<h3>Entrar</h3><p style="color:var(--muted)">Opcional — sem conta, tudo fica neste aparelho. Com conta, as notas sincronizam.</p>
+ const m=modal(`<h3>Entrar</h3><p style="color:var(--muted)">Opcional — sem conta, tudo fica neste aparelho. Com conta, notas, capas de foto e anexos sincronizam entre aparelhos.</p>
  <input type="email" id="lgEmail" placeholder="E-mail"><input type="password" id="lgPw" placeholder="Senha">
  <button class="btn" id="lgIn" style="width:100%">Entrar</button>
  <button class="btn ghost" id="lgUp" style="width:100%;margin-top:10px">Criar conta grátis</button>
@@ -1328,17 +1422,99 @@ function showLogin(){if(DB.user){const m=modal(`<h3>${ic('user')} ${esc(DB.user.
 function fbErr(m){return{"EMAIL_NOT_FOUND":"E-mail não encontrado","INVALID_PASSWORD":"Senha errada","INVALID_LOGIN_CREDENTIALS":"E-mail ou senha errados","EMAIL_EXISTS":"E-mail já tem conta","WEAK_PASSWORD : Password should be at least 6 characters":"Senha com pelo menos 6 caracteres","INVALID_EMAIL":"E-mail inválido"}[m]||"Não consegui entrar"}
 async function fbToken(){if(!DB.user)return null;
  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(DB.user.refresh)});
- const j=await r.json();if(r.ok){DB.user.token=j.id_token;DB.user.refresh=j.refresh_token;save()}return DB.user.token}
-let syncT=null;
-function syncPush(now){if(!FB||!DB.user)return;clearTimeout(syncT);
- const run=async()=>{try{const token=await fbToken();
-  const payload={fields:{data:{stringValue:JSON.stringify({notes:DB.notes,folders:DB.folders,collections:DB.collections,canvas:DB.canvas,stats:DB.stats})},updated:{integerValue:String(Date.now())}}};
-  await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/users/${DB.user.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)})}catch(e){}};
- if(now)return run();syncT=setTimeout(run,4000)}
-async function syncPull(){if(!FB||!DB.user)return;try{const token=await fbToken();
+ const j=await r.json();if(r.ok){DB.user.token=j.id_token;DB.user.refresh=j.refresh_token;try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){}}return DB.user.token}
+let syncT=null,syncRunning=false,syncQueued=false,lastOmittedKey="";
+function syncPush(now){if(!FB||!DB.user)return Promise.resolve({ok:false});clearTimeout(syncT);
+ const run=async()=>{if(syncRunning){syncQueued=true;return{ok:true,queued:true}}syncRunning=true;
+  try{await prepareSyncCovers();const token=await fbToken();if(!token)throw new Error("sem token");
+   const entries=[];const cloudJobs=[];
+   for(const[id,meta]of Object.entries(fileMeta)){
+    if(meta.deleted){entries.push({id,name:meta.name,deleted:true,updated:meta.updated||0});continue}
+    const blob=await getFile(id);if(!blob)continue;
+    const copy=await syncCopyBlob(id,meta);
+    const entry={id,name:meta.name||"arquivo",type:(copy&&copy.type)||meta.type||"application/octet-stream",
+     size:meta.size||blob.size,updated:meta.updated||0};
+    if(meta.cloud&&(meta.cloudUpdated||0)===(meta.updated||0))entry.cloud=true;else if(copy)entry.data=await blobToB64(copy);
+    entries.push(entry);
+    if(!meta.cloud||(meta.cloudUpdated||0)!==(meta.updated||0))cloudJobs.push({id,meta,blob,entry})}
+   if(cloudJobs.length&&!subcolDenied()){
+    for(const job of cloudJobs){const st=await cloudUploadFile(token,job.id,job.meta,job.blob);
+     if(st===200){job.meta.cloud=true;job.meta.cloudUpdated=job.meta.updated||0;delete job.entry.data;job.entry.cloud=true}
+     else{if(st===403)markSubcolDenied();break}}
+    saveMeta()}
+   const notes=DB.notes.map(n=>{const c={...n};delete c.versions;delete c.coverOmitted;return c});
+   const data={notes,folders:DB.folders,collections:DB.collections.map(c=>({...c})),canvas:DB.canvas,stats:DB.stats,deletedCols:DB.deletedCols||[],files:[]};
+   const baseLen=JSON.stringify(data).length;
+   const sorted=[...entries].sort((a,b)=>(b.deleted-a.deleted)||((b.updated||0)-(a.updated||0)));
+   const pick=pickSyncFiles(sorted,Math.max(0,SYNC_LIMIT-baseLen));
+   data.files=pick.inc;const omitted=pick.omit.map(f=>f.name||"arquivo");
+   let text=JSON.stringify(data);
+   if(text.length>SYNC_LIMIT){ /* capas foto são as últimas a sair, e com aviso */
+    const covers=[...data.notes.filter(n=>n.cover&&n.cover!=="gen").map(n=>({o:n,label:"capa de "+(n.title||"nota")})),
+                  ...data.collections.filter(c=>c.cover).map(c=>({o:c,label:"capa da coleção "+(c.name||"")}))]
+                 .sort((a,b)=>b.o.cover.length-a.o.cover.length);
+    for(const cv of covers){if(text.length<=SYNC_LIMIT)break;cv.o.cover="";cv.o.coverOmitted=true;omitted.push(cv.label);text=JSON.stringify(data)}}
+   if(text.length>SYNC_LIMIT)throw new Error("grande demais");
+   const payload={fields:{data:{stringValue:text},updated:{integerValue:String(Date.now())}}};
+   const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/users/${DB.user.uid}`,
+    {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+   if(!r.ok)throw new Error("firestore "+r.status);
+   const key=omitted.join("|");
+   if(omitted.length&&key!==lastOmittedKey)toast("Notas sincronizadas. Ficou só neste aparelho (limite da conta): "+omitted.join(", "),4200);
+   lastOmittedKey=key;
+   return{ok:true,omitted}}
+  catch(e){toast("Sync falhou — nada foi apagado neste aparelho. Tenta de novo com internet.",3600);return{ok:false}}
+  finally{syncRunning=false;if(syncQueued){syncQueued=false;syncPush(true)}}};
+ if(now)return run();syncT=setTimeout(run,4000);return Promise.resolve({ok:true,queued:true})}
+async function syncPull(){if(!FB||!DB.user)return false;try{const token=await fbToken();if(!token)return false;
  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/users/${DB.user.uid}`,{headers:{Authorization:"Bearer "+token}});
- if(!r.ok)return;const j=await r.json();const raw=j.fields&&j.fields.data&&j.fields.data.stringValue;if(!raw)return;
- mergeDB(JSON.parse(raw));renderSide()}catch(e){}}
+ if(r.ok){const j=await r.json();const raw=j.fields&&j.fields.data&&j.fields.data.stringValue;
+  if(raw)await mergeDB(JSON.parse(raw))}
+ await cloudDownloadFiles(token);
+ renderSide();if(cur&&note(cur))renderNote();return r.ok}catch(e){return false}}
+
+/* Barra de ferramentas ao escrever (estilo Obsidian, 42579/42580):
+   aparece só com o cursor na nota (teclado aberto), encostada em
+   cima do teclado; some ao parar de escrever / fechar no X. */
+let writeBar=null;
+function writeBarPos(){if(!writeBar)return;const vv=window.visualViewport;
+ const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+ writeBar.style.bottom=(kb+8)+"px"}
+function hideWriteBar(){if(writeBar)writeBar.classList.remove("show")}
+function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note")return;
+ if(!writeBar){writeBar=document.createElement("div");writeBar.className="writebar";writeBar.setAttribute("role","toolbar");writeBar.setAttribute("aria-label","Ferramentas de escrita");
+  writeBar.innerHTML=`<div class="writebar-pill">
+   <button data-wb="arquivo" title="Arquivo / foto" aria-label="Arquivo ou foto">${ic('clip')}</button>
+   <button data-wb="comandos" title="Comandos" aria-label="Comandos">${ic('command')}</button>
+   <button data-wb="ligar" title="Interligar" aria-label="Interligar nota">${ic('link')}</button>
+   <button data-wb="desfazer" title="Desfazer" aria-label="Desfazer">${ic('undo')}</button>
+   <button data-wb="refazer" title="Refazer" aria-label="Refazer"><span class="wb-redo">${ic('undo')}</span></button>
+   <button data-wb="fontes" title="Fontes e tamanho" aria-label="Fontes e tamanho da letra"><span class="wb-aa">Aa</span></button>
+   <button data-wb="checklist" title="Checklist" aria-label="Checklist">${ic('checkSq')}</button>
+   <button data-wb="tabela" title="Tabela" aria-label="Tabela que soma">${ic('table')}</button>
+   <button data-wb="voz" title="Voz" aria-label="Ditado por voz">${ic('mic')}</button>
+   <button data-wb="tag" title="Tag" aria-label="Inserir tag"><span class="wb-hash">#</span></button>
+  </div><button class="writebar-x" data-wb="fechar" title="Fechar teclado" aria-label="Fechar teclado">${ic('x')}</button>`;
+  document.body.appendChild(writeBar);
+  writeBar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.preventDefault()});
+  writeBar.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{const k=b.dataset.wb;const nn=cur&&note(cur);if(!nn)return;
+   const ed=$("#editor");
+   if(k==="fechar"){hideWriteBar();if(document.activeElement)document.activeElement.blur();return}
+   if(k==="arquivo"){hideWriteBar();pickFile(nn);return}
+   if(k==="fontes"){hideWriteBar();fontPicker();return}
+   if(k==="ligar"){linkMenu(b,nn);return}
+   if(k==="voz"){dictate(nn);return}
+   if(k==="checklist"){switchNoteMode(nn,noteModeOf(nn)==="checklist"?"nota":"checklist");return}
+   if(k==="desfazer"||k==="refazer"){if(ed){ed.focus();document.execCommand(k==="desfazer"?"undo":"redo");nn.body=mergeCheck(nn,ed.value);touch(nn)}return}
+   if(k==="comandos"){insertText(nn,"/");const e2=$("#editor");if(e2){e2.focus();e2.dispatchEvent(new Event("input",{bubbles:true}))}return}
+   if(k==="tabela"){insertText(nn,"\n| A | B |\n|---|---|\n|  |  |\n");return}
+   if(k==="tag"){insertText(nn," #");return}})}
+ writeBarPos();writeBar.classList.add("show")}
+document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("#editor,#noteTitle,[data-tasktext],#checkNew"))showWriteBar()});
+document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;
+ if(!a||!(a.matches&&a.matches("#editor,#noteTitle,[data-tasktext],#checkNew")))hideWriteBar()},60)});
+if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
+addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
 function applyTheme(){document.documentElement.dataset.theme=DB.prefs.theme;document.body.classList.toggle("minimal",!!DB.prefs.minimal);
  document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?"#0b0f16":"#f8f5ee"}
@@ -1363,7 +1539,7 @@ function renderFab(){let fab=fabEl||document.getElementById("modeFab");
   const fonteAtual=(FONTS.find(f=>f[0]===DB.prefs.fontFamily)||FONTS[0])[1];
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button><button class="fabfont" data-fm="fontes">${ic('type')} Fontes · ${esc(fonteAtual)}</button></div>`
    +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
-   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
+   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Notas"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${DB.prefs.format===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
    );m.classList.add("fabmenu");
