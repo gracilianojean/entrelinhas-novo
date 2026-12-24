@@ -189,7 +189,8 @@ function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
    if(q.startsWith("tag:"))ns=ns.filter(n=>tagsOf(n).some(t=>t.toLowerCase().includes(q.slice(4))));
    else if(q.startsWith("colecao:")){const c=DB.collections.find(c=>c.name.toLowerCase().includes(q.slice(8)));ns=c?ns.filter(n=>(n.collections||[]).includes(c.id)):[]}
    else if(q.startsWith("pasta:")){const f=DB.folders.find(f=>f.name.toLowerCase().includes(q.slice(6)));ns=f?ns.filter(n=>n.folder===f.id):[]}
-   else ns=ns.filter(n=>(n.title+" "+(n.locked?"":n.body)+" "+(n.aliases||[]).join(" ")).toLowerCase().includes(q))}
+   else if(/^(estado|tipo|autor):/.test(q)){const k=q.split(":")[0],v=q.slice(k.length+1);ns=ns.filter(n=>((n.props||{})[k]||"").toLowerCase().includes(v))}
+   else ns=ns.filter(n=>(n.title+" "+(n.locked?"":n.body)+" "+(n.aliases||[]).join(" ")+" "+Object.values(n.props||{}).join(" ")).toLowerCase().includes(q))}
  const s=DB.prefs.sort;
  ns.sort((a,b)=>(b.pinned-a.pinned)||(s==="recentes"?b.updated-a.updated:s==="nome"?a.title.localeCompare(b.title):s==="data"?b.created-a.created:s==="tamanho"?(b.body||"").length-(a.body||"").length:(a.order||0)-(b.order||0)));
  return ns}
@@ -875,12 +876,15 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
   <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
-  ${(n.props.estado||n.props.tipo||n.props.autor)?`<div class="props">
+  ${(n.props.estado||n.props.tipo||n.props.autor||(n.aliases||[]).length)?`<div class="props props2">
+   <button class="propsedit" id="propsEditBtn" title="Editar propriedades" aria-label="Editar propriedades">${ic('edit')}</button>
    <div><span>Criado em</span><b>${new Date(n.created).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b></div>
    ${tagsOf(n).length?`<div><span>Tags</span><b>${tagsOf(n).map(t=>"#"+esc(t)).join(" ")}</b></div>`:""}
-   ${n.props.estado?`<div><span>Estado</span><b>${esc(n.props.estado)}</b></div>`:""}
-   ${n.props.tipo?`<div><span>Tipo</span><b>${esc(n.props.tipo)}</b></div>`:""}
+   ${(n.collections||[]).length?`<div><span>Coleções</span><b>${n.collections.map(id=>{const c=DB.collections.find(c=>c.id===id);return c?esc(c.name):""}).filter(Boolean).join(" · ")}</b></div>`:""}
+   ${n.props.estado?`<div><span>Estado</span><b class="propval">${esc(n.props.estado)}</b></div>`:""}
+   ${n.props.tipo?`<div><span>Tipo</span><b class="propval">${esc(n.props.tipo)}</b></div>`:""}
    ${n.props.autor?`<div><span>Autor</span><b>${esc(n.props.autor)}</b></div>`:""}
+   ${(n.aliases||[]).length?`<div><span>Apelidos</span><b>${n.aliases.map(a=>`<i class="aliaschip">${esc(a)}</i>`).join("")}</b></div>`:""}
   </div>`:""}
   <div class="notechips">${(()=>{const defs={
    checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button></span>`,
@@ -909,6 +913,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#helpBtnNote").onclick=showHelp;
  const title=$("#noteTitle");title.oninput=()=>{n.title=title.value;touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
+ {const _pb=$("#propsEditBtn");if(_pb)_pb.onclick=e=>noteMenu(e.currentTarget,n)}
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
  $("#noteModeBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")};
  $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"checklist")};
@@ -1042,10 +1047,16 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="hist">↺ Histórico de versões</button>
  <button data-k="share">${ic('send')} Compartilhar poema</button><button data-k="img">${ic('image')} Imagem do poema</button><button data-k="pdf">${ic('download')} Exportar PDF</button><button data-k="md">${ic('download')} Exportar .md</button>
  <div class="lab">Propriedades</div>
- <input type="text" id="prEstado" placeholder="Estado" value="${esc(n.props.estado||"")}">
- <input type="text" id="prTipo" placeholder="Tipo" value="${esc(n.props.tipo||"")}">
- <input type="text" id="prAutor" placeholder="Autor" value="${esc(n.props.autor||"")}">
- <input type="text" id="prAlias" placeholder="Apelidos (vírgulas)" value="${esc((n.aliases||[]).join(", "))}">
+ <div class="propedit">
+  <label><span>Estado</span><input type="text" id="prEstado" placeholder="ex.: Feito" value="${esc(n.props.estado||"")}"></label>
+  <div class="propchips">${["Rascunho","Em andamento","Feito","Publicado"].map(v=>`<button data-prchip="estado" data-prval="${v}" class="${n.props.estado===v?"on":""}">${v}</button>`).join("")}</div>
+  <label><span>Tipo</span><input type="text" id="prTipo" placeholder="ex.: Poema" value="${esc(n.props.tipo||"")}"></label>
+  <div class="propchips">${["Poema","Ideia","Diário","Rascunho","Nota"].map(v=>`<button data-prchip="tipo" data-prval="${v}" class="${n.props.tipo===v?"on":""}">${v}</button>`).join("")}</div>
+  <label><span>Autor</span><input type="text" id="prAutor" placeholder="Quem escreveu" value="${esc(n.props.autor||"")}"></label>
+  <div class="propchips"><button data-prchip="autor" data-prval="Jean" class="${n.props.autor==="Jean"?"on":""}">Jean</button></div>
+  <label><span>Apelidos</span><input type="text" id="prAlias" placeholder="separados por vírgula" value="${esc((n.aliases||[]).join(", "))}"></label>
+  <p class="prophint">Apelido acha a nota por outro nome. Na busca: estado:feito · tipo:poema · autor:jean</p>
+ </div>
  <button data-k="capa">${ic('image')} Capa da nota</button><button data-k="desenho">${ic('edit')} Desenho</button>
  <button data-k="audio">${ic('mic')} Gravar áudio</button><button data-k="ocr">${ic('camera')} Digitalizar → texto</button>
  <button data-k="livro">${ic('book')} Modo livro</button>
@@ -1055,8 +1066,18 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  <button data-k="linkprev" class="switchrow ${linkPreviewOn(n)?"on":""}" role="switch" aria-checked="${linkPreviewOn(n)}">${ic('link')}<span class="grow">Preview de link nesta nota</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>
  <div class="lab">Coleções</div>${DB.collections.map(c=>`<button data-coltog="${c.id}">${(n.collections||[]).includes(c.id)?"●":"○"} ${esc(c.name)}</button>`).join("")||''}
  <button data-k="lixo" style="color:var(--danger)">${ic('trash')} Lixeira</button>`);
- ["Estado","Tipo","Autor"].forEach(k=>m.querySelector("#pr"+k).onchange=e=>{n.props[k.toLowerCase()]=e.target.value;touch(n)});
- m.querySelector("#prAlias").onchange=e=>{n.aliases=e.target.value.split(",").map(s=>s.trim()).filter(Boolean);touch(n)};
+ ["Estado","Tipo","Autor"].forEach(k=>{const inp=m.querySelector("#pr"+k);
+  inp.onchange=()=>{n.props[k.toLowerCase()]=inp.value.trim();touch(n);renderNote()};
+  inp.oninput=()=>{n.props[k.toLowerCase()]=inp.value;save();
+   m.querySelectorAll(`[data-prchip="${k.toLowerCase()}"]`).forEach(c=>c.classList.toggle("on",c.dataset.prval===inp.value.trim()))}});
+ m.querySelectorAll("[data-prchip]").forEach(c=>c.onclick=()=>{const k=c.dataset.prchip;
+  const v=n.props[k]===c.dataset.prval?"":c.dataset.prval;n.props[k]=v;touch(n);
+  const inp=m.querySelector("#pr"+k[0].toUpperCase()+k.slice(1));if(inp)inp.value=v;
+  m.querySelectorAll(`[data-prchip="${k}"]`).forEach(x=>x.classList.toggle("on",x.dataset.prval===v&&!!v));
+  if(navigator.vibrate)navigator.vibrate(5);renderNote()});
+ {const inp=m.querySelector("#prAlias");
+  inp.onchange=()=>{n.aliases=inp.value.split(",").map(x=>x.trim()).filter(Boolean);touch(n);renderNote()};
+  inp.oninput=()=>{n.aliases=inp.value.split(",").map(x=>x.trim()).filter(Boolean);save()}}
  m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();renderNote();closeMenus()});
  m.querySelectorAll("[data-coltog]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.coltog);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.coltog);touch(n);closeMenus();renderSide()});
  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();const k=b.dataset.k;
@@ -1415,7 +1436,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
   ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
-  ['Propriedades e apelidos','No ⋯: estado, tipo, autor e apelidos para encontrar a nota por outro nome.']])}
+  ['Propriedades e apelidos','No ⋯ da nota: Estado, Tipo e Autor com sugestões em chips (ou escreve o teu), apelidos para achar a nota por outro nome. Na nota aparecem compactas, com lápis para editar. Na busca: estado:feito, tipo:poema, autor:jean.']])}
  ${sec('grid','Modos e cards',[
   ['Lista, Obsidian, Grade, Galeria','Jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
   ['Kanban, Calendário, Tempo','Por coleções, por dia do mês ou por Hoje/Ontem/7 dias/30 dias.'],
@@ -1437,7 +1458,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Fitinha e adesivos','No ⋯ do card e nas Ferramentas: tons, padrões e adesivos. A fita fica quieta no lugar dela.'],
   ['Tons','Primeira opção no ⋯ da nota e na aba Capa do ⋯ do card: fileira de pílulas deslizável com os tons pastel e marrom; muda a cor de fundo só daquela nota. Sem cor volta ao normal.']])}
  ${sec('command','Ferramentas',[
-  ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas.'],
+  ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas. Passa o dedo ou o rato pelas ferramentas para ver o nome de cada uma.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
   ['Voz e áudio','Ditado em português e gravação de áudio dentro da nota (pede permissão).'],
   ['Arquivo','Qualquer arquivo na nota, com prévia, abrir e baixar. Logado, fotos e arquivos sincronizam entre aparelhos (foto vai comprimida; arquivo muito grande pode ficar só neste aparelho — o estado fica na conta).'],
@@ -2184,10 +2205,10 @@ let writeBar=null;
 function writeBarPos(){if(!writeBar)return;const vv=window.visualViewport;
  const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
  writeBar.style.bottom=(kb+8)+"px"}
-function hideWriteBar(){if(writeBar)writeBar.classList.remove("show")}
+function hideWriteBar(){if(writeBar){writeBar.classList.remove("show");const wn=writeBar.querySelector(".wb-name");if(wn)wn.classList.remove("on");writeBar.querySelectorAll(".wb-hot").forEach(b=>b.classList.remove("wb-hot"))}}
 function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="editar"){hideWriteBar();return}
  if(!writeBar){writeBar=document.createElement("div");writeBar.className="writebar";writeBar.setAttribute("role","toolbar");writeBar.setAttribute("aria-label","Ferramentas de escrita");
-  writeBar.innerHTML=`<div class="writebar-pill">
+  writeBar.innerHTML=`<div class="wb-name" aria-hidden="true"></div><div class="writebar-pill">
    <button data-wb="arquivo" title="Arquivo / foto" aria-label="Arquivo ou foto">${ic('clip')}</button>
    <button data-wb="comandos" title="Comandos" aria-label="Comandos">${ic('command')}</button>
    <button data-wb="ligar" title="Interligar" aria-label="Interligar nota">${ic('link')}</button>
@@ -2210,6 +2231,28 @@ function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="edi
    <button data-wb="compartilhar" title="Compartilhar poema" aria-label="Compartilhar poema">${ic('send')}</button>
   </div><button class="writebar-x" data-wb="fechar" title="Fechar teclado" aria-label="Fechar teclado">${ic('x')}</button>`;
   document.body.appendChild(writeBar);
+  /* 1.98: passar pelas ferramentas mostra o nome (Jean) — rato,
+     dedo a deslizar ou foco; balãozinho por cima da barra */
+  const wbName=writeBar.querySelector(".wb-name");let wbNameT=null,wbCur=null;
+  const showWbName=b=>{if(!b||!writeBar.contains(b))return;const name=b.title||b.getAttribute("aria-label");if(!name)return;
+   clearTimeout(wbNameT);if(wbCur&&wbCur!==b)wbCur.classList.remove("wb-hot");wbCur=b;
+   wbName.textContent=name;wbName.classList.add("on");b.classList.add("wb-hot");
+   const wr=writeBar.getBoundingClientRect(),br=b.getBoundingClientRect(),w=wbName.offsetWidth;
+   let x=br.left-wr.left+br.width/2-w/2;x=Math.max(0,Math.min(Math.max(0,wr.width-w),x));
+   wbName.style.left=x+"px"};
+  const hideWbName=(delay=0)=>{clearTimeout(wbNameT);wbNameT=setTimeout(()=>{
+   wbName.classList.remove("on");if(wbCur)wbCur.classList.remove("wb-hot");wbCur=null},delay)};
+  const wbAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);
+   return el&&el.closest?el.closest("[data-wb]"):null};
+  writeBar.addEventListener("pointerover",e=>{const b=e.target.closest&&e.target.closest("[data-wb]");if(b)showWbName(b)});
+  writeBar.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons){const b=wbAt(e);if(b)showWbName(b)}},{passive:true});
+  writeBar.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("[data-wb]");if(b)showWbName(b)},{passive:true});
+  writeBar.addEventListener("pointerup",()=>hideWbName(1200),{passive:true});
+  writeBar.addEventListener("pointercancel",()=>hideWbName(500),{passive:true});
+  writeBar.addEventListener("pointerleave",()=>hideWbName(160));
+  writeBar.addEventListener("focusin",e=>{const b=e.target.closest&&e.target.closest("[data-wb]");if(b)showWbName(b)});
+  writeBar.addEventListener("focusout",()=>hideWbName(160));
+  writeBar.querySelector(".writebar-pill").addEventListener("scroll",()=>{if(wbCur)showWbName(wbCur)},{passive:true});
   writeBar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.preventDefault()});
   writeBar.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{const k=b.dataset.wb;const nn=cur&&note(cur);if(!nn)return;
    const ed=$("#editor");
