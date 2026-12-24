@@ -2092,6 +2092,14 @@ window.__entrelinhasTest={nextRepeatAt,parseFrontmatter,unzipEntries,wrapCanvasT
 /* Barra de ferramentas mostrada na nota em Editar (pedido Jean):
    pequena/discreta, fica visível sem teclado e sobe para cima do
    teclado ao escrever; some em Ler e fora da nota. */
+function wrapEditor(n,before,after,ph){const ed=$("#editor");
+ if(ed&&mode==="editar"&&noteModeOf(n)!=="checklist"){const a=ed.selectionStart,b=ed.selectionEnd;
+  const sel=ed.value.slice(a,b)||ph||"texto";
+  ed.value=ed.value.slice(0,a)+before+sel+after+ed.value.slice(b);
+  n.body=mergeCheck(n,ed.value);ed.focus();
+  ed.setSelectionRange(a+before.length,a+before.length+sel.length);
+  snapshot(n);touch(n);return}
+ insertText(n,before+(ph||"texto")+after)}
 let writeBar=null;
 function writeBarPos(){if(!writeBar)return;const vv=window.visualViewport;
  const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
@@ -2109,7 +2117,17 @@ function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="edi
    <button data-wb="checklist" title="Checklist" aria-label="Checklist">${ic('checkSq')}</button>
    <button data-wb="tabela" title="Tabela" aria-label="Tabela que soma">${ic('table')}</button>
    <button data-wb="voz" title="Voz" aria-label="Ditado por voz">${ic('mic')}</button>
+   <button data-wb="negrito" title="Negrito" aria-label="Negrito"><span class="wb-b">B</span></button>
+   <button data-wb="italico" title="Itálico" aria-label="Itálico"><span class="wb-i">I</span></button>
+   <button data-wb="marca" title="Marca-texto" aria-label="Marca-texto">${ic('marker')}</button>
+   <button data-wb="titulo" title="Título" aria-label="Inserir título"><span class="wb-h">H2</span></button>
+   <button data-wb="citacao" title="Citação" aria-label="Inserir citação"><span class="wb-q">”</span></button>
+   <button data-wb="lista" title="Lista" aria-label="Inserir lista">${ic('list')}</button>
    <button data-wb="tag" title="Tag" aria-label="Inserir tag"><span class="wb-hash">#</span></button>
+   <button data-wb="subpagina" title="Nova subpágina" aria-label="Nova subpágina">${ic('layers')}</button>
+   <button data-wb="desenho" title="Desenho" aria-label="Desenho">${ic('edit')}</button>
+   <button data-wb="capa" title="Capa da nota" aria-label="Capa da nota">${ic('image')}</button>
+   <button data-wb="compartilhar" title="Compartilhar poema" aria-label="Compartilhar poema">${ic('send')}</button>
   </div><button class="writebar-x" data-wb="fechar" title="Fechar teclado" aria-label="Fechar teclado">${ic('x')}</button>`;
   document.body.appendChild(writeBar);
   writeBar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.preventDefault()});
@@ -2124,7 +2142,18 @@ function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="edi
    if(k==="desfazer"||k==="refazer"){if(ed){ed.focus();document.execCommand(k==="desfazer"?"undo":"redo");nn.body=mergeCheck(nn,ed.value);touch(nn)}return}
    if(k==="comandos"){insertText(nn,"/");const e2=$("#editor");if(e2){e2.focus();e2.dispatchEvent(new Event("input",{bubbles:true}))}return}
    if(k==="tabela"){insertText(nn,"\n| A | B |\n|---|---|\n|  |  |\n");return}
-   if(k==="tag"){insertText(nn," #");return}})}
+   if(k==="tag"){insertText(nn," #");return}
+   if(k==="negrito"){wrapEditor(nn,"**","**");return}
+   if(k==="italico"){wrapEditor(nn,"*","*");return}
+   if(k==="marca"){const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}" aria-label="Marca-texto"></button>`).join("")}</div>`);
+    mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{closeMenus();wrapEditor(nn,`<mark style="background:${h.dataset.hl}">`,"</mark>")});return}
+   if(k==="titulo"){insertText(nn,"\n## ");return}
+   if(k==="citacao"){insertText(nn,"\n> ");return}
+   if(k==="lista"){insertText(nn,"\n- ");return}
+   if(k==="subpagina"){createSubpage(nn);return}
+   if(k==="desenho"){showDraw(nn);return}
+   if(k==="capa"){coverModal(nn);return}
+   if(k==="compartilhar"){sharePoem(nn);return}})}
  writeBarPos();writeBar.classList.add("show")}
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("#editor,#noteTitle,[data-tasktext],#checkNew"))showWriteBar()});
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode==="editar")showWriteBar();else hideWriteBar()},60)});
