@@ -99,6 +99,21 @@ const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function vt(fn){if(document.startViewTransition&&!reducedMotion()){try{document.startViewTransition(fn);return}catch(e){}}fn()}
 /* toque espetacular e leve: ondulação só transform/opacity, removida logo */
 document.addEventListener("pointerdown",e=>{if(reducedMotion())return;const b=e.target.closest("button");if(b&&!b.disabled){b.classList.remove("tap-pop");void b.offsetWidth;b.classList.add("tap-pop");setTimeout(()=>b.classList.remove("tap-pop"),380)}if(!b||b.disabled||b.classList.contains("modefab")||b.classList.contains("handle"))return;const r=b.getBoundingClientRect();if(r.width<24||r.height<24)return;const d=Math.max(r.width,r.height)*2.1,rip=document.createElement("span");rip.className="ripple";rip.style.width=rip.style.height=d+"px";rip.style.left=(e.clientX-r.left-d/2)+"px";rip.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(rip);setTimeout(()=>rip.remove(),560)},{passive:true});
+
+/* 2.06 — 10 itens do Jean */
+function lum(hex){const c=parseInt(String(hex).slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c>>16&255)+.7152*f(c>>8&255)+.0722*f(c&255)}
+function contrastInk(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||""))return"";const L=lum(hex);const cr=x=>(Math.max(L,lum(x))+.05)/(Math.min(L,lum(x))+.05);return cr("#14231b")>=cr("#f7f5ee")?"#14231b":"#f7f5ee"}
+function pinnedTags(){return DB.prefs.pinnedTags||[]}
+function tagSort(tags,cnt){const pin=pinnedTags();return[...tags].sort((a,b)=>(pin.includes(b)-pin.includes(a))||cnt(b)-cnt(a)||a.localeCompare(b))}
+function checkPreviewHTML(n){const t=tasksOf(n);if(!t.length)return"";return`<span class="ckprev">${t.slice(0,6).map(x=>`<span class="ckprev-item${x.done?" done":""}"><span class="ckprev-box">${x.done?"✓":""}</span><span>${esc(previewLine(x.text))}</span></span>`).join("")}${t.length>6?`<span class="ckprev-more">+${t.length-6}</span>`:""}</span>`}
+function convertNoteChecklist(n,to){flushNoteInputs(n);snapshot(n);const ls=(n.body||"").split("\n");
+ if(to==="checklist"){n.body=ls.map(L=>{if(!L.trim()||CHECKRE.test(L)||ATTRE.test(L)||/^#{1,6} /.test(L))return L;return "- [ ] "+L.replace(/^\s*[-*+] /,"").replace(/^\s*\d+[.)] /,"")}).join("\n");n.noteMode="checklist"}
+ else{n.body=ls.map(L=>L.replace(/^(\s*)[-*] \[( |x|X)\] ?/,(m,sp,d)=>d.toLowerCase()==="x"?"✓ ":"")).join("\n");n.noteMode="nota"}
+ n.checkCollapsed=false;touch(n);renderNote();renderSide();toast(to==="checklist"?"Convertida em checklist":"Convertida em nota")}
+function bundleCardHTML(n,i){const ci=checkInfo(n);return`<article class="note-card bundlecard${cardToneCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;--tilt:${(i%3-1)*1.1}deg;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">${washi(n,i,"lista")}${pinMini(n)}<div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0"><div class="nc-title">${esc(n.title||"Sem título")}</div>${preview(n)?`<div class="nc-prev">${previewHTML(n)}</div>`:""}${ci?`<div class="prog"><span class="bar"><i style="width:${100-ci.falta}%"></i></span><span>${ci.done}/${ci.total} · falta ${ci.falta}%</span></div>`:""}<div class="nc-meta">${relDate(n.updated)}${tagsOf(n).length?" · "+tagsOf(n).map(t=>"#"+esc(t)).join(" "):""}</div></div></article>`}
+function taskitoHTML(ns){const groups=[["Hoje",[]],["Próximas",[]],["Sem data",[]],["Feitas",[]]];const today=new Date().toISOString().slice(0,10);
+ ns.forEach(n=>{const t=tasksOf(n);if(!t.length){groups[2][1].push({n,text:preview(n)||n.title,done:false});return}t.forEach(x=>{const g=x.done?3:x.due&&x.due<=today?0:x.due?1:2;groups[g][1].push({n,text:x.text,done:x.done,due:x.due})})});
+ return`<div class="taskito">${groups.filter(g=>g[1].length).map(([lab,items])=>`<section class="tk-group"><h3>${lab}<span>${items.length}</span></h3>${items.map(x=>`<article class="tk-row${x.done?" done":""}" data-id="${x.n.id}"><span class="tk-box">${x.done?"✓":""}</span><div class="grow" data-open="${x.n.id}"><b>${esc(x.text||x.n.title)}</b><small>${esc(x.n.title)}${x.due?" · "+x.due.split("-").reverse().join("/"):""}</small></div>${pinMini(x.n)}</article>`).join("")}</section>`).join("")}</div>`}
 function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
 function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] ?(.*)$/gm)].map(m=>({done:m[1].toLowerCase()==="x",text:m[2].replace(/\s*📅.*$/,"").trim(),due:(m[2].match(/📅\s*(\d{4}-\d{2}-\d{2})/)||[])[1]||"",prio:(m[2].match(/!{1,3}/)||[""])[0].length}))}
 function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text.replace(/(?:^|\s)#[\p{L}\p{N}_/-]+/gu,'').trim())}}
@@ -119,7 +134,7 @@ function previewLine(s){let t=previewClean(s).trim();
  if(t.startsWith("|"))t=t.replace(/^\||\|$/g,"").split("|").map(x=>x.trim()).filter(Boolean).join(" · ");
  t=t.replace(/^#{1,6}\s+/,"").replace(/^>\s?/,"").replace(/^\[![^\]]+\]\s*/,"")
   .replace(/^[-*+]\s+\[(?: |x|X)\]\s*/,"").replace(/^[-*+]\s+/,"").replace(/^\d+[.)]\s+/,"")
-  .replace(/(\*\*|__)(.*?)\1/g,"$2").replace(/~~(.*?)~~/g,"$1")
+  .replace(/==([^=]+)==/g,"$1").replace(/(\*\*|__)(.*?)\1/g,"$2").replace(/~~(.*?)~~/g,"$1")
   .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1$2").replace(/(^|\s)_([^_\n]+)_(?=$|[\s.,;:!?])/g,"$1$2").replace(/`([^`]*)`/g,"$1")
   .replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
  return t}
@@ -139,7 +154,7 @@ function preview(n,full){if(n.locked)return"Nota trancada";
    links, tags), sem links clicáveis dentro do card. */
 function previewHTML(n,full){if(n.locked)return esc("Nota trancada");
  const ci=checkInfo(n);
- if(ci){const names=ci.names.map(previewLine).filter(Boolean);if(names.length)return esc(names.join(", "))}
+ if(ci&&checkPreviewHTML(n))return checkPreviewHTML(n);
  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
  const title=norm(n.title||"");const out=[];let content=0,inCode=false;
  for(const raw of String(n.body||"").split("\n")){
@@ -247,9 +262,9 @@ let curFmt="lista";
 /* 2.05: todos os modos de volta (Jean). Globais: Lista, Obsidian,
    Grade, Galeria, Kanban, Calendário e Tempo. Por nota (card):
    Lista, Obsidian, Grade, Galeria e Kanban. */
-const CARD_MODES=["lista","notas","grade","galeria","kanban"];
+const CARD_MODES=["lista","notas","grade","galeria","kanban","coladas","tarefas"];
 const ALL_MODES=[...CARD_MODES,"calendario","tempo"];
-const MODE_LABEL={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"};
+const MODE_LABEL={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban",coladas:"Coladas",tarefas:"Tarefas",calendario:"Calendário",tempo:"Tempo"};
 function tapeField(mode){return mode==="grade"?"tapeGrade":mode==="galeria"?"tapeGaleria":mode==="kanban"?"tapeKanban":mode==="notas"?"tapeObsidian":"tape"}
 function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return n[tapeField(mode)]!==false}
 function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(10,Math.min(90,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(92,p.y)):0}}
@@ -272,7 +287,7 @@ function setShow(n,k,v,mode){mode=CARD_MODES.includes(mode)?mode:"lista";
  const before={};CARD_MODES.forEach(m=>before[m]=showState(n,m));before[mode][k]=v;
  CARD_MODES.forEach(m=>{if(m===mode||!showStore(n,m))n[showField(m)]=before[m]})}
 function effFmt(n){return CARD_MODES.includes(curFmt)&&CARD_MODES.includes(n.viewMode)?n.viewMode:curFmt}
-function cardFor(n,i){const f=effFmt(n);return f==="notas"?obsRowHTML(n,i):f==="galeria"?galleryCardHTML(n,i):cardHTML(n,i)}
+function cardFor(n,i){const f=effFmt(n);return f==="notas"?obsRowHTML(n,i):f==="galeria"?galleryCardHTML(n,i):f==="coladas"?bundleCardHTML(n,i):cardHTML(n,i)}
 function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.find(c=>c.id===id)).filter(Boolean);
  const name=cols.length?cols.map(c=>c.name).join(" · "):"Sem coleção";
  const cnt=live().filter(x=>!x.hidden&&!x.trashed&&!x.archived&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length;
@@ -284,7 +299,7 @@ function relDate(t){const d=Date.now()-t,m=Math.floor(d/6e4),h=Math.floor(d/36e5
 function pinMini(n,fmt){const heart=fmt==="grade";return`<button class="pinmini ${heart?"heartmini ":""}${n.pinned?"on":""}" data-pin="${n.id}" title="${n.pinned?"Fixada — toca para desafixar":"Fixar"}" aria-label="${n.pinned?"Desafixar nota":"Fixar nota"}" aria-pressed="${!!n.pinned}">${ic(heart?'heart':'pin')}</button>`}
 function cardToneCls(n){return n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?(isLightTone(n.color)?" card-light":" card-dark"):""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
- return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color}`:""}">
+ return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
  ${washi(n,i,fmt)}${pinMini(n,fmt)}
  ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:coverOf(n,"out")&&effShow(n,"cover",fmt)?`<span class="cardthumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):""}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,null,"out")}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
@@ -300,7 +315,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover","galeria")?"":co&&co!=="gen"?`<div class="gcover foto" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,"covertitle gtitle-cover","out")}</div>`
   :co==="gen"?`<div class="gcover gen${coverCls(n,"out")}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,"covertitle gtitle-cover","out")}</div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa de fora">${coverTitleHTML(n,"covertitle gtitle-cover","out")}<span class="gnocover">ADICIONAR CAPA</span></div>`;
- return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color}`:""}">
+ return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
  ${washi(n,i,"galeria")}${pinMini(n)}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
  ${effShow(n,"preview","galeria")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
@@ -357,8 +372,8 @@ function chipsHTML(){const fmtLabel=MODE_LABEL[DB.prefs.format]||"Lista";
  return`<div class="chips" id="chipsRow" title="Arrasta os chips para mover">${order.map(k=>defs[k]).join("")}</div>`}
 function panelHTML(){if(!panelOpen)return"";
  if(panelOpen==="tags"){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).includes(t)).length;
-  const tags=[...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))].sort((a,b)=>cnt(b)-cnt(a));
-  return`<div class="inlinepanel"><input type="text" id="tagQ2" placeholder="Buscar tag…"><div class="tagcloud" id="tagCloud2"><button class="tagmini ${!filter.tag?"on":""}" data-ptag="">Todas <span>${live().filter(n=>!n.hidden).length}</span></button>${tags.map(t=>`<button class="tagmini ${filter.tag===t?"on":""}" data-ptag="${esc(t)}">#${esc(t)} <span>${cnt(t)}</span></button>`).join("")}</div></div>`}
+  const tags=tagSort([...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))],cnt);
+  return`<div class="inlinepanel"><input type="text" id="tagQ2" placeholder="Buscar tag…"><div class="tagcloud" id="tagCloud2"><button class="tagmini ${!filter.tag?"on":""}" data-ptag="">Todas <span>${live().filter(n=>!n.hidden).length}</span></button>${tags.map(t=>`<span class="tagwrap"><button class="tagmini ${filter.tag===t?"on":""}" data-ptag="${esc(t)}">#${esc(t)} <span>${cnt(t)}</span></button><button class="tagpin${pinnedTags().includes(t)?" on":""}" data-pintag="${esc(t)}" title="${pinnedTags().includes(t)?"Desafixar tag":"Fixar tag no topo"}" aria-label="Fixar tag ${esc(t)}">${ic('pin')}</button></span>`).join("")}</div></div>`}
  const cnt=c=>live().filter(n=>!n.hidden&&(n.collections||[]).includes(c.id)).length;
  const sem=live().filter(n=>!n.hidden&&!(n.collections||[]).length).length;
  return`<div class="inlinepanel"><div class="chips panelchips">
@@ -383,6 +398,8 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  if(!ns.length)listHTML=`<div class="empty viewempty"><b>${filter.q?"Nada encontrado":"Nenhuma nota aqui"}</b><span>${filter.q?"Tenta outra palavra ou limpa a busca.":filter.col||filter.tag?"Este filtro ainda não tem notas.":"Toca em Nova nota para começar."}</span>${filter.q?`<button class="chip" data-clearq>Limpar busca</button>`:`<button class="chip on" data-emptynew>+ Nova nota</button>`}</div>`;
  else if(fmt==="notas")listHTML=obsListHTML(ns);
  else if(fmt==="galeria")listHTML=ns.some(n=>CARD_MODES.includes(n.viewMode)&&n.viewMode!=="galeria")?`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`:`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
+ else if(fmt==="coladas")listHTML=`<div class="bundle">${ns.map(bundleCardHTML).join("")}</div>`;
+ else if(fmt==="tarefas")listHTML=taskitoHTML(ns);
  else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardFor).join("")}</div>`;
  else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>{const items=ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length);return`<div class="kcol" data-kcol="${c.id||""}"><div class="khead"><span>${esc(c.name)}</span><small>${items.length}</small></div>${items.map(cardFor).join("")||'<div class="kempty">Sem notas aqui — arrasta uma para cá</div>'}</div>`}).join("")}</div>`}
  else if(fmt==="calendario"){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1),y=base.getFullYear(),mo=base.getMonth(),first=base.getDay(),days=new Date(y,mo+1,0).getDate();
@@ -474,8 +491,8 @@ function bindSide(){
   +`<div class="menusep"></div>`
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar tudo`],["backup",`${ic('download')} Exportar tudo`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
- $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
-  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
+ $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",coladas:"layers",tarefas:"checkSq",calendario:"calendar",tempo:"clock"};
+  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["coladas","Coladas","Notas coladas, preview à vista"],["tarefas","Tarefas","Lista de tarefas por dia"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
@@ -501,6 +518,8 @@ function bindSide(){
   m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.p;closeMenus();renderSide()});
   m.querySelector("[data-move]").onclick=()=>{DB.prefs.chipsAfter=!DB.prefs.chipsAfter;save();closeMenus();renderSide();toast(DB.prefs.chipsAfter?"Partes depois das notas — arrasta os chips":"Partes no começo — arrasta os chips")}};
  $$("[data-tag]").forEach(b=>b.onclick=()=>{filter.tag=filter.tag===b.dataset.tag?null:b.dataset.tag;renderSide()});
+ $$("[data-pintag]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.pintag;DB.prefs.pinnedTags=pinnedTags().includes(t)?pinnedTags().filter(x=>x!==t):[t,...pinnedTags()];save();renderSide();toast(pinnedTags().includes(t)?"Tag #"+t+" fixada no topo":"Tag #"+t+" desafixada")});
+ $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.ptag?(filter.tag===b.dataset.ptag?null:b.dataset.ptag):null;renderSide()});
  const atb=$("#allTagsBtn");if(atb)atb.onclick=allTagsModal;
  const ct=$("#clearTag");if(ct)ct.onclick=()=>{filter.tag=null;renderSide()};
  const cc=$("#clearCol");if(cc)cc.onclick=()=>{filter.col=null;renderSide()};
@@ -555,7 +574,7 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
    <button class="shtog" data-omove="end" ${shIdx>=shList.length-1?"disabled":""}>Fim ⇥</button>
   </div>`:""}
   <div class="sh-lab">${ic('grid')} Formato desta nota</div>
-  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?"on":""}" data-oview="${k}">${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?ic('check'):""}${l}</button>`).join("")}</div>
+  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"],["coladas","Coladas"],["tarefas","Tarefas"]].map(([k,l])=>`<button class="shtog ${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?"on":""}" data-oview="${k}">${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?ic('check'):""}${l}</button>`).join("")}</div>
   <div class="sh-lab">${ic('grid')} Ajustar esta nota</div>
   ${[["size","Tamanho",[["","Normal"],["compacto","Compacto"],["grande","Grande"]]],
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
@@ -666,7 +685,7 @@ function allColsModal(){const cnt=c=>live().filter(n=>!n.hidden&&(n.collections|
  m.querySelector("#colNew").onclick=()=>{closeModal();newCollection()};
  setTimeout(()=>m.querySelector("#colQ").focus(),80)}
 function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).includes(t)).length;
- const tags=[...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))].sort((a,b)=>cnt(b)-cnt(a));
+ const tags=tagSort([...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))],cnt);
  const m=modal(`<h3>Tags</h3><input type="text" id="tagQ" placeholder="Procurar tag...">
  <div class="tagcloud" id="tagCloud"></div>`);
  const draw=q=>{const list=tags.filter(t=>t.toLowerCase().includes(q.toLowerCase()));
@@ -761,8 +780,8 @@ function inline(s,n){s=esc(s);
  s=s.replace(/\[\[arquivo:([^\]]+)\]\]/g,"ATT:$1");
  s=s.replace(/!\[\[([^\]]+)\]\]/g,(m,t)=>{const o=findByTitle(t);return o?`<span class="embed"><b>${esc(o.title)}</b><br>${esc(preview(o))}</span>`:`<span class="embed">${esc(t)}</span>`});
  s=s.replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(m,t,_,label)=>`<a href="#" class="wikilink" data-wiki="${esc(t.trim())}">${esc(label||t)}</a>`);
- s=s.replace(/==([^=]+)==/g,'<mark style="background:#ffe58a">$1</mark>');
- s=s.replace(/&lt;mark style=&quot;background:(#[0-9a-fA-F]{6})&quot;&gt;(.+?)&lt;\/mark&gt;/g,'<mark style="background:$1">$2</mark>');
+ s=s.replace(/==([^=]+)==/g,'<mark class="hl" style="background:#ffe58a;color:#3a2f00">$1</mark>');
+ s=s.replace(/&lt;mark style=&quot;background:(#[0-9a-fA-F]{6})&quot;&gt;(.+?)&lt;\/mark&gt;/g,(m,bg,tx)=>`<mark class="hl" style="background:${bg};color:${contrastInk(bg)}">${tx}</mark>`);
  s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/~~([^~]+)~~/g,"<s>$1</s>");
  s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
  s=s.replace(/(^|\s)#([\p{L}\p{N}_/-]+)/gu,'$1<a href="#" class="tagpill" data-taglink="$2">#$2</a>');
@@ -815,7 +834,7 @@ function mergeCheck(n,texto){const ls=(n.body||"").split("\n");const keep=ls.map
  if(!keep.length)return texto;
  const rest=texto.split("\n");
  keep.forEach((x,k)=>{rest.splice(Math.min(x.i,rest.length),0,x.L)});return rest.join("\n")}
-function noteModeOf(n){return n.noteMode==="checklist"||n.noteMode==="nota"?n.noteMode:(checkInfo(n)&&!n.checkCollapsed?"checklist":"nota")}
+function noteModeOf(n){return n.noteMode==="checklist"||n.noteMode==="nota"||n.noteMode==="ambos"?n.noteMode:(checkInfo(n)&&!n.checkCollapsed?"checklist":"nota")}
 function flushNoteInputs(n){const ed=$("#editor");if(ed)n.body=mergeCheck(n,ed.value);
  document.querySelectorAll("[data-tasktext]").forEach(inp=>{const ls=(n.body||"").split("\n"),i=+inp.dataset.tasktext;if(ls[i]!==undefined){const due=(ls[i].match(/\s*📅\s*\d{4}-\d{2}-\d{2}.*$/)||[""])[0];ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ?).*$/,"$1"+inp.value+due);n.body=ls.join("\n")}});
  const t=$("#noteTitle");if(t)n.title=t.value}
@@ -890,9 +909,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   <button class="iconbtn" data-menu id="topLinkBtn" title="Interligar" aria-label="Interligar">${ic('link')}</button><button class="iconbtn helpbtn" id="helpBtnNote" title="Funções do app" aria-label="Explicar as funções do app">${ic('help')}</button>
   <button class="iconbtn" data-menu id="noteMenuBtn">•••</button>
  </div>
- <div class="paper${n.color?` tone-${isLightTone(n.color)?"light":"dark"}`:""}" id="paper"${n.color?` style="background:${n.color}"`:""}>
+ <div class="paper${n.color?` tone-${isLightTone(n.color)?"light":"dark"}`:""}" id="paper"${n.color?` style="background:${n.color};color:${contrastInk(n.color)}"`:""}>
   ${n.cover?`<div class="coverwrap" id="coverWrap" style="transform:translate(${coverPos(n).x}px,${coverPos(n).y}px)"><div class="cover${coverCls(n)}${n.cover!=="gen"?" foto":""}" id="coverEl" style="${coverStyle(n)}" title="Ajustar capa">${coverOverlayHTML(n)}</div><button class="coveradjust" id="coverAdjustBtn" title="Ajustar capa" aria-label="Ajustar capa">${ic('palette')}</button></div>`:(n.tape||n.sticker)?`<div class="coverwrap notewashi">${washi(n,0)}</div>`:""}
-  <input id="noteTitle" value="${esc(n.title)}" placeholder="Título">
+  <textarea id="noteTitle" class="notetitle-big" rows="1" placeholder="Título">${esc(n.title)}</textarea>
   <div class="meta"><span class="meta-tx">Editada em ${fmtDate(n.updated)} · ${c.words} palavras · ${c.lines} versos/linhas · ${c.chars} caracteres</span>${n.cover?"":`<button class="addcoverlink" id="createCoverBtn" title="Adicionar capa">${ic('image')} Adicionar capa</button>`}</div>
   ${n.parentId&&note(n.parentId)?`<button class="subcrumb" data-parent="${n.parentId}">${ic('back')} ${esc(note(n.parentId).title)}</button>`:""}
   ${!n.propsHidden&&(n.props.estado||n.props.tipo||n.props.autor||(n.aliases||[]).length)?`<div class="props props2">
@@ -906,7 +925,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    ${(n.aliases||[]).length?`<div><span>Apelidos</span><b>${n.aliases.map(a=>`<i class="aliaschip">${esc(a)}</i>`).join("")}</b></div>`:""}
   </div>`:""}
   <div class="notechips">${(()=>{const defs={
-   checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button></span>`,
+   checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button><button class="chip${noteMode==="ambos"?" on":""}" data-nchip="checklist" id="bothBtn" aria-pressed="${noteMode==="ambos"}" title="Nota e checklist ao mesmo tempo">${ic('layers')} Ambos</button></span>`,
    lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?`<span class="remdate">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span>`:""}</button>`,
    };
    const order=[...new Set(DB.prefs.noteChipOrder||[])].filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
@@ -914,7 +933,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   </div>
   ${remPanelOpen?remPanelHTML(n):""}
   ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join("")+`</div>`:`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
-  ${noteMode==="checklist"?checkCardHTML(n,true):""}
+  ${noteMode==="checklist"||noteMode==="ambos"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
   ${noteMode==="checklist"?"":mode==="editar"?attachCardsHTML(n)+`<textarea id="editor" style="font-size:${DB.prefs.font}px">${esc(bodySemCheck(n))}</textarea>`
@@ -925,18 +944,19 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   ${links.length?`<div class="side-sec"><h4>${ic('link')} Liga para</h4>${DB.prefs.linkGallery?`<div class="gallery">${links.map(galleryCardHTML).join("")}</div>`:links.map(o=>`<button class="rel" data-open="${o.id}">${esc(o.title)}</button>`).join("")}</div>`:""}
  </div>`;
  $("#backBtn").onclick=goList;
- $("#mEdit").onclick=()=>{if(noteModeOf(n)!=="nota"){switchNoteMode(n,"nota");return}mode="editar";renderNote();const e=$("#editor");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
+ $("#mEdit").onclick=()=>{if(noteModeOf(n)==="checklist"){switchNoteMode(n,"nota");return}mode="editar";renderNote();const e=$("#editor");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
  $("#mRead").onclick=()=>{hideWriteBar();flushNoteInputs(n);n.noteMode="nota";mode="ler";touch(n);renderNote()};
  $("#folderSel").onchange=e=>{const v=e.target.value;if(v){n.collections=n.collections||[];const i=n.collections.indexOf(v);i>=0?n.collections.splice(i,1):n.collections.push(v);touch(n);renderSide();renderNote()}};
  $("#topLinkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  $("#helpBtnNote").onclick=showHelp;
- const title=$("#noteTitle");title.oninput=()=>{n.title=title.value;touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
+ const title=$("#noteTitle");const growTitle=()=>{title.style.height="auto";title.style.height=title.scrollHeight+"px"};growTitle();title.oninput=()=>{growTitle();n.title=title.value.replace(/\n/g," ");touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  {const _pb=$("#propsEditBtn");if(_pb)_pb.onclick=e=>noteMenu(e.currentTarget,n)}
  {const _ph=$("#propsHideBtn");if(_ph)_ph.onclick=()=>{n.propsHidden=true;touch(n);if(navigator.vibrate)navigator.vibrate(5);renderNote();toast("Propriedades escondidas · mostra de volta no ⋯ da nota")}}
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
  $("#noteModeBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"nota")};
  $("#checkBtn").onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"checklist")};
+ {const bb=$("#bothBtn");if(bb)bb.onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);switchNoteMode(n,"ambos")}}
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  main.querySelectorAll("[data-subopen]").forEach(b=>b.onclick=()=>openNote(b.dataset.subopen));
  main.querySelectorAll("[data-parent]").forEach(b=>b.onclick=()=>openNote(b.dataset.parent));
@@ -1043,13 +1063,14 @@ function remPanelHTML(n){const ups=upcomingReminders();
    :`<p class="remempty">Nenhum lembrete a caminho.</p>`}
   <div class="remset"><span class="remset-lab">${n.reminder?"Trocar o desta nota":"Marcar nesta nota"}</span>
   <div class="remchips">${remPresets().map(([l,t])=>`<button class="chip minichip" data-remset="${t}">${l}</button>`).join("")}${n.reminder?`<button class="chip minichip remdel" id="remDel">${ic('trash')} Apagar</button>`:""}</div>
-  <div class="remrepeat"><span class="remset-lab">Repete</span><div class="remchips">${Object.entries(REPEAT_LABEL).map(([k,l])=>`<button class="chip minichip ${(n.reminderRepeat||"")===k?"on":""}" data-remrepeat="${k}">${l}</button>`).join("")}</div></div></div>
+  <div class="remwhen"><span class="remset-lab">Data e hora</span><div class="remchips"><input type="datetime-local" id="remDT" class="remdt" value="${n.reminder?new Date(n.reminder-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):""}"><button class="chip minichip on" id="remDTGo">Marcar</button></div></div><div class="remrepeat"><span class="remset-lab">Repete</span><div class="remchips">${Object.entries(REPEAT_LABEL).map(([k,l])=>`<button class="chip minichip ${(n.reminderRepeat||"")===k?"on":""}" data-remrepeat="${k}">${l}</button>`).join("")}</div></div></div>
  </section>`}
 function bindRemPanel(n){const p=$(".rempanel");if(!p)return;
  const col=p.querySelector("#remCollapse");if(col)col.onclick=()=>{remPanelOpen=false;if(navigator.vibrate)navigator.vibrate(5);renderNote()};
  p.querySelectorAll("[data-remopen]").forEach(b=>b.onclick=()=>{if(b.dataset.remopen!==n.id)openNote(b.dataset.remopen)});
  p.querySelectorAll("[data-remset]").forEach(b=>b.onclick=()=>{n.reminder=+b.dataset.remset;touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete marcado · "+remWhen(n.reminder)+(n.reminderRepeat?" · "+REPEAT_LABEL[n.reminderRepeat]:""))});
  p.querySelectorAll("[data-remrepeat]").forEach(b=>b.onclick=()=>{n.reminderRepeat=b.dataset.remrepeat||"";touch(n);scheduleReminders();renderNote();toast(n.reminderRepeat?"Repete: "+REPEAT_LABEL[n.reminderRepeat]:"Lembrete sem repetição")});
+ const dtg=p.querySelector("#remDTGo");if(dtg)dtg.onclick=()=>{const v=p.querySelector("#remDT").value;if(!v){toast("Escolhe data e hora");return}n.reminder=new Date(v).getTime();touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete marcado · "+remWhen(n.reminder))};
  const d=p.querySelector("#remDel");if(d)d.onclick=()=>{n.reminder=null;n.reminderRepeat="";touch(n);scheduleReminders();renderNote();renderSide();toast("Lembrete apagado")}}
 function reminderMenu(anchor,n){closeMenus();remPanelOpen=!remPanelOpen;
  if(cur!==n.id){cur=n.id;view="note";document.body.dataset.view="note"}
@@ -1061,6 +1082,7 @@ function linkMenu(anchor,n){const m=menu(anchor,`<div class="lab">Interligar</di
  render("");m.querySelector("#linkQ").oninput=e=>render(e.target.value);m.querySelector("#linkQ").focus()}
 function noteMenu(anchor,n){const m=menu(anchor,`
  <div class="lab">Tons</div>${tonePillsHTML(n,"data-color")}
+ <button data-k="convcheck">${ic('checkSq')} Converter em checklist</button><button data-k="convnota">${ic('edit')} Converter em nota</button><button data-k="ambos">${ic('layers')} Nota + checklist juntos</button>
  <button data-k="foco">${ic('expand')} Modo foco</button>
  <button data-k="dup">${ic('copy')} Duplicar</button><button data-k="arq">${ic('archive')} Arquivar</button>
  <button data-k="hide">${ic('eye')} ${n.hidden?"Mostrar de volta":"Esconder nota"}</button>
@@ -1107,7 +1129,10 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();renderNote();closeMenus()});
  m.querySelectorAll("[data-coltog]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.coltog);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.coltog);touch(n);closeMenus();renderSide()});
  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();const k=b.dataset.k;
-  if(k==="foco"){document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});switchNoteMode(n,"nota")}
+  if(k==="convcheck")convertNoteChecklist(n,"checklist");
+  else if(k==="convnota")convertNoteChecklist(n,"nota");
+  else if(k==="ambos")switchNoteMode(n,"ambos");
+  else if(k==="foco"){document.body.requestFullscreen&&document.body.requestFullscreen().catch(()=>{});switchNoteMode(n,"nota")}
   else if(k==="dup"){const c=JSON.parse(JSON.stringify(n));c.id=uid();c.title=n.title+" (cópia)";c.created=c.updated=Date.now();DB.notes.unshift(c);save();renderSide();toast("Duplicada")}
   else if(k==="arq"){n.archived=true;touch(n);cur=null;goList();toast("Arquivada")}
   else if(k==="hide"){n.hidden=!n.hidden;touch(n);cur=null;goList();toast(n.hidden?"Nota escondida":"Nota de volta")}
