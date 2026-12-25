@@ -4207,3 +4207,103 @@ mark.hl{border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-d
 .subpages.subpanel{animation:dsRise .3s var(--ds-ease) backwards}
 .subnewchip{margin-top:8px;min-height:26px;height:26px;padding:0 11px;font-size:11px}
 @media (prefers-reduced-motion:reduce){.subpages.subpanel{animation:none}}
+
+/* ============================================================
+   2.13 — as 8 melhorias (Jean): sync visível, backup fora,
+   busca rápida, desfazer exclusões, subpáginas arrastáveis,
+   checklist prazo/prioridade, compartilhar imagem, tela limpa.
+   Só tokens --ds-* (legível nos 3 temas, claro e noturno).
+   ============================================================ */
+/* 1 sync visível: pílula discreta ao lado de NOVA NOTA */
+.syncpill{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:42vw;
+  height:32px;padding:0 10px;border-radius:var(--ds-radius-pill);
+  border:1px solid var(--ds-border);background:var(--ds-card);color:var(--ds-ink);
+  font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:transform .2s var(--ds-spring),background .25s}
+.syncpill:active{transform:scale(.96)}
+.syncpill .syncdot{width:8px;height:8px;margin:0}
+.syncpill-tx{overflow:hidden;text-overflow:ellipsis}
+.syncpill.err{border-color:var(--ds-danger);color:var(--ds-danger)}
+.syncpill.warn{border-color:#d99a26}
+@media(max-width:430px){.syncpill{max-width:34vw;padding:0 8px;font-size:10.5px}}
+/* 4 desfazer exclusões: botão no aviso */
+.toast.has-act{padding-right:8px}
+.toast-act{flex:none;border:0;cursor:pointer;font:inherit;font-weight:900;
+  font-size:13px;padding:6px 12px;border-radius:var(--ds-radius-pill);
+  background:var(--ds-accent);color:var(--ds-on-accent);
+  transition:transform .18s var(--ds-spring)}
+.toast-act:active{transform:scale(.93)}
+[data-theme=dark] .toast-act{background:var(--ds-bg);color:var(--ds-ink)}
+/* 3 busca rápida */
+.qsbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--ds-soft);color:var(--ds-ink);padding:0}
+.qsbtn .icn{width:14px;height:14px}
+.qshead{display:flex;align-items:center;gap:8px}
+.qshead input{flex:1;min-width:0}
+.qshead kbd{flex:none;font:inherit;font-size:10px;font-weight:800;
+  padding:3px 7px;border-radius:7px;border:1px solid var(--ds-border);
+  background:var(--ds-soft-2);color:var(--ds-muted)}
+.qsout{margin-top:8px;max-height:min(56vh,460px);overflow:auto}
+.qsrow{border-radius:14px!important;align-items:center}
+.qsrow.on{background:var(--ds-soft)!important;outline:1.5px solid var(--ds-accent)}
+.qsnote{display:flex;flex-direction:column;min-width:0;text-align:left}
+.qsnote b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qsnote small{font-size:12px;color:var(--ds-muted);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.qshint{margin:10px 2px 0;font-size:11px;color:var(--ds-muted)}
+/* 5 subpáginas arrastáveis / movíveis */
+.subhint{margin:6px 2px 0;font-size:11px;color:var(--ds-muted)}
+.subcard-wrap{position:relative}
+.subcard-wrap .subcard{padding-right:44px}
+.subgrip{flex:none;align-self:stretch;display:flex;align-items:center;
+  padding:0 2px;color:var(--ds-muted);font-size:13px;letter-spacing:-2px;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.subcard-wrap.subdragging{z-index:5;position:relative}
+.subcard-wrap.subdragging .subcard{box-shadow:var(--ds-shadow-pop);
+  border-color:var(--ds-accent)}
+.submove{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--ds-border);
+  background:var(--ds-card);color:var(--ds-ink);font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  transition:transform .18s var(--ds-spring)}
+.submove:active{transform:translateY(-50%) scale(.9)}
+.mvout{margin-top:8px;max-height:min(48vh,400px);overflow:auto}
+/* 6 checklist prazo e prioridade */
+.task{align-items:center}
+.taskmeta{flex:none;width:28px;height:28px;border-radius:50%;border:0;
+  background:transparent;color:var(--ds-muted);cursor:pointer;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;opacity:.75}
+.taskmeta .icn{width:15px;height:15px}
+.taskmeta:active{transform:scale(.9);opacity:1}
+.taskprio{flex:none;font-size:11px;font-weight:900;color:var(--ds-danger);
+  letter-spacing:1px;font-family:var(--ds-font-sans)}
+.task .due,.tt .due{flex:none;display:inline-flex;align-items:center;gap:4px;
+  white-space:nowrap}
+.task .due .icn{width:12px;height:12px}
+.due.late{background:color-mix(in srgb,var(--ds-danger) 16%,transparent)!important;
+  color:var(--ds-danger);font-weight:800}
+.due.today{background:color-mix(in srgb,#d99a26 22%,transparent)!important;font-weight:800}
+.ckprio{font-style:normal;font-weight:900;color:var(--ds-danger);font-size:10px}
+.ckdue{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ds-muted)}
+.ckdue.late{color:var(--ds-danger)}
+.ckdue.today{color:#b97d14}
+[data-theme=dark] .ckdue.today{color:#f0c46a}
+.taskmetamenu input[type=date]{width:100%;margin-top:8px}
+/* 7 compartilhar imagem: formatos */
+.sharefmts{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.sharefmt{min-height:30px;height:30px;padding:0 12px;font-size:12px}
+.sharefmt.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important;
+  border-color:var(--ds-accent)!important}
+/* 8 primeira tela limpa */
+#side.cleanhome .dlappwrap{margin-top:6px}
+#side.cleanhome .dlapp{min-height:26px;height:26px;padding:0 12px;font-size:11.5px}
+#side.cleanhome .remsummary{margin-top:14px;border:1px solid var(--ds-border);
+  background:var(--ds-card);color:var(--ds-ink);font-weight:700}
+#side.cleanhome .sidecount{opacity:.75}
+@media(max-width:430px){
+  #side.cleanhome .apoie{font-size:0;gap:0;padding-left:10px;padding-right:10px}
+  #side.cleanhome .apoie .icn{width:18px;height:18px}}
+@media (prefers-reduced-motion:reduce){
+  .syncpill,.toast-act,.submove{transition:none}
+  .syncdot.busy{animation:none}}
