@@ -93,6 +93,55 @@ function save(){saveDirty=true;_perfEpoch++;clearTimeout(saveT);saveT=setTimeout
 addEventListener("pagehide",flushSave);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave()});
 let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false,smart:null,archive:null},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,panelOpen=null,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
+/* 2.27: botão voltar do celular (Jean: "não volta quando aberto").
+   Abrir nota/painel não criava entrada no histórico, então o voltar
+   do Android/navegador não tinha para onde voltar e saía/não fazia
+   nada. Agora cada camada aberta (nota, painel, grafo, canvas)
+   entra no histórico; voltar fecha primeiro modal/menu/seleção,
+   depois volta à nota anterior (subpágina) ou à lista. No APK, o
+   MainActivity chama window.__elHandleBack antes de sair. */
+let elNavStack=[],elNavSuppress=0,elNavFromPop=false;
+try{history.replaceState({el:"list",id:null,depth:0},"",location.href)}catch(e){}
+function elNavPush(kind,id){
+ const top=elNavStack[elNavStack.length-1];
+ if(top&&top.kind===kind&&(top.id||null)===(id||null))return;
+ const entry={kind,id:id||null,hist:false};elNavStack.push(entry);
+ try{history.pushState({el:kind,id:entry.id,depth:elNavStack.length},"",location.href);entry.hist=true}catch(e){}
+}
+function elNavPopHistory(){
+ const entry=elNavStack.pop();if(!entry||!entry.hist)return;
+ elNavSuppress++;try{history.back()}catch(e){elNavSuppress--}
+}
+function elNavClearHistory(){
+ if(!elNavStack.length)return;
+ const n=elNavStack.filter(e=>e.hist).length;elNavStack=[];
+ if(n){elNavSuppress++;try{history.go(-n)}catch(e){elNavSuppress--}}
+}
+function elBackLayer(fromPop,popState){
+ const restore=()=>{if(fromPop&&view!=="list")elNavPush(view,view==="note"?cur:null)};
+ if(document.querySelector("#overlay .modal-bg")){closeModal();restore();return true}
+ if(document.querySelector(".menu,.suggest")){closeMenus();restore();return true}
+ if(selMode){selMode=false;selected.clear();renderSide();restore();return true}
+ if(view!=="list"){
+  const prev=fromPop?(popState&&popState.el==="note"?{kind:"note",id:popState.id}:null)
+   :(elNavStack.length>=2?elNavStack[elNavStack.length-2]:null);
+  if(prev&&prev.kind==="note"&&prev.id&&prev.id!==cur&&note(prev.id)){
+   if(!fromPop)elNavPopHistory();
+   elNavFromPop=true;try{openNote(prev.id)}finally{elNavFromPop=false}
+   return true}
+  goList();return true}
+ return false;
+}
+window.__elHandleBack=()=>elBackLayer(false,null);
+addEventListener("popstate",e=>{
+ if(elNavSuppress>0){elNavSuppress--;return}
+ const st=e.state||{};
+ if(typeof st.depth==="number")elNavStack.length=Math.min(elNavStack.length,st.depth);
+ else if(elNavStack.length)elNavStack.pop();
+ elNavFromPop=true;
+ try{elBackLayer(true,st)}finally{elNavFromPop=false}
+});
+
 /* 2.14 performance: índice id->nota (antes varria a lista toda
    a cada toque) e cache do que se deriva do texto de cada nota
    (tags, ligações, checklist, preview, busca). O cache vive num
@@ -649,7 +698,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.26</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.27</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1098,7 +1147,7 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
    if(prevMeta)fileMeta[id]=prevMeta;else delete fileMeta[id];saveMeta();
    if(n){n.body=prevBody;touch(n);renderNote()}toast("Arquivo de volta")})}))}
 /* ---------- nota aberta ---------- */
-function openNote(id,m){const _on=note(id);if(_on&&cur!==id){_on.opens=(_on.opens||0)+1;_on.lastOpen=Date.now();save()}vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
+function openNote(id,m){const _on=note(id);if(_on&&cur!==id){_on.opens=(_on.opens||0)+1;_on.lastOpen=Date.now();save()}if(!elNavFromPop)elNavPush("note",id);vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
 function counts(n){const c=noteCache(n);if(!c.counts)c.counts=countsRaw(n);return{...c.counts}}
 function countsRaw(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
@@ -1331,7 +1380,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  if(mode==="editar"&&noteMode==="nota"&&$("#editor"))bindEditor(n);
  renderFab();if(mode==="editar")showWriteBar();else hideWriteBar();
 }
-function goList(){hideWriteBar();vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
+function goList(){hideWriteBar();vt(()=>{view="list";document.body.dataset.view="list";renderSide()});if(!elNavFromPop)elNavClearHistory()}
 function insertText(n,text){if(noteModeOf(n)==="checklist"&&cur===n.id){flushNoteInputs(n);n.body=(n.body||"")+text;snapshot(n);touch(n);switchNoteMode(n,"nota");return}const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
 /* 2.14: ao escrever, atualizar só o card desta nota na lista em
    vez de reconstruir a lista inteira (era o maior engasgo). Com
@@ -2440,7 +2489,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.26, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.27, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -2566,7 +2615,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Não há ícone de sync na tela inicial; o estado fica só na conta e no Diagnóstico. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
-  ['Diagnóstico e atualização (2.26)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
+  ['Diagnóstico e atualização (2.27)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
    ['Mais cuidado (17–72)','No Diagnóstico: saúde/reparo sem apagar, testar telas, registro de atualizações, ajustes, previews, anexos, acessibilidade e relatório completo 25–72.'],
    ['Atualização forçada (2.21)','Página e código novos chegam sem ficar presos no cache; tocar numa nota abre mesmo se algum ícone falhar.'],
    ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
@@ -2589,7 +2638,7 @@ function showApoie(){const p=window.ENTRELINHAS_PIX;
  m.querySelector("#pixCopyKey").onclick=()=>{navigator.clipboard.writeText(p.key);toast("Chave copiada")};
  m.querySelector("#pixCopyCode").onclick=()=>{navigator.clipboard.writeText(p.payload);toast("Código Pix copiado")}}
 /* ---------- painéis ---------- */
-function showPanel(html){hideWriteBar();view="panel";document.body.dataset.view="panel";$("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Entrelinhas</b><span class="fabslot" data-fabslot="main"></span></div><div class="view">${html}</div>`;$("#backBtn").onclick=goList;bindCards($("#main"));renderFab()}
+function showPanel(html){hideWriteBar();if(!elNavFromPop)elNavPush("panel",null);view="panel";document.body.dataset.view="panel";$("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Entrelinhas</b><span class="fabslot" data-fabslot="main"></span></div><div class="view">${html}</div>`;$("#backBtn").onclick=goList;bindCards($("#main"));renderFab()}
 function showTasks(){const all=[];live().forEach(n=>tasksOf(n).forEach(t=>all.push({...t,note:n})));
  const groups={"Atrasadas":all.filter(t=>!t.done&&t.due&&t.due<today()),"Hoje":all.filter(t=>!t.done&&t.due===today()),"A fazer":all.filter(t=>!t.done&&(!t.due||t.due>today())),"Feitas":all.filter(t=>t.done)};
  showPanel(Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>`<div class="sec-lab">${k} (${v.length})</div>`+v.sort(taskSort).map(t=>`<div class="task ${t.done?"done":""}"><span class="box" style="background:${t.done?"#1f6f5b":"none"}">${t.done?"✓":""}</span><span class="tt grow">${esc(t.text)}${t.prio?` <span class="taskprio">${"⚑".repeat(t.prio)}</span>`:""}${t.due?`<span class="due${!t.done&&t.due<today()?" late":!t.done&&t.due===today()?" today":""}">📅 ${esc(dueLabel(t.due))}</span>`:""}</span><button class="chip" data-open="${t.note.id}">${esc(t.note.title)}</button></div>`).join("")).join("")||'<div class="empty">Sem tarefas.</div>')}
@@ -2627,7 +2676,7 @@ function showBook(notes){if(!notes.length){toast("Escolhe notas primeiro");retur
  <button class="chip" id="bkExport">${ic('download')} Exportar livro (.md)</button></div>`);
  render();document.addEventListener("click",function h(e){const dot=e.target.closest&&e.target.closest("[data-bkdot]");if(dot){bookPage=+dot.dataset.bkdot;render()}else if(e.target.id==="bkPrev"&&bookPage>0){bookPage--;render()}else if(e.target.id==="bkNext"&&bookPage<pages.length-1){bookPage++;render()}
  else if(e.target.id==="bkExport")download("livro.md",notes.map(n=>"# "+n.title+"\n\n"+n.body).join("\n\n---\n\n"),"text/markdown")})}
-function showGraph(colId){hideWriteBar();view="graph";document.body.dataset.view="graph";
+function showGraph(colId){hideWriteBar();if(!elNavFromPop)elNavPush("graph",null);view="graph";document.body.dataset.view="graph";
  $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">${colId&&DB.collections.find(c=>c.id===colId)?"Mapa · "+esc(DB.collections.find(c=>c.id===colId).name):"Grafo"}</b><span class="fabslot" data-fabslot="main"></span><button class="chip" id="gLink">${ic('link')} Interligar</button></div>
  <div class="view"><canvas class="graph" id="graphC"></canvas></div>`;
  $("#backBtn").onclick=goList;renderFab();
@@ -2677,7 +2726,7 @@ function showGraph(colId){hideWriteBar();view="graph";document.body.dataset.view
   if(drag&&!drag.pan&&moved<8){if(drag.ghost){const nn=newNote();nn.title=drag.title;touch(nn);openNote(nn.id,"editar")}else openNote(drag.n.id)}
   drag=null;downAt=null};
  c.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(2.6,zoom*(e.deltaY<0?1.1:.9)));t0=Date.now();draw()}}
-function showCanvas(){hideWriteBar();view="canvas";document.body.dataset.view="canvas";
+function showCanvas(){hideWriteBar();if(!elNavFromPop)elNavPush("canvas",null);view="canvas";document.body.dataset.view="canvas";
  $("#main").innerHTML=`<div class="notebar glass"><button class="iconbtn" id="backBtn">${ic('back')}</button><b class="grow" style="font-family:var(--serif);font-size:19px">Canvas</b><span class="fabslot" data-fabslot="main"></span><button class="chip" id="cvAdd">+ Nota</button></div>
  <div class="view"><div class="canvas-wrap" id="cvWrap"><svg id="cvSvg" style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div>`;
  $("#backBtn").onclick=goList;renderFab();
@@ -3553,9 +3602,9 @@ function renderFab(){let fab=fabEl||document.getElementById("modeFab");
    if(t[1]==="Marca-texto"){hlMenu(b,n);return}
    closeMenus();t[2]&&t[2](b)});
   m.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const k=b.dataset.fm;closeMenus();
-   if(k==="escrever"){newNote()}else if(k==="notas"){hideWriteBar();view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="fontes"){fontPicker()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
+   if(k==="escrever"){newNote()}else if(k==="notas"){goList()}else if(k==="grafo"){showGraph()}else if(k==="fontes"){fontPicker()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
    else if(k==="lereditar"){if(cur){mode=mode==="editar"?"ler":"editar";renderNote()}}
-   else{hideWriteBar();DB.prefs.format=k;save();view="list";document.body.dataset.view="list";renderSide()}})}}
+   else{DB.prefs.format=k;save();goList()}})}}
 addEventListener("resize",()=>renderFab());
 addEventListener("orientationchange",()=>setTimeout(renderFab,60));
 function ensureFabVisible(){const fab=fabEl||document.getElementById("modeFab");
@@ -3635,7 +3684,7 @@ if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.re
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.AndroidBridge){
  const hadController=!!navigator.serviceWorker.controller;let refreshing=false;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});
- navigator.serviceWorker.register("sw.js?v=132",{updateViaCache:"none"}).then(reg=>{
+ navigator.serviceWorker.register("sw.js?v=133",{updateViaCache:"none"}).then(reg=>{
   const onNew=()=>{if(elAutoUpdate()){elBackupBeforeUpdate("auto").then(()=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"})})}
    else toast("Versão nova do Entrelinhas pronta. Abre Diagnóstico e toca Atualizar app.",6500)};
   if(reg.waiting&&navigator.serviceWorker.controller)onNew();
@@ -4262,8 +4311,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.26",EL_CACHE="entrelinhas-novo-v132";
+const EL_VERSION="2.27",EL_CACHE="entrelinhas-novo-v133";
 const EL_CHANGELOG=[
+ ["2.27","Botão voltar do celular corrigido: com nota aberta, voltar fecha modal/menu/seleção, volta da subpágina à nota anterior e da nota à lista, sem sair do app. Vale no APK e no site."],
  ["2.26","Grade de volta, com título como na captura: título da coleção no topo, Afixadas e Outras, cards em duas colunas. Preview de link por fora do card, na faixa de baixo, com opção de desligar no formato e em cada nota."],
  ["2.25","Rolagem corrigida: deslizar o dedo rola a tela mesmo começando numa nota, fita ou canto de dimensões; segurar para arrastar já não trava a lista. Barra inicial sem espaço vazio onde ficava o sync."],
  ["2.24","Folha da nota mais clean: menos bordas, ações e ajustes respirando. Fita move tocando/clicando nela e arrastando, sem abrir a nota. Dimensões da nota pressionando o canto e arrastando. Sem ícone de sync na tela inicial."],
@@ -4377,7 +4427,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.26"&&EL_CACHE.endsWith("v132"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.27"&&EL_CACHE.endsWith("v133"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","obsidian","galeria","kanban","calendario","tempo"];
@@ -4394,7 +4444,7 @@ async function elForceUpdate(){toast("A guardar backup antes de atualizar…",32
  catch(e){}
  try{if(navigator.serviceWorker){const reg=await navigator.serviceWorker.getRegistration();
    if(reg){if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"CLEAR_ROLLBACK"});await reg.update();if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"})}}}catch(e){}
- const u=new URL(location.href);u.searchParams.set("v","128");u.searchParams.set("t",Date.now());
+ const u=new URL(location.href);u.searchParams.set("v","133");u.searchParams.set("t",Date.now());
  location.replace(u.toString())}
 async function elClearCache(){await elBackupBeforeUpdate("clear-cache");
  try{if(window.caches){for(const name of await caches.keys())await caches.delete(name)}}catch(e){}
@@ -4477,7 +4527,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   location.reload()};
  m.querySelector("#dgRollback").onclick=()=>{if(confirm("Voltar à versão anterior guardada neste aparelho, se existir? Antes faço backup."))elRollback()};
  m.querySelector("#dgExport").onclick=async()=>{const items=await elSelfTest();
-  download("entrelinhas-diagnostico-2.26.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
+  download("entrelinhas-diagnostico-2.27.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
  m.querySelector("#dgAuto").onchange=e=>{try{e.target.checked?localStorage.setItem("entrelinhas-novo-autoupdate","1"):localStorage.removeItem("entrelinhas-novo-autoupdate")}catch(_){}
   toast(e.target.checked?"Atualização automática ligada":"Atualização automática desligada")};
  m.querySelector("#dgRepair").onclick=()=>{const n=elRepair();renderSide();toast(n?n+" reparos feitos sem apagar notas nem fitas":"Dados já estavam íntegros")};
@@ -4502,7 +4552,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   if(DB.settings){delete DB.settings.theme;delete DB.settings.view;save()}location.reload()};
  const reportText=async()=>JSON.stringify(elDiagPayload(sizes,await elSelfTest()),null,2);
  m.querySelector("#dgCopy").onclick=async()=>{try{await navigator.clipboard.writeText(await reportText());toast("Relatório copiado")}catch(e){toast("Não consegui copiar aqui; usa Baixar .txt")}};
- m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.26.txt",await reportText(),"text/plain");
+ m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.27.txt",await reportText(),"text/plain");
 }
 function elInit22(){try{
  const prev=localStorage.getItem("entrelinhas-novo-seen-version");
