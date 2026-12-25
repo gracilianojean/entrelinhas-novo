@@ -82,11 +82,51 @@ const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
-let saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()},250)}
+let saveT=null,saveDirty=false,_perfEpoch=0;
+/* 2.14 performance: gravar agrupado (600ms) em vez de serializar
+   o banco inteiro a cada pausa curta de digitação; ao esconder/
+   fechar a página grava na hora, para não perder nada. */
+function flushSave(){if(!saveDirty)return;saveDirty=false;clearTimeout(saveT);
+ try{localStorage.setItem("entrelinhas-novo",JSON.stringify(DB))}catch(e){toast("Espaço local cheio — exporta um backup")}syncPush()}
+function save(){saveDirty=true;_perfEpoch++;clearTimeout(saveT);saveT=setTimeout(flushSave,600)}
+addEventListener("pagehide",flushSave);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave()});
 let cur=null,mode="editar",view="list",filter={folder:null,tag:null,col:null,q:"",period:"tudo",hidden:false},selMode=false,selected=new Set(),foldersOpen=false,colsOpen=true,panelOpen=null,toolsOpen=false,unlocked=new Set(),bookPage=0,longPressed=false;
-const note=id=>DB.notes.find(n=>n.id===id);
+/* 2.14 performance: índice id->nota (antes varria a lista toda
+   a cada toque) e cache do que se deriva do texto de cada nota
+   (tags, ligações, checklist, preview, busca). O cache vive num
+   WeakMap e só vale enquanto corpo/título/tranca não mudarem;
+   editar uma nota não invalida as outras. */
+let _noteIdx=null,_noteIdxArr=null,_noteIdxLen=-1;
+const note=id=>{if(_noteIdxArr!==DB.notes||_noteIdxLen!==DB.notes.length){
+  _noteIdx=new Map(DB.notes.map(n=>[n.id,n]));_noteIdxArr=DB.notes;_noteIdxLen=DB.notes.length}
+ let n=_noteIdx.get(id);
+ if(!n||n.id!==id){n=DB.notes.find(x=>x.id===id);if(n)_noteIdx.set(id,n)}
+ return n};
 const live=()=>DB.notes.filter(n=>!n.trashed&&!n.archived);
+const _noteCache=new WeakMap();
+function noteCache(n){let c=_noteCache.get(n);const body=n.body||"",title=n.title||"";
+ if(!c||c.body!==body||c.title!==title||c.locked!==!!n.locked){
+  c={body,title,locked:!!n.locked};_noteCache.set(n,c)}return c}
+function searchHay(n){const c=noteCache(n);
+ const ak=(n.aliases||[]).join(" "),pk=Object.values(n.props||{}).join(" ");
+ if(c.hay===undefined||c.hayAk!==ak||c.hayPk!==pk){c.hayAk=ak;c.hayPk=pk;
+  c.hay=(c.title+" "+(n.locked?"":c.body)+" "+ak+" "+pk).toLowerCase()}
+ return c.hay}
+function normFields(n){const c=noteCache(n),ak=(n.aliases||[]).join(" ");
+ if(!c.norm||c.normAk!==ak){c.normAk=ak;
+  c.norm={t:normSearch(c.title),b:normSearch(n.locked?"":c.body),
+   tags:tagsOf(n).map(normSearch),al:(n.aliases||[]).map(normSearch)}}
+ return c.norm}
+function tagCounts(){const m=new Map();let total=0;
+ for(const n of live()){if(n.hidden)continue;total++;
+  for(const t of tagsOf(n))m.set(t,(m.get(t)||0)+1)}
+ return{m,total}}
+function colCounts(){const m=new Map();let sem=0,total=0;
+ for(const n of live()){if(n.hidden)continue;total++;
+  const cols=n.collections||[];if(!cols.length)sem++;
+  else for(const id of cols)m.set(id,(m.get(id)||0)+1)}
+ return{m,sem,total}}
 function toast(msg,ms=2200,actLabel,actFn){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");const loading=/…$|\.\.\.$/.test(String(msg).trim());t.className="toast"+(loading?" loading":"")+(actLabel?" has-act":"");t.setAttribute("role","status");
  t.innerHTML=`<span class="toast-ic">${loading?'<span class="dotwave" aria-hidden="true"><i></i><i></i><i></i></span>':ic('check')}</span><span class="toast-tx">${esc(msg)}</span>${actLabel?`<button type="button" class="toast-act">${esc(actLabel)}</button>`:""}<span class="toast-bar" style="animation-duration:${ms}ms"></span>`;
  const close=()=>{if(t.classList.contains("out"))return;t.classList.add("out");setTimeout(()=>t.remove(),220)};
@@ -136,7 +176,8 @@ function lum(hex){const c=parseInt(String(hex).slice(1),16),f=v=>{v/=255;return 
 function contrastInk(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||""))return"";const L=lum(hex);const cr=x=>(Math.max(L,lum(x))+.05)/(Math.min(L,lum(x))+.05);return cr("#14231b")>=cr("#f7f5ee")?"#14231b":"#f7f5ee"}
 function pinnedTags(){return DB.prefs.pinnedTags||[]}
 function tagSort(tags,cnt){const pin=pinnedTags();return[...tags].sort((a,b)=>(pin.includes(b)-pin.includes(a))||cnt(b)-cnt(a)||a.localeCompare(b))}
-function checkPreviewHTML(n){const t=tasksOf(n);if(!t.length)return"";const ord=[...t].sort(taskSort);
+function checkPreviewHTML(n){const c=noteCache(n),d=today();if(c.ckPrevDay!==d){c.ckPrevDay=d;c.ckPrev=checkPreviewHTMLRaw(n)}return c.ckPrev}
+function checkPreviewHTMLRaw(n){const t=tasksOf(n);if(!t.length)return"";const ord=[...t].sort(taskSort);
  return`<span class="ckprev">${ord.slice(0,6).map(x=>`<span class="ckprev-item${x.done?" done":""}"><button type="button" class="ckprev-box" data-ckprev="${n.id}:${x.idx}" role="checkbox" aria-checked="${x.done}" aria-label="${x.done?"Desmarcar":"Marcar"}: ${esc(previewLine(x.text))}" title="${x.done?"Desmarcar":"Marcar"}">${x.done?"✓":""}</button><span>${esc(previewLine(x.text))}${x.prio?` <i class="ckprio" title="Prioridade ${x.prio}">${"⚑".repeat(x.prio)}</i>`:""}${x.due&&!x.done?` <i class="ckdue${x.due<today()?" late":x.due===today()?" today":""}">${esc(dueLabel(x.due))}</i>`:""}</span></span>`).join("")}${t.length>6?`<span class="ckprev-more">+${t.length-6}</span>`:""}</span>`}
 function convertNoteChecklist(n,to){flushNoteInputs(n);snapshot(n);const ls=(n.body||"").split("\n");
  if(to==="checklist"){n.body=ls.map(L=>{if(!L.trim()||CHECKRE.test(L)||ATTRE.test(L)||/^#{1,6} /.test(L))return L;return "- [ ] "+L.replace(/^\s*[-*+] /,"").replace(/^\s*\d+[.)] /,"")}).join("\n");n.noteMode="checklist"}
@@ -146,7 +187,8 @@ function bundleCardHTML(n,i){const ci=checkInfo(n);return`<article class="note-c
 function taskitoHTML(ns){const groups=[["Hoje",[]],["Próximas",[]],["Sem data",[]],["Feitas",[]]];const today=new Date().toISOString().slice(0,10);
  ns.forEach(n=>{const t=tasksOf(n);if(!t.length){groups[2][1].push({n,text:preview(n)||n.title,done:false});return}t.forEach(x=>{const g=x.done?3:x.due&&x.due<=today?0:x.due?1:2;groups[g][1].push({n,text:x.text,done:x.done,due:x.due})})});
  return`<div class="taskito">${groups.filter(g=>g[1].length).map(([lab,items])=>`<section class="tk-group"><h3>${lab}<span>${items.length}</span></h3>${items.map(x=>`<article class="tk-row${x.done?" done":""}" data-id="${x.n.id}"><span class="tk-box">${x.done?"✓":""}</span><div class="grow" data-open="${x.n.id}"><b>${esc(x.text||x.n.title)}</b><small>${esc(x.n.title)}${x.due?" · "+x.due.split("-").reverse().join("/"):""}</small></div>${pinMini(x.n)}</article>`).join("")}</section>`).join("")}</div>`}
-function tagsOf(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
+function tagsOf(n){const c=noteCache(n);if(!c.tags)c.tags=tagsOfRaw(n);return c.tags.slice()}
+function tagsOfRaw(n){return[...new Set([...(n.body||"").matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu)].map(m=>m[1]))]}
 /* 2.13 checklist com prazo e prioridade: sufixo na linha
    "⚑1..3" (prioridade) e "📅 AAAA-MM-DD" (prazo), como já
    existia a data. Texto limpo nunca mostra o sufixo. */
@@ -159,7 +201,8 @@ function stripTaskMeta(txt){return String(txt||"")
  .replace(/\s*📅\s*\d{4}-\d{2}-\d{2}.*$/,"")
  .replace(/\s*⚑\s*[123]\s*$/,"").replace(/\s+!{1,3}\s*$/,"").trim()}
 function taskSuffix(meta){return (meta.prio?" ⚑"+meta.prio:"")+(meta.due?" 📅 "+meta.due:"")}
-function tasksOf(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] ?(.*)$/gm)].map((m,i)=>{
+function tasksOf(n){const c=noteCache(n);if(!c.tasks)c.tasks=tasksOfRaw(n);return c.tasks.slice()}
+function tasksOfRaw(n){return[...(n.body||"").matchAll(/^\s*[-*] \[( |x|X)\] ?(.*)$/gm)].map((m,i)=>{
  const meta=taskMetaOf(m[2]);return{done:m[1].toLowerCase()==="x",text:stripTaskMeta(m[2]),due:meta.due,prio:meta.prio,idx:i}})}
 /* ordem da checklist: por fazer primeiro, quem vence antes,
    prioridade maior na frente; feitas no fim */
@@ -174,7 +217,8 @@ function dueLabel(due){if(!due)return"";const t=today();
  const d=new Date(due+"T12:00:00"),tm=new Date();tm.setDate(tm.getDate()+1);
  if(due===tm.toISOString().slice(0,10))return"Amanhã";
  return due.split("-").reverse().join("/")}
-function checkInfo(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text.replace(/(?:^|\s)#[\p{L}\p{N}_/-]+/gu,'').trim())}}
+function checkInfo(n){const c=noteCache(n);if(c.check===undefined)c.check=checkInfoRaw(n);return c.check?{...c.check,names:c.check.names.slice()}:null}
+function checkInfoRaw(n){const t=tasksOf(n);if(!t.length)return null;const d=t.filter(x=>x.done).length;return{done:d,total:t.length,falta:Math.round((t.length-d)/t.length*100),names:t.map(x=>x.text.replace(/(?:^|\s)#[\p{L}\p{N}_/-]+/gu,'').trim())}}
 function previewClean(s){return String(s||"")
  .replace(/```valores[\s\S]*?```/g,"")
  .replace(/```[^\n]*\n?([\s\S]*?)```/g,"$1")
@@ -196,7 +240,8 @@ function previewLine(s){let t=previewClean(s).trim();
   .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1$2").replace(/(^|\s)_([^_\n]+)_(?=$|[\s.,;:!?])/g,"$1$2").replace(/`([^`]*)`/g,"$1")
   .replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
  return t}
-function preview(n,full){if(n.locked)return"Nota trancada";
+function preview(n,full){const c=noteCache(n),k=full?"prevFull":"prev";if(c[k]===undefined)c[k]=previewRaw(n,full);return c[k]}
+function previewRaw(n,full){if(n.locked)return"Nota trancada";
  const ci=checkInfo(n);
  if(ci){const names=ci.names.map(previewLine).filter(Boolean);if(names.length)return names.join(", ")}
  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
@@ -210,7 +255,8 @@ function preview(n,full){if(n.locked)return"Nota trancada";
 /* Preview como dentro da nota: mesma fonte/tamanho proporcional,
    versos e formatação do Ler (negrito, itálico, marca-texto,
    links, tags), sem links clicáveis dentro do card. */
-function previewHTML(n,full){if(n.locked)return esc("Nota trancada");
+function previewHTML(n,full){const c=noteCache(n);if(c.body.includes("[[arquivo:")||c.body.includes("![["))return previewHTMLRaw(n,full);const k=(full?"pvFull":"pv")+today();if(c[k]===undefined)c[k]=previewHTMLRaw(n,full);return c[k]}
+function previewHTMLRaw(n,full){if(n.locked)return esc("Nota trancada");
  const ci=checkInfo(n);
  if(ci&&checkPreviewHTML(n))return checkPreviewHTML(n);
  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
@@ -237,7 +283,8 @@ function previewHTML(n,full){if(n.locked)return esc("Nota trancada");
  }).filter(Boolean).join(" ")
   .replace(/<a href="(https?:\/\/[^"]+)"[^>]*>[^<]*<\/a>/g,(m,u)=>{try{return `<span class="pv-link">${esc(new URL(u).hostname.replace(/\./g,".\u200b"))}</span>`}catch(e){return `<span class="pv-link">${esc(u)}</span>`}})
   .replace(/<a href="#" class="(wikilink|tagpill)"[^>]*>([^<]*)<\/a>/g,'<span class="$1">$2</span>')||esc(preview(n,full))}
-function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
+function linksOf(n){const c=noteCache(n);if(!c.links)c.links=linksOfRaw(n);return c.links.slice()}
+function linksOfRaw(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""},"Checklist":{title:"Nova checklist",body:"",noteMode:"checklist"},"Obsidian":{title:"Nova nota",body:"",viewMode:"notas"}};const t=tpls[tpl]||tpls["Em branco"];
  const n={id:uid(),title:t.title,body:t.body,noteMode:t.noteMode||"nota",folder:filter.folder||null,collections:[],pinned:false,archived:false,trashed:false,created:Date.now(),updated:Date.now(),order:Date.now(),color:"",cover:"",props:{},aliases:[],reminder:null,versions:[],locked:false};if(t.viewMode)n.viewMode=t.viewMode;
@@ -336,7 +383,7 @@ function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
    else if(q.startsWith("colecao:")){const c=DB.collections.find(c=>c.name.toLowerCase().includes(q.slice(8)));ns=c?ns.filter(n=>(n.collections||[]).includes(c.id)):[]}
    else if(q.startsWith("pasta:")){const f=DB.folders.find(f=>f.name.toLowerCase().includes(q.slice(6)));ns=f?ns.filter(n=>n.folder===f.id):[]}
    else if(/^(estado|tipo|autor):/.test(q)){const k=q.split(":")[0],v=q.slice(k.length+1);ns=ns.filter(n=>((n.props||{})[k]||"").toLowerCase().includes(v))}
-   else ns=ns.filter(n=>(n.title+" "+(n.locked?"":n.body)+" "+(n.aliases||[]).join(" ")+" "+Object.values(n.props||{}).join(" ")).toLowerCase().includes(q))}
+   else ns=ns.filter(n=>searchHay(n).includes(q))}
  const s=DB.prefs.sort;
  ns.sort((a,b)=>(b.pinned-a.pinned)||(s==="recentes"?b.updated-a.updated:s==="nome"?a.title.localeCompare(b.title):s==="data"?b.created-a.created:s==="tamanho"?(b.body||"").length-(a.body||"").length:(a.order||0)-(b.order||0)));
  return ns}
@@ -405,10 +452,14 @@ function setShow(n,k,v,mode){mode=CARD_MODES.includes(mode)?mode:"lista";
  CARD_MODES.forEach(m=>{if(m===mode||!showStore(n,m))n[showField(m)]=before[m]})}
 function effFmt(n){return CARD_MODES.includes(curFmt)&&CARD_MODES.includes(n.viewMode)?n.viewMode:curFmt}
 function cardFor(n,i){const f=effFmt(n);return f==="notas"?obsRowHTML(n,i):f==="galeria"?galleryCardHTML(n,i):cardHTML(n,i)}
+let _kanbanCache=null,_kanbanEpoch=-1;
 function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.find(c=>c.id===id)).filter(Boolean);
  const name=cols.length?cols.map(c=>c.name).join(" · "):"Sem coleção";
- const cnt=live().filter(x=>!x.hidden&&!x.trashed&&!x.archived&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length;
- return`<div class="kcard-head">${ic('columns')}<span>${esc(name)}</span><small>${cnt}</small></div>`}
+ if(_kanbanEpoch!==_perfEpoch){_kanbanEpoch=_perfEpoch;_kanbanCache=new Map()}
+ const key=cols.map(c=>c.id).sort().join("|");
+ if(!_kanbanCache.has(key))_kanbanCache.set(key,
+  live().filter(x=>!x.hidden&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length);
+ return`<div class="kcard-head">${ic('columns')}<span>${esc(name)}</span><small>${_kanbanCache.get(key)}</small></div>`}
 function adjCls(n){const a=n.cardAdj||{};return [a.size?"adj-"+a.size:"",a.side?"adj-lado-"+a.side:"",a.radius?"adj-canto-"+a.radius:"",a.title?"adj-tit-"+a.title:""].filter(Boolean).join(" ")}
 /* Sem pílulas no card (1.68): pressionar abre o ⋯ (opções, com a lixeira dentro); segurar e arrastar move a nota. */
 function relDate(t){const d=Date.now()-t,m=Math.floor(d/6e4),h=Math.floor(d/36e5),dd=Math.floor(d/864e5);
@@ -489,11 +540,11 @@ function chipsHTML(){const fmtLabel=MODE_LABEL[DB.prefs.format]||"Lista";
  if(DB.prefs.cleanHome!==false)order=order.filter(k=>k!=="ordenar");
  return`<div class="chips" id="chipsRow" title="Arrasta os chips para mover">${order.map(k=>defs[k]).join("")}</div>`}
 function panelHTML(){if(!panelOpen)return"";
- if(panelOpen==="tags"){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).includes(t)).length;
-  const tags=tagSort([...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))],cnt);
+ if(panelOpen==="tags"){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
+  const tags=tagSort([...tc.m.keys()],cnt);
   return`<div class="inlinepanel"><input type="text" id="tagQ2" placeholder="Buscar tag…"><div class="tagcloud" id="tagCloud2"><button class="tagmini ${!filter.tag?"on":""}" data-ptag="">Todas <span>${live().filter(n=>!n.hidden).length}</span></button>${tags.map(t=>`<span class="tagwrap"><button class="tagmini ${filter.tag===t?"on":""}" data-ptag="${esc(t)}">#${esc(t)} <span>${cnt(t)}</span></button><button class="tagpin${pinnedTags().includes(t)?" on":""}" data-pintag="${esc(t)}" title="${pinnedTags().includes(t)?"Desafixar tag":"Fixar tag no topo"}" aria-label="Fixar tag ${esc(t)}">${ic('pin')}</button></span>`).join("")}</div></div>`}
- const cnt=c=>live().filter(n=>!n.hidden&&(n.collections||[]).includes(c.id)).length;
- const sem=live().filter(n=>!n.hidden&&!(n.collections||[]).length).length;
+ const cc=colCounts(),cnt=c=>cc.m.get(c.id)||0;
+ const sem=cc.sem;
  return`<div class="inlinepanel"><div class="chips panelchips">
   <button class="chip ${!filter.col?"on":""}" data-pcol="">Todas ${live().filter(n=>!n.hidden).length}</button>
   <button class="chip ${filter.col==="sem"?"on":""}" data-pcol="sem">Sem coleção ${sem}</button>
@@ -508,7 +559,7 @@ function packGrid(){document.querySelectorAll(".grid2,.mixedgrid").forEach(g=>{
  const hs=kids.map(c=>c.getBoundingClientRect().height);g.classList.add("packed");
  kids.forEach((c,i)=>c.style.gridRowEnd="span "+Math.max(1,Math.ceil((hs[i]+8)/8)))})}
 let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(packGrid,120)});
-function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
+function renderSide(){_perfEpoch++;const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
  const fmt=ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista";curFmt=fmt;const noenter=sideOnce&&fmt===lastFmt;let listHTML="";
  let somaHTML="";if(colObj&&colObj.style==="valores"){const tot=ns.reduce((a,n)=>{const vb=valuesBlock(n);return a+(vb?vb.total:0)},0);
@@ -804,8 +855,8 @@ function allColsModal(){const cnt=c=>live().filter(n=>!n.hidden&&(n.collections|
  draw("");m.querySelector("#colQ").oninput=e=>draw(e.target.value);
  m.querySelector("#colNew").onclick=()=>{closeModal();newCollection()};
  setTimeout(()=>m.querySelector("#colQ").focus(),80)}
-function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).includes(t)).length;
- const tags=tagSort([...new Set(live().filter(n=>!n.hidden).flatMap(tagsOf))],cnt);
+function allTagsModal(){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
+ const tags=tagSort([...tc.m.keys()],cnt);
  const m=modal(`<h3>Tags</h3><input type="text" id="tagQ" placeholder="Procurar tag...">
  <div class="tagcloud" id="tagCloud"></div>`);
  const draw=q=>{const list=tags.filter(t=>t.toLowerCase().includes(q.toLowerCase()));
@@ -814,7 +865,7 @@ function allTagsModal(){const cnt=t=>live().filter(n=>!n.hidden&&tagsOf(n).inclu
  draw("");m.querySelector("#tagQ").oninput=e=>draw(e.target.value);
  setTimeout(()=>m.querySelector("#tagQ").focus(),80)}
 function bindCards(root){if(!root)return;
- root.querySelectorAll(".note-card").forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
+ (root.classList&&root.classList.contains("note-card")?[root]:root.querySelectorAll(".note-card")).forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
   const cancelPress=()=>{if(pressTimer)clearTimeout(pressTimer);pressTimer=0;card.classList.remove("acts-pressing")};
   const side=document.querySelector("#side");
   const stopScroll=()=>{if(scrollRaf)cancelAnimationFrame(scrollRaf);scrollRaf=0;if(side)side.style.scrollBehavior=""};
@@ -954,13 +1005,16 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
    if(n){n.body=prevBody;touch(n);renderNote()}toast("Arquivo de volta")})}))}
 /* ---------- nota aberta ---------- */
 function openNote(id,m){vt(()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0})}
-function counts(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
+function counts(n){const c=noteCache(n);if(!c.counts)c.counts=countsRaw(n);return{...c.counts}}
+function countsRaw(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
 const ATTRE=/^\s*\[\[arquivo:[^\]]+\]\]\s*$/;
 function bodySemCheck(n){return (n.body||"").split("\n").filter(L=>!CHECKRE.test(L)&&!ATTRE.test(L)).join("\n").replace(/^\n+/,"")}
 function attPlaceholder(id){const meta=fileMeta[id]||{};return`<div class="filecard">${ic('clip')} <span class="grow"><b>${esc(meta.name&&meta.name!=="arquivo"?meta.name:"Arquivo anexado")}</b><br><small style="color:var(--muted)">A abrir…</small></span></div>`}
 function attachCardsHTML(n){const ids=[...(n.body||"").matchAll(/\[\[arquivo:([^\]]+)\]\]/g)].map(m=>m[1]);return ids.map(id=>`<div class="attach" data-att="${esc(id)}">${attPlaceholder(id)}</div>`).join("")}
-function mergeCheck(n,texto){const ls=(n.body||"").split("\n");const keep=ls.map((L,i)=>({L,i})).filter(x=>CHECKRE.test(x.L)||ATTRE.test(x.L));
+function mergeCheck(n,texto){const b=n.body||"";
+ if(!b.includes("- [")&&!b.includes("* [")&&!b.includes("[[arquivo:"))return texto;
+ const ls=b.split("\n");const keep=ls.map((L,i)=>({L,i})).filter(x=>CHECKRE.test(x.L)||ATTRE.test(x.L));
  if(!keep.length)return texto;
  const rest=texto.split("\n");
  keep.forEach((x,k)=>{rest.splice(Math.min(x.i,rest.length),0,x.L)});return rest.join("\n")}
@@ -1025,7 +1079,8 @@ function parseVal(s){if(s==null)return 0;let t=String(s).replace(/R\$/gi,"").tri
  if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(/\s/g,"");
  const v=parseFloat(t);return isNaN(v)?0:v}
 function fmtVal(v){const r=Math.round(v*100)/100;return Number.isInteger(r)?r.toLocaleString("pt-BR"):r.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function valuesBlock(n){const m=(n.body||"").match(/```valores\n([\s\S]*?)```/);if(!m)return null;
+function valuesBlock(n){const c=noteCache(n);if(c.values===undefined)c.values=valuesBlockRaw(n);return c.values?{rows:c.values.rows.map(r=>({...r})),total:c.values.total}:null}
+function valuesBlockRaw(n){const m=(n.body||"").match(/```valores\n([\s\S]*?)```/);if(!m)return null;
  const rows=m[1].split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const p=s.split("|");return{label:(p[0]||"").trim(),value:parseVal(p[1]),raw:(p[1]||"").trim()}});
  return{rows,total:rows.reduce((a,r)=>a+r.value,0)}}
 function writeValues(n,rows){const block="```valores\n"+rows.map(r=>`${r.label} | ${fmtVal(r.value)}`).join("\n")+"\n```";
@@ -1052,7 +1107,8 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  <div class="paper"><div class="modal" style="margin:40px auto"><h3>Nota trancada</h3><input type="password" id="lockPw" placeholder="Senha"><button class="btn" id="lockGo" style="width:100%">Abrir</button></div></div>`;
   $("#backBtn").onclick=goList;renderFab();hideWriteBar();$("#lockGo").onclick=async()=>{try{n.body=await decryptBody(n,$("#lockPw").value);unlocked.add(n.id);renderNote()}catch(e){toast("Senha errada")}};return}
  const c=counts(n);const noteMode=noteModeOf(n);const outline=[...(n.body||"").matchAll(/^#{1,3} (.+)$/gm)].map(m=>m[1]);
- const related=live().filter(o=>o.id!==n.id&&(tagsOf(o).some(t=>tagsOf(n).includes(t))||linksOf(o).includes(n.title)||linksOf(n).includes(o.title))).slice(0,5);
+ const myTags=new Set(tagsOf(n)),myLinks=new Set(linksOf(n));
+ const related=live().filter(o=>o.id!==n.id&&(tagsOf(o).some(t=>myTags.has(t))||linksOf(o).includes(n.title)||myLinks.has(o.title))).slice(0,5);
  const mentioned=live().filter(o=>o.id!==n.id&&linksOf(o).includes(n.title));
  const links=linksOf(n).map(t=>findByTitle(t)).filter(Boolean);
  main.innerHTML=`
@@ -1108,7 +1164,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#folderSel").onchange=e=>{const v=e.target.value;if(v){n.collections=n.collections||[];const i=n.collections.indexOf(v);i>=0?n.collections.splice(i,1):n.collections.push(v);touch(n);renderSide();renderNote()}};
  $("#topLinkBtn").onclick=e=>linkMenu(e.currentTarget,n);
  $("#helpBtnNote").onclick=showHelp;
- const title=$("#noteTitle");const growTitle=()=>{title.style.height="auto";title.style.height=title.scrollHeight+"px"};growTitle();title.oninput=()=>{growTitle();n.title=title.value.replace(/\n/g," ");touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
+ const title=$("#noteTitle");let lastTitleLen=-1;const growTitle=()=>{if(Math.abs(title.value.length-lastTitleLen)<6&&lastTitleLen>=0)return;lastTitleLen=title.value.length;title.style.height="auto";title.style.height=title.scrollHeight+"px"};growTitle();title.oninput=()=>{growTitle();n.title=title.value.replace(/\n/g," ");touch(n);clearTimeout(title._t);title._t=setTimeout(()=>refreshCard(n),600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
  {const sb=$("#subBtn");if(sb)sb.onclick=()=>{if(navigator.vibrate)navigator.vibrate(5);
    if(!subpagesOf(n).length){createSubpage(n);return}
@@ -1159,7 +1215,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.querySelectorAll("[data-wiki]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const o=findByTitle(a.dataset.wiki);if(o)openNote(o.id);else{const nn=newNote();nn.title=a.dataset.wiki;touch(nn);openNote(nn.id,"editar")}});
  main.querySelectorAll("[data-taglink]").forEach(a=>a.onclick=ev=>{ev.preventDefault();filter.tag=a.dataset.taglink;goList()});
  main.querySelectorAll("[data-tasktext]").forEach(inp=>{const saveItem=()=>{const ls=n.body.split("\n");const i=+inp.dataset.tasktext;if(ls[i]!==undefined){const meta=taskMetaOf(ls[i]);ls[i]=ls[i].replace(/^(\s*[-*] \[(?: |x|X)\] ?).*$/,"$1"+stripTaskMeta(inp.value)+taskSuffix(meta));n.body=ls.join("\n");touch(n)}};
-  inp.onfocus=()=>{inp._prevBody=n.body||""};inp.oninput=saveItem;inp.onchange=()=>{saveItem();if(inp._prevBody!==undefined&&inp._prevBody!==n.body)n.checkUndo=inp._prevBody;snapshot(n);renderSide()};
+  inp.onfocus=()=>{inp._prevBody=n.body||""};inp.oninput=saveItem;inp.onchange=()=>{saveItem();if(inp._prevBody!==undefined&&inp._prevBody!==n.body)n.checkUndo=inp._prevBody;snapshot(n);refreshCard(n)};
   inp.onkeydown=e=>{const i=+inp.dataset.tasktext;
    if(e.key==="Enter"){e.preventDefault();saveItem();checkUndoSave(n);const ls=n.body.split("\n");ls.splice(i+1,0,"- [ ] ");n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const nx=$(`[data-tasktext="${i+1}"]`);if(nx)nx.focus()}
    else if(e.key==="Backspace"&&!inp.value){e.preventDefault();checkUndoSave(n);const ls=n.body.split("\n");ls.splice(i,1);n.body=ls.join("\n");snapshot(n);touch(n);renderNote();renderSide();const pv=$(`[data-tasktext="${i-1}"]`)||$("#checkNew");if(pv)pv.focus()}}});
@@ -1182,22 +1238,45 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
 }
 function goList(){hideWriteBar();vt(()=>{view="list";document.body.dataset.view="list";renderSide()})}
 function insertText(n,text){if(noteModeOf(n)==="checklist"&&cur===n.id){flushNoteInputs(n);n.body=(n.body||"")+text;snapshot(n);touch(n);switchNoteMode(n,"nota");return}const ed=$("#editor");if(ed&&mode==="editar"){const s=ed.selectionStart;ed.value=ed.value.slice(0,s)+text+ed.value.slice(ed.selectionEnd);n.body=mergeCheck(n,ed.value);ed.focus();ed.setSelectionRange(s+text.length,s+text.length)}else n.body=(n.body||"")+text;snapshot(n);touch(n)}
-function bindEditor(n){const ed=$("#editor");let growRaf=0;const growNow=()=>{ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};const grow=()=>{if(!growRaf)growRaf=requestAnimationFrame(()=>{growRaf=0;growNow()})};growNow();
- let statBase=(n.body.match(/\S+/g)||[]).length;
+/* 2.14: ao escrever, atualizar só o card desta nota na lista em
+   vez de reconstruir a lista inteira (era o maior engasgo). Com
+   filtro/busca/ordenação ativa mantém a reconstrução completa,
+   para a nota entrar/sair do filtro e mudar de lugar certo. */
+function refreshCard(n){if(selMode||filter.q||filter.tag||filter.col||filter.folder||
+   (DB.prefs.sort&&DB.prefs.sort!=="manual")){renderSide();return}
+ const side=$("#side");if(!side){renderSide();return}
+ const old=side.querySelector(`.note-card[data-id="${CSS.escape(n.id)}"]`);
+ if(!old)return;
+ const idx=[...old.parentElement.children].indexOf(old);
+ const tpl=document.createElement("template");tpl.innerHTML=cardFor(n,idx).trim();
+ const el=tpl.content.firstElementChild;if(!el){renderSide();return}
+ el.style.animation="none";old.replaceWith(el);bindCards(el);
+ if(el.closest(".grid2,.mixedgrid"))requestAnimationFrame(packGrid)}
+function bindEditor(n){const ed=$("#editor");let growRaf=0,lastGrowLen=-1,lastGrowLines=-1;
+ const growNow=()=>{lastGrowLen=ed.value.length;lastGrowLines=ed.value.split("\n").length;
+  ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};
+ /* ler scrollHeight força layout: só quando as linhas mudam ou o
+    texto cresce/encolhe o bastante para mudar a altura */
+ const grow=()=>{const lines=ed.value.split("\n").length;
+  if(lines===lastGrowLines&&Math.abs(ed.value.length-lastGrowLen)<48)return;
+  if(!growRaf)growRaf=requestAnimationFrame(()=>{growRaf=0;growNow()})};growNow();
+ let statBase=(n.body.match(/\S+/g)||[]).length,statT=0;
+ const countStats=()=>{const w=(n.body.match(/\S+/g)||[]).length;
+  if(w>statBase){DB.stats[today()]=(DB.stats[today()]||0)+(w-statBase);statBase=w}};
  ed.oninput=()=>{n.body=mergeCheck(n,ed.value);grow();touch(n);
-  const w=(n.body.match(/\S+/g)||[]).length;if(w>statBase){DB.stats[today()]=(DB.stats[today()]||0)+(w-statBase);statBase=w}
-  clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();renderSide()},900);
+  clearTimeout(statT);statT=setTimeout(countStats,500);
+  clearTimeout(ed._t);ed._t=setTimeout(()=>{countStats();snapshot(n);save();refreshCard(n)},900);
   suggestCheck(n,ed)};
  ed.onkeydown=e=>{if(e.key!=="Enter")return;const pos=ed.selectionStart;const before=ed.value.slice(0,pos);const line=before.slice(before.lastIndexOf("\n")+1);
   const t=line.match(/^(\s*[-*] \[(?: |x|X)\] )(.*)$/);if(!t)return;e.preventDefault();
   if(!t[2].trim()){const start=pos-line.length;ed.value=ed.value.slice(0,start)+ed.value.slice(pos);ed.setSelectionRange(start,start)}
   else{const ins="\n- [ ] ";ed.value=ed.value.slice(0,pos)+ins+ed.value.slice(ed.selectionEnd);ed.setSelectionRange(pos+ins.length,pos+ins.length)}
-  n.body=mergeCheck(n,ed.value);grow();touch(n);clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();renderSide()},900)};
+  n.body=mergeCheck(n,ed.value);grow();touch(n);clearTimeout(ed._t);ed._t=setTimeout(()=>{snapshot(n);save();refreshCard(n)},900)};
  ed.onpaste=e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();attachFile(n,f)}};
 }
 
 function noteTools(n){return [["#","Inserir #tag",()=>insertText(n," #")],[ic("link"),"Ligar nota",()=>insertText(n,"[[]]")],[ic("layers"),"Nova subpágina",()=>createSubpage(n)],[ic("checkSq"),"Tarefa",()=>switchNoteMode(n,"checklist")],["✓","Checklist",()=>switchNoteMode(n,"checklist")],[ic("marker"),"Marca-texto",null],[ic("table"),"Tabela",()=>insertText(n,"\n| A | B |\n|---|---|\n|  |  |\n")],[ic("mic"),"Voz",()=>dictate(n)],[ic("clip"),"Arquivo · 8 MB",()=>pickFile(n)],[ic("download"),"Exportar .md",()=>download((n.title||"nota")+".md",n.body,"text/markdown")],[ic("edit"),"Desenho",()=>showDraw(n)],[ic("book"),"Livro",()=>showBook([n])],[ic("book"),"PDF",()=>pickFile(n,"application/pdf")],[ic("table"),"Valores",()=>{if(valuesBlock(n))editValRow(n,-1);else{writeValues(n,[]);editValRow(n,-1)}}],[ic("image"),"Capa",b=>coverMenu(b,n)],[ic("palette"),"Fita e adesivos",()=>tapeModal(n)],["⇄","Substituir",()=>replaceBox(n)],["H2","Título",()=>insertText(n,"\n## ")],[ic("send"),"Compartilhar",()=>sharePoem(n)]]}
-function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
+function suggestCheck(n,ed){const before=ed.value.slice(Math.max(0,ed.selectionStart-160),ed.selectionStart);
  const wiki=before.match(/\[\[([^\]]*)$/),slash=before.match(/(?:^|\n)\/(\w*)$/);
  closeMenus();
  if(wiki){const q=wiki[1].toLowerCase();const opts=live().filter(o=>o.id!==n.id&&o.title.toLowerCase().includes(q)).slice(0,6);if(!opts.length)return;
@@ -1697,6 +1776,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. A pílula ao lado de NOVA NOTA mostra o estado: sincronizado, sincronizando, falhou ou com limite — tocar abre a conta. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite o estado fica na pílula e na conta.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
+  ['Mais leve (2.14)','Escrever, buscar e rolar a lista ficaram mais rápidos: o app reaproveita o que já calculou de cada nota e só atualiza o card da nota que estás a editar. Nada muda no visual nem nas tuas notas.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
   ['Baixar app','No site, botão no começo baixa o APK Android.'],
   ['Apoie o projeto','Pix de valor livre para o Jean, se quiseres apoiar.']])}
@@ -1745,7 +1825,7 @@ function showGraph(){hideWriteBar();view="graph";document.body.dataset.view="gra
  $("#backBtn").onclick=goList;renderFab();
  $("#gLink").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">De</div><select id="glFrom">${live().map(n=>`<option value="${n.id}">${esc(n.title)}</option>`).join("")}</select><div class="lab">Para</div><select id="glTo">${live().map(n=>`<option value="${n.id}">${esc(n.title)}</option>`).join("")}</select><button id="glGo">Ligar</button>`);
   m.querySelector("#glGo").onclick=()=>{const a=note(m.querySelector("#glFrom").value),b=note(m.querySelector("#glTo").value);if(a&&b&&a!==b&&!linksOf(a).includes(b.title)){a.body+="\n[["+b.title+"]]";touch(a);toast("Notas ligadas");showGraph()}closeMenus()}};
- const c=$("#graphC"),x=c.getContext("2d");const W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2;
+ const c=$("#graphC"),x=c.getContext("2d");const W=c.clientWidth*2,H=c.clientHeight*2;const DPR=Math.max(1,Math.min(2,devicePixelRatio||1));c.width=Math.round(c.clientWidth*DPR);c.height=Math.round(c.clientHeight*DPR);const GK=DPR/2;
  const ns=live();const nodes=ns.map((n,i)=>({n,title:n.title,ghost:false,x:W/2+Math.cos(i/Math.max(1,ns.length)*6.28)*W*.30,y:H/2+Math.sin(i/Math.max(1,ns.length)*6.28)*H*.30,vx:0,vy:0,deg:0}));
  const byTitle={};nodes.forEach(o=>byTitle[o.title.toLowerCase()]=o);
  const edges=[],seen=new Set();
@@ -1756,13 +1836,13 @@ function showGraph(){hideWriteBar();view="graph";document.body.dataset.view="gra
  const cs=getComputedStyle(document.body),ink=cs.getPropertyValue("--ink").trim()||"#17402c",
   muted=cs.getPropertyValue("--muted").trim()||"#58705f",accent=cs.getPropertyValue("--accent").trim()||"#35654a",
   lineCol=cs.getPropertyValue("--border").trim()||"#d9d2bf";
- function step(){nodes.forEach(a=>{nodes.forEach(b=>{if(a===b)return;const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+40,f=2600/d2;a.vx+=dx*f;a.vy+=dy*f});
+ function step(){nodes.forEach(a=>{nodes.forEach(b=>{if(a===b)return;const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+40;if(d2>170000)return;const f=2600/d2;a.vx+=dx*f;a.vy+=dy*f});
   a.vx+=(W/2-a.x)*.0016;a.vy+=(H/2-a.y)*.0016});
   edges.forEach(([a,b])=>{const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-190)*.004;
    a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f});
   nodes.forEach(o=>{if(drag===o)return;o.x+=o.vx;o.y+=o.vy;o.vx*=.82;o.vy*=.82})}
- for(let i=0;i<90;i++)step();
- function draw(){x.clearRect(0,0,W,H);x.save();x.translate(pan.x,pan.y);x.scale(zoom,zoom);
+ const preSteps=nodes.length>160?26:nodes.length>80?48:90;for(let i=0;i<preSteps;i++)step();
+ function draw(){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(GK,0,0,GK,0,0);x.save();x.translate(pan.x,pan.y);x.scale(zoom,zoom);
   const near=hover?new Set([hover,...edges.flatMap(([a,b])=>a===hover?[b]:b===hover?[a]:[])]):null;
   x.lineWidth=1.4/zoom;x.setLineDash([]);
   edges.forEach(([a,b])=>{const on=!near||(near.has(a)&&near.has(b));
@@ -1817,9 +1897,9 @@ function quickSearch(){const m=modal(`<div class="qshead">${ic('search')}<input 
   ["Apoie o projeto",showApoie],["Funções do app",showHelp]];
  if(cur&&note(cur))cmds.splice(2,0,["Compartilhar imagem desta nota",()=>sharePoem(note(cur))]);
  let items=[],sel=0;
- const score=(n,q)=>{const t=normSearch(n.title),body=normSearch(n.body),
-   tags=tagsOf(n).map(normSearch),cols=(n.collections||[]).map(id=>{const c=DB.collections.find(x=>x.id===id);return c?normSearch(c.name):""}),
-   al=(n.aliases||[]).map(normSearch);
+ const score=(n,q)=>{const nf=normFields(n),t=nf.t,body=nf.b,
+   tags=nf.tags,cols=(n.collections||[]).map(id=>{const c=DB.collections.find(x=>x.id===id);return c?normSearch(c.name):""}),
+   al=nf.al;
   if(!q)return n.updated/1e13;
   let sc=0;if(t===q)sc+=100;else if(t.startsWith(q))sc+=80;else if(t.includes(q))sc+=60;
   if(al.some(a=>a.includes(q)))sc+=45;if(tags.some(x=>x.includes(q)))sc+=40;
@@ -1849,7 +1929,7 @@ function quickSearch(){const m=modal(`<div class="qshead">${ic('search')}<input 
  const choose=i=>{const it=items[i];if(!it)return;closeModal();
   if(it.kind==="cmd")it.fn();else openNote(it.n.id)};
  render("");
- inp.oninput=()=>render(inp.value);
+ inp.oninput=()=>{clearTimeout(inp._t);inp._t=setTimeout(()=>render(inp.value),60)};
  inp.onkeydown=e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
    if(!items.length)return;sel=(sel+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
    if(out._paint)out._paint();

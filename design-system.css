@@ -4307,3 +4307,11 @@ mark.hl{border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-d
 @media (prefers-reduced-motion:reduce){
   .syncpill,.toast-act,.submove{transition:none}
   .syncdot.busy{animation:none}}
+
+/* 2.14 performance: blur de vidro menor no celular (o vidro
+   continua, só custa menos GPU na rolagem). */
+@media(max-width:640px){
+  .topbox,.menu,.suggest,.sheet-space,.modal,.inlinepanel,.modefab,.tools,.notebar{
+    backdrop-filter:blur(6px) saturate(1.12);
+    -webkit-backdrop-filter:blur(6px) saturate(1.12)}
+}
