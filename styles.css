@@ -903,3 +903,24 @@ body{background:var(--bg);color:var(--ink)}
 .bottomnav{bottom:calc(10px + var(--sab))}
 .modefab{z-index:66}
 @media(max-width:430px){.chip{font-size:9px}.notechips .chip{font-size:9px;padding:0 8px}}
+
+/* 2.30: animações do catálogo do Jean, discretas — 1 Fade, 2 Deslizar,
+   3 Zoom/Pop, 4 Desfoque para foco, 6 Cascata, 23 Afundar, 27 Brilho
+   no botão, 44 Levantar, 48 Janela que abre, 49 Gaveta de baixo. */
+@keyframes catFadeBlur{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+@keyframes catSlideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes catPop{0%{opacity:0;transform:scale(.94) translateY(6px)}70%{transform:scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes catShine{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+.note-card,.gcard,.kcard{animation:catSlideUp .42s cubic-bezier(.2,.9,.25,1) both;transition:transform .18s ease,box-shadow .18s ease}
+@media(hover:hover){.note-card:hover,.gcard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(23,64,44,.14)}}
+button:active,.chip:active{transform:scale(.965)}
+button,.chip{transition:transform .14s ease,background .2s ease,color .2s ease,box-shadow .2s ease}
+.modal{animation:catPop .34s cubic-bezier(.2,.9,.3,1.15) both}
+.sheet{animation:catSlideUp .38s cubic-bezier(.2,.9,.25,1) both}
+.menu{animation:catPop .24s cubic-bezier(.2,.9,.3,1.15) both}
+#noteView .paper{animation:catFadeBlur .4s ease both}
+.nova-main{position:relative;overflow:hidden}
+.nova-main::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-130%) skewX(-18deg);pointer-events:none}
+.nova-main:active::after{animation:catShine .55s ease}
+.toast{animation:catPop .32s cubic-bezier(.2,.9,.3,1.15) both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
