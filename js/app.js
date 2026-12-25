@@ -81,6 +81,7 @@ const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","ha
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
+DB.notes=Array.isArray(DB.notes)?DB.notes:[];DB.folders=Array.isArray(DB.folders)?DB.folders:[];DB.collections=Array.isArray(DB.collections)?DB.collections:[];DB.canvas=Array.isArray(DB.canvas)?DB.canvas:[];DB.templates=Array.isArray(DB.templates)?DB.templates:[];DB.stats=DB.stats&&typeof DB.stats==="object"?DB.stats:{};DB.prefs=DB.prefs&&typeof DB.prefs==="object"?DB.prefs:{};
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null,saveDirty=false,_perfEpoch=0;
 /* 2.14 performance: gravar agrupado (600ms) em vez de serializar
@@ -609,7 +610,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.21</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -2480,7 +2481,8 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. A pílula ao lado de NOVA NOTA mostra o estado: sincronizado, sincronizando, falhou ou com limite — tocar abre a conta. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite o estado fica na pílula e na conta.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
-  ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
+  ['Atualização forçada (2.21)','Página e código novos chegam sem ficar presos no cache; tocar numa nota abre mesmo se algum ícone falhar.'],
+   ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
   ['Mais leve (2.14/2.15)','Escrever, buscar e rolar a lista ficaram mais rápidos: o app reaproveita o que já calculou de cada nota e só atualiza o card da nota que estás a editar. Nada muda no visual nem nas tuas notas.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
   ['Baixar app','No site, botão no começo baixa o APK Android.'],
@@ -3491,7 +3493,26 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.
 applyTheme();applyA11y();applyFont();renderSide();renderFab();scheduleReminders();initExtras();initAppLock();startGeoWatch();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* 2.21: força procurar versão nova e recarrega uma vez quando ela assume,
+   sem apagar notas nem dados (só troca o código em cache). */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.AndroidBridge){
+ const hadController=!!navigator.serviceWorker.controller;let refreshing=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});
+ navigator.serviceWorker.register("sw.js?v=127",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
+}
+/* 2.21: abertura delegada — mesmo se algum ícone/chip falhar ao ligar,
+   tocar no corpo da nota abre. Guarda contra clique duplicado. */
+let _lastOpenTap={id:"",t:0};
+document.addEventListener("click",e=>{
+ const el=e.target.closest&&e.target.closest("[data-open]");if(!el)return;
+ const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;
+ if(e.target.closest("button,input,textarea,select,a,[data-ckprev],[data-pin],[data-ocover],[data-coverdel]")&&el.tagName!=="BUTTON")return;
+ const id=el.dataset.open,now=Date.now();
+ if(_lastOpenTap.id===id&&now-_lastOpenTap.t<500)return;_lastOpenTap={id,t:now};
+ if(selMode){selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}
+ openNote(id);
+});
 
 /* ===== 2.19 — as 40 melhorias (Jean) =====
    1 dividir · 2 juntar · 3 renomear em lote · 4 tags em lote ·
