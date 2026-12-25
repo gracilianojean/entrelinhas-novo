@@ -570,10 +570,9 @@ function panelHTML(){if(!panelOpen)return"";
    <button class="colopen" data-pcol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
    <span class="row colactions"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coltheme="${c.id}">${ic('palette')} Tema</button><button class="chip minichip" data-colbook="${c.id}">${ic('book')} Livro</button><button class="chip minichip" data-colexport="${c.id}">${ic('download')} Exportar</button><button class="chip minichip" data-colgraph="${c.id}">${ic('graph')} Mapa</button><button class="chip minichip" data-collock="${c.id}">${ic('lock')} Senha</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
 let sideOnce=false,lastFmt=null,calOffset=0,calSel=null,remsOpen=false;
-function packGrid(){document.querySelectorAll(".grid2,.mixedgrid").forEach(g=>{
- g.classList.remove("packed");const kids=[...g.children];kids.forEach(c=>c.style.gridRowEnd="");
- const hs=kids.map(c=>c.getBoundingClientRect().height);g.classList.add("packed");
- kids.forEach((c,i)=>c.style.gridRowEnd="span "+Math.max(1,Math.ceil((hs[i]+8)/8)))})}
+function packGrid(){/* 2.23: grade normal, sem masonry — nota nenhuma fica em cima de outra. */
+ document.querySelectorAll(".grid2,.mixedgrid").forEach(g=>{g.classList.remove("packed");
+  [...g.children].forEach(c=>{c.style.gridRowEnd="";c.style.gridRowStart=""})})}
 let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(packGrid,120)});
 function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections.find(c=>c.id===filter.col):null);const ns=filtered();const allTags=[...new Set(live().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
@@ -614,7 +613,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.22</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.23</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -917,7 +916,7 @@ function bindCards(root){if(!root)return;
   const side=document.querySelector("#side");
   const stopScroll=()=>{if(scrollRaf)cancelAnimationFrame(scrollRaf);scrollRaf=0;if(side)side.style.scrollBehavior=""};
   const autoScroll=()=>{scrollRaf=0;if(!dragging)return;const vh=innerHeight;let v=0;
-   if(lastY<90)v=-Math.ceil((90-lastY)/6);else if(lastY>vh-90)v=Math.ceil((lastY-(vh-90))/6);
+   if(lastY<120)v=-Math.ceil((120-lastY)/4);else if(lastY>vh-120)v=Math.ceil((lastY-(vh-120))/4);
    if(v&&side){side.style.scrollBehavior="auto";side.scrollTop+=v;place(lastX,lastY)}
    scrollRaf=requestAnimationFrame(autoScroll)};
   const place=(x,y)=>{card.style.transform=`translate(${x-sx}px,${y-sy}px) scale(1.03) rotate(-1deg)`};
@@ -925,8 +924,6 @@ function bindCards(root){if(!root)return;
    let over=null,kcol=null;
    for(const el of els){if(!el.closest)continue;const c=el.closest(".note-card");if(c&&c!==card&&!over)over=c;
     const k=el.closest("[data-kcol]");if(k&&!kcol)kcol=k;if(over&&kcol)break}
-   if(!over){let best=null,bd=1e18;$$("#noteList .note-card").forEach(c=>{if(c===card)return;const r=c.getBoundingClientRect();
-     const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<bd){bd=d;best=c}});over=best}
    $$("[data-kcol]").forEach(k=>k.classList.toggle("kover",!!kcol&&k===kcol));
    let parent=null,ref=null;
    if(over&&over!==card&&over.closest("#noteList")){const r=over.getBoundingClientRect();
@@ -947,14 +944,16 @@ function bindCards(root){if(!root)return;
    pressTimer=setTimeout(()=>{pressTimer=0;card.classList.remove("acts-pressing");
     armed=true;
     card.style.touchAction="none";card.classList.add("press-armed");
+    card.style.zIndex="60";card.style.transition="transform .16s ease,box-shadow .16s ease";
+    card.style.transform="translate(0,-3px) scale(1.025) rotate(-.6deg)";
     if(side){side.dataset.prevOverflow=side.style.overflow||"";side.style.overflow="hidden"}
     try{card.setPointerCapture(pressId)}catch(_){}
     card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,900);
-    if(navigator.vibrate)navigator.vibrate(14)},320)});
+    if(navigator.vibrate)navigator.vibrate(14)},e.pointerType==="mouse"?120:190)});
   let raf=0,lastE=null;
   const onMove=e=>{if(pressId===null||e.pointerId!==pressId)return;const mk=e.timeStamp+"|"+e.clientX+"|"+e.clientY;if(mk===lastMoveKey)return;lastMoveKey=mk;dx=e.clientX-sx;const dy=e.clientY-sy;lastX=e.clientX;lastY=e.clientY;
    if(armed){e.preventDefault();
-    if(!dragging&&Math.hypot(dx,dy)>8){dragging=true;card.classList.add("dragging","card-dragging");
+    if(!dragging&&Math.hypot(dx,dy)>4){dragging=true;card.classList.add("dragging","card-dragging");
      card.style.zIndex="60";card.style.transition="none";
      if(navigator.vibrate)navigator.vibrate(8);if(!scrollRaf)scrollRaf=requestAnimationFrame(autoScroll)}
     if(dragging){place(e.clientX,e.clientY);reorder(e.clientX,e.clientY)}
@@ -978,7 +977,7 @@ function bindCards(root){if(!root)return;
     if(didMove){$$("#noteList .note-card").forEach((c,i)=>{const nn=note(c.dataset.id);if(nn)nn.order=i});
      DB.prefs.sort="manual";save();renderSide();toast("Nota movida")}
     return}
-   const openOpts=armed;armed=false;pressId=null;
+   const openOpts=armed;armed=false;pressId=null;card.style.transform="";card.style.zIndex="";card.style.transition="";
    if(openOpts){const n=note(card.dataset.id);sx=0;if(n){if(navigator.vibrate)navigator.vibrate(10);noteOptions(n)}return}
    if(!sw){sx=0;return}const n=note(card.dataset.id);card.classList.remove("swiping");card.style.transform="";delete card.dataset.swipe;
    card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,350);sx=0;sw=false;
@@ -2393,7 +2392,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.22, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.23, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -2519,7 +2518,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. A pílula ao lado de NOVA NOTA mostra sincronizado, sincronizando ou falhou; o aviso “Sync com limite” saiu da tela inicial e o detalhe fica só na conta e no Diagnóstico. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
-  ['Diagnóstico e atualização (2.22)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
+  ['Diagnóstico e atualização (2.23)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
    ['Mais cuidado (17–72)','No Diagnóstico: saúde/reparo sem apagar, testar telas, registro de atualizações, ajustes, previews, anexos, acessibilidade e relatório completo 25–72.'],
    ['Atualização forçada (2.21)','Página e código novos chegam sem ficar presos no cache; tocar numa nota abre mesmo se algum ícone falhar.'],
    ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
@@ -3329,7 +3328,7 @@ const GUIDE_STEPS=[
  {icon:"link",title:"Liga as ideias",
   text:"Escreve [[nome da nota]] ou toca no ícone de ligação. No ícone de quadradinhos, o Grafo mostra o mapa das notas ligadas."},
  {icon:"grid",title:"Pressiona e arrasta",
-  text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Galeria, Kanban, Calendário e Tempo ficam no chip do formato."},
+  text:"Segura a nota um instante — ela levanta na mão — e arrasta para onde quiseres; solta para pousar. Pressionar sem arrastar abre as opções. Lista, Obsidian, Galeria, Kanban, Calendário e Tempo ficam no chip do formato."},
  {icon:"bell",title:"Lembrete e confiança",
   text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. Exportar tudo / Importar tudo ficam no menu + da barra de chips."}];
 function showGuide(step){step=step||0;const s=GUIDE_STEPS[step],last=step===GUIDE_STEPS.length-1;
@@ -3550,7 +3549,7 @@ if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.re
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.AndroidBridge){
  const hadController=!!navigator.serviceWorker.controller;let refreshing=false;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});
- navigator.serviceWorker.register("sw.js?v=128",{updateViaCache:"none"}).then(reg=>{
+ navigator.serviceWorker.register("sw.js?v=129",{updateViaCache:"none"}).then(reg=>{
   const onNew=()=>{if(elAutoUpdate()){elBackupBeforeUpdate("auto").then(()=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"})})}
    else toast("Versão nova do Entrelinhas pronta. Abre Diagnóstico e toca Atualizar app.",6500)};
   if(reg.waiting&&navigator.serviceWorker.controller)onNew();
@@ -4177,8 +4176,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.22",EL_CACHE="entrelinhas-novo-v128";
+const EL_VERSION="2.23",EL_CACHE="entrelinhas-novo-v129";
 const EL_CHANGELOG=[
+ ["2.23","Notas sem ficar em cima de outras: grade normal com respiro, sem empacotamento. Arrastar com a mão mais fácil: segurar um instante, a nota levanta e segue o dedo, soltar pousa sem pular."],
  ["2.22","16 melhorias de atualização/diagnóstico + 17–72 de cuidado; fitas 3–24 novas sem apagar as antigas; mover fita para qualquer lugar e girar; tamanho 3–8; pílula Sync com limite fora da tela inicial."],
  ["2.21","Cache novo, rede primeiro e notas abrindo por delegação."],
  ["2.20","Correção dos ícones e das notas que não abriam."]];
@@ -4288,7 +4288,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sync com limite fora da tela",!document.querySelector("#syncPill.warn"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.22"&&EL_CACHE.endsWith("v128"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.23"&&EL_CACHE.endsWith("v129"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","obsidian","galeria","kanban","calendario","tempo"];
@@ -4331,7 +4331,7 @@ function elDiagPayload(sizes,test){const h=elHealth();
 async function showDiagnostics22(){const m=modal(`<div class="diag22">
  <div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Diagnóstico e atualização</h3>
  <button class="accountbtn" id="dgX" aria-label="Fechar">✕</button></div>
- <p class="diagver">Entrelinhas <b>v${EL_VERSION}</b> · cache v128 · ${navigator.onLine?"online":"offline"}</p>
+ <p class="diagver">Entrelinhas <b>v${EL_VERSION}</b> · cache v129 · ${navigator.onLine?"online":"offline"}</p>
  <div id="dgBody"><p class="dim">A medir dados, cache e anexos…</p></div>
  <div class="diaggrid">
   <button class="btn" id="dgTest">Testar tudo</button>
@@ -4388,7 +4388,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   location.reload()};
  m.querySelector("#dgRollback").onclick=()=>{if(confirm("Voltar à versão anterior guardada neste aparelho, se existir? Antes faço backup."))elRollback()};
  m.querySelector("#dgExport").onclick=async()=>{const items=await elSelfTest();
-  download("entrelinhas-diagnostico-2.22.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
+  download("entrelinhas-diagnostico-2.23.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
  m.querySelector("#dgAuto").onchange=e=>{try{e.target.checked?localStorage.setItem("entrelinhas-novo-autoupdate","1"):localStorage.removeItem("entrelinhas-novo-autoupdate")}catch(_){}
   toast(e.target.checked?"Atualização automática ligada":"Atualização automática desligada")};
  m.querySelector("#dgRepair").onclick=()=>{const n=elRepair();renderSide();toast(n?n+" reparos feitos sem apagar notas nem fitas":"Dados já estavam íntegros")};
@@ -4413,7 +4413,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   if(DB.settings){delete DB.settings.theme;delete DB.settings.view;save()}location.reload()};
  const reportText=async()=>JSON.stringify(elDiagPayload(sizes,await elSelfTest()),null,2);
  m.querySelector("#dgCopy").onclick=async()=>{try{await navigator.clipboard.writeText(await reportText());toast("Relatório copiado")}catch(e){toast("Não consegui copiar aqui; usa Baixar .txt")}};
- m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.22.txt",await reportText(),"text/plain");
+ m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.23.txt",await reportText(),"text/plain");
 }
 function elInit22(){try{
  const prev=localStorage.getItem("entrelinhas-novo-seen-version");
