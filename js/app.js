@@ -77,7 +77,7 @@ DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardV
    removido volta para Verde; nenhuma nota é apagada.
    skin é a fonte atual; minimal/cottage ficam sincronizados para
    backups e versões antigas continuarem a entender a escolha. */
-const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"]];
+const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","sparkles","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["floresta","palette","Floresta","Imagem de mata verde"],["contraste","half","Contraste alto","Preto e branco fortes, leitura fácil"]];
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
@@ -664,7 +664,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.30</div>
+  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.31</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -710,7 +710,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.30</div>
+  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.31</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -784,7 +784,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.30</div>
+  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.31</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -931,7 +931,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.30</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.31</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -2733,7 +2733,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.30, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.31, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -2810,7 +2810,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Cada nota independente','No ⋯ do card: formato Lista/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
-  ['Temas no ícone do topo','No ícone de tema ao lado do sol/lua: Verde, Minimalista e Cottagecore. O ícone mostra o tema atual, a escolha fica guardada e cada tema tem o seu noturno.'],
+  ['Temas no ícone do topo','No ícone de tema ao lado do sol/lua: Verde, Minimalista, Cottagecore, Cosmos, Mar, Floresta e Contraste alto. Cosmos, Mar e Floresta têm imagem de fundo; Contraste alto é preto e branco fortes. A escolha fica guardada e cada tema tem o seu noturno.'],
   ['Preview de link','No menu do formato e no ⋯ da nota: escolhe se a prévia dos links aparece ou não.'],
   ['Chips movíveis','Arrasta os chips do topo para a ordem que quiseres, até depois das notas.']])}
  ${sec('link','Interligar e Grafo',[
@@ -2859,7 +2859,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Não há ícone de sync na tela inicial; o estado fica só na conta e no Diagnóstico. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
-  ['Diagnóstico e atualização (2.30)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
+  ['Diagnóstico e atualização (2.31)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
    ['Mais cuidado (17–72)','No Diagnóstico: saúde/reparo sem apagar, testar telas, registro de atualizações, ajustes, previews, anexos, acessibilidade e relatório completo 25–72.'],
    ['Atualização forçada (2.21)','Página e código novos chegam sem ficar presos no cache; tocar numa nota abre mesmo se algum ícone falhar.'],
    ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
@@ -3814,8 +3814,8 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode
 if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
-function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["carimbo","selo","coral","blocos","fichario"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
- const meta={verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
+function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["carimbo","selo","coral","blocos","fichario","cosmos","mar","floresta","contraste"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
+ const meta={verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"],cosmos:["#141b3d","#070a1f"],mar:["#dff3f7","#06222e"],floresta:["#e7f2df","#0c2013"],contraste:["#ffffff","#000000"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
@@ -4555,8 +4555,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.30",EL_CACHE="entrelinhas-novo-v136";
+const EL_VERSION="2.31",EL_CACHE="entrelinhas-novo-v137";
 const EL_CHANGELOG=[
+ ["2.31","Temas novos a pedido do Jean: Cosmos, Mar e Floresta com imagem de fundo, e Contraste alto preto e branco para leitura fácil — cada um com claro e noturno, no ícone de tema e no tema por coleção. Verde, Minimalista e Cottagecore continuam."],
  ["2.30","Opções de layout Keep, Obsidian (incluindo Obsidian gaveta) e Bundled tiradas a pedido do Jean. Quem estava num desses layouts cai para a Lista; notas, fitas, capas e ajustes antigos ficam guardados e nada é apagado. Importar do Obsidian continua. Animações do catálogo aplicadas de forma discreta: fade, deslizar, pop, desfoque para foco, cascata, afundar ao tocar, brilho no Nova Nota, levantar nos cards, janela e gaveta — respeitando reduzir movimento."],
  ["2.29","Opções de layout Bundled (lista verde-menta, Pinned, Editado há…, barra embaixo) e Keep (busca em pílula, Afixadas, cards de alturas diferentes, preview de link por fora e botão +), como nas capturas; folha de opções mais limpa, com Ajustes, Mostrar no card e o resto recolhidos, nome na capa limpo e opção de capa dentro/fora sincronizadas. Nada é apagado."],
  ["2.28","Opção de layout Obsidian gaveta, como na captura: cabeçalho com o título, fileira de ícones, busca em pílula, Fixadas (n) que recolhe, Outras, linhas com título forte e preview/checklist embaixo, barra Notebook/…/engrenagem e botão +. Fica no menu do formato; as outras vistas continuam iguais e nada é apagado."],
@@ -4674,7 +4675,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.30"&&EL_CACHE.endsWith("v136"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.31"&&EL_CACHE.endsWith("v137"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","calendario","tempo"];
@@ -4774,7 +4775,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   location.reload()};
  m.querySelector("#dgRollback").onclick=()=>{if(confirm("Voltar à versão anterior guardada neste aparelho, se existir? Antes faço backup."))elRollback()};
  m.querySelector("#dgExport").onclick=async()=>{const items=await elSelfTest();
-  download("entrelinhas-diagnostico-2.30.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
+  download("entrelinhas-diagnostico-2.31.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
  m.querySelector("#dgAuto").onchange=e=>{try{e.target.checked?localStorage.setItem("entrelinhas-novo-autoupdate","1"):localStorage.removeItem("entrelinhas-novo-autoupdate")}catch(_){}
   toast(e.target.checked?"Atualização automática ligada":"Atualização automática desligada")};
  m.querySelector("#dgRepair").onclick=()=>{const n=elRepair();renderSide();toast(n?n+" reparos feitos sem apagar notas nem fitas":"Dados já estavam íntegros")};
@@ -4799,7 +4800,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   if(DB.settings){delete DB.settings.theme;delete DB.settings.view;save()}location.reload()};
  const reportText=async()=>JSON.stringify(elDiagPayload(sizes,await elSelfTest()),null,2);
  m.querySelector("#dgCopy").onclick=async()=>{try{await navigator.clipboard.writeText(await reportText());toast("Relatório copiado")}catch(e){toast("Não consegui copiar aqui; usa Baixar .txt")}};
- m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.30.txt",await reportText(),"text/plain");
+ m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.31.txt",await reportText(),"text/plain");
 }
 function elInit22(){try{
  const prev=localStorage.getItem("entrelinhas-novo-seen-version");
