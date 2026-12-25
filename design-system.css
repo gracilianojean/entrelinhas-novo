@@ -4315,3 +4315,83 @@ mark.hl{border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-d
     backdrop-filter:blur(6px) saturate(1.12);
     -webkit-backdrop-filter:blur(6px) saturate(1.12)}
 }
+
+/* ===== 2.15 — as 32 melhorias ===== */
+.reviewrow{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 11px;
+ border:1px solid var(--ds-border);border-radius:14px;background:var(--ds-card);color:var(--ds-ink)}
+.reviewrow small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-muted)}
+.reviewrow b{font-family:var(--serif);font-size:16px;line-height:1.15}
+.review-ic{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;
+ background:var(--ds-soft);color:var(--ds-accent)}
+.smartlab{margin-top:12px}
+.smartchips{flex-wrap:wrap}
+.colactions{flex-wrap:wrap;gap:6px}
+.tagcolored{color:var(--tagc);font-weight:700}
+.tagmini[style*="--tagc"]{border-color:var(--tagc);color:var(--tagc)}
+.tagpill[style*="--tagc"]{color:var(--tagc);border-color:var(--tagc)}
+.tagcolorbtn .tagdot{width:11px;height:11px;border-radius:50%;display:block;
+ background:var(--tagc,transparent);border:1.5px solid var(--ds-muted)}
+.hublist{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.hubrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+ padding:10px 12px;border:1px solid var(--ds-border);border-radius:13px;
+ background:var(--ds-card);color:var(--ds-ink);font:inherit;cursor:pointer}
+button.hubrow:active{transform:scale(.99)}
+.hubrow small{display:block;color:var(--ds-muted);font-size:12px;margin-top:2px}
+.histver{padding:9px 0;border-bottom:1px solid var(--ds-soft)}
+.histbody{margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--ds-soft);
+ max-height:46dvh;overflow:auto}
+.histline{display:flex;align-items:center;gap:8px;padding:3px 0;font-family:var(--serif);font-size:15px}
+.histline.new{background:color-mix(in srgb,var(--ds-accent) 14%,transparent);border-radius:7px;padding:3px 6px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:14px 0}
+.statgrid>div{border:1px solid var(--ds-border);border-radius:13px;background:var(--ds-card);
+ padding:11px;text-align:center}
+.statgrid b{display:block;font-family:var(--serif);font-size:22px;color:var(--ds-ink)}
+.statgrid span{font-size:11.5px;color:var(--ds-muted)}
+.goalrow{display:flex;align-items:center;gap:10px;margin:10px 0;color:var(--ds-ink);font-size:13.5px}
+.goalrow .bar{flex:1;height:8px;border-radius:99px;background:var(--ds-soft);overflow:hidden}
+.goalrow .bar i{display:block;height:100%;background:var(--ds-accent);border-radius:99px;transition:width .4s}
+.wcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}
+.wcal-day{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;font-size:12px;
+ background:var(--ds-soft);color:var(--ds-muted)}
+.wcal-day.lv1{background:color-mix(in srgb,var(--ds-accent) 28%,var(--ds-card));color:var(--ds-ink)}
+.wcal-day.lv2{background:color-mix(in srgb,var(--ds-accent) 48%,var(--ds-card));color:var(--ds-ink)}
+.wcal-day.lv3{background:color-mix(in srgb,var(--ds-accent) 70%,var(--ds-card));color:#fff}
+.wcal-day.lv4{background:var(--ds-accent);color:#fff;font-weight:700}
+.wcal-day.today{outline:2px solid var(--ds-accent);outline-offset:1px}
+.sharepre{white-space:pre-wrap;font:inherit;font-size:14.5px;background:var(--ds-soft);
+ border-radius:12px;padding:12px;max-height:38dvh;overflow:auto;color:var(--ds-ink)}
+.cleanread,.presenter{position:fixed;inset:0;z-index:90;background:var(--ds-bg);
+ color:var(--ds-ink);display:flex;flex-direction:column;
+ padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.cleanread-bar,.presenter-bar{display:flex;align-items:center;gap:8px;max-width:720px;width:100%;margin:0 auto}
+.cleanread-body{overflow:auto;max-width:680px;width:100%;margin:18px auto 0;
+ font-family:var(--serif);line-height:1.7;padding-bottom:60px}
+.cleanread-body h1{font-size:1.7em;line-height:1.15}
+.presenter-body{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;
+ max-width:760px;width:100%;margin:0 auto;font-family:var(--serif);
+ font-size:clamp(22px,5.4vw,34px);line-height:1.55;text-align:center;padding:20px 4px}
+.presenter-title{font-family:var(--serif);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.presenter-count{color:var(--ds-muted);font-size:13px}
+.presenter-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ max-width:720px;width:100%;margin:0 auto}
+.applock{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+ background:var(--ds-bg);color:var(--ds-ink);padding:20px}
+.applock-card{width:min(340px,100%);text-align:center;border:1px solid var(--ds-border);
+ border-radius:20px;background:var(--ds-card);padding:26px 22px}
+.applock-card .sp-e{font-family:var(--serif);font-size:44px;color:var(--ds-accent)}
+.applock-card input{width:100%;margin:14px 0 10px;text-align:center;font-size:20px;letter-spacing:.3em}
+body.dragfile #main{outline:3px dashed var(--ds-accent);outline-offset:-10px}
+.printframe{position:fixed;width:0;height:0;border:0;visibility:hidden}
+/* acessibilidade */
+body.a11y-big{--ds-font:17px}
+body.a11y-big .nc-title{font-size:19px}
+body.a11y-big .nc-prev,body.a11y-big .nc-meta,body.a11y-big .chip{font-size:14.5px}
+body.a11y-big .chip,body.a11y-big button{min-height:44px}
+body.a11y-big #editor,body.a11y-big #reader{line-height:1.75}
+body.a11y-contrast{--ds-muted:var(--ds-ink);--ds-border:var(--ds-ink)}
+body.a11y-contrast .nc-meta,body.a11y-contrast small,body.a11y-contrast .syncnote{color:var(--ds-ink)}
+body.a11y-contrast .note-card,body.a11y-contrast .chip,body.a11y-contrast .hubrow{border-width:1.6px}
+/* otimização: cards fora da tela não custam pintura */
+#noteList .note-card{content-visibility:auto;contain-intrinsic-size:auto 120px}
+@media (prefers-reduced-motion:reduce){
+ .goalrow .bar i{transition:none}button.hubrow:active{transform:none}}
