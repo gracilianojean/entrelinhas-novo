@@ -4131,3 +4131,31 @@ mark.hl{border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-d
 .ckprev-item.done .ckprev-box{background:var(--ds-accent,#2f6b4f);
   border-color:var(--ds-accent,#2f6b4f);color:#fff}
 .ckprev-box:active{transform:scale(.88)}
+
+/* 2.10 — texto da grade reto como no kanban (Jean, captura
+   42989): card "entrelinhas" partia o título e o preview
+   quebrava torto. Causa: grade tinha respiro maior (15px),
+   título reservava 26px à direita pro coração mesmo com a
+   capa acima dele, e o preview herdava overflow-wrap:anywhere
+   (2.07). Grade agora usa as medidas do kanban: respiro 10px,
+   título 16px sem reserva quando há capa, preview 13,5-14,5px
+   quebrando só entre palavras, largura toda do card. */
+.grid2 .view-grade,.mixedgrid .view-grade{
+  padding:10px 10px 14px!important}
+.grid2 .view-grade .grow,.mixedgrid .view-grade .grow{
+  width:100%;min-width:0}
+.grid2 .view-grade .nc-title,.mixedgrid .view-grade .nc-title,
+.grid2 .note-card:not(.view-lista) .nc-title{
+  overflow-wrap:break-word!important;word-break:normal!important;
+  hyphens:none;text-align:left}
+.grid2 .view-grade:not(.adj-tit-pequeno) .nc-title,
+.mixedgrid .view-grade:not(.adj-tit-pequeno) .nc-title,
+.grid2 .note-card:not(.view-lista):not(.adj-tit-pequeno) .nc-title{
+  font-size:clamp(15px,4.1vw,16px)!important;line-height:1.25}
+.grid2 .view-grade:has(.cardthumb) .nc-title,
+.mixedgrid .view-grade:has(.cardthumb) .nc-title{padding-right:0}
+.grid2 .view-grade .nc-prev,.mixedgrid .view-grade .nc-prev,
+.grid2 .note-card:not(.view-lista) .nc-prev{
+  font-size:clamp(13.5px,3.8vw,14.5px)!important;line-height:1.45;
+  overflow-wrap:break-word!important;word-break:normal!important;
+  hyphens:none;text-align:left;width:100%}
