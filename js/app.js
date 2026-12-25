@@ -647,17 +647,23 @@ function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
   DB.prefs.noteChipOrder=[...new Set([...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip))];
   save();renderNote();toast("Chips movidos")})}
 function bindSide(){
+ /* 2.20: cards primeiro — se algum ícone/chip falhar a ligar,
+    as notas continuam a abrir (foi o que quebrou na 2.19). */
+ bindCards($("#side"));
  const q=$("#q");const qsb=$("#qsBtn");if(qsb)qsb.onclick=e=>{e.preventDefault();quickSearch()};
  const sp=$("#syncPill");if(sp)sp.onclick=showLogin;
  const rob=$("#remsOpenBtn");if(rob)rob.onclick=()=>{remsOpen=true;renderSide()};
  const rcb=$("#remsCloseBtn");if(rcb)rcb.onclick=()=>{remsOpen=false;renderSide()};
- q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;clearTimeout(q._t);q._t=setTimeout(()=>{renderSide();const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}},130)};
+ if(q)q.oninput=()=>{filter.q=q.value;const pos=q.selectionStart;clearTimeout(q._t);q._t=setTimeout(()=>{renderSide();const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}},130)};
  $("#helpBtn").onclick=showHelp;
  $("#apoieBtn").onclick=e=>{likeBurst(e.currentTarget);if(navigator.vibrate)navigator.vibrate(8);setTimeout(showApoie,reducedMotion()?0:240)};
  const dl=$("#dlAppBtn");if(dl)dl.onclick=async()=>{dl.disabled=true;const t=dl.innerHTML;dl.textContent="Baixando…";try{const r=await fetch("entrelinhas.apk.b64");if(!r.ok)throw 0;const b=atob((await r.text()).replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));a.download="entrelinhas.apk";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("App baixado")}catch(e){toast("Não deu pra baixar agora")}dl.disabled=false;dl.innerHTML=t};
  const tb=$("#themeBtn");if(tb)tb.onclick=()=>{DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()};
  const mb=$("#minimalBtn");if(mb)mb.onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}const curSkin=currentSkin();const m=menu(e.currentTarget,`<div class="lab">Tema</div>`+SKINS.map(([k,icn,l,d])=>`<button data-skin="${k}" class="fmtitem ${curSkin===k?"on":""}">${ic(icn)}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${curSkin===k?ic('check'):""}</button>`).join(""));m.classList.add("fmtmenu","thememenu");m.style.left=Math.max(8,Math.min(e.currentTarget.getBoundingClientRect().right-m.offsetWidth,innerWidth-m.offsetWidth-8))+"px";m.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{const k=b.dataset.skin;setSkin(k);document.body.classList.add("minimal-fade");applyTheme();save();closeMenus();renderSide();if(cur)renderNote();if(navigator.vibrate)navigator.vibrate(8);setTimeout(()=>document.body.classList.remove("minimal-fade"),700);toast("Tema "+skinMeta(k)[2]+" ligado")})};
- $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Obsidian","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join("")+(DB.templates.length?`<div class="lab">Meus modelos</div>`+DB.templates.map(t=>`<button data-owntpl="${t.id}">${ic('layers')} ${esc(t.name)}</button>`).join(""):""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)})};m.querySelectorAll("[data-owntpl]").forEach(b=>b.onclick=()=>{closeMenus();const t=DB.templates.find(x=>x.id===b.dataset.owntpl);if(t)newNote(t)});
+ /* 2.20: um "};" a mais aqui fechava o onclick e o "m" seguinte
+    rebentava o bindSide inteiro — notas não abriam e vários ícones
+    (Mais, formato, coleções, tags, conta) ficavam sem função. */
+ $("#novaBtn").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Nova nota</div>`+["Em branco","Checklist","Obsidian","Poema","Ideia","Diário","Rascunho"].map(t=>`<button data-tpl="${t}">${t}</button>`).join("")+(DB.templates.length?`<div class="lab">Meus modelos</div>`+DB.templates.map(t=>`<button data-owntpl="${t.id}">${ic('layers')} ${esc(t.name)}</button>`).join(""):""));m.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{closeMenus();newNote(b.dataset.tpl)});m.querySelectorAll("[data-owntpl]").forEach(b=>b.onclick=()=>{closeMenus();const t=DB.templates.find(x=>x.id===b.dataset.owntpl);if(t)newNote(t)})};
  const cc2=$("#colsChip");if(cc2)cc2.onclick=()=>{panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide()};
  const tc2=$("#tagsChip");if(tc2)tc2.onclick=()=>{panelOpen=panelOpen==="tags"?null:"tags";renderSide()};
  $$("[data-pcol]").forEach(b=>b.onclick=()=>{filter.col=b.dataset.pcol||null;if(filter.col)filter.smart=null;renderSide()});
@@ -737,7 +743,6 @@ function bindSide(){
   $("#selArch").onclick=need(ns=>{const prev=ns.map(n=>({n,a:!!n.archived}));ns.forEach(n=>{n.archived=true;n.updated=Date.now()});selected.clear();selMode=false;save();renderSide();undoToast(ns.length+" arquivada(s)",()=>{prev.forEach(x=>{x.n.archived=x.a;x.n.updated=Date.now()});save();renderSide();toast("De volta")})});
   $("#selExport").onclick=need(ns=>{download("entrelinhas-"+ns.length+"-notas.md",ns.map(n=>"# "+(n.title||"Sem título")+"\n\n"+(n.locked?"":(n.body||""))).join("\n\n---\n\n"),"text/markdown");toast(ns.length+" nota(s) exportada(s)")});
   $("#selMove").onclick=e=>{if(!selected.size){toast("Seleciona pelo menos uma nota");return}const m=menu(e.currentTarget,`<div class="lab">Adicionar à coleção</div>`+(DB.collections.length?DB.collections.map(c=>`<button data-f="${c.id}">${esc(c.name)}</button>`).join(""):`<button data-f="">Sem coleções ainda</button>`));m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{if(!b.dataset.f){closeMenus();return}selected.forEach(id=>{const n=note(id);if(n){n.collections=n.collections||[];if(!n.collections.includes(b.dataset.f))n.collections.push(b.dataset.f);n.updated=Date.now()}});save();closeMenus();renderSide();toast("Adicionadas à coleção")})}}
- bindCards($("#side"));
  $$("[data-calday]").forEach(d=>d.onclick=()=>{const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1);calSel={y:base.getFullYear(),m:base.getMonth(),d:+d.dataset.calday};renderSide()});
  $$("[data-calnav]").forEach(b=>b.onclick=()=>{calOffset+=+b.dataset.calnav;calSel=null;renderSide()});
  const ctoday=$("[data-caltoday]");if(ctoday)ctoday.onclick=()=>{calOffset=0;calSel=null;renderSide()};
@@ -2475,6 +2480,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. A pílula ao lado de NOVA NOTA mostra o estado: sincronizado, sincronizando, falhou ou com limite — tocar abre a conta. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite o estado fica na pílula e na conta.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
+  ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
   ['Mais leve (2.14/2.15)','Escrever, buscar e rolar a lista ficaram mais rápidos: o app reaproveita o que já calculou de cada nota e só atualiza o card da nota que estás a editar. Nada muda no visual nem nas tuas notas.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
   ['Baixar app','No site, botão no começo baixa o APK Android.'],
