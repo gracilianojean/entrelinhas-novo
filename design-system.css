@@ -5070,16 +5070,48 @@ body.skin-cosmos,body.skin-mar,body.skin-floresta,body.skin-contraste{
   --soft:var(--ds-soft);--soft2:var(--ds-soft-2);--glass:var(--ds-glass);--shadow:var(--ds-shadow-pop);color:var(--ds-ink)}
 body.skin-cosmos{--ds-bg:#141b3d;--ds-panel:#1d2650;--ds-card:#f4f2ff;--ds-ink:#1b1e3d;--ds-ink-2:#3a3f6e;--ds-muted:#5d6194;--ds-accent:#4b3f9e;--ds-accent-2:#37307d;--ds-on-accent:#fff;--ds-border:#c9c6ee;--ds-soft:#e3e0fb;--ds-soft-2:#efedff;--ds-glass:rgba(244,242,255,.92);--ds-shadow-pop:0 14px 34px rgba(5,8,40,.45);
  background:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 9%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 88% 32%,#cdd6ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 34% 42%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 58% 66%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 78%,#cdd6ff 50%,transparent 51%),radial-gradient(60% 42% at 78% 6%,rgba(124,110,255,.5),transparent 70%),linear-gradient(180deg,#0d1233,#1d2650 55%,#2b2160);background-attachment:fixed}
-[data-theme=dark] body.skin-cosmos{--ds-bg:#070a1f;--ds-card:#171c3d;--ds-ink:#f2f1ff;--ds-ink-2:#cfcdf2;--ds-muted:#a6a4cf;--ds-accent:#a79bff;--ds-accent-2:#c4bcff;--ds-on-accent:#14102e;--ds-border:#333a6e;--ds-soft:#232a55;--ds-soft-2:#1c2247;--ds-glass:rgba(23,28,61,.92)}
-body.skin-mar{--ds-bg:#dff3f7;--ds-panel:#c8eaf2;--ds-card:#f7feff;--ds-ink:#07303e;--ds-ink-2:#175264;--ds-muted:#3f7484;--ds-accent:#0b6e8c;--ds-accent-2:#085a73;--ds-on-accent:#fff;--ds-border:#a9d6e2;--ds-soft:#cdeef5;--ds-soft-2:#e6f7fa;--ds-glass:rgba(247,254,255,.92);--ds-shadow-pop:0 14px 34px rgba(4,60,80,.28);
- background:radial-gradient(90% 34% at 50% 108%,rgba(11,110,140,.5),transparent 70%),radial-gradient(70% 26% at 12% 96%,rgba(53,167,232,.42),transparent 70%),radial-gradient(70% 26% at 92% 90%,rgba(35,178,150,.38),transparent 70%),linear-gradient(180deg,#eafaff,#bfe8f2 58%,#8fd0e4);background-attachment:fixed}
-[data-theme=dark] body.skin-mar{--ds-bg:#06222e;--ds-card:#0a2e3d;--ds-ink:#ecfbff;--ds-ink-2:#bfe6f2;--ds-muted:#8fbccc;--ds-accent:#4fd2e8;--ds-accent-2:#8fe6f5;--ds-on-accent:#04222e;--ds-border:#17495c;--ds-soft:#103c4d;--ds-soft-2:#0c3242;--ds-glass:rgba(10,46,61,.92);
- background:radial-gradient(90% 34% at 50% 108%,rgba(79,210,232,.34),transparent 70%),linear-gradient(180deg,#04161f,#06222e 58%,#0a3a4d);background-attachment:fixed}
+[data-theme=dark] body.skin-cosmos{--ds-bg:#070a1f;--ds-panel:#111736;--ds-card:#171c3d;--ds-ink:#f2f1ff;--ds-ink-2:#cfcdf2;--ds-muted:#a6a4cf;--ds-accent:#a79bff;--ds-accent-2:#c4bcff;--ds-on-accent:#14102e;--ds-border:#333a6e;--ds-soft:#232a55;--ds-soft-2:#1c2247;--ds-glass:rgba(23,28,61,.92)}
+body.skin-mar{--ds-bg:#cfeef6;--ds-panel:#b7e2ee;--ds-card:#ffffff;--ds-ink:#042b38;--ds-ink-2:#0d4658;--ds-muted:#285f70;--ds-accent:#075e7a;--ds-accent-2:#064c63;--ds-on-accent:#fff;--ds-border:#6fb3c6;--ds-soft:#c7eaf3;--ds-soft-2:#e3f5f9;--ds-glass:rgba(255,255,255,.97);--ds-shadow-pop:0 14px 34px rgba(4,60,80,.30);
+ --top-bg:#ffffff;--top-control:#d8f1f7;--top-ink:#042b38;--top-muted:#285f70;--top-border:#4f93a8;
+ background:radial-gradient(90% 34% at 50% 108%,rgba(7,94,122,.55),transparent 70%),radial-gradient(70% 26% at 12% 96%,rgba(20,125,170,.45),transparent 70%),radial-gradient(70% 26% at 92% 90%,rgba(18,140,125,.40),transparent 70%),linear-gradient(180deg,#eafaff,#b7e2ee 58%,#79bfd6);background-attachment:fixed}
+[data-theme=dark] body.skin-mar{--ds-bg:#041923;--ds-panel:#0b3445;--ds-card:#082b3a;--ds-ink:#ffffff;--ds-ink-2:#d7f3fb;--ds-muted:#b5dcea;--ds-accent:#63dcf2;--ds-accent-2:#9beaf7;--ds-on-accent:#03212d;--ds-border:#2c7188;--ds-soft:#10465b;--ds-soft-2:#0d3a4d;--ds-glass:rgba(8,43,58,.97);--ds-shadow-pop:0 14px 34px rgba(0,20,30,.55);
+ --top-bg:#082b3a;--top-control:#10465b;--top-ink:#ffffff;--top-muted:#c9edf7;--top-border:#63dcf2;
+ background:radial-gradient(90% 34% at 50% 108%,rgba(99,220,242,.30),transparent 70%),linear-gradient(180deg,#03131c,#041923 58%,#08384d);background-attachment:fixed}
 body.skin-floresta{--ds-bg:#e7f2df;--ds-panel:#d8ebc9;--ds-card:#fbfff6;--ds-ink:#14301a;--ds-ink-2:#2c5232;--ds-muted:#4f7355;--ds-accent:#2e6b34;--ds-accent-2:#24572a;--ds-on-accent:#fff;--ds-border:#b5d3a4;--ds-soft:#d9edc9;--ds-soft-2:#eaf6df;--ds-glass:rgba(251,255,246,.92);--ds-shadow-pop:0 14px 34px rgba(20,60,26,.28);
  background:radial-gradient(46% 30% at 8% -4%,rgba(46,107,52,.4),transparent 70%),radial-gradient(52% 34% at 96% 4%,rgba(90,150,70,.36),transparent 70%),radial-gradient(80% 36% at 50% 110%,rgba(36,87,42,.42),transparent 70%),linear-gradient(180deg,#f2f9e8,#d8ebc9 58%,#b9dc9f);background-attachment:fixed}
-[data-theme=dark] body.skin-floresta{--ds-bg:#0c2013;--ds-card:#132b1a;--ds-ink:#eefbe9;--ds-ink-2:#c8e6c2;--ds-muted:#97bd92;--ds-accent:#7ed491;--ds-accent-2:#a5e8b2;--ds-on-accent:#0a2410;--ds-border:#23402a;--ds-soft:#1a3a22;--ds-soft-2:#15301c;--ds-glass:rgba(19,43,26,.92);
+[data-theme=dark] body.skin-floresta{--ds-bg:#0c2013;--ds-panel:#102619;--ds-card:#132b1a;--ds-ink:#eefbe9;--ds-ink-2:#c8e6c2;--ds-muted:#97bd92;--ds-accent:#7ed491;--ds-accent-2:#a5e8b2;--ds-on-accent:#0a2410;--ds-border:#23402a;--ds-soft:#1a3a22;--ds-soft-2:#15301c;--ds-glass:rgba(19,43,26,.92);
  background:radial-gradient(52% 34% at 96% 4%,rgba(126,212,145,.22),transparent 70%),linear-gradient(180deg,#07170c,#0c2013 58%,#12351c);background-attachment:fixed}
 body.skin-contraste{--ds-bg:#ffffff;--ds-panel:#ffffff;--ds-card:#ffffff;--ds-ink:#000000;--ds-ink-2:#111111;--ds-muted:#262626;--ds-accent:#000000;--ds-accent-2:#000000;--ds-on-accent:#ffffff;--ds-border:#000000;--ds-soft:#e8e8e8;--ds-soft-2:#f2f2f2;--ds-glass:#ffffff;--ds-shadow-pop:0 0 0 2px #000;background:#ffffff}
-[data-theme=dark] body.skin-contraste{--ds-bg:#000000;--ds-panel:#000000;--ds-card:#000000;--ds-ink:#ffffff;--ds-ink-2:#ffffff;--ds-muted:#e8e8e8;--ds-accent:#ffffff;--ds-accent-2:#ffffff;--ds-on-accent:#000000;--ds-border:#ffffff;--ds-soft:#262626;--ds-soft-2:#171717;--ds-glass:#000000;--ds-shadow-pop:0 0 0 2px #fff;background:#000000}
+[data-theme=dark] body.skin-contraste{--ds-bg:#000000;--ds-panel:#111111;--ds-card:#000000;--ds-ink:#ffffff;--ds-ink-2:#ffffff;--ds-muted:#e8e8e8;--ds-accent:#ffffff;--ds-accent-2:#ffffff;--ds-on-accent:#000000;--ds-border:#ffffff;--ds-soft:#262626;--ds-soft-2:#171717;--ds-glass:#000000;--ds-shadow-pop:0 0 0 2px #fff;background:#000000}
 body.skin-contraste .note-card,body.skin-contraste .chip,body.skin-contraste .menu,body.skin-contraste .modal{border:2px solid var(--ds-border)!important;box-shadow:none!important}
 body.skin-contraste a{text-decoration:underline;text-underline-offset:2px}
+
+
+/* 2.32: Mar legível na lista e na nota aberta (Jean).
+   A nota ganha superfície sólida sobre as ondas; título, texto,
+   meta, propriedades, checklist, subpáginas e barras usam tinta
+   forte nos dois modos, sem depender do degradê do fundo. */
+body.skin-mar .paper{background:var(--ds-card);color:var(--ds-ink);
+  border:1.5px solid var(--ds-border);border-radius:22px;
+  box-shadow:0 12px 34px rgba(3,43,56,.22)}
+body.skin-mar .paper :is(#noteTitle,#editor,#reader){color:var(--ds-ink)!important;opacity:1}
+body.skin-mar .paper :is(.meta,.props2 span,.subempty,.checkhead){color:var(--ds-muted)!important;opacity:1}
+body.skin-mar .paper :is(.props2 b,.task,.subpage){color:var(--ds-ink)!important;opacity:1}
+body.skin-mar .paper :is(#editor,#noteTitle)::placeholder{color:var(--ds-muted)!important;opacity:1}
+body.skin-mar .paper a{color:var(--ds-accent-2);text-decoration:underline;text-underline-offset:2px}
+body.skin-mar .paper :is(.checkcard,.valcard,.subpages,.embed,.callout){
+  background:var(--ds-soft-2);color:var(--ds-ink);border-color:var(--ds-border)}
+body.skin-mar .paper .subpage{background:var(--ds-card);border-color:var(--ds-border)}
+body.skin-mar .notechips .chip{background:var(--ds-soft-2)!important;color:var(--ds-ink)!important;
+  border-color:var(--ds-border)!important;opacity:1!important}
+body.skin-mar .notechips .chip.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important;
+  border-color:var(--ds-accent)!important}
+body.skin-mar .notechips .chip.on .icn{color:var(--ds-on-accent)!important}
+body.skin-mar :is(.notebar,.writebar-pill,.writebar-x){background:var(--top-bg)!important;
+  color:var(--top-ink)!important;border-color:var(--top-border)!important}
+body.skin-mar .notebar :is(.iconbtn,.modefab,.helpbtn),body.skin-mar .notebar .seg{
+  background:var(--top-control)!important;color:var(--top-ink)!important;border-color:var(--top-border)!important}
+body.skin-mar .notebar .seg button{color:var(--top-ink)!important;opacity:1}
+body.skin-mar .notebar .seg button.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
+body.skin-mar .writebar-pill button{color:var(--top-ink)!important;opacity:1}
+body.skin-mar .writebar-pill button .icn{color:var(--top-ink)!important}

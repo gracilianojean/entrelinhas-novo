@@ -1,6 +1,6 @@
-const C="entrelinhas-novo-v137";
+const C="entrelinhas-novo-v138";
 const META="entrelinhas-novo-meta";
-const CORE=[".","index.html?v=137","styles.css?v=137","design-system.css?v=137","js/app.js?v=137","js/pix.js?v=137","js/config.js?v=137","assets/icon.svg?v=137","manifest.webmanifest?v=137"];
+const CORE=[".","index.html?v=138","styles.css?v=138","design-system.css?v=138","js/app.js?v=138","js/pix.js?v=138","js/config.js?v=138","assets/icon.svg?v=138","manifest.webmanifest?v=138"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>{
  const vers=ks.filter(k=>/^entrelinhas-novo-v\d+$/.test(k)).sort();
@@ -14,7 +14,7 @@ self.addEventListener("message",e=>{const d=e.data||{};
  if(d.type==="CLEAR_CACHE")e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))});
 async function rollbackCache(){try{const m=await caches.open(META);const r=await m.match("/rollback");
  return r?await r.text():null}catch(e){return null}}
-/* 2.31: rede primeiro; cache anterior fica guardado para voltar, sem apagar dados. */
+/* 2.32: rede primeiro; cache anterior fica guardado para voltar, sem apagar dados. */
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
  const u=new URL(e.request.url);
  if(u.origin!==location.origin||u.pathname.endsWith(".apk")||u.pathname.endsWith(".apk.b64"))return;
