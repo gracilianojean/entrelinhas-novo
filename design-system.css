@@ -4193,3 +4193,17 @@ mark.hl{border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-d
   background:transparent;box-shadow:none}
 @media (prefers-reduced-motion:reduce){
   .subpages .subcard{animation:none;transition:none}}
+
+/* 2.12: lembrete só ícone + subpágina discreta ao lado (Jean) */
+.notechips #remBtn.remicon{flex:0 0 auto;width:36px;min-width:36px;max-width:36px;padding:0;position:relative;justify-content:center}
+.notechips #remBtn.remicon .icn{width:16px;height:16px}
+.remdot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;
+  background:var(--ds-accent,#2e7d4f);box-shadow:0 0 0 2px var(--ds-card,#fff)}
+.notechips #subBtn.subchip{flex:0 0 auto;min-width:0;white-space:nowrap;gap:5px}
+.subcount{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+  padding:0 4px;border-radius:999px;font-size:10px;font-weight:800;line-height:1;
+  background:var(--ds-accent,#2e7d4f);color:#fff}
+.notechips #subBtn.on .subcount{background:#fff;color:var(--ds-accent,#2e7d4f)}
+.subpages.subpanel{animation:dsRise .3s var(--ds-ease) backwards}
+.subnewchip{margin-top:8px;min-height:26px;height:26px;padding:0 11px;font-size:11px}
+@media (prefers-reduced-motion:reduce){.subpages.subpanel{animation:none}}

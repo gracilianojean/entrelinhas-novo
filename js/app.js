@@ -915,13 +915,16 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
   </div>`:""}
   <div class="notechips">${(()=>{const defs={
    checklist:`<span class="modeseg" role="group" aria-label="Alternar entre nota e checklist"><button class="chip${noteMode==="nota"?" on":""}" data-nchip="checklist" id="noteModeBtn" aria-pressed="${noteMode==="nota"}" title="Modo nota — escrever (a checklist fica guardada)">${ic('edit')} Nota</button><button class="chip${noteMode==="checklist"?" on":""}" data-nchip="checklist" id="checkBtn" aria-pressed="${noteMode==="checklist"}" title="Modo checklist (o texto da nota fica guardado)">${ic('checkSq')} Checklist</button><button class="chip${noteMode==="ambos"?" on":""}" data-nchip="checklist" id="bothBtn" aria-pressed="${noteMode==="ambos"}" title="Nota e checklist ao mesmo tempo">${ic('layers')} Ambos</button></span>`,
-   lembrete:`<button class="chip" data-menu data-nchip="lembrete" id="remBtn">${ic('bell')} Lembrete${n.reminder?`<span class="remdate">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span>`:""}</button>`,
+   lembrete:`<button class="chip remicon" data-menu data-nchip="lembrete" id="remBtn" title="${n.reminder?"Lembrete · "+new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Lembrete"}" aria-label="Lembrete">${ic('bell')}${n.reminder?`<span class="remdot" aria-hidden="true"></span>`:""}</button>`,
+   subpagina:`<button class="chip subchip${subPanelOpenFor===n.id?" on":""}" data-nchip="subpagina" id="subBtn" aria-expanded="${subPanelOpenFor===n.id}" title="Subpáginas desta nota">${ic('layers')} Subpágina${subpagesOf(n).length?`<span class="subcount">${subpagesOf(n).length}</span>`:""}</button>`,
    };
-   const order=[...new Set(DB.prefs.noteChipOrder||[])].filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
+   const order=[...new Set(DB.prefs.noteChipOrder||[])].filter(k=>defs[k]&&k!=="subpagina");Object.keys(defs).forEach(k=>{if(k!=="subpagina"&&!order.includes(k))order.push(k)});
+   /* 2.12: subpágina sempre ao lado do lembrete (só ícone), discreta */
+   order.splice(order.indexOf("lembrete")+1,0,"subpagina");
    return order.map(k=>defs[k]).join("")})()}
   </div>
   ${remPanelOpen?remPanelHTML(n):""}
-  ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<button class="subpage subcard${o.color?` tone-${isLightTone(o.color)?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}">${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button>`}).join("")+`</div>`:`<button class="subpage subcard subcard-new" data-subnew><span class="subcard-ico subcard-plus">+</span><span class="subcard-main"><span class="subcard-title">Nova subpágina</span><span class="subcard-prev">Uma nota dentro desta nota</span></span></button>`}</section>`})()}
+  ${(()=>{const subs=subpagesOf(n);if(subPanelOpenFor!==n.id||!subs.length)return"";return`<section class="subpages subpanel" aria-label="Subpáginas">${subs.length?`<div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<button class="subpage subcard${o.color?` tone-${isLightTone(o.color)?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}">${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button>`}).join("")+`</div><button class="chip subnewchip" data-subnew>+ Nova subpágina</button>`:""}</section>`})()}
   ${noteMode==="checklist"||noteMode==="ambos"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
@@ -940,6 +943,9 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  $("#helpBtnNote").onclick=showHelp;
  const title=$("#noteTitle");const growTitle=()=>{title.style.height="auto";title.style.height=title.scrollHeight+"px"};growTitle();title.oninput=()=>{growTitle();n.title=title.value.replace(/\n/g," ");touch(n);clearTimeout(title._t);title._t=setTimeout(renderSide,600)};
  $("#remBtn").onclick=e=>reminderMenu(e.currentTarget,n);
+ {const sb=$("#subBtn");if(sb)sb.onclick=()=>{if(navigator.vibrate)navigator.vibrate(5);
+   if(!subpagesOf(n).length){createSubpage(n);return}
+   subPanelOpenFor=subPanelOpenFor===n.id?null:n.id;renderNote()}}
  {const _pb=$("#propsEditBtn");if(_pb)_pb.onclick=e=>noteMenu(e.currentTarget,n)}
  {const _ph=$("#propsHideBtn");if(_ph)_ph.onclick=()=>{n.propsHidden=true;touch(n);if(navigator.vibrate)navigator.vibrate(5);renderNote();toast("Propriedades escondidas · mostra de volta no ⋯ da nota")}}
  {const _b=$("#fileBtn");if(_b)_b.onclick=()=>pickFile(n)}
@@ -1033,6 +1039,7 @@ function suggestCheck(n,ed){const before=ed.value.slice(0,ed.selectionStart);
 /* lembretes (1.75): tocar em Lembrete abre os próximos e recolhe;
    sem caixas de texto — marcar é por chips de horário */
 let remPanelOpen=false;
+let subPanelOpenFor=null; /* 2.12: subpáginas recolhidas atrás do chip ao lado do sino */
 function upcomingReminders(){const now=Date.now(),out=[];
  live().forEach(o=>{if(o.reminder&&o.reminder>now-6e4)out.push({at:o.reminder,note:o,label:o.title||"Sem título",repeat:o.reminderRepeat||""});
   tasksOf(o).forEach(t=>{if(t.done||!t.due)return;const at=new Date(t.due+"T09:00:00").getTime();
@@ -1473,7 +1480,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Coleções e Tags','Chips no topo: filtra por coleção ou #tag. Para voltar a ver tudo, toca em Todas — ou toca de novo na tag escolhida.'],
   ['Ordenar','Por data, título ou manual, e por período: hoje, 7 dias ou 30 dias.'],
   ['Busca','Procura no título e no texto. Também aceita tag:poema e colecao:Nome.'],
-  ['Subpáginas','Dentro da nota aparecem como cards, como uma nota dentro da outra; toca para abrir e dentro dela voltas à nota mãe.'],
+  ['Subpáginas','No chip Subpágina ao lado do sino do lembrete: sem subpáginas, toca e cria; com subpáginas, toca e elas aparecem como cards, como uma nota dentro da outra.'],
   ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
   ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
@@ -1511,7 +1518,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Escrita','Estatísticas de palavras e dias de escrita.'],
   ['Nota trancada','Senha na nota. É uma tranca simples, não é cofre nem biometria.']])}
  ${sec('bell','Lembretes e conta',[
-  ['Lembrete','Toca em Lembrete para ver os próximos e recolher; marcar é por chips, com repetição todo dia/semana/mês e adiar na notificação. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
+  ['Lembrete','Toca no sino ao lado de Subpágina para ver os próximos e recolher; marcar é por chips, com repetição todo dia/semana/mês e adiar na notificação. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
   ['Guia rápido','As 4 telinhas da primeira vez, de novo quando quiseres.'],
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber, e se passar do limite da conta o estado fica registado na conta.'],
