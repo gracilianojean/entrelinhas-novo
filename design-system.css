@@ -4626,3 +4626,88 @@ body.safe22 .note-card{box-shadow:none!important}
  box-shadow:0 18px 42px rgba(23,64,44,.30)!important;will-change:transform}
 .note-card.card-dragging{will-change:transform;box-shadow:0 22px 48px rgba(23,64,44,.34)!important}
 @media(prefers-reduced-motion:reduce){.note-card.press-armed{transition:none}}
+
+/* ===== 2.24 — folha da nota clean (Jean, captura 43026) =====
+   Menos bordas e pílulas pesadas: ações sem caixa, abas discretas,
+   ajustes em trilho único, selecionado suave. Nada removido. */
+.sheet-bg:has(.sheet2){padding:16px}
+.sheet2{width:min(360px,100%);max-width:360px;border-radius:26px;
+ padding:18px 18px 20px;box-shadow:0 24px 60px rgba(23,64,44,.22)}
+.sheet2 .sh-head{gap:12px;align-items:center}
+.sheet2 .sh-thumb{flex-basis:52px;width:52px;height:52px;border-radius:16px}
+.sheet2 .sh-title{font-size:19px;line-height:1.15}
+.sheet2 .sh-date{font-size:11px;opacity:.62;margin-top:2px}
+.sheet2 .sh-x{width:32px;height:32px;flex-basis:32px;border:0!important;
+ background:rgba(23,64,44,.06)!important;box-shadow:none!important}
+.sheet2 .sh-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:2px;margin:16px -4px 4px}
+.sheet2 .shact{flex-direction:column;justify-content:center;gap:5px;height:54px;
+ padding:6px 2px;border:0!important;border-radius:16px;background:transparent!important;
+ box-shadow:none!important;font-size:10px;font-weight:650;letter-spacing:0;
+ text-transform:none;white-space:normal;overflow:visible;color:var(--ds-ink)}
+.sheet2 .shact span{overflow:visible;text-overflow:clip;text-align:center;line-height:1.1}
+.sheet2 .shact .icn{width:19px;height:19px;opacity:.82}
+.sheet2 .shact:active{background:rgba(23,64,44,.07)!important;transform:scale(.96)}
+.sheet2 .shact.danger{color:#b3402f}
+.sheet2 .shtabs{margin:12px 0 6px;padding:3px;border:0!important;
+ background:rgba(23,64,44,.055)!important;box-shadow:none!important}
+.sheet2 .shtabs button{height:34px;font-size:11.5px;font-weight:650;gap:5px}
+.sheet2 .shtabs .icn{width:14px;height:14px;opacity:.75}
+.sheet2 .sh-lab{margin:18px 2px 8px;font-size:10px;font-weight:750;
+ letter-spacing:.09em;text-transform:uppercase;opacity:.52}
+.sheet2 .sh-lab:first-child{margin-top:8px}
+.sheet2 .sh-togs,.sheet2 .sh-cols{gap:6px}
+.sheet2 .shtog,.sheet2 .sh-col{min-height:32px;padding:0 12px;font-size:12px;
+ font-weight:600;border:1px solid rgba(23,64,44,.13)!important;
+ background:transparent!important;box-shadow:none!important;color:var(--ds-ink)}
+.sheet2 .shtog.on,.sheet2 .sh-col.on{border-color:transparent!important;
+ background:#2f6b4f!important;color:#fff!important;box-shadow:none!important}
+.sheet2 .shtog .icn,.sheet2 .sh-col .icn{width:12px;height:12px}
+.sheet2 .sh-adjrow{display:grid;grid-template-columns:62px 1fr;align-items:center;
+ gap:10px;margin:7px 0}
+.sheet2 .sh-adjrow>span{flex:none;font-size:12px;font-weight:600;opacity:.68}
+.sheet2 .sh-adjrow .sh-togs{flex-wrap:nowrap;gap:2px;padding:3px;border-radius:999px;
+ background:rgba(23,64,44,.055);overflow-x:auto;scrollbar-width:none}
+.sheet2 .sh-adjrow .sh-togs::-webkit-scrollbar{display:none}
+.sheet2 .sh-adjrow .shtog{flex:1 0 auto;min-height:28px;padding:0 10px;
+ border:0!important;background:transparent!important;font-size:11.5px}
+.sheet2 .sh-adjrow .shtog.on{background:#fff!important;color:#17402c!important;
+ box-shadow:0 1px 5px rgba(23,64,44,.16)!important}
+[data-theme=dark] .sheet2 .sh-adjrow .shtog.on{background:rgba(255,255,255,.14)!important;color:#fff!important}
+[data-theme=dark] .sheet2 .shact:active,[data-theme=dark] .sheet2 .shtabs,
+[data-theme=dark] .sheet2 .sh-adjrow .sh-togs{background:rgba(255,255,255,.07)!important}
+[data-theme=dark] .sheet2 .shtog,[data-theme=dark] .sheet2 .sh-col{border-color:rgba(255,255,255,.16)!important}
+.sheet2 .sh-dim{margin-top:4px}
+.sheet2 .sh-dimrow{margin:8px 0 2px;font-size:12px}
+.sheet2 .sh-dimrow span{min-width:104px}
+.sheet2 .tapehint{font-size:11px;opacity:.75;margin:4px 2px 0}
+@media(max-width:380px){.sheet2{padding:16px 14px 18px}.sheet2 .shact{font-size:9.5px}
+ .sheet2 .sh-adjrow{grid-template-columns:56px 1fr;gap:8px}}
+
+/* 2.24 — fita move clicando/tocando nela: área de toque maior,
+   selecionada visível, sem abrir a nota. */
+.washi[data-tape],.sticker[data-tape],.covertape[data-covertape]{
+ pointer-events:auto!important;cursor:grab;touch-action:none;
+ -webkit-tap-highlight-color:transparent}
+.washi[data-tape]::after,.sticker[data-tape]::after,.covertape[data-covertape]::after{
+ content:"";position:absolute;inset:-14px -10px;border-radius:999px}
+.washi[data-tape]:active,.sticker[data-tape]:active,.covertape[data-covertape]:active{cursor:grabbing}
+.tape-selected{outline:2px dashed rgba(47,107,79,.75);outline-offset:5px;z-index:41!important}
+[data-theme=dark] .tape-selected{outline-color:rgba(150,230,190,.85)}
+
+/* 2.24 — dimensões pressionando o canto da nota e arrastando. */
+.note-card{position:relative}
+.dimhandle{position:absolute;right:2px;bottom:2px;z-index:25;width:34px;height:34px;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ cursor:nwse-resize;touch-action:none;-webkit-tap-highlight-color:transparent;
+ display:grid;place-items:end;padding:0 7px 7px 0;opacity:.55}
+.dimhandle i{display:block;width:13px;height:13px;border-right:2.5px solid currentColor;
+ border-bottom:2.5px solid currentColor;border-bottom-right-radius:5px}
+.dimhandle:active{opacity:1}
+.dimlabel{position:absolute;right:10px;bottom:38px;z-index:26;display:none;
+ padding:4px 9px;border-radius:999px;background:#17402c;color:#fff;
+ font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap}
+.note-card.dim-resizing{outline:2px dashed rgba(47,107,79,.65);outline-offset:-2px;z-index:50}
+.note-card.dim-resizing .dimlabel{display:block}
+.note-card.dim-resizing .dimhandle{opacity:1}
+body.safe22 .dimhandle{display:none!important}
