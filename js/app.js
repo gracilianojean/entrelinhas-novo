@@ -469,9 +469,9 @@ function relDate(t){const d=Date.now()-t,m=Math.floor(d/6e4),h=Math.floor(d/36e5
 function pinMini(n,fmt){const heart=fmt==="grade";return`<button class="pinmini ${heart?"heartmini ":""}${n.pinned?"on":""}" data-pin="${n.id}" title="${n.pinned?"Fixada — toca para desafixar":"Fixar"}" aria-label="${n.pinned?"Desafixar nota":"Fixar nota"}" aria-pressed="${!!n.pinned}">${ic(heart?'heart':'pin')}</button>`}
 function cardToneCls(n){return n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?(isLightTone(n.color)?" card-light":" card-dark"):""}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
- return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
+ return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}${selMode&&selected.has(n.id)?" picked":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
  ${washi(n,i,fmt)}${pinMini(n,fmt)}
- ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;margin-top:6px">`:coverOf(n,"out")&&effShow(n,"cover",fmt)?`<span class="cardthumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):""}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,null,"out")}</span>`:""}
+ ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<span class="selcheck ${selected.has(n.id)?"on":""}" aria-hidden="true">${selected.has(n.id)?ic('check'):""}</span>`:""}${coverOf(n,"out")&&effShow(n,"cover",fmt)?`<span class="cardthumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):""}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,null,"out")}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${effShow(n,"preview",fmt)&&preview(n,(n.cardAdj||{}).lines==="toda")?`<div class="nc-prev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}" ${(n.cardAdj||{}).lines&& (n.cardAdj||{}).lines!=="toda"?`style="-webkit-line-clamp:${n.cardAdj.lines}"`:""}>${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</div>`:""}${fmt!=="grade"&&effShow(n,"tags",fmt)&&tags.length?`<div class="nc-tags">${tags.map(tagSpanHTML).join(" ")}</div>`:""}
@@ -485,8 +485,8 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const cover=!effShow(n,"cover","galeria")?"":co&&co!=="gen"?`<div class="gcover foto" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,"covertitle gtitle-cover","out")}</div>`
   :co==="gen"?`<div class="gcover gen${coverCls(n,"out")}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,"covertitle gtitle-cover","out")}</div>`
   :`<div class="gcover gen nocover" data-ocover="${n.id}" title="Criar capa de fora">${coverTitleHTML(n,"covertitle gtitle-cover","out")}<span class="gnocover">ADICIONAR CAPA</span></div>`;
- return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
- ${washi(n,i,"galeria")}${pinMini(n)}<div data-open="${n.id}" style="cursor:pointer">${cover}
+ return`<article class="note-card gcard view-galeria${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}${selMode&&selected.has(n.id)?" picked":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*55,380)}ms;${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
+ ${washi(n,i,"galeria")}${pinMini(n)}${selMode?`<span class="selcheck ${selected.has(n.id)?"on":""}" aria-hidden="true">${selected.has(n.id)?ic('check'):""}</span>`:""}<div data-open="${n.id}" style="cursor:pointer">${cover}
  <div class="gfoot"><span class="gtitle">${esc(n.title||"Sem título")}</span>
  ${effShow(n,"preview","galeria")&&preview(n,(n.cardAdj||{}).lines==="toda")?`<span class="gprev ${(n.cardAdj||{}).lines==="toda"?"nc-prev-full":""}">${previewHTML(n,(n.cardAdj||{}).lines==="toda")}</span>`:""}
  ${effShow(n,"tags","galeria")&&tags.length?`<span class="nc-tags">${tags.map(tagSpanHTML).join(" ")}</span>`:""}
@@ -496,7 +496,7 @@ function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
 /* Modo Obsidian (captura 42578): linhas todas do
    mesmo tamanho, só o nome da nota; coleções como pastas que
    abrem/fecham. Os outros modos ficam como estavam. */
-function obsRowHTML(n,i,indent){return`<article class="note-card view-notas obsrow ${cur===n.id?"sel":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*30,300)}ms;margin-left:${indent||0}px"><div class="grow obsrow-in" data-open="${n.id}">${selMode?`<input type="checkbox" data-sel="${n.id}" ${selected.has(n.id)?"checked":""} style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">`:""}<span class="obsname" style="display:inline">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</span></div></article>`}
+function obsRowHTML(n,i,indent){return`<article class="note-card view-notas obsrow ${cur===n.id?"sel":""}${selMode&&selected.has(n.id)?" picked":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*30,300)}ms;margin-left:${indent||0}px"><div class="grow obsrow-in" data-open="${n.id}">${selMode?`<span class="selcheck inline ${selected.has(n.id)?"on":""}" aria-hidden="true">${selected.has(n.id)?ic('check'):""}</span>`:""}<span class="obsname" style="display:inline">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}</span></div></article>`}
 function obsListHTML(ns){const closed=DB.prefs.notasClosed||{};let i=0;let html="";
  const row=n=>obsRowHTML(n,i++,n.parentId?18:0);
  for(const c of DB.collections){const items=ns.filter(n=>(n.collections||[]).includes(c.id));if(!items.length)continue;
@@ -595,7 +595,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()}
- ${selMode?`<div class="chips"><button class="chip" id="selMove">Mover</button><button class="chip" id="selBook">Juntar em livro</button><button class="chip" id="selTrash">Lixeira</button><button class="chip" id="selDone">Pronto</button></div>`:""}
+ ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selAll">${selected.size&&selected.size>=ns.length?"Nenhuma":"Todas"}</button><button class="chip" id="selMove">Coleção</button><button class="chip" id="selPin">Fixar</button><button class="chip" id="selArch">Arquivar</button><button class="chip" id="selExport">Exportar</button><button class="chip" id="selBook">Livro</button><button class="chip sel-danger" id="selTrash">Lixeira</button><button class="chip on" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
  ${reviewHTML()}<div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
 
@@ -719,11 +719,16 @@ function bindSide(){
  const nc2=$("#novaCol2");if(nc2)nc2.onclick=newCollection;
  const acb=$("#allColsBtn");if(acb)acb.onclick=allColsModal;
  $("#loginBtn").onclick=showLogin;
- if(selMode){$("#selDone").onclick=()=>{selMode=false;selected.clear();renderSide()};
-  $("#selTrash").onclick=()=>{const ns=[...selected].map(note).filter(Boolean);selected.clear();selMode=false;renderSide();trashNotes(ns)};
-  $("#selBook").onclick=()=>showBook([...selected].map(note).filter(Boolean));
-  $("#selMove").onclick=e=>{const m=menu(e.currentTarget,`<div class="lab">Coleção</div>`+DB.collections.map(c=>`<button data-f="${c.id}">${esc(c.name)}</button>`).join(""));m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{selected.forEach(id=>{const n=note(id);if(n){n.collections=n.collections||[];if(!n.collections.includes(b.dataset.f))n.collections.push(b.dataset.f)}});save();closeMenus();renderSide()})};
-  $$("[data-sel]").forEach(c=>c.onchange=()=>c.checked?selected.add(c.dataset.sel):selected.delete(c.dataset.sel))}
+ if(selMode){const selNotes=()=>[...selected].map(note).filter(Boolean);
+  const need=fn=>()=>{if(!selected.size){toast("Seleciona pelo menos uma nota");return}fn(selNotes())};
+  $("#selDone").onclick=()=>{selMode=false;selected.clear();renderSide()};
+  $("#selAll").onclick=()=>{const ids=filtered().map(n=>n.id);if(selected.size>=ids.length&&ids.length)selected.clear();else ids.forEach(id=>selected.add(id));renderSide()};
+  $("#selTrash").onclick=need(ns=>{selected.clear();selMode=false;renderSide();trashNotes(ns)});
+  $("#selBook").onclick=need(ns=>showBook(ns));
+  $("#selPin").onclick=need(ns=>{const v=!ns.every(n=>n.pinned);ns.forEach(n=>{n.pinned=v;n.updated=Date.now()});save();renderSide();toast(v?ns.length+" fixada(s)":"Desafixadas")});
+  $("#selArch").onclick=need(ns=>{const prev=ns.map(n=>({n,a:!!n.archived}));ns.forEach(n=>{n.archived=true;n.updated=Date.now()});selected.clear();selMode=false;save();renderSide();undoToast(ns.length+" arquivada(s)",()=>{prev.forEach(x=>{x.n.archived=x.a;x.n.updated=Date.now()});save();renderSide();toast("De volta")})});
+  $("#selExport").onclick=need(ns=>{download("entrelinhas-"+ns.length+"-notas.md",ns.map(n=>"# "+(n.title||"Sem título")+"\n\n"+(n.locked?"":(n.body||""))).join("\n\n---\n\n"),"text/markdown");toast(ns.length+" nota(s) exportada(s)")});
+  $("#selMove").onclick=e=>{if(!selected.size){toast("Seleciona pelo menos uma nota");return}const m=menu(e.currentTarget,`<div class="lab">Adicionar à coleção</div>`+(DB.collections.length?DB.collections.map(c=>`<button data-f="${c.id}">${esc(c.name)}</button>`).join(""):`<button data-f="">Sem coleções ainda</button>`));m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{if(!b.dataset.f){closeMenus();return}selected.forEach(id=>{const n=note(id);if(n){n.collections=n.collections||[];if(!n.collections.includes(b.dataset.f))n.collections.push(b.dataset.f);n.updated=Date.now()}});save();closeMenus();renderSide();toast("Adicionadas à coleção")})}}
  bindCards($("#side"));
  $$("[data-calday]").forEach(d=>d.onclick=()=>{const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1);calSel={y:base.getFullYear(),m:base.getMonth(),d:+d.dataset.calday};renderSide()});
  $$("[data-calnav]").forEach(b=>b.onclick=()=>{calOffset+=+b.dataset.calnav;calSel=null;renderSide()});
@@ -952,7 +957,7 @@ function bindCards(root){if(!root)return;
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
   card.addEventListener("pointerleave",e=>{if(!armed&&pressId===e.pointerId)cancelPress()});
   card.addEventListener("contextmenu",e=>e.preventDefault())});
- root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;openNote(el.dataset.open)});
+ root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){const id=el.dataset.open;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}openNote(el.dataset.open)});
  root.querySelectorAll("[data-ckprev]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const [id,idx]=b.dataset.ckprev.split(":");const n=note(id);if(!n||n.locked)return;const ls=(n.body||"").split("\n");let seen=-1;for(let i=0;i<ls.length;i++){if(/^\s*[-*] \[(?: |x|X)\] ?/.test(ls[i])&&++seen===+idx){checkUndoSave(n);ls[i]=/\[[xX]\]/.test(ls[i])?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);if(navigator.vibrate)navigator.vibrate(8);renderSide();return}}});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
@@ -1160,7 +1165,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    return order.map(k=>defs[k]).join("")})()}
   </div>
   ${remPanelOpen?remPanelHTML(n):""}
-  ${(()=>{const subs=subpagesOf(n);if(subPanelOpenFor!==n.id||!subs.length)return"";return`<section class="subpages subpanel" aria-label="Subpáginas"><p class="subhint">Segura na alcinha ⋮⋮ para ordenar · ⇄ move para outra nota</p><div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<div class="subcard-wrap"><button class="subpage subcard${o.color?` tone-${isLightTone(o.color)?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}"><span class="subgrip" data-subgrip title="Arrastar para ordenar" aria-hidden="true">⋮⋮</span>${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button><button class="submove" data-submove="${o.id}" title="Mover para outra nota" aria-label="Mover subpágina ${esc(o.title||"Sem título")} para outra nota">⇄</button></div>`}).join("")+`</div><button class="chip subnewchip" data-subnew>+ Nova subpágina</button></section>`})()}
+  ${(()=>{const subs=subpagesOf(n);if(subPanelOpenFor!==n.id||!subs.length)return"";return`<section class="subpages subpanel" aria-label="Subpáginas"><div class="subhead"><span class="subhead-ico">${ic('layers')}</span><b>Subpáginas</b><span class="subhead-count">${subs.length}</span></div><p class="subhint">Segura na alcinha ⋮⋮ para ordenar · ⇄ move para outra nota</p><div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<div class="subcard-wrap"><button class="subpage subcard${o.color?` tone-${isLightTone(o.color)?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}"><span class="subgrip" data-subgrip title="Arrastar para ordenar" aria-hidden="true">⋮⋮</span>${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button><button class="submove" data-submove="${o.id}" title="Mover para outra nota" aria-label="Mover subpágina ${esc(o.title||"Sem título")} para outra nota">⇄</button></div>`}).join("")+`</div><button class="chip subnewchip" data-subnew>+ Nova subpágina</button></section>`})()}
   ${noteMode==="checklist"||noteMode==="ambos"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
@@ -2396,7 +2401,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Subpáginas','No chip Subpágina ao lado do sino do lembrete: sem subpáginas, toca e cria; com subpáginas, toca e elas aparecem como cards. Segura na alcinha ⋮⋮ para ordenar e toca em ⇄ para mover a subpágina para outra nota (ou soltar, sem nota mãe).'],
   ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
   ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
-  ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
+  ['Selecionar várias','No menu +, toca nas notas para selecionar várias: coleção, fixar, arquivar, exportar, livro ou lixeira, tudo de uma vez.'],
   ['Propriedades e apelidos','No ⋯ da nota: Estado, Tipo e Autor com sugestões em chips (ou escreve o teu), apelidos para achar a nota por outro nome. Na nota aparecem compactas, com lápis para editar e olho para esconder; para mostrar de volta, ⋯ da nota → Mostrar propriedades nesta nota. Na busca: estado:feito, tipo:poema, autor:jean.']])}
  ${sec('grid','Modos e cards',[
   ['Lista, Obsidian, Galeria, Kanban, Calendário e Tempo','Os jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
