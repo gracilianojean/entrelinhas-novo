@@ -4395,3 +4395,39 @@ body.a11y-contrast .note-card,body.a11y-contrast .chip,body.a11y-contrast .hubro
 #noteList .note-card{content-visibility:auto;contain-intrinsic-size:auto 120px}
 @media (prefers-reduced-motion:reduce){
  .goalrow .bar i{transition:none}button.hubrow:active{transform:none}}
+
+/* 2.16: fileira Nota|Checklist|Ambos + sino + Subpágina sem espremer (Jean).
+   No celular os ícones do grupo saem e a letra fica legível inteira;
+   sino e Subpágina mantêm o tamanho, nada corta nem sobrepõe. */
+.notechips{gap:6px}
+.notechips .modeseg{flex:1 1 auto;min-width:0}
+.notechips .modeseg .chip{min-width:0;letter-spacing:0;text-transform:none;
+  font-size:12.5px;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.notechips #subBtn.subchip{padding:0 10px;font-size:12.5px;letter-spacing:0;text-transform:none}
+@media(max-width:480px){
+  .notechips{gap:5px}
+  .notechips .modeseg .chip .icn{display:none}
+  .notechips .modeseg .chip{font-size:12px;padding:0 4px}
+  .notechips #subBtn.subchip{padding:0 8px;font-size:12px}
+  .notechips #subBtn.subchip .icn{width:13px;height:13px}
+  .notechips #remBtn.remicon{width:34px;min-width:34px;max-width:34px}}
+@media(max-width:360px){
+  .notechips .modeseg .chip{font-size:11px}
+  .notechips #subBtn.subchip{font-size:11px;padding:0 7px}}
+body.a11y-big .notechips{flex-wrap:wrap}
+body.a11y-big .notechips .modeseg{flex:1 1 100%}
+
+/* 2.16: contraste da pílula de sync ao lado de NOVA NOTA (Jean):
+   entra no padrão sólido da barra do topo, como busca/Apoie/ícones,
+   com tinta e borda fortes nos 3 temas, claro e noturno. */
+body .topbox .syncpill{background:var(--top-control)!important;
+  color:var(--top-ink)!important;border:1.5px solid var(--top-border)!important;
+  opacity:1!important;font-size:11.5px;font-weight:800;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body .topbox .syncpill .syncpill-tx{color:var(--top-ink)!important;opacity:1}
+body .topbox .syncpill.err{color:var(--ds-danger)!important;border-color:var(--ds-danger)!important}
+body .topbox .syncpill.err .syncpill-tx{color:var(--ds-danger)!important}
+body .topbox .syncpill.warn{border-color:#b97d14!important}
+[data-theme=dark] body .topbox .syncpill.warn{border-color:#f0c46a!important}
+body .topbox .syncpill .syncdot{box-shadow:0 0 0 2px var(--top-control)}
+body .topbox .syncpill .syncdot.local{background:var(--top-muted)}
