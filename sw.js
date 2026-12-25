@@ -1,4 +1,4 @@
-const C="entrelinhas-novo-v124";
+const C="entrelinhas-novo-v125";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll([".","index.html","styles.css","design-system.css","js/app.js","js/pix.js","js/config.js","assets/icon.svg","manifest.webmanifest"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 /* 2.15 otimizado: responde do cache da versão e atualiza em fundo

@@ -4525,3 +4525,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
   .selbar,.selcheck,.subpages .subcard{animation:none;transition:none}}
+/* 2.19 — 40 melhorias */
+.x40lab{display:block;margin-top:10px;font-size:13px;color:var(--ds-muted)}
+.x40lab input{display:block;width:100%;margin-top:5px}
+.x40plain{background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;padding:0}
+.x40plain b{display:block}.x40plain small{display:block;color:var(--ds-muted)}
+.favchip40{border-color:color-mix(in srgb,var(--ds-accent) 55%,var(--ds-border))}
+.covergal40{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-height:52vh;overflow:auto}
+.covergalitem{min-height:74px;border-radius:14px;border:1px solid var(--ds-border);cursor:pointer;
+ display:flex;align-items:flex-end;padding:7px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);font-size:11px}
+.stage40{position:fixed;inset:0;z-index:120;background:var(--ds-bg);color:var(--ds-ink);
+ display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.stagebar40{display:flex;align-items:center;gap:8px}
+.stagebar40 b{display:block;font-family:var(--serif);font-size:19px}
+.stagebar40 small{display:block;color:var(--ds-muted);font-size:11.5px}
+.stagebody40{flex:1;overflow:auto;max-width:720px;width:100%;margin:0 auto;padding:28px 4px;
+ font-family:var(--serif);line-height:1.65}
+.stagebody40 [data-sent]{border-radius:6px;transition:background .25s}
+.stagebody40 [data-sent].reading40{background:color-mix(in srgb,var(--ds-accent) 28%,transparent)}
+.stagectl40{display:flex;gap:7px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}
+.stagectl40::-webkit-scrollbar{display:none}
+.stagectl40 .chip{flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.stagebody40 [data-sent]{transition:none}}

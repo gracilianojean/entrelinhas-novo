@@ -371,7 +371,13 @@ function closeModal(){const o=$("#overlay"),bg=o.querySelector(".modal-bg");if(!
 function confirmBox(msg,okLabel,fn){const m=modal(`<h3>${esc(msg)}</h3><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="cNo">Voltar</button><button class="btn danger" id="cYes">${esc(okLabel)}</button></div>`);m.querySelector("#cNo").onclick=closeModal;m.querySelector("#cYes").onclick=()=>{closeModal();fn()}}
 function promptBox(title,val,fn){const m=modal(`<h3>${esc(title)}</h3><input type="text" id="pIn" value="${esc(val||"")}"><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="pNo">Voltar</button><button class="btn" id="pYes">Guardar</button></div>`);const i=m.querySelector("#pIn");i.focus();i.select();m.querySelector("#pNo").onclick=closeModal;m.querySelector("#pYes").onclick=()=>{closeModal();fn(i.value.trim())};i.onkeydown=e=>{if(e.key==="Enter")m.querySelector("#pYes").click()}}
 /* ---------- lista ---------- */
-function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
+function filtered(){let ns=(filter.archYear?DB.notes.filter(n=>n.archived&&!n.trashed):live()).filter(n=>filter.hidden?!!n.hidden:!n.hidden);
+ if(filter.col&&filter.col!=="sem"){const _lc=DB.collections.find(c=>c.id===filter.col);if(_lc&&_lc.lockHash&&!(window.__unlockedCols40&&window.__unlockedCols40.has(_lc.id)))return[]}
+ if(filter.orphan)ns=ns.filter(n=>!(n.collections||[]).length||!tagsOf(n).length);
+ if(filter.reviewDue)ns=ns.filter(n=>n.reviewAt&&n.reviewAt<=Date.now());
+ if(filter.archYear)ns=ns.filter(n=>new Date(n.updated||n.created).getFullYear()===filter.archYear);
+ if(filter.dateFrom)ns=ns.filter(n=>(n.updated||0)>=new Date(filter.dateFrom+"T00:00:00").getTime());
+ if(filter.dateTo)ns=ns.filter(n=>(n.updated||0)<=new Date(filter.dateTo+"T23:59:59").getTime());
  if(filter.folder==="sem")ns=ns.filter(n=>!n.folder);else if(filter.folder)ns=ns.filter(n=>n.folder===filter.folder);
  if(filter.tag)ns=ns.filter(n=>tagsOf(n).includes(filter.tag));
  if(filter.col==="sem")ns=ns.filter(n=>!(n.collections||[]).length);else if(filter.col)ns=ns.filter(n=>(n.collections||[]).includes(filter.col));
@@ -380,6 +386,7 @@ function filtered(){let ns=live().filter(n=>filter.hidden?!!n.hidden:!n.hidden);
  if(filter.period==="hoje")ns=ns.filter(n=>new Date(n.updated).toDateString()===new Date().toDateString());
  if(filter.period==="semana")ns=ns.filter(n=>Date.now()-n.updated<7*864e5);
  if(filter.period==="mes")ns=ns.filter(n=>Date.now()-n.updated<30*864e5);
+ if(filter.period==="ano")ns=ns.filter(n=>Date.now()-n.updated<365*864e5);
  if(filter.q){let q=filter.q.toLowerCase();
    if(q.startsWith("tag:"))ns=ns.filter(n=>tagsOf(n).some(t=>t.toLowerCase().includes(q.slice(4))));
    else if(q.startsWith("colecao:")){const c=DB.collections.find(c=>c.name.toLowerCase().includes(q.slice(8)));ns=c?ns.filter(n=>(n.collections||[]).includes(c.id)):[]}
@@ -540,7 +547,7 @@ function chipsHTML(){const fmtLabel=MODE_LABEL[DB.prefs.format]||"Lista";
  ordenar:`<button class="chip" data-menu data-chip="ordenar" id="sortBtn">Ordenar</button>`};
  let order=(DB.prefs.chipOrder||[]).filter(k=>defs[k]);Object.keys(defs).forEach(k=>{if(!order.includes(k))order.push(k)});
  if(DB.prefs.cleanHome!==false)order=order.filter(k=>k!=="ordenar");
- return`<div class="chips" id="chipsRow" title="Arrasta os chips para mover">${order.map(k=>defs[k]).join("")}</div>`}
+ return`<div class="chips" id="chipsRow" title="Arrasta os chips para mover">${order.map(k=>defs[k]).join("")}${favShortcutsHTML40()}</div>`}
 function panelHTML(){if(!panelOpen)return"";
  if(panelOpen==="tags"){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
   const tags=tagSort([...tc.m.keys()],cnt);
@@ -556,7 +563,7 @@ function panelHTML(){if(!panelOpen)return"";
   <div class="colgrid">${DB.collections.map(c=>`<div class="colcard ${filter.col===c.id?"on":""}">
    ${c.cover?`<span class="colcover" data-colcoverdel="${c.id}" title="Mudar capa" style="background-image:url(${c.cover})"></span>`:`<span class="colcover gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
    <button class="colopen" data-pcol="${c.id}"><b>${esc(c.name)}</b><small>${cnt(c)} notas</small></button>
-   <span class="row colactions"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coltheme="${c.id}">${ic('palette')} Tema</button><button class="chip minichip" data-colbook="${c.id}">${ic('book')} Livro</button><button class="chip minichip" data-colexport="${c.id}">${ic('download')} Exportar</button><button class="chip minichip" data-colgraph="${c.id}">${ic('graph')} Mapa</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
+   <span class="row colactions"><button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button><button class="chip minichip" data-coltheme="${c.id}">${ic('palette')} Tema</button><button class="chip minichip" data-colbook="${c.id}">${ic('book')} Livro</button><button class="chip minichip" data-colexport="${c.id}">${ic('download')} Exportar</button><button class="chip minichip" data-colgraph="${c.id}">${ic('graph')} Mapa</button><button class="chip minichip" data-collock="${c.id}">${ic('lock')} Senha</button><button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar</button></span></div>`).join("")}</div></div>`}
 let sideOnce=false,lastFmt=null,calOffset=0,calSel=null,remsOpen=false;
 function packGrid(){document.querySelectorAll(".grid2,.mixedgrid").forEach(g=>{
  g.classList.remove("packed");const kids=[...g.children];kids.forEach(c=>c.style.gridRowEnd="");
@@ -595,7 +602,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
  ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()}
- ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selAll">${selected.size&&selected.size>=ns.length?"Nenhuma":"Todas"}</button><button class="chip" id="selMove">Coleção</button><button class="chip" id="selPin">Fixar</button><button class="chip" id="selArch">Arquivar</button><button class="chip" id="selExport">Exportar</button><button class="chip" id="selBook">Livro</button><button class="chip sel-danger" id="selTrash">Lixeira</button><button class="chip on" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
+ ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selAll">${selected.size&&selected.size>=ns.length?"Nenhuma":"Todas"}</button><button class="chip" id="selMove">Coleção</button><button class="chip" id="selPin">Fixar</button><button class="chip" id="selArch">Arquivar</button><button class="chip" id="selExport">Exportar</button><button class="chip" id="selBook">Livro</button><button class="chip" id="selBatch40">Lote</button><button class="chip sel-danger" id="selTrash">Lixeira</button><button class="chip on" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
  ${reviewHTML()}<div id="noteList">${listHTML}</div>
  ${DB.prefs.chipsAfter?chipsHTML():""}
 
@@ -686,7 +693,7 @@ function bindSide(){
   +(DB.prefs.cleanHome!==false?`<div class="lab">Ordenar por</div>`
    +[["manual","Manual (arrastar)"],["recentes","Recentes"],["nome","Nome"],["data","Data"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-sort="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join("")
    +`<div class="lab">Período</div><div class="periodchips">`
-   +[["tudo","Tudo"],["hoje","Hoje"],["semana","7 dias"],["mes","30 dias"]].map(([k,l])=>`<button data-period="${k}" class="periodchip ${filter.period===k?"on":""}">${l}</button>`).join("")
+   +[["tudo","Tudo"],["hoje","Hoje"],["semana","7 dias"],["mes","30 dias"],["ano","1 ano"]].map(([k,l])=>`<button data-period="${k}" class="periodchip ${filter.period===k?"on":""}">${l}</button>`).join("")
    +`</div>`:"")
   );
   m.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{DB.prefs.sort=b.dataset.sort;save();closeMenus();renderSide()});
@@ -725,6 +732,7 @@ function bindSide(){
   $("#selAll").onclick=()=>{const ids=filtered().map(n=>n.id);if(selected.size>=ids.length&&ids.length)selected.clear();else ids.forEach(id=>selected.add(id));renderSide()};
   $("#selTrash").onclick=need(ns=>{selected.clear();selMode=false;renderSide();trashNotes(ns)});
   $("#selBook").onclick=need(ns=>showBook(ns));
+  const _sb40=$("#selBatch40");if(_sb40)_sb40.onclick=need(ns=>batchMenu40(ns));
   $("#selPin").onclick=need(ns=>{const v=!ns.every(n=>n.pinned);ns.forEach(n=>{n.pinned=v;n.updated=Date.now()});save();renderSide();toast(v?ns.length+" fixada(s)":"Desafixadas")});
   $("#selArch").onclick=need(ns=>{const prev=ns.map(n=>({n,a:!!n.archived}));ns.forEach(n=>{n.archived=true;n.updated=Date.now()});selected.clear();selMode=false;save();renderSide();undoToast(ns.length+" arquivada(s)",()=>{prev.forEach(x=>{x.n.archived=x.a;x.n.updated=Date.now()});save();renderSide();toast("De volta")})});
   $("#selExport").onclick=need(ns=>{download("entrelinhas-"+ns.length+"-notas.md",ns.map(n=>"# "+(n.title||"Sem título")+"\n\n"+(n.locked?"":(n.body||""))).join("\n\n---\n\n"),"text/markdown");toast(ns.length+" nota(s) exportada(s)")});
@@ -1347,6 +1355,7 @@ function linkMenu(anchor,n){const m=menu(anchor,`<div class="lab">Interligar</di
  render("");m.querySelector("#linkQ").oninput=e=>render(e.target.value);m.querySelector("#linkQ").focus()}
 function noteMenu(anchor,n){const m=menu(anchor,`
  <div class="lab">Tons</div>${tonePillsHTML(n,"data-color")}
+ <button data-k="dividir40">${ic('layers')} Dividir nota</button><button data-k="juntar40">${ic('copy')} Juntar com outra</button><button data-k="indice40">${ic('list')} Índice da nota</button><button data-k="sugerir40">${ic('sparkles')} Sugerir coleção/tag</button><button data-k="revisao40">${ic('book')} Modo revisão</button><button data-k="palco40">${ic('expand')} Palco + voz</button><button data-k="ebook40">${ic('download')} Exportar e-book (EPUB)</button>
  <button data-k="convcheck">${ic('checkSq')} Converter em checklist</button><button data-k="convnota">${ic('edit')} Converter em nota</button><button data-k="ambos">${ic('layers')} Nota + checklist juntos</button>
  <button data-k="foco">${ic('expand')} Modo foco</button><button data-k="leitura">${ic('book')} Leitura limpa</button><button data-k="apresentar">${ic('expand')} Apresentação</button><button data-k="ouvir">${ic('mic')} Ouvir nota</button><button data-k="versos">${ic('list')} Contador de versos</button>
  <button data-k="dup">${ic('copy')} Duplicar</button><button data-k="arq">${ic('archive')} Arquivar</button>
@@ -1394,7 +1403,14 @@ function noteMenu(anchor,n){const m=menu(anchor,`
  m.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{n.color=b.dataset.color;touch(n);renderSide();renderNote();closeMenus()});
  m.querySelectorAll("[data-coltog]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];const i=n.collections.indexOf(b.dataset.coltog);i>=0?n.collections.splice(i,1):n.collections.push(b.dataset.coltog);touch(n);closeMenus();renderSide()});
  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();const k=b.dataset.k;
-  if(k==="convcheck")convertNoteChecklist(n,"checklist");
+  if(k==="dividir40")splitNote40(n);
+  else if(k==="juntar40")joinWith40(n);
+  else if(k==="indice40")noteIndex40(n);
+  else if(k==="sugerir40")suggest40(n);
+  else if(k==="revisao40")review40(n);
+  else if(k==="palco40")stage40(n);
+  else if(k==="ebook40")exportEbook40([n],n.title||"Entrelinhas");
+  else if(k==="convcheck")convertNoteChecklist(n,"checklist");
   else if(k==="convnota")convertNoteChecklist(n,"nota");
   else if(k==="ambos")switchNoteMode(n,"ambos");
   else if(k==="leitura")cleanReading(n);
@@ -2332,6 +2348,8 @@ function showHub(){const broken=brokenLinks().length;
    <small>Navegar pelas notas antigas</small></span><span>›</span></button>
   <button class="hubrow" data-hub="bloqueio"><span class="grow"><b>Bloqueio do app</b>
    <small>${DB.prefs.appLock?"Ativo (PIN)":"Desligado"}</small></span><span>›</span></button>
+  <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
+   <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -2341,7 +2359,7 @@ function showHub(){const broken=brokenLinks().length;
   quebrados:showBrokenLinks,duplicatas:showDuplicates,modelos:manageTemplates,
   voz:()=>{closeModal();voiceNote()},ocr:()=>{closeModal();ocrNewNote()},
   link:()=>{closeModal();saveLinkClean()},escrita:()=>{closeModal();showStats()},
-  arquivo:showArchive,bloqueio:appLockMenu,a11y:a11yMenu};
+  arquivo:showArchive,bloqueio:appLockMenu,a11y:a11yMenu,mais40:hub40};
  m.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>acts[b.dataset.hub]&&acts[b.dataset.hub]())}
 function showArchive(){const months=archiveMonths();
  const m=modal(`<h3>${ic('archive')} Arquivo por ano/mês</h3>
@@ -3468,3 +3486,608 @@ applyTheme();applyA11y();applyFont();renderSide();renderFab();scheduleReminders(
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ===== 2.19 — as 40 melhorias (Jean) =====
+   1 dividir · 2 juntar · 3 renomear em lote · 4 tags em lote ·
+   5 capa em lote · 6 lembrete em lote · 7 exportar selecionadas ·
+   8 arquivar antigas · 9 pesquisa salva · 10 filtro por data ·
+   11 sem coleção/tag · 12 sugerir coleção/tag · 13 corrigir links
+   ao renomear · 14 índice · 15 contagem por coleção · 16 revisão ·
+   17 anexos · 18 espaço · 19 comprimir fotos · 20 fotos em lote ·
+   21 galeria de capas · 22 histórico de buscas · 23 favoritos ·
+   24 ordem das coleções · 25–32 leitura/palco/voz/zoom ·
+   33 senha por coleção · 34 backup agendado · 35 importar de
+   outros apps · 36 widget checklist · 37 atalho de voz ·
+   38 tema por hora · 39 arquivadas por ano · 40 e-book (EPUB). */
+function prefs40(){const p=DB.prefs;
+ p.savedSearches=p.savedSearches||[];p.searchHistory=p.searchHistory||[];
+ p.favShortcuts=p.favShortcuts||[];p.colOrder=p.colOrder||[];
+ if(!p.voiceRate)p.voiceRate=1;if(p.readTimerMin===undefined)p.readTimerMin=0;
+ p.autoTheme=p.autoTheme||{on:false,darkFrom:19,lightFrom:7};
+ p.backupSchedule=p.backupSchedule||{days:0,hour:20};
+ return p}
+function unlockedCols40(){if(!window.__unlockedCols40)window.__unlockedCols40=new Set();return window.__unlockedCols40}
+function colLocked40(c){return !!(c&&c.lockHash&&!unlockedCols40().has(c.id))}
+function hash40(s){let h=5381;const t="entrelinhas:"+String(s);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+function fmtBytes40(b){if(!isFinite(b)||b<0)return"—";if(b<1024)return b+" B";if(b<1048576)return(b/1024).toFixed(1)+" KB";return(b/1048576).toFixed(2)+" MB"}
+function safeName40(s){return String(s||"nota").replace(/[^\p{L}\p{N} _-]+/gu,"").trim().slice(0,60)||"nota"}
+function cloneNote40(n,title,body){const c=JSON.parse(JSON.stringify(n));
+ c.id=uid();c.title=title;c.body=body;c.created=c.updated=Date.now();c.order=Date.now();
+ c.versions=[];c.archived=false;c.trashed=false;c.pinned=false;delete c.parentId;delete c.subOrder;
+ return c}
+/* 1 — dividir nota por títulos ou estrofes, em subpáginas ligadas */
+function splitNote40(n){flushNoteInputs(n);const body=n.body||"";
+ let parts=[];
+ const heads=[...body.matchAll(/^#{1,3} (.+)$/gm)];
+ if(heads.length>=2){heads.forEach((h,i)=>{const start=h.index,end=i+1<heads.length?heads[i+1].index:body.length;
+   parts.push({title:h[1].trim(),body:body.slice(start,end).trim()})});
+  const pre=body.slice(0,heads[0].index).trim();if(pre)parts.unshift({title:(n.title||"Nota")+" — início",body:pre})}
+ else parts=body.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)
+   .map((s,i)=>({title:(n.title||"Nota")+" · parte "+(i+1),body:s}));
+ if(parts.length<2){toast("A nota precisa de títulos ou parágrafos para dividir");return}
+ confirmBox("Dividir em "+parts.length+" subpáginas ligadas? A nota original fica.","Dividir",()=>{
+  snapshot(n);const made=parts.map((p,i)=>{const c=cloneNote40(n,p.title,p.body);
+   c.parentId=n.id;c.subOrder=i;DB.notes.unshift(c);return c});
+  n.body=body+"\n\n## Partes\n"+made.map(c=>"- [["+c.title+"]]").join("\n");
+  touch(n);save();renderSide();renderNote();toast(parts.length+" partes criadas como subpáginas")})}
+/* 2 — juntar notas (originais arquivadas, com Desfazer) */
+function joinNotes40(ns){ns=(ns||[]).filter(x=>x&&!x.locked);
+ if(ns.length<2){toast("Escolhe pelo menos duas notas para juntar");return}
+ promptBox("Título da nota juntada",ns[0].title||"Notas juntadas",title=>{
+  if(!title)return;ns.forEach(snapshot);
+  const joined=cloneNote40(ns[0],title,ns.map(x=>"## "+(x.title||"Sem título")+"\n\n"+(x.body||"")).join("\n\n---\n\n"));
+  joined.collections=[...new Set(ns.flatMap(x=>x.collections||[]))];
+  DB.notes.unshift(joined);
+  const prev=ns.map(x=>({x,a:!!x.archived}));ns.forEach(x=>{x.archived=true;x.updated=Date.now()});
+  selected.clear();selMode=false;save();renderSide();openNote(joined.id,"ler");
+  undoToast(ns.length+" notas juntadas — originais arquivadas",()=>{
+   prev.forEach(o=>{o.x.archived=o.a;o.x.updated=Date.now()});save();renderSide();toast("Originais de volta")})})}
+function joinWith40(n){const others=live().filter(o=>o.id!==n.id&&!o.locked).slice(0,60);
+ const m=modal(`<h3>${ic('layers')} Juntar com outra nota</h3>
+ <input type="text" id="jwQ" placeholder="Procurar nota…"><div class="hublist" id="jwList"></div>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ const draw=q=>{m.querySelector("#jwList").innerHTML=others
+  .filter(o=>o.title.toLowerCase().includes(q.toLowerCase())).slice(0,20)
+  .map(o=>`<button class="hubrow" data-jw="${o.id}"><span class="grow"><b>${esc(o.title||"Sem título")}</b><small>${esc(preview(o))}</small></span><span>›</span></button>`).join("")
+  ||`<p class="syncnote">Sem notas para juntar.</p>`;
+  m.querySelectorAll("[data-jw]").forEach(b=>b.onclick=()=>{closeModal();joinNotes40([n,note(b.dataset.jw)])})};
+ draw("");m.querySelector("#jwQ").oninput=e=>draw(e.target.value)}
+/* 3–6 — lote: renomear, tags, capa, lembrete */
+function renameBatch40(ns){const m=modal(`<h3>${ic('edit')} Renomear ${ns.length} nota(s)</h3>
+ <label class="x40lab">Prefixo<input type="text" id="rbPre" placeholder="ex.: Poema — "></label>
+ <label class="x40lab">Sufixo<input type="text" id="rbSuf" placeholder="ex.: (revisado)"></label>
+ <div class="row" style="gap:9px;margin-top:12px"><button class="btn ghost grow" onclick="closeModal()">Voltar</button>
+ <button class="btn grow" id="rbGo">Renomear</button></div>`);
+ m.querySelector("#rbGo").onclick=()=>{const pre=m.querySelector("#rbPre").value,suf=m.querySelector("#rbSuf").value;
+  if(!pre&&!suf){toast("Escreve um prefixo ou sufixo");return}
+  const prev=ns.map(x=>({x,t:x.title}));ns.forEach(x=>{snapshot(x);x.title=pre+(x.title||"Sem título")+suf;x.updated=Date.now()});
+  save();closeModal();renderSide();undoToast(ns.length+" nota(s) renomeada(s)",()=>{
+   prev.forEach(o=>{o.x.title=o.t;o.x.updated=Date.now()});save();renderSide();toast("Nomes de volta")})}}
+function tagsBatch40(ns){promptBox("Tag para adicionar (sem #) — começa com - para remover","",v=>{
+ v=(v||"").trim().replace(/^#/,"");if(!v)return;const remove=v.startsWith("-");
+ const tag=(remove?v.slice(1):v).replace(/\s+/g,"-");if(!tag)return;
+ const prev=ns.map(x=>({x,b:x.body}));ns.forEach(x=>{snapshot(x);
+  if(remove)x.body=(x.body||"").replace(new RegExp("(^|\\s)#"+tag.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=\\s|$)","g"),"$1").trim();
+  else if(!tagsOf(x).includes(tag))x.body=((x.body||"").trim()+"\n#"+tag).trim();
+  x.updated=Date.now()});save();renderSide();
+ undoToast((remove?"Tag removida de ":"Tag adicionada a ")+ns.length+" nota(s)",()=>{
+  prev.forEach(o=>{o.x.body=o.b;o.x.updated=Date.now()});save();renderSide();toast("De volta")})})}
+function coverBatch40(ns){const tones=["#a8cba0","#7fae8f","#2f6b4f","#e8dcc3","#d9a05b","#b3543f","#5b7a99","#8a6fae","#3c3c3c","#f2efe6"];
+ const m=modal(`<h3>${ic('palette')} Capa para ${ns.length} nota(s)</h3>
+ <p class="syncnote">Mesma cor de capa dentro e fora. Fotos das notas não são apagadas dos ficheiros.</p>
+ <div class="hlcolors">${tones.map(t=>`<button data-cb="${t}" style="background:${t}" aria-label="Capa ${t}"></button>`).join("")}</div>
+ <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-cb]").forEach(b=>b.onclick=()=>{const prev=ns.map(x=>({x,cover:x.cover,tone:x.coverTone,out:JSON.stringify(x.coverOut||null)}));
+  ns.forEach(x=>{setCoverVal(x,"in","cover","gen");setCoverVal(x,"in","coverTone",b.dataset.cb);
+   setCoverVal(x,"out","cover","gen");setCoverVal(x,"out","coverTone",b.dataset.cb);x.updated=Date.now()});
+  save();closeModal();renderSide();undoToast("Capa aplicada a "+ns.length+" nota(s)",()=>{
+   prev.forEach(o=>{o.x.cover=o.cover;o.x.coverTone=o.tone;o.x.coverOut=o.out?JSON.parse(o.out):o.x.coverOut;o.x.updated=Date.now()});
+   save();renderSide();toast("Capas de volta")})})}
+function reminderBatch40(ns){const m=modal(`<h3>${ic('bell')} Lembrete para ${ns.length} nota(s)</h3>
+ <label class="x40lab">Data e hora<input type="datetime-local" id="remBatchAt"></label>
+ <div class="row" style="gap:9px;margin-top:12px"><button class="btn ghost grow" id="remBatchClear">Tirar lembrete</button>
+ <button class="btn grow" id="remBatchGo">Marcar</button></div>`);
+ const apply=at=>{const prev=ns.map(x=>({x,r:x.reminder}));ns.forEach(x=>{x.reminder=at;x.updated=Date.now()});
+  save();scheduleReminders();closeModal();renderSide();
+  undoToast(at?"Lembrete marcado em "+ns.length+" nota(s)":"Lembrete tirado",()=>{
+   prev.forEach(o=>{o.x.reminder=o.r;o.x.updated=Date.now()});save();scheduleReminders();renderSide();toast("De volta")})};
+ m.querySelector("#remBatchGo").onclick=()=>{const v=m.querySelector("#remBatchAt").value;
+  if(!v){toast("Escolhe data e hora");return}apply(new Date(v).getTime())};
+ m.querySelector("#remBatchClear").onclick=()=>apply(null)}
+/* zip sem compressão (para .zip de notas e EPUB) */
+const CRC40=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32_40(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC40[(c^bytes[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore40(files){const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+ files.forEach(f=>{const name=enc.encode(f.name);
+  const data=typeof f.data==="string"?enc.encode(f.data):f.data;
+  const crc=crc32_40(data);
+  const local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),
+   u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+  chunks.push(local,name,data);
+  central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),
+   u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name);
+  offset+=local.length+name.length+data.length});
+ const cdSize=central.reduce((a,c)=>a+c.length,0);
+ const end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cdSize),u32(offset),u16(0)));
+ return new Blob([...chunks,...central,end],{type:"application/zip"})}
+function downloadBlob40(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* 7 — exportar selecionadas: .md, .zip, PDF, e-book */
+function exportSelected40(ns){const m=modal(`<h3>${ic('download')} Exportar ${ns.length} nota(s)</h3>
+ <div class="hublist">
+ <button class="hubrow" data-ex="md"><span class="grow"><b>Markdown único</b><small>Tudo num .md</small></span><span>›</span></button>
+ <button class="hubrow" data-ex="zip"><span class="grow"><b>ZIP</b><small>Um .md por nota</small></span><span>›</span></button>
+ <button class="hubrow" data-ex="pdf"><span class="grow"><b>PDF bonito</b><small>Imprimir / guardar PDF</small></span><span>›</span></button>
+ <button class="hubrow" data-ex="epub"><span class="grow"><b>E-book (EPUB)</b><small>Para leitor de e-books</small></span><span>›</span></button>
+ </div><button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const k=b.dataset.ex;closeModal();
+  if(k==="md")download("entrelinhas-selecionadas.md",notesMarkdown(ns,"Entrelinhas"),"text/markdown");
+  else if(k==="zip")downloadBlob40("entrelinhas-notas.zip",
+   zipStore40(ns.map((x,i)=>({name:String(i+1).padStart(2,"0")+"-"+safeName40(x.title)+".md",
+    data:"# "+(x.title||"Sem título")+"\n\n"+(x.locked?"":(x.body||""))}))));
+  else if(k==="pdf")printDoc("Entrelinhas",ns);
+  else exportEbook40(ns,"Entrelinhas");toast("Exportado")})}
+/* 40 — e-book EPUB */
+function xhtml40(n){const body=mdHTML({...n,body:(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"")})
+ .replace(/<br>/g,"<br/>").replace(/<hr>/g,"<hr/>").replace(/&nbsp;/g,"\u00a0")
+ .replace(/\sdata-[a-z-]+="[^"]*"/g,"").replace(/\sclass="[^"]*"/g,"");
+ return `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><title>${esc(n.title||"Sem título")}</title><link rel="stylesheet" href="style.css"/></head><body><h1>${esc(n.title||"Sem título")}</h1>${body}</body></html>`}
+function exportEbook40(ns,title){ns=(ns||[]).filter(x=>x&&!x.locked);
+ if(!ns.length){toast("Sem notas para o e-book");return}
+ title=title||"Entrelinhas";const id="urn:uuid:"+uid()+"-"+uid();
+ const items=ns.map((x,i)=>`<item id="c${i}" href="c${i}.xhtml" media-type="application/xhtml+xml"/>`).join("");
+ const spine=ns.map((x,i)=>`<itemref idref="c${i}"/>`).join("");
+ const nav=ns.map((x,i)=>`<li><a href="c${i}.xhtml">${esc(x.title||"Sem título")}</a></li>`).join("");
+ const opf=`<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${id}</dc:identifier><dc:title>${esc(title)}</dc:title><dc:creator>Jean Graciliano</dc:creator><dc:language>pt-BR</dc:language><meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/,"Z")}</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/>${items}</manifest><spine>${spine}</spine></package>`;
+ const files=[{name:"mimetype",data:"application/epub+zip"},
+  {name:"META-INF/container.xml",data:`<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`},
+  {name:"OEBPS/content.opf",data:opf},
+  {name:"OEBPS/style.css",data:"body{font-family:Georgia,serif;line-height:1.65;margin:5%}h1{font-size:1.6em}img{max-width:100%}"},
+  {name:"OEBPS/nav.xhtml",data:`<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Índice</title></head><body><nav epub:type="toc"><h1>${esc(title)}</h1><ol>${nav}</ol></nav></body></html>`},
+  ...ns.map((x,i)=>({name:"OEBPS/c"+i+".xhtml",data:xhtml40(x)}))];
+ downloadBlob40(safeName40(title)+".epub",zipStore40(files));toast("E-book EPUB exportado")}
+/* 8 — arquivar antigas */
+function archiveOld40(){const m=modal(`<h3>${ic('archive')} Arquivar antigas</h3>
+ <p class="syncnote">Notas sem edição há mais de:</p><div class="hublist">
+ ${[30,90,180,365].map(d=>{const c=live().filter(n=>!n.pinned&&Date.now()-(n.updated||0)>d*864e5).length;
+  return`<button class="hubrow" data-ao="${d}"><span class="grow"><b>${d} dias</b><small>${c} nota(s) — fixadas ficam</small></span><span>›</span></button>`}).join("")}
+ </div><button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-ao]").forEach(b=>b.onclick=()=>{const d=+b.dataset.ao;
+  const ns=live().filter(n=>!n.pinned&&Date.now()-(n.updated||0)>d*864e5);closeModal();
+  if(!ns.length){toast("Nada para arquivar");return}
+  const prev=ns.map(x=>({x,a:!!x.archived}));ns.forEach(x=>{x.archived=true;x.updated=Date.now()});
+  save();renderSide();undoToast(ns.length+" nota(s) antiga(s) arquivada(s)",()=>{
+   prev.forEach(o=>{o.x.archived=o.a;o.x.updated=Date.now()});save();renderSide();toast("De volta")})})}
+/* 9, 22, 23 — pesquisas salvas, histórico, favoritos */
+function recordSearch40(q){q=String(q||"").trim();if(q.length<2)return;const p=prefs40();
+ p.searchHistory=[q,...p.searchHistory.filter(x=>x!==q)].slice(0,20);save()}
+function applySaved40(s){filter.q=s.q||"";filter.tag=s.tag||null;filter.col=s.col||null;
+ filter.period=s.period||"tudo";filter.smart=s.smart||null;filter.archive=null;filter.archYear=null;
+ filter.orphan=false;filter.reviewDue=false;closeModal();goList();renderSide()}
+function searches40(){const p=prefs40();
+ const m=modal(`<h3>${ic('search')} Pesquisas e atalhos</h3>
+ <button class="btn" id="svSave" style="width:100%">Guardar pesquisa atual como coleção viva</button>
+ <p class="syncnote">Atual: ${esc(filter.q||filter.tag&&("#"+filter.tag)||filter.col||filter.period!=="tudo"&&filter.period||"tudo")}</p>
+ <div class="sec-lab">Guardadas</div><div class="hublist">
+ ${p.savedSearches.length?p.savedSearches.map((s,i)=>`<div class="hubrow"><button class="grow x40plain" data-sv="${i}"><b>${esc(s.name)}</b><small>${esc(s.q||s.tag||s.col||s.period||"")}</small></button><button class="chip minichip" data-svfav="${i}">${p.favShortcuts.some(f=>f.kind==="saved"&&f.ref===s.name)?"★":"☆"} Atalho</button><button class="chip minichip" data-svdel="${i}">Apagar</button></div>`).join(""):`<p class="syncnote">Nenhuma ainda.</p>`}
+ </div><div class="sec-lab">Histórico</div><div class="chips panelchips">
+ ${p.searchHistory.length?p.searchHistory.map(q=>`<button class="chip" data-hist="${esc(q)}">${esc(q)}</button>`).join(""):`<span class="syncnote">Sem buscas ainda.</span>`}
+ </div><div class="sec-lab">Favoritos na tela inicial</div><div class="hublist">
+ ${DB.collections.map(c=>`<div class="hubrow"><span class="grow"><b>${esc(c.name)}</b><small>coleção</small></span><button class="chip minichip" data-colfav="${c.id}">${p.favShortcuts.some(f=>f.kind==="col"&&f.ref===c.id)?"★ No topo":"☆ Pôr no topo"}</button></div>`).join("")||`<p class="syncnote">Sem coleções.</p>`}
+ </div><button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelector("#svSave").onclick=()=>promptBox("Nome da pesquisa guardada",filter.q||"Minha pesquisa",name=>{
+  if(!name)return;p.savedSearches=[{name,q:filter.q,tag:filter.tag,col:filter.col,period:filter.period,smart:filter.smart},
+   ...p.savedSearches.filter(s=>s.name!==name)];save();searches40();toast("Pesquisa guardada")});
+ m.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>applySaved40(p.savedSearches[+b.dataset.sv]));
+ m.querySelectorAll("[data-svdel]").forEach(b=>b.onclick=()=>{p.savedSearches.splice(+b.dataset.svdel,1);save();searches40()});
+ m.querySelectorAll("[data-svfav]").forEach(b=>b.onclick=()=>{const s=p.savedSearches[+b.dataset.svfav];
+  const i=p.favShortcuts.findIndex(f=>f.kind==="saved"&&f.ref===s.name);
+  if(i>=0)p.favShortcuts.splice(i,1);else p.favShortcuts.push({kind:"saved",ref:s.name,label:s.name});
+  save();renderSide();searches40()});
+ m.querySelectorAll("[data-colfav]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colfav);
+  const i=p.favShortcuts.findIndex(f=>f.kind==="col"&&f.ref===c.id);
+  if(i>=0)p.favShortcuts.splice(i,1);else p.favShortcuts.push({kind:"col",ref:c.id,label:c.name});
+  save();renderSide();searches40()});
+ m.querySelectorAll("[data-hist]").forEach(b=>b.onclick=()=>{filter.q=b.dataset.hist;closeModal();goList();renderSide()})}
+function favShortcutsHTML40(){const p=DB.prefs;if(!p.favShortcuts||!p.favShortcuts.length)return"";
+ return p.favShortcuts.map((f,i)=>`<button class="chip favchip40" data-fav40="${i}" title="Atalho favorito">★ ${esc(f.label||f.ref)}</button>`).join("")}
+/* 10, 11 — filtro por data e sem coleção/tag */
+function filters40(){const orphans=live().filter(n=>!(n.collections||[]).length||!tagsOf(n).length).length;
+ const m=modal(`<h3>${ic('calendar')} Filtros</h3><div class="hublist">
+ ${[["hoje","Hoje"],["semana","7 dias"],["mes","30 dias"],["ano","1 ano"],["tudo","Tudo"]].map(([k,l])=>
+  `<button class="hubrow" data-per40="${k}"><span class="grow"><b>${l}</b></span>${filter.period===k?ic('check'):""}</button>`).join("")}
+ <button class="hubrow" data-orphan40="1"><span class="grow"><b>Sem coleção ou sem tag</b><small>${orphans} nota(s) para organizar</small></span>${filter.orphan?ic('check'):"›"}</button>
+ <button class="hubrow" data-reviewdue40="1"><span class="grow"><b>Revisão vencida</b><small>${live().filter(n=>n.reviewAt&&n.reviewAt<=Date.now()).length} nota(s)</small></span>${filter.reviewDue?ic('check'):"›"}</button>
+ </div><label class="x40lab">De<input type="date" id="fFrom" value="${filter.dateFrom||""}"></label>
+ <label class="x40lab">Até<input type="date" id="fTo" value="${filter.dateTo||""}"></label>
+ <div class="row" style="gap:9px;margin-top:12px"><button class="btn ghost grow" id="fClear">Limpar filtros</button>
+ <button class="btn grow" id="fGo">Aplicar datas</button></div>`);
+ m.querySelectorAll("[data-per40]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.per40;closeModal();goList();renderSide()});
+ m.querySelector("[data-orphan40]").onclick=()=>{filter.orphan=!filter.orphan;closeModal();goList();renderSide()};
+ m.querySelector("[data-reviewdue40]").onclick=()=>{filter.reviewDue=!filter.reviewDue;closeModal();goList();renderSide()};
+ m.querySelector("#fGo").onclick=()=>{filter.dateFrom=m.querySelector("#fFrom").value;
+  filter.dateTo=m.querySelector("#fTo").value;closeModal();goList();renderSide()};
+ m.querySelector("#fClear").onclick=()=>{filter.period="tudo";filter.orphan=false;filter.reviewDue=false;
+  filter.dateFrom="";filter.dateTo="";filter.q="";filter.tag=null;filter.col=null;filter.smart=null;filter.archive=null;filter.archYear=null;
+  closeModal();goList();renderSide()}}
+/* 12 — sugerir coleção/tag pelo conteúdo */
+function suggest40(n){const words=new Set(keywordsOf(n));
+ const colScore=DB.collections.map(c=>{const ns=collectionNotes(c);
+  const bag=new Set(ns.flatMap(x=>keywordsOf(x)));let s=0;words.forEach(w=>{if(bag.has(w))s++});
+  if(c.name&&words.has(normSearch(c.name)))s+=3;return{c,s}}).filter(x=>x.s>0&&!(n.collections||[]).includes(x.c.id))
+  .sort((a,b)=>b.s-a.s).slice(0,3);
+ const tagBag={};live().forEach(x=>tagsOf(x).forEach(t=>{tagBag[t]=tagBag[t]||new Set();
+  keywordsOf(x).forEach(w=>tagBag[t].add(w))}));
+ const tagScore=Object.entries(tagBag).map(([t,bag])=>{let s=0;words.forEach(w=>{if(bag.has(w))s++});return{t,s}})
+  .filter(x=>x.s>0&&!tagsOf(n).includes(x.t)).sort((a,b)=>b.s-a.s).slice(0,5);
+ const m=modal(`<h3>${ic('sparkles')} Sugestões para esta nota</h3>
+ <div class="sec-lab">Coleções</div><div class="hublist">
+ ${colScore.length?colScore.map(x=>`<button class="hubrow" data-sugcol="${x.c.id}"><span class="grow"><b>${esc(x.c.name)}</b><small>${x.s} palavra(s) em comum</small></span><span>Adicionar</span></button>`).join(""):`<p class="syncnote">Sem coleção parecida ainda.</p>`}
+ </div><div class="sec-lab">Tags</div><div class="chips panelchips">
+ ${tagScore.length?tagScore.map(x=>`<button class="chip" data-sugtag="${esc(x.t)}">#${esc(x.t)}</button>`).join(""):`<span class="syncnote">Sem tag parecida ainda.</span>`}
+ </div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-sugcol]").forEach(b=>b.onclick=()=>{n.collections=n.collections||[];
+  if(!n.collections.includes(b.dataset.sugcol))n.collections.push(b.dataset.sugcol);
+  touch(n);renderSide();suggest40(n);toast("Adicionada à coleção")});
+ m.querySelectorAll("[data-sugtag]").forEach(b=>b.onclick=()=>{snapshot(n);
+  n.body=((n.body||"").trim()+"\n#"+b.dataset.sugtag).trim();touch(n);renderSide();renderNote();suggest40(n);toast("Tag adicionada")})}
+/* 13 — renomear corrigindo [[links]] */
+function renameFixLinks40(n,oldTitle,newTitle){if(!oldTitle||!newTitle||oldTitle===newTitle)return 0;
+ let changed=0;const escRe=oldTitle.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const re=new RegExp("\\[\\["+escRe+"(\\|[^\\]]+)?\\]\\]","g");
+ DB.notes.forEach(o=>{if(o.id===n.id||!o.body)return;const nb=o.body.replace(re,(m,alias)=>"[["+newTitle+(alias||"")+"]]");
+  if(nb!==o.body){snapshot(o);o.body=nb;o.updated=Date.now();changed++}});
+ if(changed){save();toast("Links atualizados em "+changed+" nota(s)")}return changed}
+/* 14 — índice clicável */
+function noteIndex40(n){const heads=[...(n.body||"").matchAll(/^(#{1,3}) (.+)$/gm)]
+  .map(m=>({lvl:m[1].length,t:m[2].trim()}));
+ if(!heads.length){toast("Sem títulos nesta nota — usa # Título");return}
+ const m=modal(`<h3>${ic('list')} Índice da nota</h3><div class="hublist">
+ ${heads.map((h,i)=>`<button class="hubrow" data-idx40="${i}" style="padding-left:${12+(h.lvl-1)*18}px"><span class="grow"><b>${esc(h.t)}</b></span><span>›</span></button>`).join("")}
+ </div><button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-idx40]").forEach(b=>b.onclick=()=>{const t=heads[+b.dataset.idx40].t;closeModal();
+  mode="ler";renderNote();setTimeout(()=>{const els=[...document.querySelectorAll("#main h1,#main h2,#main h3")];
+   const el=els.find(e=>e.textContent.trim()===t);if(el)el.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"start"})},80)})}
+/* 15, 24, 33 — coleções: contagem, ordem, senha */
+function collections40(){const p=prefs40();
+ const rows=DB.collections.map(c=>{const ns=collectionNotes(c);
+  return{c,ns,words:ns.reduce((a,x)=>a+counts(x).words,0),
+   checks:ns.reduce((a,x)=>a+(checkInfo(x)?checkInfo(x).total:0),0)}});
+ const m=modal(`<h3>${ic('layers')} Coleções</h3>
+ <p class="syncnote">Contagem, ordem (↑ ↓) e senha por coleção. Senha é trava leve neste aparelho, não é cofre.</p>
+ <div class="hublist">${rows.length?rows.map((r,i)=>`<div class="hubrow">
+  <span class="grow"><b>${r.c.lockHash?ic('lock')+" ":""}${esc(r.c.name)}</b>
+  <small>${r.ns.length} nota(s) · ${r.words} palavras · ${r.checks} itens de checklist</small></span>
+  <button class="chip minichip" data-colup="${i}" aria-label="Subir">↑</button>
+  <button class="chip minichip" data-coldown="${i}" aria-label="Descer">↓</button>
+  <button class="chip minichip" data-collock40="${r.c.id}">${r.c.lockHash?(colLocked40(r.c)?"Abrir":"Senha"):"Pôr senha"}</button>
+ </div>`).join(""):`<p class="syncnote">Sem coleções ainda.</p>`}</div>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ const move=(i,d)=>{const j=i+d;if(j<0||j>=DB.collections.length)return;
+  [DB.collections[i],DB.collections[j]]=[DB.collections[j],DB.collections[i]];
+  p.colOrder=DB.collections.map(c=>c.id);save();renderSide();collections40()};
+ m.querySelectorAll("[data-colup]").forEach(b=>b.onclick=()=>move(+b.dataset.colup,-1));
+ m.querySelectorAll("[data-coldown]").forEach(b=>b.onclick=()=>move(+b.dataset.coldown,1));
+ m.querySelectorAll("[data-collock40]").forEach(b=>b.onclick=()=>collectionLock40(b.dataset.collock40))}
+function collectionLock40(id){const c=DB.collections.find(x=>x.id===id);if(!c)return;
+ if(c.lockHash&&colLocked40(c)){const m=modal(`<h3>${ic('lock')} ${esc(c.name)}</h3>
+  <input type="password" id="clPw" placeholder="Senha da coleção">
+  <button class="btn" id="clGo" style="width:100%;margin-top:10px">Abrir coleção</button>`);
+  m.querySelector("#clGo").onclick=()=>{if(hash40(m.querySelector("#clPw").value)===c.lockHash){
+   unlockedCols40().add(c.id);closeModal();filter.col=c.id;goList();renderSide();toast("Coleção aberta nesta sessão")}
+   else toast("Senha errada")};return}
+ const m=modal(`<h3>${ic('lock')} Senha — ${esc(c.name)}</h3>
+ <p class="syncnote">Trava leve neste aparelho/sessão; não cifra as notas.</p>
+ <input type="password" id="clNew" placeholder="${c.lockHash?"Nova senha (vazio tira)":"Senha"}">
+ <div class="row" style="gap:9px;margin-top:10px"><button class="btn ghost grow" onclick="closeModal()">Voltar</button>
+ <button class="btn grow" id="clSave">Guardar</button></div>`);
+ m.querySelector("#clSave").onclick=()=>{const v=m.querySelector("#clNew").value;
+  if(v){c.lockHash=hash40(v);unlockedCols40().add(c.id)}else{delete c.lockHash;unlockedCols40().delete(c.id)}
+  c.updated=Date.now();save();closeModal();renderSide();toast(v?"Senha da coleção guardada":"Senha retirada")}}
+/* 16 — modo revisão */
+function review40(n){const due=live().filter(x=>x.reviewAt&&x.reviewAt<=Date.now());
+ const row=x=>`<div class="hubrow"><button class="grow x40plain" data-revopen="${x.id}"><b>${esc(x.title||"Sem título")}</b>
+ <small>${x.reviewAt?"rever "+fmtDate(x.reviewAt):"sem revisão marcada"}${x.reviewedAt?" · revisada "+fmtDate(x.reviewedAt):""}</small></button>
+ <button class="chip minichip" data-revdone="${x.id}">Revisada</button></div>`;
+ const m=modal(`<h3>${ic('book')} Modo revisão</h3>
+ ${n?`<p class="syncnote">Esta nota: ${n.reviewAt?"rever em "+fmtDate(n.reviewAt):"sem data"}.</p>
+ <div class="chips panelchips">${[1,7,30].map(d=>`<button class="chip" data-revset="${d}">Rever em ${d===1?"1 dia":d+" dias"}</button>`).join("")}
+ <button class="chip on" data-revdone="${n.id}">Marcar revisada</button></div>`:""}
+ <div class="sec-lab">Vencidas (${due.length})</div><div class="hublist">
+ ${due.length?due.map(row).join(""):`<p class="syncnote">Nenhuma revisão vencida.</p>`}</div>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-revset]").forEach(b=>b.onclick=()=>{n.reviewAt=Date.now()+ +b.dataset.revset*864e5;
+  touch(n);review40(n);toast("Revisão marcada")});
+ m.querySelectorAll("[data-revdone]").forEach(b=>b.onclick=()=>{const x=note(b.dataset.revdone);if(!x)return;
+  x.reviewedAt=Date.now();x.reviewAt=Date.now()+30*864e5;touch(x);renderSide();review40(n);toast("Revisada — próxima em 30 dias")});
+ m.querySelectorAll("[data-revopen]").forEach(b=>b.onclick=()=>{closeModal();openNote(b.dataset.revopen,"ler")})}
+/* 17–21 — anexos, espaço, comprimir, fotos em lote, capas */
+function attachments40(){const entries=Object.entries(fileMeta).filter(([,v])=>!v.deleted);
+ const kind=v=>/^image\//.test(v.type||"")?"Fotos":/pdf/.test(v.type||"")?"PDFs":/^audio\//.test(v.type||"")?"Áudios":"Outros";
+ const groups={};entries.forEach(([id,v])=>{(groups[kind(v)]=groups[kind(v)]||[]).push([id,v])});
+ const noteOf=id=>DB.notes.find(n=>(n.body||"").includes("[[arquivo:"+id+"]]"));
+ const m=modal(`<h3>${ic('clip')} Anexos (${entries.length})</h3>
+ ${entries.length?Object.entries(groups).map(([g,list])=>`<div class="sec-lab">${g} · ${list.length} · ${fmtBytes40(list.reduce((a,[,v])=>a+(v.size||0),0))}</div>
+ <div class="hublist">${list.map(([id,v])=>{const owner=noteOf(id);return`<div class="hubrow">
+  <span class="grow"><b>${esc(v.name||"Arquivo")}</b><small>${fmtBytes40(v.size||0)}${owner?" · em “"+esc(owner.title||"Sem título")+"”":" · sem nota"}</small></span>
+  ${owner?`<button class="chip minichip" data-attopen="${owner.id}">Nota</button>`:""}
+  <button class="chip minichip" data-attdl="${id}">Baixar</button>
+  <button class="chip minichip" data-attdel="${id}">Apagar</button></div>`}).join("")}</div>`).join("")
+ :`<p class="syncnote">Sem anexos ainda.</p>`}
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-attopen]").forEach(b=>b.onclick=()=>{closeModal();openNote(b.dataset.attopen,"ler")});
+ m.querySelectorAll("[data-attdl]").forEach(b=>b.onclick=async()=>{const blob=await getFile(b.dataset.attdl);
+  if(!blob){toast("Arquivo não está neste aparelho");return}
+  downloadBlob40((fileMeta[b.dataset.attdl]||{}).name||"arquivo",blob)});
+ m.querySelectorAll("[data-attdel]").forEach(b=>b.onclick=()=>confirmBox("Apagar este anexo?","Apagar",async()=>{
+  const id=b.dataset.attdel,meta=fileMeta[id],blob=await getFile(id);
+  await delFile(id);delete fileMeta[id];saveMeta();attachments40();
+  undoToast("Anexo apagado",async()=>{if(blob)await putFile(id,blob);fileMeta[id]=meta;saveMeta();toast("Anexo de volta")})}))}
+async function storage40(){let est=null;try{est=navigator.storage&&await navigator.storage.estimate()}catch(e){}
+ const dbSize=(localStorage.getItem("entrelinhas-novo")||"").length;
+ const files=Object.values(fileMeta).filter(v=>!v.deleted);
+ const covers=DB.notes.reduce((a,n)=>a+String(n.cover||"").length+String((n.coverOut||{}).cover||"").length,0);
+ const orphans=Object.keys(fileMeta).filter(id=>!DB.notes.some(n=>(n.body||"").includes("[[arquivo:"+id+"]]")));
+ const m=modal(`<h3>${ic('save')} Espaço ocupado</h3><div class="hublist">
+ <div class="hubrow"><span class="grow"><b>Notas e ajustes</b><small>${DB.notes.length} notas</small></span><b>${fmtBytes40(dbSize)}</b></div>
+ <div class="hubrow"><span class="grow"><b>Anexos</b><small>${files.length} ficheiro(s)</small></span><b>${fmtBytes40(files.reduce((a,v)=>a+(v.size||0),0))}</b></div>
+ <div class="hubrow"><span class="grow"><b>Capas</b><small>dentro das notas</small></span><b>${fmtBytes40(covers)}</b></div>
+ ${est?`<div class="hubrow"><span class="grow"><b>Neste aparelho</b><small>uso / quota do navegador</small></span><b>${fmtBytes40(est.usage||0)} / ${fmtBytes40(est.quota||0)}</b></div>`:""}
+ </div><div class="row" style="gap:9px;margin-top:12px">
+ <button class="btn ghost grow" id="stCompress">Comprimir fotos</button>
+ <button class="btn ghost grow" id="stOrphan" ${orphans.length?"":"disabled"}>Limpar ${orphans.length} órfão(s)</button></div>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelector("#stCompress").onclick=()=>compressPhotos40();
+ const ob=m.querySelector("#stOrphan");if(ob)ob.onclick=()=>confirmBox("Apagar anexos sem nota?","Limpar",async()=>{
+  for(const id of orphans){await delFile(id);delete fileMeta[id]}saveMeta();storage40();toast("Órfãos limpos")})}
+async function compressPhotos40(){toast("A comprimir fotos…",6000);let saved=0,count=0;
+ for(const[id,v]of Object.entries(fileMeta)){if(v.deleted||!/^image\//.test(v.type||""))continue;
+  const blob=await getFile(id);if(!blob)continue;
+  const out=await compressImageBlob(blob,1600,1600,.78);
+  if(out&&out.size<blob.size*.92){await putFile(id,out);saved+=blob.size-out.size;count++;
+   v.size=out.size;v.type="image/jpeg";v.updated=Date.now()}}
+ for(const n of DB.notes){if(n.cover&&n.cover.length>90000){const v=await shrinkCover(n.cover,900,600,90000);
+   if(v.length<n.cover.length){saved+=n.cover.length-v.length;n.cover=v;count++}}
+  if(n.coverOut&&n.coverOut.cover&&n.coverOut.cover.length>90000){
+   const v=await shrinkCover(n.coverOut.cover,900,600,90000);
+   if(v.length<n.coverOut.cover.length){saved+=n.coverOut.cover.length-v.length;n.coverOut.cover=v;count++}}}
+ saveMeta();save();renderSide();toast(count?count+" foto(s) comprimida(s) · poupou "+fmtBytes40(saved):"Fotos já estão leves")}
+function importPhotos40(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;
+ i.onchange=async()=>{const files=[...i.files];if(!files.length)return;toast("A importar "+files.length+" foto(s)…",6000);
+  for(const f of files){const id=uid();await putFile(id,f);
+   fileMeta[id]={name:f.name,type:f.type||"image/jpeg",size:f.size,updated:Date.now()};
+   const n=cloneNote40({collections:filter.col&&filter.col!=="sem"?[filter.col]:[],props:{}},
+    f.name.replace(/\.[^.]+$/,"")||"Foto","\n[[arquivo:"+id+"]]\n");
+   n.noteMode="nota";DB.notes.unshift(n)}
+  saveMeta();save();renderSide();toast(files.length+" foto(s) viraram notas")};i.click()}
+function coverGallery40(){const seen=new Map();
+ DB.notes.forEach(n=>{[["in",n],["out",n]].forEach(([where])=>{const c=coverOf(n,where);
+   if(c&&c!=="gen"&&!seen.has(c))seen.set(c,{cover:c,tone:coverTone(n,where),pat:coverPat(n,where),from:n.title});
+   else if(c==="gen"){const k="gen:"+coverTone(n,where)+":"+coverPat(n,where);
+    if(!seen.has(k))seen.set(k,{cover:"gen",tone:coverTone(n,where),pat:coverPat(n,where),from:n.title})}})});
+ const list=[...seen.values()];
+ const target=cur&&note(cur)?note(cur):selected.size?note([...selected][0]):null;
+ const m=modal(`<h3>${ic('image')} Galeria de capas (${list.length})</h3>
+ <p class="syncnote">${target?"Toca para reutilizar em “"+esc(target.title||"Sem título")+"”.":"Abre uma nota ou seleciona uma para reutilizar."}</p>
+ <div class="covergal40">${list.length?list.map((c,i)=>`<button data-covgal="${i}" class="covergalitem"
+   style="${c.cover==="gen"?"background-color:"+c.tone:"background-image:url("+c.cover+");background-size:cover;background-position:center"}"
+   title="De ${esc(c.from||"")}"><span>${esc(c.from||"")}</span></button>`).join(""):`<p class="syncnote">Sem capas ainda.</p>`}</div>
+ <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-covgal]").forEach(b=>b.onclick=()=>{if(!target){toast("Abre ou seleciona uma nota primeiro");return}
+  const c=list[+b.dataset.covgal];
+  ["in","out"].forEach(where=>{setCoverVal(target,where,"cover",c.cover);
+   setCoverVal(target,where,"coverTone",c.tone);setCoverVal(target,where,"coverPattern",c.pat)});
+  touch(target);closeModal();renderSide();if(cur===target.id)renderNote();toast("Capa reutilizada")})}
+/* 25–32 — leitura em voz alta, palco, deslizar, zoom */
+let readState40=null;
+function stopRead40(){if(window.speechSynthesis)speechSynthesis.cancel();
+ if(readState40&&readState40.timer)clearTimeout(readState40.timer);readState40=null}
+function stage40(n){hideWriteBar();const p=prefs40();stopRead40();
+ const list=filtered().length?filtered():live();let idx=Math.max(0,list.findIndex(x=>x.id===n.id));
+ let fs=DB.prefs.stageFont||24;
+ const el=document.createElement("div");el.className="stage40";el.setAttribute("role","dialog");
+ el.setAttribute("aria-label","Modo palco");document.body.appendChild(el);
+ const sentencesOf=x=>plainNoteText(x).split(/(?<=[.!?…])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+ const draw=()=>{const x=list[idx]||n;const sents=sentencesOf(x);
+  el.innerHTML=`<div class="stagebar40">
+   <button class="iconbtn" data-st="close" aria-label="Fechar palco">${ic('x')}</button>
+   <span class="grow"><b>${esc(x.title||"Sem título")}</b><small>${idx+1} / ${list.length} · desliza para trocar de nota</small></span>
+   <button class="chip minichip" data-st="minus">A−</button><button class="chip minichip" data-st="plus">A+</button></div>
+  <article class="stagebody40" style="font-size:${fs}px">${sents.map((s,i)=>`<span data-sent="${i}">${esc(s)} </span>`).join("")||esc(x.title||"")}</article>
+  <div class="stagectl40">
+   <button class="chip" data-st="prev">← Nota</button>
+   <button class="chip on" data-st="speak">${ic('mic')} Ouvir</button>
+   <button class="chip" data-st="pause">Pausar/continuar</button>
+   <button class="chip" data-st="rate">${p.voiceRate}×</button>
+   <button class="chip" data-st="timer">Timer ${p.readTimerMin?p.readTimerMin+" min":"off"}</button>
+   <button class="chip" data-st="next">Nota →</button></div>`;
+  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const k=b.dataset.st;
+   if(k==="close"){stopRead40();el.remove()}
+   else if(k==="minus"||k==="plus"){fs=Math.max(16,Math.min(44,fs+(k==="plus"?2:-2)));
+    DB.prefs.stageFont=fs;save();draw()}
+   else if(k==="prev"||k==="next"){stopRead40();idx=(idx+(k==="next"?1:-1)+list.length)%list.length;draw()}
+   else if(k==="rate"){p.voiceRate=p.voiceRate>=1.5?.75:p.voiceRate>=1.25?1.5:p.voiceRate>=1?1.25:1;save();draw()}
+   else if(k==="timer"){p.readTimerMin=p.readTimerMin>=15?0:p.readTimerMin>=5?15:p.readTimerMin>=1?5:1;save();draw()}
+   else if(k==="pause"){if(window.speechSynthesis){if(speechSynthesis.paused)speechSynthesis.resume();
+     else if(speechSynthesis.speaking)speechSynthesis.pause();toast(speechSynthesis.paused?"Leitura pausada":"A continuar")}}
+   else if(k==="speak")speakStage40(x,sents,el)})};
+ draw();
+ let tx=null,pinch=null;
+ el.addEventListener("touchstart",e=>{if(e.touches.length===1)tx=e.touches[0].clientX;
+  if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+ el.addEventListener("touchmove",e=>{if(e.touches.length===2&&pinch){
+   const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+   if(Math.abs(d-pinch)>24){fs=Math.max(16,Math.min(44,fs+(d>pinch?2:-2)));DB.prefs.stageFont=fs;save();pinch=d;draw()}}},{passive:true});
+ el.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>70){stopRead40();idx=(idx+(dx<0?1:-1)+list.length)%list.length;draw()}},{passive:true})}
+function speakStage40(n,sents,el){if(!window.speechSynthesis){toast("Voz não suportada aqui");return}
+ stopRead40();const p=prefs40();let i=0;
+ const state={timer:null};readState40=state;
+ if(p.readTimerMin)state.timer=setTimeout(()=>{stopRead40();toast("Timer de leitura terminou")},p.readTimerMin*60000);
+ const speakNext=()=>{if(readState40!==state||i>=sents.length){if(readState40===state)readState40=null;return}
+  el.querySelectorAll("[data-sent]").forEach(s=>s.classList.toggle("reading40",+s.dataset.sent===i));
+  const curEl=el.querySelector(`[data-sent="${i}"]`);
+  if(curEl)curEl.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"center"});
+  const u=new SpeechSynthesisUtterance(sents[i]);u.lang="pt-BR";u.rate=p.voiceRate||1;
+  const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;
+  u.onend=()=>{i++;speakNext()};u.onerror=()=>{i++;speakNext()};
+  speechSynthesis.speak(u)};
+ speakNext();toast("A ler — Pausar/continuar quando quiseres")}
+/* 34, 38 — backup agendado e tema por hora */
+function schedule40(){const p=prefs40();
+ const m=modal(`<h3>${ic('clock')} Backup e tema automático</h3>
+ <label class="x40lab">Backup fora do aparelho a cada (dias, 0 desliga)
+ <input type="number" id="bkDays" min="0" max="90" value="${p.backupSchedule.days||0}"></label>
+ <label class="x40lab">Hora do aviso<input type="number" id="bkHour" min="0" max="23" value="${p.backupSchedule.hour??20}"></label>
+ <p class="syncnote">No dia/hora marcados o app avisa e abre Guardar fora do aparelho; a cópia automática local continua diária.</p>
+ <div class="sec-lab">Tema por hora</div>
+ <button class="hubrow" id="atTog"><span class="grow"><b>Automático</b><small>${p.autoTheme.on?"ligado":"desligado"}</small></span><span>${p.autoTheme.on?"●":"○"}</span></button>
+ <label class="x40lab">Noturno a partir das<input type="number" id="atDark" min="0" max="23" value="${p.autoTheme.darkFrom}"></label>
+ <label class="x40lab">Claro a partir das<input type="number" id="atLight" min="0" max="23" value="${p.autoTheme.lightFrom}"></label>
+ <button class="btn" id="schSave" style="width:100%;margin-top:12px">Guardar</button>`);
+ m.querySelector("#atTog").onclick=()=>{p.autoTheme.on=!p.autoTheme.on;save();schedule40()};
+ m.querySelector("#schSave").onclick=()=>{p.backupSchedule.days=Math.max(0,+m.querySelector("#bkDays").value||0);
+  p.backupSchedule.hour=Math.min(23,Math.max(0,+m.querySelector("#bkHour").value||20));
+  p.autoTheme.darkFrom=Math.min(23,Math.max(0,+m.querySelector("#atDark").value||19));
+  p.autoTheme.lightFrom=Math.min(23,Math.max(0,+m.querySelector("#atLight").value||7));
+  save();closeModal();applyAutoTheme40(true);checkBackupSchedule40();toast("Guardado")}}
+function applyAutoTheme40(announce){const p=prefs40();if(!p.autoTheme.on)return;
+ const h=new Date().getHours(),dark=p.autoTheme.darkFrom,light=p.autoTheme.lightFrom;
+ const isDark=dark>light?(h>=dark||h<light):(h>=dark&&h<light);
+ const want=isDark?"dark":"light";
+ if(DB.prefs.theme!==want){DB.prefs.theme=want;applyTheme();save();renderSide();if(cur)renderNote();
+  if(announce)toast(want==="dark"?"Tema noturno pela hora":"Tema claro pela hora")}}
+function checkBackupSchedule40(){const p=prefs40(),s=p.backupSchedule;
+ if(!s.days)return;const due=(DB.prefs.lastBackup||0)+s.days*864e5;
+ if(Date.now()>=due&&new Date().getHours()>=(s.hour||20)
+  &&(!DB.prefs.lastSchedNudge||Date.now()-DB.prefs.lastSchedNudge>20*3600e3)){
+  DB.prefs.lastSchedNudge=Date.now();save();
+  setTimeout(()=>toast("Backup agendado: guarda fora do aparelho",8000,"Guardar",()=>backupMenu()),800)}}
+/* 35 — importar de outros apps (.html .csv .docx .epub + existentes) */
+async function importOther40(){const i=document.createElement("input");i.type="file";i.multiple=true;
+ i.accept=".html,.htm,.csv,.docx,.epub,.zip,.md,.txt,.json";
+ i.onchange=async()=>{const files=[...i.files];let made=0;
+  for(const f of files){const ext=(f.name.split(".").pop()||"").toLowerCase();
+   try{
+    if(["zip","md","txt","json"].includes(ext)){await importFilesList([f]);continue}
+    if(ext==="html"||ext==="htm"){const html=await f.text();
+     const doc=new DOMParser().parseFromString(html,"text/html");
+     const title=(doc.querySelector("title,h1")||{}).textContent||f.name.replace(/\.[^.]+$/,"");
+     const text=(doc.body?doc.body.innerText:"").trim();
+     DB.notes.unshift(cloneNote40({collections:[],props:{}},title.trim().slice(0,80),text));made++}
+    else if(ext==="csv"){const rows=(await f.text()).split(/\r?\n/).filter(Boolean);
+     const head=rows.shift()||"";
+     rows.forEach((r,idx)=>{DB.notes.unshift(cloneNote40({collections:[],props:{}},
+      (r.split(/[,;]/)[0]||"Linha "+(idx+1)).replace(/^"|"$/g,"").slice(0,80),
+      head+"\n"+r))});made+=rows.length}
+    else if(ext==="docx"||ext==="epub"){const entries=await unzipEntries(new Uint8Array(await f.arrayBuffer()));
+     const wanted=entries.filter(e=>/\.x?html$|document\.xml$/i.test(e.name)&&!/nav|toc/i.test(e.name));
+     let text="";
+     for(const e of wanted){const xml=new TextDecoder().decode(e.data);
+      const doc=new DOMParser().parseFromString(xml,"text/html");
+      text+=((doc.body?doc.body.innerText:"")||"").trim()+"\n\n"}
+     if(!text.trim())throw new Error("sem texto");
+     DB.notes.unshift(cloneNote40({collections:[],props:{}},
+      f.name.replace(/\.[^.]+$/,""),text.trim()));made++}
+   }catch(e){toast("Não deu para importar "+f.name)}}
+  save();renderSide();if(made)toast(made+" nota(s) importada(s) de outros apps")};i.click()}
+/* 36, 37 — widget checklist e atalho de voz */
+function widgetVoice40(){const checks=live().filter(n=>tasksOf(n).length);
+ const m=modal(`<h3>${ic('checkSq')} Widget e voz</h3><div class="hublist">
+ <button class="hubrow" id="wvVoice"><span class="grow"><b>Nota por voz agora</b>
+ <small>No Android: segura o ícone do app → Nota por voz</small></span><span>›</span></button>
+ ${checks.length?checks.slice(0,20).map(n=>{const ci=checkInfo(n);
+   return`<button class="hubrow" data-wvcheck="${n.id}"><span class="grow"><b>${esc(n.title||"Sem título")}</b>
+   <small>checklist ${ci?ci.done+"/"+ci.total:""} — fixar no widget</small></span><span>›</span></button>`}).join("")
+  :`<p class="syncnote">Sem checklist ainda — cria uma e fixa no widget.</p>`}
+ </div><p class="syncnote">Widget de checklist: tela inicial → Widgets → Entrelinhas → Checklist. Tocar abre/nova checklist.</p>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelector("#wvVoice").onclick=()=>{closeModal();voiceNote()};
+ m.querySelectorAll("[data-wvcheck]").forEach(b=>b.onclick=()=>{closeModal();pinNoteWidget(note(b.dataset.wvcheck))})}
+/* 39 — arquivadas por ano */
+function archivedYears40(){const years={};
+ DB.notes.filter(n=>n.archived&&!n.trashed).forEach(n=>{const y=new Date(n.updated||n.created).getFullYear();
+  years[y]=(years[y]||0)+1});
+ const m=modal(`<h3>${ic('archive')} Arquivadas por ano</h3><div class="hublist">
+ ${Object.keys(years).length?Object.entries(years).sort((a,b)=>b[0]-a[0]).map(([y,c])=>
+  `<button class="hubrow" data-archy="${y}"><span class="grow"><b>${y}</b><small>${c} nota(s) arquivada(s)</small></span><span>›</span></button>`).join("")
+  :`<p class="syncnote">Sem notas arquivadas.</p>`}
+ </div>${filter.archYear?`<button class="btn ghost" id="archyClear" style="width:100%;margin-top:9px">Limpar filtro de ano</button>`:""}
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ m.querySelectorAll("[data-archy]").forEach(b=>b.onclick=()=>{filter.archYear=+b.dataset.archy;
+  closeModal();goList();renderSide();toast("Arquivadas de "+b.dataset.archy)});
+ const cl=m.querySelector("#archyClear");if(cl)cl.onclick=()=>{filter.archYear=null;closeModal();renderSide()}}
+/* lote (menu Mais) e hub das 40 */
+function batchMenu40(ns){if(!ns.length){toast("Seleciona pelo menos uma nota");return}
+ const m=modal(`<h3>${ic('layers')} Lote — ${ns.length} nota(s)</h3><div class="hublist">
+ ${[["join","Juntar notas","Uma nota só; originais arquivadas"],
+    ["rename","Renomear em lote","Prefixo e/ou sufixo"],
+    ["tags","Tags em lote","Adicionar ou remover"],
+    ["cover","Capa em lote","Mesma cor dentro e fora"],
+    ["reminder","Lembrete em lote","Mesma data e hora"],
+    ["export","Exportar selecionadas",".md, ZIP, PDF ou EPUB"],
+    ["ebook","Exportar e-book (EPUB)","Capítulo por nota"],
+    ["archiveold","Arquivar antigas","Por tempo sem edição, com Desfazer"]]
+  .map(([k,t,d])=>`<button class="hubrow" data-batch40="${k}"><span class="grow"><b>${t}</b><small>${d}</small></span><span>›</span></button>`).join("")}
+ </div><button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ const acts={join:()=>joinNotes40(ns),rename:()=>renameBatch40(ns),tags:()=>tagsBatch40(ns),
+  cover:()=>coverBatch40(ns),reminder:()=>reminderBatch40(ns),export:()=>exportSelected40(ns),
+  ebook:()=>{closeModal();exportEbook40(ns,"Entrelinhas")},archiveold:()=>archiveOld40()};
+ m.querySelectorAll("[data-batch40]").forEach(b=>b.onclick=()=>acts[b.dataset.batch40]())}
+function hub40(){const m=modal(`<h3>${ic('sparkles')} Mais 40 melhorias</h3><div class="hublist">
+ ${[["searches","Pesquisas, histórico e favoritos","Guardadas, coleção viva e atalhos no topo"],
+    ["filters","Filtros por data e organização","Hoje/ano, sem coleção/tag, revisão vencida"],
+    ["collections","Coleções: contagem, ordem e senha","Palavras, checklists, ↑ ↓ e trava leve"],
+    ["review","Modo revisão","Vencidas e próxima revisão"],
+    ["attachments","Anexos organizados","Fotos, PDFs e áudios"],
+    ["storage","Espaço e comprimir fotos","Ver peso, limpar órfãos, comprimir"],
+    ["photos","Importar fotos em lote","Cada foto vira nota"],
+    ["covers","Galeria de capas","Reutilizar capas já usadas"],
+    ["schedule","Backup agendado e tema por hora","Aviso no dia/hora; claro/noturno automático"],
+    ["importother","Importar de outros apps","HTML, CSV, DOCX, EPUB, Obsidian…"],
+    ["widgetvoice","Widget checklist e atalho de voz","Fixar checklist; falar e virar nota"],
+    ["archy","Arquivadas por ano","Navegar pelo ano"],
+    ["ebook","Exportar e-book (EPUB)","Notas visíveis, capítulo por nota"],
+    ["batch","Lote nas notas visíveis","Juntar, renomear, tags, capa, lembrete…"]]
+  .map(([k,t,d])=>`<button class="hubrow" data-hub40="${k}"><span class="grow"><b>${t}</b><small>${d}</small></span><span>›</span></button>`).join("")}
+ </div><p class="syncnote">Na nota (⋯): dividir, juntar, índice, sugestões, revisão, palco com voz e e-book. Selecionando várias: botão Lote.</p>
+ <button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Fechar</button>`);
+ const acts={searches:searches40,filters:filters40,collections:collections40,review:()=>review40(cur?note(cur):null),
+  attachments:attachments40,storage:storage40,photos:()=>{closeModal();importPhotos40()},covers:coverGallery40,
+  schedule:schedule40,importother:()=>{closeModal();importOther40()},widgetvoice:widgetVoice40,
+  archy:archivedYears40,ebook:()=>{closeModal();exportEbook40(filtered(),"Entrelinhas")},
+  batch:()=>batchMenu40(selected.size?[...selected].map(note).filter(Boolean):filtered())};
+ m.querySelectorAll("[data-hub40]").forEach(b=>b.onclick=()=>acts[b.dataset.hub40]())}
+/* inicialização das 40 */
+function init40(){prefs40();
+ const order=DB.prefs.colOrder||[];
+ if(order.length)DB.collections.sort((a,b)=>{
+  const ia=order.indexOf(a.id),ib=order.indexOf(b.id);
+  return(ia<0?999:ia)-(ib<0?999:ib)});
+ applyAutoTheme40(false);checkBackupSchedule40();
+ setInterval(()=>{applyAutoTheme40(false);checkBackupSchedule40()},60000);
+ document.addEventListener("change",e=>{
+  if(e.target.id==="q"||e.target.id==="qsIn")recordSearch40(e.target.value);
+  if(e.target.id==="noteTitle"&&cur&&note(cur)){
+   const old=e.target.dataset.oldTitle40||"",nw=e.target.value.replace(/\n/g," ").trim();
+   if(old&&nw&&old!==nw)renameFixLinks40(note(cur),old,nw);
+   e.target.dataset.oldTitle40=nw}});
+ document.addEventListener("focusin",e=>{
+  if(e.target.id==="noteTitle")e.target.dataset.oldTitle40=e.target.value.trim()});
+ document.addEventListener("click",e=>{
+  const fav=e.target.closest&&e.target.closest("[data-fav40]");
+  if(fav){const f=prefs40().favShortcuts[+fav.dataset.fav40];if(!f)return;
+   if(f.kind==="col"){const c=DB.collections.find(x=>x.id===f.ref);
+    if(c&&colLocked40(c)){collectionLock40(c.id);return}
+    filter.col=f.ref;filter.smart=null;goList();renderSide()}
+   else{const s=prefs40().savedSearches.find(x=>x.name===f.ref);if(s)applySaved40(s)}return}
+  const lockBtn=e.target.closest&&e.target.closest("[data-collock]");
+  if(lockBtn){collectionLock40(lockBtn.dataset.collock);return}
+  const colBtn=e.target.closest&&e.target.closest("[data-pcol]");
+  if(colBtn&&colBtn.dataset.pcol&&colBtn.dataset.pcol!=="sem"){
+   const c=DB.collections.find(x=>x.id===colBtn.dataset.pcol);
+   if(c&&colLocked40(c)){e.preventDefault();e.stopPropagation();collectionLock40(c.id)}}
+ },true)}
+init40();
+
