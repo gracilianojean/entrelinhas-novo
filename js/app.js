@@ -553,7 +553,6 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
   <div class="sh-head">
    <span class="sh-thumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):coverOf(n,"out")?"foto":"sem"}" style="${coverStyle(n,"out")}">${coverOf(n,"out")?coverOverlayHTML(n,null,"out"):coverTitleHTML(n,null,"out")}</span>
    <span class="sh-headtx"><span class="sh-title">${esc(n.title||"Sem título")}</span>
-   ${preview(n)?`<span class="sh-prev">${previewHTML(n)}</span>`:""}
    <span class="sh-date">${fmtDate(n.updated)}</span></span>
    <button class="sh-x" data-oclose aria-label="Fechar">${ic('x')}</button>
   </div>
