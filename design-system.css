@@ -4051,3 +4051,49 @@ mark.hl{border-radius:3px;padding:0 3px;box-decoration-break:clone;-webkit-box-d
 #noteTitle.notetitle-big{font-size:clamp(28px,8vw,40px);line-height:1.12;font-weight:700;width:100%;resize:none;overflow:hidden;background:transparent;border:0;outline:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0}
 .nc-title,.gtitle{overflow-wrap:anywhere}
 .note-card.adj-tit-grande .nc-title{-webkit-line-clamp:unset}
+
+/* 2.07 — preview sumiu / título cortado nos cards (Jean):
+   título herdava white-space:nowrap (styles.css) e cortava numa
+   linha com reticências; preview dentro de .grow flex com altura
+   presa encolhia até sumir. Título quebra em até 3 linhas,
+   preview nunca encolhe nem some. */
+.note-card .nc-title,.note-card .gtitle{white-space:normal!important;
+  text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  overflow:hidden;line-height:1.25;flex:none}
+.note-card.view-lista .nc-title,.note-card.view-kanban .nc-title{
+  -webkit-line-clamp:unset;display:block;overflow:visible}
+.note-card .grow{overflow:visible}
+.grid2 .view-grade,.mixedgrid .view-grade{height:auto}
+.grid2 .view-grade .grow,.mixedgrid .view-grade .grow{min-height:auto}
+.note-card .nc-prev,.note-card .gprev{flex:none;min-height:1.4em;
+  white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;
+  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.note-card .nc-prev.nc-prev-full,.note-card .gprev.nc-prev-full{
+  display:block;-webkit-line-clamp:unset;overflow:visible}
+.note-card .nc-foot,.note-card .nc-meta,.note-card .nc-tags{flex:none}
+/* folha de opções: preview sempre visível, título sem corte */
+.sheet2 .sh-head{align-items:flex-start}
+.sheet2 .sh-headtx{min-width:0;overflow:visible}
+.sheet2 .sh-title{flex:none;white-space:normal;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;line-height:1.25}
+.sheet2 .sh-prev{flex:none;min-height:1.35em;white-space:normal!important;
+  overflow-wrap:anywhere;word-break:break-word;color:var(--ds-ink-2);
+  opacity:1;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+.sheet2 .sh-date{flex:none}
+/* 2.07 aba de opções organizada e discreta (Jean) */
+.sheet2{padding:10px 12px 14px}
+.sheet2 .sh-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:10px}
+.sheet2 .shact{justify-content:center;min-width:0;padding:0 4px;font-size:9px;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
+.sheet2 .shact span{overflow:hidden;text-overflow:ellipsis}
+.sheet2 .shtabs{margin:10px 0 4px}
+.sheet2 .shpane.on{padding-top:2px}
+.sheet2 .sh-lab{margin:11px 2px 5px;font-size:9px;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
+.sheet2 .sh-lab:first-child{margin-top:4px}
+.sheet2 .sh-togs{gap:5px}
+.sheet2 .shtog{min-height:26px;padding:0 9px;font-size:10.5px}
+.sheet2 .sh-adjrow{margin:5px 0;gap:8px}
+.sheet2 .sh-adjrow>span{flex:0 0 52px;font-size:10.5px;opacity:.75}
+@media(max-width:380px){.sheet2 .sh-acts{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet2 .shact{font-size:8.5px}}

@@ -178,7 +178,7 @@ function previewHTML(n,full){if(n.locked)return esc("Nota trancada");
   return inline(L.replace(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1").replace(/\[\[arquivo:[^\]]+\]\]/g,"Arquivo anexado"),n)
  }).filter(Boolean).join(" ")
   .replace(/<a href="(https?:\/\/[^"]+)"[^>]*>[^<]*<\/a>/g,(m,u)=>{try{return `<span class="pv-link">${esc(new URL(u).hostname.replace(/\./g,".\u200b"))}</span>`}catch(e){return `<span class="pv-link">${esc(u)}</span>`}})
-  .replace(/<a href="#" class="(wikilink|tagpill)"[^>]*>([^<]*)<\/a>/g,'<span class="$1">$2</span>')}
+  .replace(/<a href="#" class="(wikilink|tagpill)"[^>]*>([^<]*)<\/a>/g,'<span class="$1">$2</span>')||esc(preview(n,full))}
 function linksOf(n){return[...(n.body||"").matchAll(/!?\[\[([^\]|]+)(\|[^\]]+)?\]\]/g)].map(m=>m[1].trim()).filter(t=>!t.startsWith("arquivo:"))}
 function findByTitle(t){t=t.toLowerCase();return DB.notes.find(n=>!n.trashed&&(n.title.toLowerCase()===t||(n.aliases||[]).some(a=>a.toLowerCase()===t)))}
 function newNote(tpl){const tpls={"Em branco":{title:"Nova nota",body:""},"Poema":{title:"Novo poema",body:""},"Ideia":{title:"Nova ideia",body:""},"Diário":{title:fmtDate(Date.now()),body:""},"Rascunho":{title:"Rascunho",body:""},"Checklist":{title:"Nova checklist",body:"",noteMode:"checklist"},"Obsidian":{title:"Nova nota",body:"",viewMode:"notas"}};const t=tpls[tpl]||tpls["Em branco"];
