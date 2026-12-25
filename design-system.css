@@ -4711,3 +4711,26 @@ body.safe22 .note-card{box-shadow:none!important}
 .note-card.dim-resizing .dimlabel{display:block}
 .note-card.dim-resizing .dimhandle{opacity:1}
 body.safe22 .dimhandle{display:none!important}
+
+/* ===== 2.25 — rolagem sempre (Jean: "Não consigo rolar a tela") =====
+   Deslizar o dedo rola a lista/tela mesmo começando numa nota, nas
+   ações do card, num chip ou na alça. Fita e canto de dimensões
+   tratam o gesto vertical como rolagem no JS. */
+#side,#main{overflow-y:auto!important;touch-action:pan-y;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.sheet,.modal{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.kanban{touch-action:pan-x pan-y}
+.note-card{touch-action:pan-y}
+.note-card .cardacts,.note-card .gtopacts,.handle,[data-chip],.notechips .chip{
+ touch-action:pan-y}
+.washi[data-tape]::after,.sticker[data-tape]::after,.covertape[data-covertape]::after{
+ inset:-8px -6px}
+
+/* 2.25 — barra inicial sem espaço vazio: o sync saiu na 2.24 mas a
+   grade guardava a coluna dele; agora Nova Nota ocupa o espaço. */
+.topbox .row.nova{grid-template-columns:minmax(148px,1fr) 38px 44px}
+.topbox .row.nova .fabslot{width:100%}
+@media(max-width:420px){
+ .topbox .row.nova{grid-template-columns:minmax(138px,1fr) 36px 42px}}
+@media(max-width:380px){
+ .topbox .row.nova{grid-template-columns:minmax(124px,1fr) 34px 40px}}

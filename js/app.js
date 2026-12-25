@@ -617,7 +617,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.24</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.25</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -958,10 +958,10 @@ function bindCards(root){if(!root)return;
     card.style.touchAction="none";card.classList.add("press-armed");
     card.style.zIndex="60";card.style.transition="transform .16s ease,box-shadow .16s ease";
     card.style.transform="translate(0,-3px) scale(1.025) rotate(-.6deg)";
-    if(side){side.dataset.prevOverflow=side.style.overflow||"";side.style.overflow="hidden"}
+    if(side){side.style.overflow="";delete side.dataset.prevOverflow} /* 2.25: nunca travar a rolagem da lista */
     try{card.setPointerCapture(pressId)}catch(_){}
     card.dataset.suppress="1";setTimeout(()=>delete card.dataset.suppress,900);
-    if(navigator.vibrate)navigator.vibrate(14)},e.pointerType==="mouse"?120:190)});
+    if(navigator.vibrate)navigator.vibrate(14)},e.pointerType==="mouse"?160:340)});
   let raf=0,lastE=null;
   const onMove=e=>{if(pressId===null||e.pointerId!==pressId)return;const mk=e.timeStamp+"|"+e.clientX+"|"+e.clientY;if(mk===lastMoveKey)return;lastMoveKey=mk;dx=e.clientX-sx;const dy=e.clientY-sy;lastX=e.clientX;lastY=e.clientY;
    if(armed){e.preventDefault();
@@ -970,7 +970,7 @@ function bindCards(root){if(!root)return;
      if(navigator.vibrate)navigator.vibrate(8);if(!scrollRaf)scrollRaf=requestAnimationFrame(autoScroll)}
     if(dragging){place(e.clientX,e.clientY);reorder(e.clientX,e.clientY)}
     return}
-   if(pressTimer&&Math.hypot(dx,dy)>26)cancelPress();
+   if(pressTimer&&Math.hypot(dx,dy)>10)cancelPress(); /* 2.25: mexeu = rolar, não armar arrasto */
    if(!sw&&Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)*1.4){sw=true;card.classList.add("swiping")}
    if(sw){e.preventDefault();lastE=dx;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const cl=Math.max(-110,Math.min(110,lastE));card.style.transform=`translateX(${cl}px)`;
     card.dataset.swipe=cl>30?"Opções →":cl<-30?"← Lixeira":""})}};
@@ -978,7 +978,7 @@ function bindCards(root){if(!root)return;
   card.addEventListener("touchmove",e=>{if(armed||dragging)e.preventDefault()},{passive:false});
   const end=e=>{if(e&&pressId!==null&&e.pointerId!==pressId)return;cancelPress();stopScroll();
    removeEventListener("pointermove",onMove);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);
-   if(side&&side.dataset.prevOverflow!==undefined){side.style.overflow=side.dataset.prevOverflow;delete side.dataset.prevOverflow}
+   if(side){side.style.overflow="";delete side.dataset.prevOverflow}
    card.style.touchAction="";card.classList.remove("press-armed");
    $$("[data-kcol]").forEach(k=>k.classList.remove("kover"));
    if(dragging){const n=note(card.dataset.id);const kcol=card.closest("[data-kcol]");
@@ -2404,7 +2404,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.24, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.25, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -2530,7 +2530,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Sem conta','Tudo funciona local, grátis, sem login.'],
   ['Com conta','Login opcional só para sincronizar entre aparelhos, sem perder notas. Não há ícone de sync na tela inicial; o estado fica só na conta e no Diagnóstico. Capas de foto e anexos também sincronizam: a foto vai comprimida para caber.'],
   ['Primeira tela limpa','Menos chips no topo (Ordenar fica no menu do formato), lembretes recolhidos numa linha e baixar app discreto. Liga e desliga no menu +.'],
-  ['Diagnóstico e atualização (2.24)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
+  ['Diagnóstico e atualização (2.25)','Menu + ou Organizar e rever: versão visível, teste automático, atualizar sem cache velho, botão Atualizar, diagnóstico sem apagar dados, voltar à versão anterior quando houver cópia, backup antes de atualizar, modo seguro, registro de erros, testar sync e backup, limpar cache sem apagar notas, tamanho dos dados, exportar diagnóstico, aviso de versão nova e atualização automática opcional.'],
    ['Mais cuidado (17–72)','No Diagnóstico: saúde/reparo sem apagar, testar telas, registro de atualizações, ajustes, previews, anexos, acessibilidade e relatório completo 25–72.'],
    ['Atualização forçada (2.21)','Página e código novos chegam sem ficar presos no cache; tocar numa nota abre mesmo se algum ícone falhar.'],
    ['Notas e ícones de volta (2.20)','Corrigido o erro que impedia abrir as notas e fazia vários ícones não responderem.'],
@@ -3531,10 +3531,13 @@ addEventListener("focus",ensureFabVisible);
 document.addEventListener("pointerdown",e=>{const hd=e.target.closest&&e.target.closest("[data-dim]");if(!hd)return;
  const card=hd.closest(".note-card"),n=note(hd.dataset.dim);if(!card||!n)return;
  e.preventDefault();e.stopPropagation();const r0=card.getBoundingClientRect(),parent=card.parentElement,pr=parent?parent.getBoundingClientRect():r0;
- const startW=dimW(n),startH=dimH(n)||Math.round(r0.height);let moved=false;
+ const startW=dimW(n),startH=dimH(n)||Math.round(r0.height);let moved=false,scrolling=false,lastY=e.clientY;
+ const scroller=card.closest("#side,#main,.sheet,.modal");
  card.classList.add("dim-resizing");try{hd.setPointerCapture(e.pointerId)}catch(_){}
  const label=card.querySelector(".dimlabel");
- const move=ev=>{if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<3)return;moved=true;
+ const move=ev=>{if(scrolling){if(scroller)scroller.scrollTop-=ev.clientY-lastY;lastY=ev.clientY;return}
+  if(!moved&&Math.abs(ev.clientY-e.clientY)>10&&Math.abs(ev.clientY-e.clientY)>Math.abs(ev.clientX-e.clientX)*1.2){scrolling=true;card.classList.remove("dim-resizing");lastY=ev.clientY;return}
+  if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<3)return;moved=true;
   n.cardAdj=n.cardAdj||{};
   const wantWide=ev.clientX>pr.left+pr.width*0.62;
   if(wantWide)n.cardAdj.w=2;else delete n.cardAdj.w;
@@ -3544,6 +3547,7 @@ document.addEventListener("pointerdown",e=>{const hd=e.target.closest&&e.target.
  const up=()=>{hd.removeEventListener("pointermove",move);hd.removeEventListener("pointerup",up);hd.removeEventListener("pointercancel",up);
   card.classList.remove("dim-resizing");
   const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",sup,true),350);
+  if(scrolling)return;
   if(moved){touch(n);save();if(navigator.vibrate)navigator.vibrate(6);toast("Dimensões ajustadas");renderSide()}
   else toast("Pressiona e arrasta o canto para ajustar")};
  hd.addEventListener("pointermove",move);hd.addEventListener("pointerup",up);hd.addEventListener("pointercancel",up)},true);
@@ -3553,10 +3557,13 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.
  const where=coverSpec?(coverSpec.split(":")[1]==="out"?"out":"in"):null;
  const n=note(id);if(!n)return;
  e.preventDefault();e.stopPropagation();const r=parent.getBoundingClientRect(),er=el.getBoundingClientRect();
- const grabX=e.clientX-(er.left+er.width/2),grabY=e.clientY-(er.top+er.height/2);let moved=false;
+ const grabX=e.clientX-(er.left+er.width/2),grabY=e.clientY-(er.top+er.height/2);let moved=false,scrolling=false,lastY=e.clientY;
+ const scroller=el.closest("#side,#main,.sheet,.modal");
  document.querySelectorAll(".tape-selected").forEach(x=>x.classList.remove("tape-selected"));el.classList.add("tape-selected");
  el.classList.add("tape-dragging");try{el.setPointerCapture(e.pointerId)}catch(_){}
- const move=ev=>{if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<3)return;moved=true;
+ const move=ev=>{if(scrolling){if(scroller)scroller.scrollTop-=ev.clientY-lastY;lastY=ev.clientY;return}
+  if(!moved&&Math.abs(ev.clientY-e.clientY)>10&&Math.abs(ev.clientY-e.clientY)>Math.abs(ev.clientX-e.clientX)*1.2){scrolling=true;el.classList.remove("tape-dragging","tape-selected");lastY=ev.clientY;return}
+  if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<3)return;moved=true;
   const x=Math.max(0,Math.min(100,(ev.clientX-grabX-r.left)/r.width*100)),y=Math.max(0,Math.min(100,(ev.clientY-grabY-r.top)/r.height*100));
   el.style.left=x+"%";el.style.top=y+"%";
   const pos={x:Math.round(x*10)/10,y:Math.round(y*10)/10};
@@ -3564,6 +3571,7 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.
  const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
   el.classList.remove("tape-dragging");el.classList.add("tape-dropped");setTimeout(()=>el.classList.remove("tape-dropped"),450);
   const sup=ev=>{ev.preventDefault();ev.stopPropagation()};document.addEventListener("click",sup,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",sup,true),350);
+  if(scrolling)return;
   if(moved){touch(n);save();if(navigator.vibrate)navigator.vibrate(6);toast("Fita movida")}
   else toast("Arrasta a fita para mover")};
  el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)},true);
@@ -3574,6 +3582,15 @@ document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.clos
  pos.x=Math.max(0,Math.min(100,pos.x));pos.y=Math.max(0,Math.min(100,pos.y));
  if(where)setCoverVal(n,where,"tapePos",pos);else n.tapePos=pos;el.style.left=pos.x+"%";el.style.top=pos.y+"%";touch(n);save()});
 
+/* 2.25 — rede de segurança da rolagem: nenhum gesto pode deixar a
+   lista/tela travada (overflow escondido ou touch-action preso). */
+function unlockScroll25(){["#side","#main"].forEach(sel=>{const el=document.querySelector(sel);
+ if(el){el.style.overflow="";delete el.dataset.prevOverflow}});
+ document.querySelectorAll(".note-card.press-armed").forEach(c=>{c.style.touchAction=""})}
+addEventListener("pointerup",()=>setTimeout(unlockScroll25,0),true);
+addEventListener("pointercancel",unlockScroll25,true);
+addEventListener("blur",unlockScroll25);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)unlockScroll25()});
 applyTheme();applyA11y();applyFont();renderSide();renderFab();scheduleReminders();initExtras();initAppLock();startGeoWatch();
 if(DB.user&&FB){syncPull().then(()=>syncPush(true))}
 if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.reminder))Notification.requestPermission();
@@ -3582,7 +3599,7 @@ if(window.Notification&&Notification.permission==="default"&&live().some(n=>n.re
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.AndroidBridge){
  const hadController=!!navigator.serviceWorker.controller;let refreshing=false;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});
- navigator.serviceWorker.register("sw.js?v=130",{updateViaCache:"none"}).then(reg=>{
+ navigator.serviceWorker.register("sw.js?v=131",{updateViaCache:"none"}).then(reg=>{
   const onNew=()=>{if(elAutoUpdate()){elBackupBeforeUpdate("auto").then(()=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"})})}
    else toast("Versão nova do Entrelinhas pronta. Abre Diagnóstico e toca Atualizar app.",6500)};
   if(reg.waiting&&navigator.serviceWorker.controller)onNew();
@@ -4209,8 +4226,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.24",EL_CACHE="entrelinhas-novo-v130";
+const EL_VERSION="2.25",EL_CACHE="entrelinhas-novo-v131";
 const EL_CHANGELOG=[
+ ["2.25","Rolagem corrigida: deslizar o dedo rola a tela mesmo começando numa nota, fita ou canto de dimensões; segurar para arrastar já não trava a lista. Barra inicial sem espaço vazio onde ficava o sync."],
  ["2.24","Folha da nota mais clean: menos bordas, ações e ajustes respirando. Fita move tocando/clicando nela e arrastando, sem abrir a nota. Dimensões da nota pressionando o canto e arrastando. Sem ícone de sync na tela inicial."],
  ["2.23","Notas sem ficar em cima de outras: grade normal com respiro, sem empacotamento. Arrastar com a mão mais fácil: segurar um instante, a nota levanta e segue o dedo, soltar pousa sem pular."],
  ["2.22","16 melhorias de atualização/diagnóstico + 17–72 de cuidado; fitas 3–24 novas sem apagar as antigas; mover fita para qualquer lugar e girar; tamanho 3–8; pílula Sync com limite fora da tela inicial."],
@@ -4322,7 +4340,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.24"&&EL_CACHE.endsWith("v130"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.25"&&EL_CACHE.endsWith("v131"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","obsidian","galeria","kanban","calendario","tempo"];
@@ -4422,7 +4440,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   location.reload()};
  m.querySelector("#dgRollback").onclick=()=>{if(confirm("Voltar à versão anterior guardada neste aparelho, se existir? Antes faço backup."))elRollback()};
  m.querySelector("#dgExport").onclick=async()=>{const items=await elSelfTest();
-  download("entrelinhas-diagnostico-2.24.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
+  download("entrelinhas-diagnostico-2.25.json",JSON.stringify(elDiagPayload(sizes,items),null,2),"application/json")};
  m.querySelector("#dgAuto").onchange=e=>{try{e.target.checked?localStorage.setItem("entrelinhas-novo-autoupdate","1"):localStorage.removeItem("entrelinhas-novo-autoupdate")}catch(_){}
   toast(e.target.checked?"Atualização automática ligada":"Atualização automática desligada")};
  m.querySelector("#dgRepair").onclick=()=>{const n=elRepair();renderSide();toast(n?n+" reparos feitos sem apagar notas nem fitas":"Dados já estavam íntegros")};
@@ -4447,7 +4465,7 @@ async function showDiagnostics22(){const m=modal(`<div class="diag22">
   if(DB.settings){delete DB.settings.theme;delete DB.settings.view;save()}location.reload()};
  const reportText=async()=>JSON.stringify(elDiagPayload(sizes,await elSelfTest()),null,2);
  m.querySelector("#dgCopy").onclick=async()=>{try{await navigator.clipboard.writeText(await reportText());toast("Relatório copiado")}catch(e){toast("Não consegui copiar aqui; usa Baixar .txt")}};
- m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.24.txt",await reportText(),"text/plain");
+ m.querySelector("#dgTxt").onclick=async()=>download("entrelinhas-relatorio-2.25.txt",await reportText(),"text/plain");
 }
 function elInit22(){try{
  const prev=localStorage.getItem("entrelinhas-novo-seen-version");
