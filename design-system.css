@@ -4547,3 +4547,62 @@ html{scroll-behavior:smooth}
 .stagectl40::-webkit-scrollbar{display:none}
 .stagectl40 .chip{flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){.stagebody40 [data-sent]{transition:none}}
+
+/* ===== 2.22: fitas 3–24 (sem apagar as antigas), mover/girar, diagnóstico ===== */
+.washi[data-tape],.sticker[data-tape]{transform:translate(-50%,-50%) rotate(var(--tape-rot,-2.5deg)) scale(var(--tape-scale,1))!important}
+.washi[data-tape]:hover,.sticker[data-tape]:hover{transform:translate(-50%,-50%) rotate(var(--tape-rot,-2.5deg)) scale(calc(var(--tape-scale,1)*1.1))!important}
+.washi.tape-dragging,.sticker.tape-dragging,.covertape.tape-dragging{cursor:grabbing;z-index:40!important;transition:none!important;filter:drop-shadow(0 8px 14px rgba(23,64,44,.35))}
+.covertape[data-covertape]{pointer-events:auto!important;cursor:grab;touch-action:none;margin:0!important;
+ transform:translate(-50%,-50%) rotate(var(--tape-rot,-2.5deg)) scale(var(--tape-scale,1))!important}
+.covertape[data-covertape].coversticker{transform:translate(-50%,-50%) rotate(var(--tape-rot,-2.5deg)) scale(var(--tape-scale,1))!important}
+.cardthumb .covertape[data-covertape],.sh-thumb .covertape[data-covertape]{margin:0!important}
+.tapehint{font-size:12px;line-height:1.45;color:var(--ds-muted,#5d6b60);margin:4px 0 8px}
+.taperow{display:flex;align-items:center;gap:12px;margin:9px 0;font-size:13px;font-weight:700}
+.taperow span{flex:none;min-width:118px}.taperow small{font-weight:500;opacity:.7}
+.taperow input[type=range]{flex:1;min-width:0;accent-color:#35654a;height:28px}
+.tapedemo{position:relative;height:44px;border:1.5px dashed var(--border,#d8d2c2);border-radius:14px;overflow:hidden;margin:6px 0 2px;background:rgba(255,255,255,.35)}
+.tapedemo .washi{position:absolute;left:50%;top:50%;width:92px;height:20px;transform:translate(-50%,-50%) rotate(var(--tape-rot,-3deg)) scale(var(--tape-scale,1))}
+.tape-f3{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
+.tape-f4{background-image:radial-gradient(circle at 25% 50%,rgba(255,255,255,.85) 2px,transparent 2.6px),radial-gradient(circle at 75% 50%,rgba(23,64,44,.35) 2px,transparent 2.6px);background-size:16px 12px}
+.tape-f5{background-image:linear-gradient(90deg,rgba(255,255,255,.5) 50%,transparent 50%);background-size:12px 100%}
+.tape-f6{background-image:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 2px,transparent 2px 6px);background-size:18px 14px}
+.tape-f7{background-image:linear-gradient(135deg,rgba(255,255,255,.6) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.6) 25%,transparent 25%);background-size:12px 12px}
+.tape-f8{background-image:radial-gradient(ellipse at center,transparent 3px,rgba(255,255,255,.7) 3.6px,transparent 4.6px);background-size:16px 12px}
+.tape-f9{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 2px,transparent 2px 6px)}
+.tape-f10{background-image:conic-gradient(from 45deg,rgba(255,255,255,.55) 0 25%,transparent 0 50%,rgba(255,255,255,.55) 0 75%,transparent 0);background-size:14px 14px}
+.tape-f11{background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 1.7px);background-size:8px 8px}
+.tape-f12{background-image:linear-gradient(45deg,transparent 44%,rgba(255,255,255,.75) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,rgba(23,64,44,.3) 44% 56%,transparent 56%);background-size:14px 14px}
+.tape-f13{background-image:repeating-linear-gradient(90deg,rgba(23,64,44,.28) 0 5px,rgba(255,255,255,.45) 5px 10px)}
+.tape-f14{background-image:radial-gradient(circle at 50% 0,rgba(255,255,255,.8) 5px,transparent 5.8px);background-size:14px 12px}
+.tape-f15{background-image:radial-gradient(circle at 50% 100%,rgba(255,255,255,.8) 5px,transparent 5.8px);background-size:14px 12px}
+.tape-f16{background-image:linear-gradient(90deg,transparent 46%,rgba(255,255,255,.8) 46% 54%,transparent 54%),linear-gradient(0deg,transparent 42%,rgba(255,255,255,.8) 42% 58%,transparent 58%);background-size:16px 14px}
+.tape-f17{background-image:repeating-conic-gradient(rgba(255,255,255,.5) 0 12deg,transparent 12deg 24deg);background-size:18px 14px}
+.tape-f18{background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.85) 2px,transparent 2.6px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.6) 3px,transparent 3.6px);background-size:20px 14px}
+.tape-f19{background-image:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 40% 48%,transparent 48% 58%,rgba(255,255,255,.45) 58% 64%,transparent 64%);background-size:18px 100%}
+.tape-f20{background-image:repeating-linear-gradient(60deg,rgba(255,255,255,.45) 0 4px,transparent 4px 8px),repeating-linear-gradient(-60deg,rgba(23,64,44,.22) 0 4px,transparent 4px 8px)}
+.tape-f21{background-image:radial-gradient(circle,transparent 2px,rgba(255,255,255,.75) 2.5px,transparent 3.4px),radial-gradient(circle,rgba(23,64,44,.3) 1px,transparent 1.5px);background-size:13px 13px;background-position:0 0,6px 6px}
+.tape-f22{background-image:linear-gradient(0deg,rgba(255,255,255,.55) 50%,transparent 50%);background-size:100% 10px}
+.tape-f23{background-image:conic-gradient(rgba(255,255,255,.6) 0 25%,transparent 0 50%,rgba(23,64,44,.28) 0 75%,transparent 0);background-size:12px 12px}
+.tape-f24{background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95) 2.4px,transparent 3px),repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 3px,transparent 3px 8px);background-size:16px 14px,16px 14px}
+.diag22{max-height:86dvh;overflow:auto;padding-right:2px}
+.diagver{font-size:14px;margin:8px 0}.diagstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.diagstats span{border:1.5px solid var(--border,#ddd6c4);border-radius:14px;padding:9px;text-align:center;background:rgba(255,255,255,.35)}
+.diagstats b{display:block;font-size:16px}.diagstats small{font-size:10.5px;opacity:.72}
+.diaggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.diaggrid .btn{min-height:44px;white-space:normal;line-height:1.2}
+.diagauto{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--border,#ddd6c4);border-radius:14px;padding:11px;margin:10px 0;cursor:pointer}
+.diagauto input{width:20px;height:20px;accent-color:#35654a;flex:none}.diagauto small{display:block;opacity:.75;margin-top:2px}
+.diagdetails{border-top:1px solid var(--border,#ddd6c4);padding:10px 0}.diagdetails summary{font-weight:800;cursor:pointer;min-height:32px}
+.diagextra p{display:flex;justify-content:space-between;gap:14px;margin:7px 0;font-size:12.5px}
+.diagextra p span{opacity:.78}.diagextra p b{text-align:right;overflow-wrap:anywhere}
+.diagtest p{display:flex;gap:9px;align-items:flex-start;margin:8px 0}.diagtest p>b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#dcead9;color:#17402c}
+.diagtest p.bad>b{background:#f3d7d2;color:#7c2418}.diagtest small{display:block;opacity:.75;margin-top:1px;overflow-wrap:anywhere}
+.diagerrors p,.diagmsg{font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.safebar{position:sticky;top:0;z-index:999;display:flex;gap:10px;align-items:center;justify-content:space-between;
+ padding:10px 14px;background:#17402c;color:#fff;font-size:13px;font-weight:700}
+.safebar button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#17402c;font-weight:800;min-height:36px}
+body.safe22 *{animation:none!important;transition:none!important}
+body.safe22 .washi,body.safe22 .sticker,body.safe22 .covertape,body.safe22 .cardthumb,
+body.safe22 .writebar,body.safe22 #splash{display:none!important}
+body.safe22 .note-card{box-shadow:none!important}
+@media(max-width:420px){.diaggrid{grid-template-columns:1fr 1fr}.taperow span{min-width:104px}}
