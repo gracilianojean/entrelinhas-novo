@@ -259,12 +259,13 @@ function pickOwnSticker(cb){const inp=document.createElement("input");inp.type="
   im.src=url};
  inp.click()}
 let curFmt="lista";
-/* 2.05: todos os modos de volta (Jean). Globais: Lista, Obsidian,
-   Grade, Galeria, Kanban, Calendário e Tempo. Por nota (card):
-   Lista, Obsidian, Grade, Galeria e Kanban. */
-const CARD_MODES=["lista","notas","grade","galeria","kanban","coladas","tarefas"];
+/* 2.11: Jean tirou Grade, Tarefas e Coladas dos modos. Globais:
+   Lista, Obsidian, Galeria, Kanban, Calendário e Tempo. Por nota:
+   Lista, Obsidian, Galeria e Kanban. Ajustes antigos ficam guardados,
+   só saem da interface; quem estava num deles cai para Lista. */
+const CARD_MODES=["lista","notas","galeria","kanban"];
 const ALL_MODES=[...CARD_MODES,"calendario","tempo"];
-const MODE_LABEL={lista:"Lista",notas:"Obsidian",grade:"Grade",galeria:"Galeria",kanban:"Kanban",coladas:"Coladas",tarefas:"Tarefas",calendario:"Calendário",tempo:"Tempo"};
+const MODE_LABEL={lista:"Lista",notas:"Obsidian",galeria:"Galeria",kanban:"Kanban",calendario:"Calendário",tempo:"Tempo"};
 function tapeField(mode){return mode==="grade"?"tapeGrade":mode==="galeria"?"tapeGaleria":mode==="kanban"?"tapeKanban":mode==="notas"?"tapeObsidian":"tape"}
 function tapeOn(n,mode){if(DB.prefs.tape===false)return false;return n[tapeField(mode)]!==false}
 function tapePos(n){const p=n.tapePos||{};return{x:isFinite(p.x)?Math.max(10,Math.min(90,p.x)):50,y:isFinite(p.y)?Math.max(0,Math.min(92,p.y)):0}}
@@ -287,7 +288,7 @@ function setShow(n,k,v,mode){mode=CARD_MODES.includes(mode)?mode:"lista";
  const before={};CARD_MODES.forEach(m=>before[m]=showState(n,m));before[mode][k]=v;
  CARD_MODES.forEach(m=>{if(m===mode||!showStore(n,m))n[showField(m)]=before[m]})}
 function effFmt(n){return CARD_MODES.includes(curFmt)&&CARD_MODES.includes(n.viewMode)?n.viewMode:curFmt}
-function cardFor(n,i){const f=effFmt(n);return f==="notas"?obsRowHTML(n,i):f==="galeria"?galleryCardHTML(n,i):f==="coladas"?bundleCardHTML(n,i):cardHTML(n,i)}
+function cardFor(n,i){const f=effFmt(n);return f==="notas"?obsRowHTML(n,i):f==="galeria"?galleryCardHTML(n,i):cardHTML(n,i)}
 function kanbanHead(n){const cols=(n.collections||[]).map(id=>DB.collections.find(c=>c.id===id)).filter(Boolean);
  const name=cols.length?cols.map(c=>c.name).join(" · "):"Sem coleção";
  const cnt=live().filter(x=>!x.hidden&&!x.trashed&&!x.archived&&(cols.length?cols.some(c=>(x.collections||[]).includes(c.id)):!(x.collections||[]).length)).length;
@@ -398,9 +399,6 @@ function renderSide(){const ns=filtered();const allTags=[...new Set(live().flatM
  if(!ns.length)listHTML=`<div class="empty viewempty"><b>${filter.q?"Nada encontrado":"Nenhuma nota aqui"}</b><span>${filter.q?"Tenta outra palavra ou limpa a busca.":filter.col||filter.tag?"Este filtro ainda não tem notas.":"Toca em Nova nota para começar."}</span>${filter.q?`<button class="chip" data-clearq>Limpar busca</button>`:`<button class="chip on" data-emptynew>+ Nova nota</button>`}</div>`;
  else if(fmt==="notas")listHTML=obsListHTML(ns);
  else if(fmt==="galeria")listHTML=ns.some(n=>CARD_MODES.includes(n.viewMode)&&n.viewMode!=="galeria")?`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`:`<div class="gallery">${ns.map(galleryCardHTML).join("")}</div>`;
- else if(fmt==="coladas")listHTML=`<div class="bundle">${ns.map(bundleCardHTML).join("")}</div>`;
- else if(fmt==="tarefas")listHTML=taskitoHTML(ns);
- else if(fmt==="grade")listHTML=`<div class="grid2">${ns.map(cardFor).join("")}</div>`;
  else if(fmt==="kanban"){const cols=[{id:null,name:"Sem coleção"},...DB.collections];listHTML=`<div class="kanban">${cols.map(c=>{const items=ns.filter(n=>c.id?(n.collections||[]).includes(c.id):!(n.collections||[]).length);return`<div class="kcol" data-kcol="${c.id||""}"><div class="khead"><span>${esc(c.name)}</span><small>${items.length}</small></div>${items.map(cardFor).join("")||'<div class="kempty">Sem notas aqui — arrasta uma para cá</div>'}</div>`}).join("")}</div>`}
  else if(fmt==="calendario"){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOffset,1),y=base.getFullYear(),mo=base.getMonth(),first=base.getDay(),days=new Date(y,mo+1,0).getDate();
   const sel=(calSel&&calSel.y===y&&calSel.m===mo)?calSel.d:(calOffset===0?now.getDate():1);
@@ -491,8 +489,8 @@ function bindSide(){
   +`<div class="menusep"></div>`
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar tudo`],["backup",`${ic('download')} Exportar tudo`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""));m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu})[b.dataset.k]()})};
- $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",grade:"grid",galeria:"image",kanban:"columns",coladas:"layers",tarefas:"checkSq",calendario:"calendar",tempo:"clock"};
-  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["grade","Grade","Duas colunas"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["coladas","Coladas","Notas coladas, preview à vista"],["tarefas","Tarefas","Lista de tarefas por dia"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
+ $("#fmtBtn").onclick=e=>{const icons={lista:"list",notas:"folder",galeria:"image",kanban:"columns",calendario:"calendar",tempo:"clock"};
+  const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["notas","Obsidian","Só o nome"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${l}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
   +[["preview","Preview do texto"],["titulo","Só o título"],["checklist","% da checklist"]].map(([k,l])=>`<button data-cv="${k}" class="${DB.prefs.cardView===k?"on":""}">${l}</button>`).join("")
   +`<button data-hd="1" class="switchrow ${DB.prefs.hideDate?"on":""}" role="switch" aria-checked="${!!DB.prefs.hideDate}">${ic('eye')}<span class="grow">Ocultar data</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`
@@ -563,17 +561,8 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
   </div>
   <div class="covtabs shtabs" role="tablist" aria-label="Opções">${[["nota","grid","Nota"],["fita","bookmark","Fita"],["colecoes","layers","Coleções"],["capa","image","Capa"]].map(([k,icn,l])=>`<button role="tab" data-shtab="${k}" class="${tab===k?"on":""}">${ic(icn)} ${l}</button>`).join("")}<i class="covtab-ind" style="transform:translateX(${["nota","fita","colecoes","capa"].indexOf(tab)*100}%)"></i></div>
   <section class="covpane shpane ${tab==="nota"?"on":""}" data-shpane="nota">
-  ${DB.prefs.format==="grade"&&shIdx>=0?`<div class="sh-lab">${ic('dots')} Mover nota · Grade <span class="sh-movepos">${shIdx+1} de ${shList.length}</span></div>
-  <div class="sh-move">
-   <button class="shtog" data-omove="start" ${shIdx===0?"disabled":""}>⇤ Início</button>
-   <button class="shtog" data-omove="-2" ${shIdx<2?"disabled":""}>↑ Linha acima</button>
-   <button class="shtog" data-omove="-1" ${shIdx===0?"disabled":""}>← Anterior</button>
-   <button class="shtog" data-omove="1" ${shIdx>=shList.length-1?"disabled":""}>Seguinte →</button>
-   <button class="shtog" data-omove="2" ${shIdx>shList.length-3?"disabled":""}>Linha abaixo ↓</button>
-   <button class="shtog" data-omove="end" ${shIdx>=shList.length-1?"disabled":""}>Fim ⇥</button>
-  </div>`:""}
   <div class="sh-lab">${ic('grid')} Formato desta nota</div>
-  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["grade","Grade"],["galeria","Galeria"],["kanban","Kanban"],["coladas","Coladas"],["tarefas","Tarefas"]].map(([k,l])=>`<button class="shtog ${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?"on":""}" data-oview="${k}">${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?ic('check'):""}${l}</button>`).join("")}</div>
+  <div class="sh-togs">${[["","Automático"],["lista","Lista"],["notas","Obsidian"],["galeria","Galeria"],["kanban","Kanban"]].map(([k,l])=>`<button class="shtog ${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?"on":""}" data-oview="${k}">${(CARD_MODES.includes(n.viewMode)?n.viewMode:"")===k?ic('check'):""}${l}</button>`).join("")}</div>
   <div class="sh-lab">${ic('grid')} Ajustar esta nota</div>
   ${[["size","Tamanho",[["","Normal"],["compacto","Compacto"],["grande","Grande"]]],
      ["side","Lado",[["","Automático"],["esq","Esquerdo"],["dir","Direito"]]],
@@ -781,7 +770,7 @@ function inline(s,n){s=esc(s);
  s=s.replace(/!\[\[([^\]]+)\]\]/g,(m,t)=>{const o=findByTitle(t);return o?`<span class="embed"><b>${esc(o.title)}</b><br>${esc(preview(o))}</span>`:`<span class="embed">${esc(t)}</span>`});
  s=s.replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(m,t,_,label)=>`<a href="#" class="wikilink" data-wiki="${esc(t.trim())}">${esc(label||t)}</a>`);
  s=s.replace(/==([^=]+)==/g,'<mark class="hl" style="background:#ffe58a;color:#3a2f00">$1</mark>');
- s=s.replace(/&lt;mark style=&quot;background:(#[0-9a-fA-F]{6})&quot;&gt;(.+?)&lt;\/mark&gt;/g,(m,bg,tx)=>`<mark class="hl" style="background:${bg};color:${contrastInk(bg)}">${tx}</mark>`);
+ s=s.replace(/&lt;mark style=&quot;background:(#[0-9a-fA-F]{6})&quot;&gt;([\s\S]+?)&lt;\/mark&gt;/g,(m,bg,tx)=>`<mark class="hl" style="background:${bg};color:${contrastInk(bg)}">${tx}</mark>`);
  s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/~~([^~]+)~~/g,"<s>$1</s>");
  s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
  s=s.replace(/(^|\s)#([\p{L}\p{N}_/-]+)/gu,'$1<a href="#" class="tagpill" data-taglink="$2">#$2</a>');
@@ -932,7 +921,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    return order.map(k=>defs[k]).join("")})()}
   </div>
   ${remPanelOpen?remPanelHTML(n):""}
-  ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>`<button class="subpage" data-subopen="${o.id}"><span>${esc(o.title||"Sem título")}</span><small>${subpagesOf(o).length?subpagesOf(o).length+" subpágina(s) · ":""}${fmtDate(o.updated)}</small></button>`).join("")+`</div>`:`<p class="subempty">Nenhuma subpágina ainda.</p>`}</section>`})()}
+  ${(()=>{const subs=subpagesOf(n);return`<section class="subpages"><div class="subhead"><span>${ic('layers')} Subpáginas</span><button class="chip" data-subnew>+ Nova</button></div>${subs.length?`<div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<button class="subpage subcard${o.color?` tone-${isLightTone(o.color)?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}">${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button>`}).join("")+`</div>`:`<button class="subpage subcard subcard-new" data-subnew><span class="subcard-ico subcard-plus">+</span><span class="subcard-main"><span class="subcard-title">Nova subpágina</span><span class="subcard-prev">Uma nota dentro desta nota</span></span></button>`}</section>`})()}
   ${noteMode==="checklist"||noteMode==="ambos"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
@@ -960,7 +949,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  {const _vb=$("#valBtn");if(_vb)_vb.onclick=()=>{if(valuesBlock(n)){const el=$(".valcard");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});editValRow(n,-1)}else{writeValues(n,[]);editValRow(n,-1)}}};
  main.querySelectorAll("[data-subopen]").forEach(b=>b.onclick=()=>openNote(b.dataset.subopen));
  main.querySelectorAll("[data-parent]").forEach(b=>b.onclick=()=>openNote(b.dataset.parent));
- {const sb=main.querySelector("[data-subnew]");if(sb)sb.onclick=()=>createSubpage(n)}
+ main.querySelectorAll("[data-subnew]").forEach(sb=>sb.onclick=()=>createSubpage(n))
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
  const ce=$("#coverEl");if(ce){let suppressCoverClick=false;
   ce.onclick=()=>{if(suppressCoverClick){suppressCoverClick=false;return}coverModal(n,"in")};
@@ -1470,7 +1459,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Fontes','No ícone de quadradinhos da barra: 45 fontes e o tamanho da letra.'],
   ['Modelos e comandos','Usa os modelos ao criar e escreve / dentro da nota para comandos rápidos.'],
   ['Títulos, listas e tabelas','Markdown funciona: títulos, negrito, itálico, citações, listas, código e tabelas. A tabela de valores soma no fim.'],
-  ['Marca-texto','Nas Ferramentas, marca trechos em várias cores.'],
+  ['Marca-texto','Seleciona o texto, toca no marcador e escolhe a cor; aparece marcado no Ler e no card.'],
   ['Procurar e substituir','Nas Ferramentas, troca uma palavra na nota inteira.'],
   ['Índice','Títulos da nota aparecem como índice para saltar depressa.'],
   ['Histórico','No ⋯ da nota, volta a versões anteriores do texto.']])}
@@ -1484,14 +1473,14 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Coleções e Tags','Chips no topo: filtra por coleção ou #tag. Para voltar a ver tudo, toca em Todas — ou toca de novo na tag escolhida.'],
   ['Ordenar','Por data, título ou manual, e por período: hoje, 7 dias ou 30 dias.'],
   ['Busca','Procura no título e no texto. Também aceita tag:poema e colecao:Nome.'],
-  ['Subpáginas','Dentro da nota, + Nova cria página ligada; dentro dela voltas à nota mãe.'],
+  ['Subpáginas','Dentro da nota aparecem como cards, como uma nota dentro da outra; toca para abrir e dentro dela voltas à nota mãe.'],
   ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
   ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
   ['Selecionar várias','No menu +, escolhe várias notas para mover, juntar em livro ou mandar à lixeira.'],
   ['Propriedades e apelidos','No ⋯ da nota: Estado, Tipo e Autor com sugestões em chips (ou escreve o teu), apelidos para achar a nota por outro nome. Na nota aparecem compactas, com lápis para editar e olho para esconder; para mostrar de volta, ⋯ da nota → Mostrar propriedades nesta nota. Na busca: estado:feito, tipo:poema, autor:jean.']])}
  ${sec('grid','Modos e cards',[
-  ['Lista, Obsidian, Grade, Galeria, Kanban, Calendário e Tempo','Os jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
-  ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Grade/Galeria/Kanban, tamanho e lado só daquela nota.'],
+  ['Lista, Obsidian, Galeria, Kanban, Calendário e Tempo','Os jeitos de ver as notas. Obsidian: linhas do mesmo tamanho, só o nome, coleções que abrem e fecham. A escolha fica guardada.'],
+  ['Cada nota independente','No ⋯ do card: formato Lista/Obsidian/Galeria/Kanban, tamanho e lado só daquela nota.'],
   ['O que aparece no card','No ⋯ do card: preview (até texto todo), % da checklist, data, tags, capa e fita — independente em cada formato.'],
   ['Gestos no card','Pressionar abre o ⋯, com a lixeira, tamanho, lado e formato dentro dele. Deslizar → opções; deslizar ← lixeira.'],
   ['Temas no ícone do topo','No ícone de tema ao lado do sol/lua: Verde, Minimalista e Cottagecore. O ícone mostra o tema atual, a escolha fica guardada e cada tema tem o seu noturno.'],
@@ -2209,7 +2198,7 @@ const GUIDE_STEPS=[
  {icon:"link",title:"Liga as ideias",
   text:"Escreve [[nome da nota]] ou toca no ícone de ligação. No ícone de quadradinhos, o Grafo mostra o mapa das notas ligadas."},
  {icon:"grid",title:"Pressiona e arrasta",
-  text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Grade, Galeria, Kanban, Calendário e Tempo ficam no chip do formato."},
+  text:"Pressionar um card abre as opções dele. Segurar e arrastar move a nota para qualquer lugar. Lista, Obsidian, Galeria, Kanban, Calendário e Tempo ficam no chip do formato."},
  {icon:"bell",title:"Lembrete e confiança",
   text:"Em Lembrete marcas horário e repetição. Sem conta tudo fica neste aparelho; com conta sincroniza. Exportar tudo / Importar tudo ficam no menu + da barra de chips."}];
 function showGuide(step){step=step||0;const s=GUIDE_STEPS[step],last=step===GUIDE_STEPS.length-1;
@@ -2244,6 +2233,31 @@ window.__entrelinhasTest={nextRepeatAt,parseFrontmatter,unzipEntries,wrapCanvasT
 /* Barra de ferramentas mostrada na nota em Editar (pedido Jean):
    pequena/discreta, fica visível sem teclado e sobe para cima do
    teclado ao escrever; some em Ler e fora da nota. */
+/* 2.11 marca-texto (Jean: "não tá funcionando"): a seleção do editor
+   perdia-se ao abrir o menu de cores (toque fora do editor colapsa a
+   seleção no celular) e o trecho marcado nunca era o escolhido.
+   Guardamos a seleção ao selecionar/escrever e ao tocar no marcador,
+   o menu de cores não rouba o foco, e aplicamos sobre o trecho guardado. */
+let savedEdSel=null;
+document.addEventListener("select",e=>{if(e.target&&e.target.id==="editor")savedEdSel={a:e.target.selectionStart,b:e.target.selectionEnd}},true);
+function captureEdSel(){const ed=$("#editor");if(ed&&mode==="editar"&&ed.selectionStart!==undefined)savedEdSel={a:ed.selectionStart,b:ed.selectionEnd};return savedEdSel}
+function applyHighlight(n,color){
+ const before=`<mark style="background:${color}">`,after="</mark>";
+ const ed=$("#editor");
+ if(ed&&mode==="editar"&&noteModeOf(n)!=="checklist"){
+  let a=ed.selectionStart,b=ed.selectionEnd;
+  if(a===b&&savedEdSel&&savedEdSel.a!==savedEdSel.b){a=Math.min(savedEdSel.a,ed.value.length);b=Math.min(savedEdSel.b,ed.value.length)}
+  const sel=ed.value.slice(a,b)||"texto";
+  ed.value=ed.value.slice(0,a)+before+sel+after+ed.value.slice(b);
+  n.body=mergeCheck(n,ed.value);snapshot(n);touch(n);
+  ed.focus();ed.setSelectionRange(a+before.length,a+before.length+sel.length);
+  savedEdSel={a:a+before.length,b:a+before.length+sel.length};
+  toast("Marcado — vê no Ler");return}
+ insertText(n,before+"texto"+after);toast("Marcado — vê no Ler")}
+function hlMenu(anchor,n){captureEdSel();
+ const mm=menu(anchor,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}" aria-label="Marca-texto ${c}"></button>`).join("")}</div>`);
+ mm.addEventListener("pointerdown",e=>e.preventDefault());
+ mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{closeMenus();applyHighlight(n,h.dataset.hl)})}
 function wrapEditor(n,before,after,ph){const ed=$("#editor");
  if(ed&&mode==="editar"&&noteModeOf(n)!=="checklist"){const a=ed.selectionStart,b=ed.selectionEnd;
   const sel=ed.value.slice(a,b)||ph||"texto";
@@ -2319,8 +2333,7 @@ function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="edi
    if(k==="tag"){insertText(nn," #");return}
    if(k==="negrito"){wrapEditor(nn,"**","**");return}
    if(k==="italico"){wrapEditor(nn,"*","*");return}
-   if(k==="marca"){const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}" aria-label="Marca-texto"></button>`).join("")}</div>`);
-    mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{closeMenus();wrapEditor(nn,`<mark style="background:${h.dataset.hl}">`,"</mark>")});return}
+   if(k==="marca"){hlMenu(b,nn);return}
    if(k==="titulo"){insertText(nn,"\n## ");return}
    if(k==="citacao"){insertText(nn,"\n> ");return}
    if(k==="lista"){insertText(nn,"\n- ");return}
@@ -2357,14 +2370,13 @@ function renderFab(){let fab=fabEl||document.getElementById("modeFab");
   const fonteAtual=(FONTS.find(f=>f[0]===DB.prefs.fontFamily)||FONTS[0])[1];
   const m=menu(fab,`<div class="lab">Ir para</div><div class="fabgrid"><button data-fm="escrever">${ic('notebookPen')} Escrever</button><button data-fm="notas">${ic('book')} Notas</button><button class="fabtools-toggle" data-tools-toggle aria-expanded="false">${ic('palette')}<span>Ferramentas</span><span class="ft-chev">${ic('chev')}</span></button><button data-fm="grafo">${ic('network')} Grafo</button><button class="fabfont" data-fm="fontes">${ic('type')} Fontes · ${esc(fonteAtual)}</button></div>`
    +(cur&&note(cur)?`<div class="fabtools" hidden>`+noteTools(note(cur)).map(([icn,lb],i)=>`<button data-ft="${i}" title="${lb}" aria-label="${lb}">${icn}<span>${lb}</span></button>`).join("")+`</div>`:`<div class="fabtools" hidden><p class="fabtools-empty">Abre uma nota para usar as ferramentas.</p></div>`)
-   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Obsidian"],["grade","grid","Grade"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
+   +`<div class="lab">Modo das notas</div><div class="fabgrid">`+[["lista","list","Lista"],["notas","folder","Obsidian"],["galeria","image","Galeria"],["kanban","columns","Kanban"],["calendario","calendar","Calendário"],["tempo","clock","Tempo"]].map(([k,icn,l])=>`<button data-fm="${k}" class="${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icn)} ${l}</button>`).join("")
    +`<button data-fm="tema">${ic(DB.prefs.theme==="dark"?"sun":"moon")} ${DB.prefs.theme==="dark"?"Claro":"Noturno"}</button>`
    +`<button data-fm="lereditar">${ic('book')} ${cur&&mode==="editar"?"Ler":"Editar"}</button></div>`
    );m.classList.add("fabmenu");
   const ftg=m.querySelector("[data-tools-toggle]");if(ftg)ftg.onclick=()=>{const list=m.querySelector(".fabtools"),open=list.hidden;list.hidden=!open;ftg.setAttribute("aria-expanded",open);ftg.classList.toggle("open",open);if(open){list.classList.remove("in");void list.offsetWidth;list.classList.add("in");list.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"nearest"})}};
   m.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const n=note(cur);if(!n)return;const t=noteTools(n)[+b.dataset.ft];
-   if(t[1]==="Marca-texto"){const ed=$("#editor");const mm=menu(b,`<div class="hlcolors">${HL.map(c=>`<button data-hl="${c}" style="background:${c}"></button>`).join("")}</div>`);
-    mm.querySelectorAll("[data-hl]").forEach(h=>h.onclick=()=>{if(ed&&mode==="editar"){const st=ed.selectionStart,en=ed.selectionEnd;const sel=ed.value.slice(st,en)||"texto";ed.value=ed.value.slice(0,st)+`<mark style="background:${h.dataset.hl}">${sel}</mark>`+ed.value.slice(en);n.body=mergeCheck(n,ed.value)}else n.body=(n.body||"")+`<mark style="background:${h.dataset.hl}">texto</mark>`;snapshot(n);touch(n);closeMenus()});return}
+   if(t[1]==="Marca-texto"){hlMenu(b,n);return}
    closeMenus();t[2]&&t[2](b)});
   m.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const k=b.dataset.fm;closeMenus();
    if(k==="escrever"){newNote()}else if(k==="notas"){hideWriteBar();view="list";document.body.dataset.view="list";renderSide()}else if(k==="grafo"){showGraph()}else if(k==="fontes"){fontPicker()}else if(k==="tema"){DB.prefs.theme=DB.prefs.theme==="dark"?"light":"dark";applyTheme();save();renderSide();if(cur)renderNote()}
