@@ -4431,3 +4431,29 @@ body .topbox .syncpill.warn{border-color:#b97d14!important}
 [data-theme=dark] body .topbox .syncpill.warn{border-color:#f0c46a!important}
 body .topbox .syncpill .syncdot{box-shadow:0 0 0 2px var(--top-control)}
 body .topbox .syncpill .syncdot.local{background:var(--top-muted)}
+
+/* 2.17: barra inicial sem espremer (Jean). Busca fica com respiro,
+   Apoie vira só coração no celular, NOVA NOTA tem largura mínima e
+   a pílula de sync não empurra ajuda/quadradinhos. */
+.topbox .row{min-width:0}
+.topbox .search{flex:1 1 auto;min-width:0}
+.topbox .search input{min-width:0}
+.topbox .accountbtn{flex:0 0 38px}
+.topbox .row.nova{display:grid;grid-template-columns:minmax(148px,1fr) auto 38px 44px;
+  align-items:center;gap:7px}
+.topbox .row.nova .nova-main{min-width:0;width:100%}
+.topbox .row.nova .syncpill{max-width:132px;min-width:0}
+.topbox .row.nova .fabslot{display:grid;place-items:center;min-width:0}
+@media(max-width:480px){
+  .topbox{padding:10px}
+  .topbox .row{gap:6px}
+  .topbox .apoie{font-size:0!important;gap:0;padding-left:10px;padding-right:10px;flex:0 0 auto}
+  .topbox .apoie .icn{width:18px;height:18px}
+  .topbox .accountbtn{flex-basis:36px;width:36px;height:36px}
+  .topbox .row.nova{grid-template-columns:minmax(138px,1fr) auto 36px 42px;gap:6px}
+  .topbox .row.nova .helpbtn{flex-basis:36px;width:36px;height:36px;min-height:36px}
+  .topbox .row.nova .syncpill{max-width:112px;padding:0 8px}}
+@media(max-width:360px){
+  .topbox .row.nova{grid-template-columns:minmax(124px,1fr) auto 34px 40px;gap:5px}
+  .topbox .row.nova .syncpill{max-width:96px;font-size:10.5px}
+  .topbox .accountbtn{flex-basis:34px;width:34px;height:34px}}
