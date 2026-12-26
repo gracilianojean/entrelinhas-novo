@@ -5138,3 +5138,8 @@ body.skin-cosmos .notebar .seg button{color:var(--top-ink)!important;opacity:1}
 body.skin-cosmos .notebar .seg button.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
 body.skin-cosmos .writebar-pill button{color:var(--top-ink)!important;opacity:1}
 body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
+
+/* 2.38: nota na paleta Chuva — quadradinho da imagem: cantos bem
+   redondos, granulado leve por cima da cor, sem baixar o contraste. */
+.note-card.rain-tone{border-radius:26px;box-shadow:inset 0 0 0 1px rgba(18,46,62,.14),0 3px 10px rgba(18,46,62,.16)}
+.paper.rain-tone{border-radius:26px;box-shadow:inset 0 0 0 1px rgba(18,46,62,.14)}
