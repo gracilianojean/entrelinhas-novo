@@ -804,7 +804,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
+  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.51</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -850,7 +850,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
+  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.51</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -924,7 +924,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
+  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.51</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1072,7 +1072,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.51</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1146,13 +1146,13 @@ function bindSide(){
  $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";c.updated=Date.now();save();renderSide();toast("Capa apagada")})});
  bindChipDrag();
  $("#maisBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
-  const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["hub",`${ic('layers')} Organizar e rever`],["mais110",`${ic('sparkles')} 110 melhorias`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
+  const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["hub",`${ic('layers')} Organizar e rever`],["mais110",`${ic('sparkles')} 110 melhorias`],["mais70",`${ic('sparkles')} 70 menos receitas`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div>`
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar tudo`],["backup",`${ic('download')} Exportar tudo`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div><button data-k="busca">${ic('command')} Busca rápida</button>`
   +`<button data-k="diag">${ic('help')} Diagnóstico e atualização</button>`
    +`<button data-k="limpa" class="switchrow ${DB.prefs.cleanHome!==false?"on":""}" role="switch" aria-checked="${DB.prefs.cleanHome!==false}">${ic('sparkles')}<span class="grow">Primeira tela limpa</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`);m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
-  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,hub:showHub,mais110:hub110,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu,busca:quickSearch,diag:showDiagnostics22,limpa:()=>{DB.prefs.cleanHome=DB.prefs.cleanHome===false?true:false;save();renderSide();toast(DB.prefs.cleanHome?"Primeira tela limpa ligada":"Primeira tela completa")}})[b.dataset.k]()})};
+  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,hub:showHub,mais110:hub110,mais70:hub70,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu,busca:quickSearch,diag:showDiagnostics22,limpa:()=>{DB.prefs.cleanHome=DB.prefs.cleanHome===false?true:false;save();renderSide();toast(DB.prefs.cleanHome?"Primeira tela limpa ligada":"Primeira tela completa")}})[b.dataset.k]()})};
  $("#fmtBtn").onclick=e=>{const icons={lista:"list",grade:"grid",notas:"folder",gaveta:"layers",bundled:"bolt",keep:"grid",galeria:"image",kanban:"columns",chuva:"grid",calendario:"calendar",tempo:"clock"};
   const m=menu(e.currentTarget,[["lista","Lista","Uma embaixo da outra"],["grade","Grade","Duas colunas, título como na captura"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["chuva",rainName(),"Quadradinhos; cor em cada card"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${esc(l)}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
@@ -2941,10 +2941,12 @@ function showHub(){const broken=brokenLinks().length;
    <small>${DB.prefs.appLock?"Ativo (PIN)":"Desligado"}</small></span><span>›</span></button>
   <button class="hubrow" data-hub="mais110"><span class="grow"><b>110 melhorias</b>
    <small>Tudo num lugar só, numerado de 1 a 110</small></span><span>›</span></button>
+  <button class="hubrow" data-hub="mais70"><span class="grow"><b>70 menos receitas</b>
+   <small>A lista nova numerada, sem o 60 (receitas)</small></span><span>›</span></button>
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.50, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.51, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -2954,7 +2956,7 @@ function showHub(){const broken=brokenLinks().length;
   quebrados:showBrokenLinks,duplicatas:showDuplicates,modelos:manageTemplates,
   voz:()=>{closeModal();voiceNote()},ocr:()=>{closeModal();ocrNewNote()},
   link:()=>{closeModal();saveLinkClean()},escrita:()=>{closeModal();showStats()},
-  arquivo:showArchive,bloqueio:appLockMenu,a11y:a11yMenu,mais40:hub40,mais110:hub110,diag:showDiagnostics22};
+  arquivo:showArchive,bloqueio:appLockMenu,a11y:a11yMenu,mais40:hub40,mais110:hub110,mais70:hub70,diag:showDiagnostics22};
  m.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>acts[b.dataset.hub]&&acts[b.dataset.hub]())}
 function showArchive(){const months=archiveMonths();
  const m=modal(`<h3>${ic('archive')} Arquivo por ano/mês</h3>
@@ -3063,7 +3065,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
    ['Versos','⋯ da nota → Contador de versos: versos, estrofes, palavras e sílabas aproximadas.'],
    ['Lembrete por lugar','⋯ da nota → Lembrete por lugar: avisa ao chegar perto, com o app aberto e permissão de localização.'],
    ['Bloqueio e acessibilidade','Organizar e rever: PIN ao abrir (biometria se o aparelho deixar; não é cofre) e letra maior/contraste alto.'],
-   ['Atalhos no ícone','Segurar o ícone do app: Nova nota, Checklist, Busca e Lembretes.'],['110 melhorias','Menu + ou Organizar e rever: as 110 numeradas num lugar só — backup, subpáginas, filtros, modelos, resumo, foco, pomodoro, calculadora, mapa, clima, frase do dia e tudo o resto. Toca num número para usar; o que é ligar/desligar fica guardado.']])}
+   ['Atalhos no ícone','Segurar o ícone do app: Nova nota, Checklist, Busca e Lembretes.'],['70 menos receitas','Menu + ou Organizar e rever: a lista nova numerada de 1 a 70, sem o 60 (receitas) — comentários, menções, assinatura, mapa, importar WhatsApp/Instagram/e-mail, ouvir, podcast, vídeo, papel pautado, espiral, poesia, rimas, sílabas, mapa mental, cartões, quiz, humor, hábitos, água, sono, finanças, compras, viagem, mala, documentos, aniversários, filmes e livros. Toca num número para usar.'],['110 melhorias','Menu + ou Organizar e rever: as 110 numeradas num lugar só — backup, subpáginas, filtros, modelos, resumo, foco, pomodoro, calculadora, mapa, clima, frase do dia e tudo o resto. Toca num número para usar; o que é ligar/desligar fica guardado.']])}
   ${sec('bell','Lembretes e conta',[
   ['Lembrete','Toca no sino ao lado de Subpágina para ver os próximos e recolher; marcar é por chips, com repetição todo dia/semana/mês e adiar na notificação. No APK avisa mesmo com o app fechado; no site, com a aba aberta.'],
   ['Guia rápido','As 4 telinhas da primeira vez, de novo quando quiseres.'],
@@ -4771,8 +4773,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.50",EL_CACHE="entrelinhas-novo-v156";
+const EL_VERSION="2.51",EL_CACHE="entrelinhas-novo-v157";
 const EL_CHANGELOG=[
+ ["2.51","As 70 menos receitas (Jean: \u201cAdicione 70 menos receitas\u201d): centro numerado no menu + e em Organizar e rever, com a numeração original e sem o 60 (receitas). Colaboração honesta (mesma conta + partilhar cópia, sem fingir tempo real), comentários, menções, aprovações, assinatura SHA-256, carimbo, mapa geral e rota, importar WhatsApp/Instagram/e-mail, ler em voz alta, podcast, vídeo da nota, capa animada/com vídeo, fundo animado, papel pautado/quadriculado, margem, espiral, letra de mão, caligrafia, tinteiro, marca-página, índice, sumário, páginas, cabeçalho/rodapé, marca d\u2019água, assinatura, poema, rimas, sílabas, métrica, sinônimos, antônimos, etimologia, citação, referências, linha do tempo, mapa mental, fluxograma, diagrama, quadro branco, canvas, post-its, cartões, repetição espaçada, quiz, humor, gratidão, hábitos, água, sono, exercício, leitura, finanças, compras inteligentes, viagem, roteiro, mala, documentos, senhas com aviso de que não é cofre, contatos, aniversários, presentes, filmes e livros."],
  ["2.50","Selecionar notas corrigido (Jean: \u201cNão tá selecionando\u201d): o toque marcava e desmarcava no mesmo instante, por isso o contador ficava em 0. Agora tocar em qualquer parte do card — círculo, capa, título ou preview — marca uma vez, tocar de novo desmarca, e o círculo já não tapa o título."],
  ["2.49","As 110 melhorias (Jean: \u201cAdicionar as 110\u201d): centro numerado de 1 a 110 no menu + e em Organizar e rever, com busca. O que já existia abre a função de sempre; o novo inclui busca nas subpáginas, duplicar com subpáginas, filtro combinado cor/tag/data, modelos prontos, contador de palavras na lista, resumo no aparelho, corrigir texto com desfazer, traduzir, dicionário, importar PDF, linha do tempo, nota secreta, lixeira com prazo, histórico de exclusões, duplicar/mesclar/ordenar coleções, link com texto dentro, tags coloridas/favoritas/renomear/apagar sem apagar notas, subtarefas, progresso por coleção, modo foco, pomodoro, temporizador, cronômetro, contador, calculadora, conversor, mapa, clima na nota diária e frase do dia. Sons, vibração, modo compacto e animações ligam/desligam e ficam guardados."],
  ["2.48","Nome da subpágina menor (Jean): o título das subpáginas reduz em todos os modos — Lista, Galeria, Tabela, Quadro, Gráfico, Cronograma, Feed e Mapa — e o cabeçalho Subpáginas também fica mais discreto."],
@@ -4906,7 +4909,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.50"&&EL_CACHE.endsWith("v156"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.51"&&EL_CACHE.endsWith("v157"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
@@ -5983,5 +5986,724 @@ function init110(){p110();apply110();
   for(const f of imgs)await attachFile(note(cur),f);
   renderNote();toast(imgs.length+" imagem(ns) colada(s) na nota")})}
 init110();
+
+/* ===== 2.51: as 70 menos receitas (Jean: "Adicione 70 menos receitas") =====
+   Numeração original da lista, sem o 60 (Receita com porções).
+   Centro no menu + e em Organizar e rever. Limites honestos:
+   colaboração em tempo real com outra pessoa não existe sem servidor
+   partilhado — o que há é sincronizar a mesma conta entre aparelhos e
+   partilhar cópia/link; comentários/menções/aprovações ficam na nota e
+   sincronizam com a conta. Senhas guardadas não é cofre: nota trancada
+   simples, com aviso. Nada apaga notas/fitas. */
+function p70(){const p=DB.prefs;p.x70=p.x70||{};const x=p.x70;
+ x.review=x.review||{};x.habits=x.habits||{};x.water=x.water||{};
+ return x}
+function apply70(){const x=p70(),b=document.body;
+ b.classList.toggle("paper-ruled70",x.paper==="pautado");
+ b.classList.toggle("paper-grid70",x.paper==="quadriculado");
+ b.classList.toggle("margin70",!!x.margin);
+ b.classList.toggle("spiral70",!!x.spiral);
+ b.classList.toggle("hand70",x.hand==="mao");
+ b.classList.toggle("calli70",x.hand==="caligrafia");
+ b.classList.toggle("fountain70",x.hand==="tinteiro");
+ b.classList.toggle("coveranim70",!!x.coverAnim);
+ b.classList.toggle("bganim70",!!x.bgAnim);
+ b.classList.toggle("pagenum70",!!x.pageNum);
+ b.classList.toggle("header70",!!x.header);
+ b.classList.toggle("footer70",!!x.footer);
+ b.classList.toggle("watermark70",!!x.watermark);
+ b.style.setProperty("--el70-header",JSON.stringify(x.header||""));
+ b.style.setProperty("--el70-footer",JSON.stringify(x.footer||""));
+ b.style.setProperty("--el70-watermark",JSON.stringify(x.watermark||""))}
+function toggle70(key,label){const x=p70();x[key]=!x[key];save();apply70();
+ toast(label+(x[key]?" ligado":" desligado"));hub70()}
+function make70(title,body,tipo,mode){const n=newNote({title,body:body||"",
+ props:tipo?{tipo}: {}});touch(n);save();
+ if(mode)openNote(n.id,mode);return n}
+function findOrMake70(title,body,tipo){let n=live().find(x=>x.title===title);
+ if(n){closeModal();openNote(n.id,"editar");return n}
+ return make70(title,body,tipo,"editar")}
+function append70(n,text){snapshot(n);n.body=(n.body||"").replace(/\s+$/,"")+
+ (n.body?"\n\n":"")+text;touch(n);save();renderSide();
+ if(cur===n.id)renderNote()}
+function today70(){return new Date().toLocaleDateString("pt-BR",
+ {day:"numeric",month:"long",year:"numeric"})}
+/* 1–6: colaborar, comentários, menções, aprovação, assinatura, carimbo */
+function collab70(){const m=modal110("Sincronizar com outra pessoa",
+ `<p class="syncnote">Tempo real com outra pessoa exigiria um servidor partilhado que o Entrelinhas não tem. O que funciona de verdade: <b>mesma conta</b> nos teus aparelhos sincroniza as notas; para outra pessoa, partilha uma <b>cópia</b> ou o <b>link com o texto dentro</b> (110 melhorias → 72). Comentários, menções e aprovações ficam guardados na nota e sincronizam com a tua conta.</p>
+  <div class="hublist">
+  <button class="hubrow" id="c70sync"><span class="grow"><b>Sincronizar agora</b><small>${DB.user?"Conta ligada":"Sem conta — abre o login opcional"}</small></span><span>›</span></button>
+  <button class="hubrow" id="c70share"><span class="grow"><b>Partilhar cópia de uma nota</b><small>Texto completo, para enviar a quem quiseres</small></span><span>›</span></button>
+  </div>`);
+ m.querySelector("#c70sync").onclick=async()=>{if(!DB.user){closeModal();showLogin();return}
+  toast("A sincronizar…");await syncPull();await syncPush(true);
+  toast("Sincronizado");closeModal();renderSide()};
+ m.querySelector("#c70share").onclick=()=>curNote110("Partilhar cópia",
+  n=>shareText110(n.title||"Nota",plain110(n)))}
+function comments70(){curNote110("Comentários da nota",n=>{
+ n.comments70=n.comments70||[];
+ const draw=()=>{const m=modal110("Comentários — "+esc(n.title||""),
+  `<div class="hublist">${n.comments70.length?n.comments70.map((c,i)=>
+   `<div class="hubrow"><span class="grow"><b>${esc(c.who||"Jean")}</b><small>${esc(c.text)} · ${fmtDate(c.at)}</small></span><button class="chip" data-del70="${i}">Apagar</button></div>`).join("")
+   :`<p class="syncnote">Ainda sem comentários nesta nota.</p>`}</div>
+   <input type="text" id="cm70" placeholder="Escreve um comentário… usa @nome para mencionar" style="margin-top:10px">
+   <button class="btn" id="cm70add" style="width:100%;margin-top:9px">Comentar</button>`);
+  m.querySelector("#cm70add").onclick=()=>{const v=m.querySelector("#cm70").value.trim();
+   if(!v)return;n.comments70.unshift({who:"Jean",text:v,at:Date.now()});
+   touch(n);save();draw();toast("Comentário guardado na nota")};
+  m.querySelectorAll("[data-del70]").forEach(b=>b.onclick=()=>{
+   n.comments70.splice(+b.dataset.del70,1);touch(n);save();draw()})};
+ draw()})}
+function mentions70(){const found=[];
+ live().forEach(n=>{const all=[n.body||"",...(n.comments70||[]).map(c=>c.text)].join("\n");
+  [...all.matchAll(/@([\p{L}\p{N}_.-]+)/gu)].forEach(m=>found.push([n,m[1]]))});
+ const m=modal110("Menções @ nas notas",found.length?
+  `<div class="hublist">${found.slice(0,60).map(([n,who],i)=>
+   `<button class="hubrow" data-men70="${i}"><span class="grow"><b>@${esc(who)}</b><small>em ${esc(n.title||"Sem título")}</small></span><span>›</span></button>`).join("")}</div>`
+  :`<p class="syncnote">Nenhuma menção ainda. Escreve @nome numa nota ou comentário e ela aparece aqui.</p>`);
+ m.querySelectorAll("[data-men70]").forEach(b=>b.onclick=()=>{
+  closeModal();openNote(found[+b.dataset.men70][0].id,"ler")})}
+function approvals70(){curNote110("Aprovação de alterações",n=>{
+ n.approvals70=n.approvals70||[];
+ const draw=()=>{const m=modal110("Aprovações — "+esc(n.title||""),
+  `<p class="syncnote">Regista quem aprovou esta versão. Fica na nota e sincroniza com a tua conta; não é assinatura jurídica.</p>
+   <div class="hublist">${n.approvals70.length?n.approvals70.map(a=>
+    `<div class="hubrow"><span class="grow"><b>${esc(a.who)}</b><small>${esc(a.what||"Versão aprovada")} · ${fmtDate(a.at)}</small></span><span>✓</span></div>`).join("")
+    :`<p class="syncnote">Nenhuma aprovação registada.</p>`}</div>
+   <button class="btn" id="ap70" style="width:100%;margin-top:10px">Registar aprovação</button>`);
+  m.querySelector("#ap70").onclick=()=>promptBox("Quem aprovou?","Jean",who=>{
+   if(!who||!who.trim())return;
+   promptBox("O que foi aprovado?","Versão de "+today70(),what=>{
+    n.approvals70.unshift({who:who.trim(),what:(what||"").trim(),at:Date.now()});
+    touch(n);save();draw();toast("Aprovação registada")})})};
+ draw()})}
+async function hash70(text){try{const b=await crypto.subtle.digest("SHA-256",
+  new TextEncoder().encode(text));
+  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+ catch(e){let h=0;for(const c of text)h=(h*31+c.charCodeAt(0))>>>0;
+  return"simples-"+h.toString(16)}}
+function sign70(){curNote110("Assinatura digital",async n=>{
+ const h=await hash70((n.title||"")+"\n"+(n.body||""));
+ const m=modal110("Assinatura — "+esc(n.title||""),
+  `<p class="syncnote">Impressão digital (SHA-256) do título + texto atual. Se o texto mudar, a impressão muda — serve para conferir se a nota é a mesma. Não é certificado jurídico.</p>
+   <p class="read110" style="word-break:break-all;font-size:13px">${h}</p>
+   <div class="row" style="gap:9px"><button class="btn grow" id="sg70copy">Copiar</button>
+   <button class="btn ghost grow" id="sg70put">Pôr no fim da nota</button></div>`);
+ m.querySelector("#sg70copy").onclick=()=>{navigator.clipboard&&
+  navigator.clipboard.writeText(h);toast("Assinatura copiada")};
+ m.querySelector("#sg70put").onclick=()=>{append70(n,"—\nAssinatura (SHA-256): "+h+
+  "\n"+today70());closeModal();toast("Assinatura posta na nota")}}) }
+function stamp70(){curNote110("Carimbo de data/hora",n=>{
+ const now=new Date(),tx="Carimbado em "+now.toLocaleString("pt-BR");
+ append70(n,"—\n"+tx);closeModal();toast(tx)})}
+/* 7–8: mapa geral e rota */
+function mapAll70(){const ns=live().filter(n=>n.geo);
+ const m=modal110("Notas no mapa",
+  `<p class="syncnote">${ns.length?ns.length+" nota(s) com lugar guardado. Toca para abrir no mapa.":"Nenhuma nota com lugar ainda — usa 110 melhorias → 108 (Mapa na nota) para marcar onde estás."}</p>
+   <div class="hublist">${ns.map((n,i)=>`<button class="hubrow" data-map70="${i}">
+   <span class="grow"><b>${esc(n.title||"Sem título")}</b><small>${esc(n.geo.label||"")} · ${(+n.geo.lat).toFixed(4)}, ${(+n.geo.lon).toFixed(4)}</small></span><span>›</span></button>`).join("")}</div>`);
+ m.querySelectorAll("[data-map70]").forEach(b=>b.onclick=()=>{const n=ns[+b.dataset.map70];
+  window.open("https://www.openstreetmap.org/?mlat="+n.geo.lat+"&mlon="+n.geo.lon+
+   "#map=15/"+n.geo.lat+"/"+n.geo.lon,"_blank","noopener")})}
+function route70(){const ns=live().filter(n=>n.geo);
+ if(ns.length<2){toast("Precisa de pelo menos 2 notas com lugar (110 → 108)");return}
+ const pts=ns.slice(0,8).map(n=>n.geo.lat+","+n.geo.lon).join(";");
+ const m=modal110("Rota entre lugares das notas",
+  `<p class="syncnote">Rota a passar por ${Math.min(8,ns.length)} lugar(es): ${ns.slice(0,8).map(n=>esc(n.title||"Sem título")).join(" → ")}. Abre no OpenStreetMap.</p>
+   <button class="btn" id="rt70" style="width:100%">Abrir rota</button>`);
+ m.querySelector("#rt70").onclick=()=>window.open(
+  "https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route="+
+  encodeURIComponent(pts),"_blank","noopener")}
+/* 9–11: importar WhatsApp / Instagram / e-mail */
+function importText70(kind){const labels={whats:["Importar do WhatsApp",
+  "No WhatsApp: conversa → ⋮ → Mais → Exportar conversa (sem mídia). Escolhe o .txt aqui."],
+  insta:["Importar do Instagram",
+   "Escolhe um ficheiro da cópia de dados do Instagram (.json, .html ou .txt) ou um texto guardado."],
+  email:["Importar e-mail como nota",
+   "Escolhe o ficheiro do e-mail (.eml, .html ou .txt) guardado no aparelho."]};
+ const[title,hint]=labels[kind];
+ const m=modal110(title,`<p class="syncnote">${hint} O ficheiro é lido só neste aparelho.</p>
+  <button class="btn" id="imp70" style="width:100%">Escolher ficheiro</button>`);
+ m.querySelector("#imp70").onclick=()=>{const i=document.createElement("input");
+  i.type="file";i.accept=".txt,.eml,.html,.htm,.json,text/plain,message/rfc822";
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;
+   let tx=await f.text();
+   if(/\.html?$/.test(f.name)||/<html/i.test(tx.slice(0,500))){
+    const d=new DOMParser().parseFromString(tx,"text/html");
+    tx=(d.body?d.body.innerText:tx)}
+   if(/\.json$/.test(f.name)){try{tx=JSON.stringify(JSON.parse(tx),null,1)}catch(e){}}
+   tx=tx.replace(/\r/g,"").trim().slice(0,120000);
+   if(!tx){toast("Ficheiro vazio ou ilegível");return}
+   closeModal();make70(title.replace("Importar ","")+" · "+f.name.replace(/\.[^.]+$/,""),
+    tx,"importado","ler");toast("Importado como nota")};
+  i.click()}}
+/* 12–14: ouvir, podcast, vídeo */
+function speak70(text,title){if(!window.speechSynthesis){
+  toast("Leitura em voz alta não suportada aqui");return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text.slice(0,8000));
+ u.lang="pt-BR";speechSynthesis.speak(u);
+ const m=modal110(title||"A ler em voz alta",
+  `<p class="syncnote">A ler… Toca em Parar quando quiseres.</p>
+   <button class="btn" id="sp70" style="width:100%">Parar</button>`);
+ m.querySelector("#sp70").onclick=()=>{speechSynthesis.cancel();closeModal()}}
+function readAloud70(){curNote110("Ler nota em voz alta",
+ n=>speak70((n.title||"")+". "+(n.body||"").replace(/[#>*`]/g," "),
+  "A ler — "+(n.title||"nota")))}
+function podcast70(){const ns=live().filter(n=>(n.body||"").trim()).slice(0,10);
+ if(!ns.length){toast("Sem notas com texto ainda");return}
+ const script=ns.map((n,i)=>"Parte "+(i+1)+". "+(n.title||"Sem título")+". "+
+  (n.body||"").replace(/[#>*`]/g," ")).join("\n\n");
+ const m=modal110("Podcast das notas",
+  `<p class="syncnote">Roteiro com as ${ns.length} notas mais recentes. Ouvir lê em voz alta aqui; guardar cria a nota do roteiro para gravares onde quiseres.</p>
+   <div class="row" style="gap:9px"><button class="btn grow" id="pod70play">Ouvir</button>
+   <button class="btn ghost grow" id="pod70save">Guardar roteiro</button></div>`);
+ m.querySelector("#pod70play").onclick=()=>speak70(script,"Podcast das notas");
+ m.querySelector("#pod70save").onclick=()=>{closeModal();
+  make70("Podcast · "+today70(),script,"podcast","ler")}}
+function video70(){curNote110("Vídeo da nota",n=>{
+ const lines=[n.title||"Sem título",...(n.body||"").split(/\n+/)
+  .map(s=>s.replace(/[#>*`]/g,"").trim()).filter(Boolean)].slice(0,30);
+ const m=modal110("Vídeo — "+esc(n.title||""),
+  `<canvas id="vid70" width="720" height="720" style="width:100%;border-radius:16px;background:#173d2a"></canvas>
+   <div class="row" style="gap:9px;margin-top:10px">
+   <button class="btn grow" id="vid70play">Passar</button>
+   <button class="btn ghost grow" id="vid70rec">Gravar vídeo</button></div>
+   <p class="syncnote">Passa as linhas da nota como vídeo quadrado. Gravar guarda o ficheiro no aparelho, se o navegador deixar.</p>`);
+ const cv=m.querySelector("#vid70"),ctx=cv.getContext("2d");let idx=0,timer=null;
+ const draw=()=>{ctx.fillStyle="#173d2a";ctx.fillRect(0,0,720,720);
+  ctx.fillStyle="#f7f5ee";ctx.textAlign="center";
+  ctx.font=(idx===0?"bold 54px":"40px")+" Georgia,serif";
+  const words=String(lines[idx]||"").split(/\s+/);let row="",rows=[];
+  words.forEach(w=>{if((row+" "+w).length>24){rows.push(row);row=w}else row=row?row+" "+w:w});
+  if(row)rows.push(row);
+  rows.slice(0,8).forEach((r,i)=>ctx.fillText(r,360,300+i*56-(rows.length-1)*28));
+  ctx.font="24px Georgia,serif";ctx.fillStyle="#bcd6c4";
+  ctx.fillText("Entrelinhas · "+(idx+1)+"/"+lines.length,360,660)};
+ draw();
+ const play=()=>{clearInterval(timer);idx=0;draw();
+  timer=setInterval(()=>{idx++;if(idx>=lines.length){clearInterval(timer);idx=lines.length-1}
+   draw()},2200)};
+ m.querySelector("#vid70play").onclick=play;
+ m.querySelector("#vid70rec").onclick=()=>{if(!cv.captureStream||
+   !window.MediaRecorder){toast("Gravar vídeo não suportado aqui — usa Passar e grava a tela");return}
+  const rec=new MediaRecorder(cv.captureStream(30)),chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));
+   a.download="entrelinhas-video.webm";a.click();toast("Vídeo guardado")};
+  rec.start();play();setTimeout(()=>rec.stop(),lines.length*2200+400);
+  toast("A gravar…")}}) }
+/* 15–23: capa, fundo, papel, margem, espiral, letras */
+function coverVideo70(){curNote110("Capa com vídeo",n=>{
+ const m=modal110("Capa com vídeo — "+esc(n.title||""),
+  `<p class="syncnote">Escolhe um vídeo curto: fica anexado à nota e abre aqui em prévia. A capa da lista continua a ser imagem/cor, para não pesar.</p>
+   <button class="btn" id="cv70" style="width:100%">Escolher vídeo</button>
+   <div id="cv70prev" style="margin-top:10px"></div>`);
+ m.querySelector("#cv70").onclick=()=>{const i=document.createElement("input");
+  i.type="file";i.accept="video/*";
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;
+   m.querySelector("#cv70prev").innerHTML=
+    `<video controls playsinline style="width:100%;border-radius:14px" src="${URL.createObjectURL(f)}"></video>`;
+   await attachFile(n,f);touch(n);save();toast("Vídeo anexado à nota")};
+  i.click()}}) }
+function paper70(){const x=p70();
+ const order=[["","Sem papel"],["pautado","Pautado"],["quadriculado","Quadriculado"]];
+ const m=modal110("Papel da nota",`<div class="hublist">${order.map(([k,l])=>
+  `<button class="hubrow" data-paper70="${k}"><span class="grow"><b>${l}</b></span>${(x.paper||"")===k?"<span>✓</span>":""}</button>`).join("")}</div>`);
+ m.querySelectorAll("[data-paper70]").forEach(b=>b.onclick=()=>{
+  x.paper=b.dataset.paper70;save();apply70();closeModal();
+  toast("Papel: "+b.textContent.trim())})}
+function hand70(kind,label){const x=p70();
+ x.hand=x.hand===kind?"":kind;save();apply70();
+ toast(label+(x.hand?" ligada":" desligada"));hub70()}
+/* 24–30: marcador, índice, sumário, páginas, cabeçalho, marca, assinatura */
+function bookmark70(){const x=p70();
+ if(cur&&note(cur)&&!x.bookmark){x.bookmark={id:cur,at:Date.now()};save();
+  toast("Marca-página posto nesta nota");hub70();return}
+ if(x.bookmark&&note(x.bookmark.id)){const id=x.bookmark.id;
+  x.bookmark=null;save();closeModal();openNote(id,"ler");
+  toast("Voltaste à marca — marca tirada");return}
+ x.bookmark=null;save();toast("Abre uma nota e toca de novo para pôr a marca");hub70()}
+function headings70(n){return[...(n.body||"").matchAll(/^(#{1,6})\s+(.+)$/gm)]
+ .map(m=>[m[1].length,m[2].trim()])}
+function index70(){curNote110("Índice automático",n=>{
+ const hs=headings70(n);
+ const m=modal110("Índice — "+esc(n.title||""),hs.length?
+  `<div class="hublist">${hs.map(([lv,t])=>
+   `<div class="hubrow" style="padding-left:${12+lv*14}px"><span class="grow"><b>${esc(t)}</b></span></div>`).join("")}</div>
+   <button class="btn" id="ix70" style="width:100%;margin-top:10px">Pôr índice no início da nota</button>`
+  :`<p class="syncnote">Sem títulos (#, ##) nesta nota ainda. Escreve títulos e o índice monta-se sozinho.</p>`);
+ const b=m.querySelector("#ix70");
+ if(b)b.onclick=()=>{snapshot(n);
+  n.body="## Índice\n"+hs.map(([lv,t])=>"  ".repeat(lv-1)+"- "+t).join("\n")+
+   "\n\n"+(n.body||"");touch(n);save();closeModal();
+  if(cur===n.id)renderNote();toast("Índice posto no início")}}) }
+function summaryCol70(){pickCol110("Sumário da coleção",c=>{
+ const ns=collectionNotes(c);
+ const tx="# Sumário — "+c.name+"\n\n"+ns.map((n,i)=>(i+1)+". [["+
+  (n.title||"Sem título")+"]] — "+counts(n).words+" palavras · "+
+  fmtDate(n.updated)).join("\n");
+ closeModal();make70("Sumário — "+c.name,tx,"sumário","ler")})}
+function headerFooter70(kind){const x=p70();
+ promptBox(kind==="header"?"Cabeçalho da nota":"Rodapé da nota",
+  x[kind]||"",v=>{x[kind]=(v||"").trim();save();apply70();
+   toast(v&&v.trim()?(kind==="header"?"Cabeçalho":"Rodapé")+" ligado":
+    (kind==="header"?"Cabeçalho":"Rodapé")+" tirado");hub70()})}
+function watermark70(){const x=p70();
+ promptBox("Marca d'água (texto)",x.watermark||"Entrelinhas",v=>{
+  x.watermark=(v||"").trim();save();apply70();
+  toast(x.watermark?"Marca d'água ligada":"Marca d'água tirada");hub70()})}
+function signature70(){const x=p70();
+ promptBox("A tua assinatura",x.signature||"Jean Graciliano",v=>{
+  v=(v||"").trim();if(!v)return;x.signature=v;save();
+  curNote110("Assinatura no fim",n=>{append70(n,"— "+v);
+   closeModal();toast("Assinatura posta no fim")})})}
+/* 31–40: poesia e língua */
+function lines70(n){return(n.body||"").split(/\n/).map(s=>s.trim()).filter(Boolean)}
+function poem70(){curNote110("Poema formatado",n=>{
+ const ls=lines70(n);
+ const m=modal110("Poema — "+esc(n.title||""),
+  `<div class="poem70">${ls.map(l=>`<div>${esc(l)}</div>`).join("")||"Sem versos ainda."}</div>
+   <div class="row" style="gap:9px;margin-top:10px">
+   <button class="btn grow" id="po70copy">Copiar formatado</button>
+   <button class="btn ghost grow" id="po70note">Guardar cópia</button></div>`);
+ m.querySelector("#po70copy").onclick=()=>{navigator.clipboard&&
+  navigator.clipboard.writeText(ls.join("\n"));toast("Poema copiado")};
+ m.querySelector("#po70note").onclick=()=>{closeModal();
+  make70((n.title||"Poema")+" — formatado",ls.join("\n"),"poema","ler")}}) }
+function ending70(w){return w.toLowerCase().replace(/[^a-zà-ÿ]/g,"").slice(-3)}
+function rhyme70(){promptBox("Palavra para rimar","",w=>{w=(w||"").trim();
+ if(!w)return;const end=ending70(w),found=new Set();
+ live().forEach(n=>(n.body||"").split(/\s+/).forEach(x=>{
+  const c=x.replace(/[^A-Za-zÀ-ÿ-]/g,"");
+  if(c.length>2&&ending70(c)===end&&c.toLowerCase()!==w.toLowerCase())
+   found.add(c.toLowerCase())}));
+ const m=modal110("Rimas para “"+esc(w)+"”",
+  `<p class="syncnote">${found.size?"Nas tuas notas: "+[...found].slice(0,30).map(esc).join(", "):"Nenhuma rima nas tuas notas ainda."}</p>
+   <a class="hubrow" target="_blank" rel="noopener" href="https://www.dicio.com.br/rimas/${encodeURIComponent(w.toLowerCase())}/"><span class="grow"><b>Dicionário de rimas</b><small>Abre fora do app</small></span><span>›</span></a>`)})}
+function syllables70(line){return line.toLowerCase().split(/\s+/)
+ .reduce((a,w)=>a+Math.max(1,(w.match(/[aeiouáéíóúâêôãõàü]+/g)||[]).length),0)}
+function syllable70(){curNote110("Contagem de sílabas",n=>{
+ const ls=lines70(n);
+ modal110("Sílabas — "+esc(n.title||""),
+  `<p class="syncnote">Contagem aproximada, por grupos de vogais.</p>
+   <div class="hublist">${ls.map(l=>`<div class="hubrow"><span class="grow">${esc(l)}</span><b>${syllables70(l)}</b></div>`).join("")||"Sem versos."}</div>`)})}
+function meter70(){curNote110("Métrica",n=>{
+ const ls=lines70(n),cs=ls.map(syllables70);
+ const freq={};cs.forEach(c=>freq[c]=(freq[c]||0)+1);
+ const main=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+ modal110("Métrica — "+esc(n.title||""),
+  `<p class="syncnote">${ls.length?ls.length+" verso(s). Medida mais comum: <b>"+(main?main[0]:"—")+" sílabas</b> ("+(main?main[1]:0)+" verso(s)). Versos fora da medida ficam marcados.":"Sem versos ainda."}</p>
+   <div class="hublist">${ls.map((l,i)=>`<div class="hubrow"><span class="grow">${esc(l)}</span><b>${cs[i]}${main&&cs[i]!==+main[0]?" · fora":""}</b></div>`).join("")}</div>`)})}
+function wordLinks70(kind){const conf={sin:["Sinônimos","https://www.sinonimos.com.br/"],
+ ant:["Antônimos","https://www.antonimos.com.br/"],
+ eti:["Etimologia","https://www.dicio.com.br/"]}[kind];
+ promptBox(conf[0]+" — palavra","",w=>{w=(w||"").trim();if(!w)return;
+  const url=conf[1]+encodeURIComponent(w.toLowerCase())+"/";
+  const m=modal110(conf[0]+" — "+esc(w),
+   `<p class="syncnote">Abre fora do app, no serviço de língua portuguesa.</p>
+    <a class="hubrow" target="_blank" rel="noopener" href="${url}"><span class="grow"><b>${conf[0]} de ${esc(w)}</b><small>${esc(url)}</small></span><span>›</span></a>`)})}
+function citation70(){promptBox("Autor","GRACILIANO, Jean",autor=>{
+ promptBox("Título da obra","",titulo=>{
+  promptBox("Ano",String(new Date().getFullYear()),ano=>{
+   const tx=(autor||"").trim()+". **"+(titulo||"").trim()+"**. "+(ano||"").trim()+".";
+   const m=modal110("Citação formatada",
+    `<p class="read110">${esc(tx.replace(/\*\*/g,""))}</p>
+     <div class="row" style="gap:9px"><button class="btn grow" id="ct70copy">Copiar</button>
+     <button class="btn ghost grow" id="ct70note">Guardar em Referências</button></div>`);
+   m.querySelector("#ct70copy").onclick=()=>{navigator.clipboard&&
+    navigator.clipboard.writeText(tx);toast("Citação copiada")};
+   m.querySelector("#ct70note").onclick=()=>{let n=live().find(x=>x.title==="Referências");
+    if(!n)n=make70("Referências","","referências","ler");
+    append70(n,"- "+tx);closeModal();openNote(n.id,"ler")}})})})}
+function references70(){curNote110("Referências da nota",n=>{
+ const urls=[...new Set([...(n.body||"").matchAll(/https?:\/\/[^\s)]+/g)].map(m=>m[0]))];
+ const m=modal110("Referências — "+esc(n.title||""),urls.length?
+  `<div class="hublist">${urls.map(u=>`<a class="hubrow" target="_blank" rel="noopener" href="${esc(u)}"><span class="grow"><b>${esc(u)}</b></span><span>›</span></a>`).join("")}</div>
+   <button class="btn" id="rf70" style="width:100%;margin-top:10px">Pôr lista no fim da nota</button>`
+  :`<p class="syncnote">Sem links nesta nota. Cola um link e ele entra nas referências.</p>`);
+ const b=m.querySelector("#rf70");
+ if(b)b.onclick=()=>{append70(n,"## Referências\n"+urls.map(u=>"- "+u).join("\n"));
+  closeModal();toast("Referências postas no fim")}}) }
+/* 41–50: visual e estudo */
+function timelineCol70(){pickCol110("Linha do tempo da coleção",c=>{
+ const ns=collectionNotes(c).slice().sort((a,b)=>(a.created||0)-(b.created||0));
+ const m=modal110("Linha do tempo — "+esc(c.name),
+  `<div class="hublist">${ns.map((n,i)=>`<button class="hubrow" data-tl70="${i}">
+   <span class="num110">${fmtDate(n.created).split(" de ")[0]}</span>
+   <span class="grow"><b>${esc(n.title||"Sem título")}</b><small>${fmtDate(n.created)} · ${counts(n).words} palavras</small></span><span>›</span></button>`).join("")||"Sem notas."}</div>`);
+ m.querySelectorAll("[data-tl70]").forEach(b=>b.onclick=()=>{
+  closeModal();openNote(ns[+b.dataset.tl70].id,"ler")})})}
+function mindmap70(){curNote110("Mapa mental",n=>{
+ const subs=subpagesOf(n),tags=tagsOf(n);
+ const links=[...(n.body||"").matchAll(/\[\[([^\]]+)\]\]/g)].map(m=>m[1]);
+ const branch=(t,items)=>`<div class="mind70"><b>${t}</b>${items.length?
+  items.map(i=>`<span>${esc(i)}</span>`).join(""):"<span>—</span>"}</div>`;
+ modal110("Mapa mental — "+esc(n.title||""),
+  `<div class="mindroot70">${esc(n.title||"Sem título")}</div>
+   ${branch("Subpáginas",subs.map(s=>s.title||"Sem título"))}
+   ${branch("Ligações",links)}${branch("Tags",tags.map(t=>"#"+t))}
+   <p class="syncnote">Mapa montado das subpáginas, ligações [[ ]] e tags desta nota.</p>`)})}
+function postits70(){const ns=live().slice(0,24);
+ const m=modal110("Post-its",
+  `<div class="post70">${ns.map((n,i)=>`<button data-post70="${i}"><b>${esc(n.title||"Sem título")}</b><small>${esc((n.body||"").slice(0,90))}</small></button>`).join("")}</div>
+   <button class="btn" id="post70new" style="width:100%;margin-top:10px">Novo post-it</button>`);
+ m.querySelectorAll("[data-post70]").forEach(b=>b.onclick=()=>{
+  closeModal();openNote(ns[+b.dataset.post70].id,"ler")});
+ m.querySelector("#post70new").onclick=()=>{closeModal();
+  make70("Post-it · "+today70(),"","post-it","editar")}}
+function cards70(){const out=[];
+ live().forEach(n=>(n.body||"").split(/\n/).forEach(l=>{
+  const m=l.match(/^(.+?)\s*::\s*(.+)$/);
+  if(m)out.push({q:m[1].replace(/^[-#\s]+/,"").trim(),a:m[2].trim(),note:n.title})}));
+ return out}
+function flashcards70(){const cs=cards70();
+ if(!cs.length){const m=modal110("Cartões de estudo",
+  `<p class="syncnote">Escreve numa nota linhas assim: <b>pergunta :: resposta</b> — cada linha vira um cartão.</p>
+   <button class="btn" id="fc70new" style="width:100%">Criar nota de cartões</button>`);
+  m.querySelector("#fc70new").onclick=()=>{closeModal();
+   make70("Cartões de estudo","Capital da Bahia :: Salvador\nMaior rio do Brasil :: Amazonas","estudo","editar")};
+  return}
+ let i=0,show=false;
+ const draw=()=>{const m=modal110("Cartão "+(i+1)+"/"+cs.length,
+  `<div class="flash70" id="fc70">${esc(show?cs[i].a:cs[i].q)}</div>
+   <p class="syncnote">De: ${esc(cs[i].note||"")} · toca no cartão para virar</p>
+   <div class="row" style="gap:9px"><button class="btn ghost grow" id="fc70prev">Anterior</button>
+   <button class="btn grow" id="fc70next">Seguinte</button></div>`);
+  m.querySelector("#fc70").onclick=()=>{show=!show;draw()};
+  m.querySelector("#fc70prev").onclick=()=>{i=(i-1+cs.length)%cs.length;show=false;draw()};
+  m.querySelector("#fc70next").onclick=()=>{i=(i+1)%cs.length;show=false;draw()}};
+ draw()}
+function spaced70(){const cs=cards70(),x=p70();
+ if(!cs.length){flashcards70();return}
+ const now=Date.now(),due=cs.filter(c=>!x.review[c.q]||x.review[c.q].due<=now);
+ const list=due.length?due:cs;let i=0,show=false;
+ const draw=()=>{if(i>=list.length){modal110("Repetição espaçada",
+   `<p class="syncnote">Revisão de hoje feita. Os cartões voltam nos prazos guardados (1, 3, 7, 15, 30 dias).</p>`);return}
+  const c=list[i],r=x.review[c.q]||{step:0};
+  const m=modal110("Rever "+(i+1)+"/"+list.length,
+   `<div class="flash70" id="sr70">${esc(show?c.a:c.q)}</div>
+    <p class="syncnote">Toca para ver a resposta, depois diz como foi.</p>
+    <div class="row" style="gap:9px"><button class="btn ghost grow" id="sr70no">Não sabia</button>
+    <button class="btn grow" id="sr70yes">Sabia</button></div>`);
+  m.querySelector("#sr70").onclick=()=>{show=!show;draw()};
+  const grade=ok=>{const steps=[1,3,7,15,30];
+   const step=ok?Math.min(steps.length-1,(r.step||0)+1):0;
+   x.review[c.q]={step,due:now+steps[step]*864e5};save();
+   i++;show=false;draw()};
+  m.querySelector("#sr70yes").onclick=()=>grade(true);
+  m.querySelector("#sr70no").onclick=()=>grade(false)};
+ draw()}
+function quiz70(){const cs=cards70();
+ if(cs.length<2){toast("Precisa de pelo menos 2 cartões (pergunta :: resposta)");flashcards70();return}
+ let i=0,score=0;
+ const draw=()=>{if(i>=cs.length){modal110("Quiz",
+   `<div class="clock110">${score}/${cs.length}</div><p class="syncnote">Resultado do quiz dos teus cartões.</p>`);return}
+  const c=cs[i],opts=[c.a,...cs.filter(x=>x!==c).sort(()=>Math.random()-.5)
+   .slice(0,3).map(x=>x.a)].sort(()=>Math.random()-.5);
+  const m=modal110("Quiz "+(i+1)+"/"+cs.length,
+   `<p class="read110"><b>${esc(c.q)}</b></p><div class="hublist">
+    ${opts.map((o,j)=>`<button class="hubrow" data-qz70="${j}"><span class="grow">${esc(o)}</span></button>`).join("")}</div>`);
+  m.querySelectorAll("[data-qz70]").forEach(b=>b.onclick=()=>{
+   if(opts[+b.dataset.qz70]===c.a){score++;toast("Certo")}else toast("Era: "+c.a);
+   i++;setTimeout(draw,350)})};
+ draw()}
+/* 51–59 e 61–70: vida prática (sem receitas) */
+function mood70(){const m=modal110("Diário de humor",
+ `<p class="syncnote">Como estás hoje?</p><div class="sw110">
+  ${["Muito mal","Mal","Mais ou menos","Bem","Muito bem"].map((l,i)=>
+   `<button data-mood70="${l}">${i+1} · ${l}</button>`).join("")}</div>`);
+ m.querySelectorAll("[data-mood70]").forEach(b=>b.onclick=()=>{
+  let n=live().find(x=>x.title==="Diário de humor");
+  if(!n)n=make70("Diário de humor","","humor","ler");
+  append70(n,"- "+today70()+": "+b.dataset.mood70);
+  closeModal();openNote(n.id,"ler");toast("Humor registado")})}
+function gratitude70(){promptBox("Gratidão de hoje","",v=>{v=(v||"").trim();
+ if(!v)return;let n=live().find(x=>x.title==="Diário de gratidão");
+ if(!n)n=make70("Diário de gratidão","","gratidão","ler");
+ append70(n,"- "+today70()+": "+v);closeModal();openNote(n.id,"ler")})}
+function habits70(){const x=p70(),day=today();
+ x.habits[day]=x.habits[day]||{};
+ const list=["Escrever","Ler","Caminhar","Água","Dormir cedo"];
+ const draw=()=>{const streak=Object.keys(x.habits).filter(d=>
+   Object.values(x.habits[d]).some(Boolean)).length;
+  const m=modal110("Hábitos de hoje",
+   `<p class="syncnote">${streak} dia(s) com algum hábito marcado.</p>
+    <div class="hublist">${list.map(h=>`<button class="hubrow" data-hab70="${h}">
+    <span class="grow"><b>${h}</b></span><span>${x.habits[day][h]?"✓":"○"}</span></button>`).join("")}</div>`);
+  m.querySelectorAll("[data-hab70]").forEach(b=>b.onclick=()=>{
+   x.habits[day][b.dataset.hab70]=!x.habits[day][b.dataset.hab70];
+   save();draw()})};
+ draw()}
+function water70(){const x=p70(),day=today();x.water[day]=x.water[day]||0;
+ const draw=()=>{const m=modal110("Água de hoje",
+  `<div class="clock110">${x.water[day]} copo(s)</div>
+   <div class="row" style="gap:9px"><button class="btn ghost grow" id="w70minus">−1</button>
+   <button class="btn grow" id="w70plus">Bebi um copo</button></div>
+   <p class="syncnote">Meta simples: 8 copos. Fica guardado por dia.</p>`);
+  m.querySelector("#w70plus").onclick=()=>{x.water[day]++;save();draw()};
+  m.querySelector("#w70minus").onclick=()=>{x.water[day]=Math.max(0,x.water[day]-1);save();draw()}};
+ draw()}
+function log70(title,tipo,body){return findOrMake70(title,body,tipo)}
+function sleep70(){promptBox("Dormiu às (ex.: 23:30)","23:30",a=>{
+ promptBox("Acordou às (ex.: 06:30)","06:30",b=>{
+  const parse=s=>{const m=String(s||"").match(/(\d{1,2})[:h](\d{2})?/);
+   return m?(+m[1])*60+(+(m[2]||0)):null};
+  const A=parse(a),B=parse(b);if(A===null||B===null){toast("Hora não entendida");return}
+  let mins=B-A;if(mins<=0)mins+=1440;
+  let n=live().find(x=>x.title==="Sono");
+  if(!n)n=make70("Sono","","sono","ler");
+  append70(n,"- "+today70()+": "+a+" → "+b+" · "+Math.floor(mins/60)+"h"+
+   String(mins%60).padStart(2,"0"));
+  closeModal();openNote(n.id,"ler")})})}
+function finance70(){let n=live().find(x=>x.title==="Finanças na nota");
+ if(!n)n=make70("Finanças na nota",
+  "Escreve linhas como: +50 e-book · -35 Vivo\n","finanças","editar");
+ const vals=[...(n.body||"").matchAll(/([+-])\s*R?\$?\s*(\d+(?:[.,]\d+)?)/g)]
+  .map(m=>(m[1]==="-"?-1:1)*parseFloat(m[2].replace(",",".")));
+ const total=vals.reduce((a,v)=>a+v,0);
+ const m=modal110("Finanças na nota",
+  `<div class="clock110" style="font-size:36px">R$ ${total.toFixed(2).replace(".",",")}</div>
+   <p class="syncnote">${vals.length} lançamento(s) somados da nota. Linhas com + entram, com − saem.</p>
+   <div class="row" style="gap:9px"><button class="btn grow" id="fin70add">Lançar</button>
+   <button class="btn ghost grow" id="fin70open">Abrir nota</button></div>`);
+ m.querySelector("#fin70open").onclick=()=>{closeModal();openNote(n.id,"editar")};
+ m.querySelector("#fin70add").onclick=()=>promptBox("Lançamento (ex.: +25 e-book)","",v=>{
+  if(!v||!v.trim())return;append70(n,"- "+v.trim()+" · "+today70());finance70()})}
+function shopping70(){promptBox("Itens separados por vírgula","",v=>{
+ const items=String(v||"").split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);
+ if(!items.length)return;
+ const cats=[["Frutas e verduras",/banana|maçã|laranja|tomate|cebola|alface|batata|fruta|verdura/i],
+  ["Padaria",/pão|bolo|biscoito/i],["Limpeza",/sabão|detergente|papel|limpeza/i],
+  ["Bebidas",/leite|café|suco|água|refrigerante/i],
+  ["Carnes e frios",/carne|frango|peixe|queijo|presunto|ovo/i]];
+ const groups={};items.forEach(it=>{const c=(cats.find(([,re])=>re.test(it))||["Outros"])[0];
+  (groups[c]=groups[c]||[]).push(it)});
+ const body=Object.entries(groups).map(([c,its])=>"## "+c+"\n"+
+  its.map(i=>"- [ ] "+i).join("\n")).join("\n\n");
+ closeModal();make70("Lista de compras · "+today70(),body,"compras","ler")})}
+function documents70(){curNote110("Documentos na nota",n=>{
+ const m=modal110("Documentos — "+esc(n.title||""),
+  `<p class="syncnote">Anexa foto ou PDF de documento a esta nota. Fica no aparelho e sincroniza com a tua conta; não é cofre.</p>
+   <button class="btn" id="doc70" style="width:100%">Anexar documento</button>`);
+ m.querySelector("#doc70").onclick=()=>{closeModal();openNote(n.id,"editar");
+  pickFile(n,"image/*,application/pdf")}}) }
+function passwords70(){const m=modal110("Senhas guardadas",
+ `<p class="syncnote"><b>Aviso honesto:</b> isto não é cofre nem gestor de senhas. A nota pode ser trancada com senha simples, mas quem tiver o aparelho desbloqueado pode ler. Para senhas importantes, usa um gestor de senhas. Nunca ponhas aqui senha de banco.</p>
+  <button class="btn" id="pw70" style="width:100%">Abrir nota de senhas</button>`);
+ m.querySelector("#pw70").onclick=()=>{let n=live().find(x=>x.title==="Senhas guardadas");
+  if(!n)n=make70("Senhas guardadas","Serviço :: utilizador :: dica (não a senha do banco)\n",
+   "senhas","editar");
+  closeModal();openNote(n.id,"editar");
+  toast("Tranca a nota no ⋯ → Senha por nota",5200)}}
+function birthdays70(){let n=live().find(x=>x.title==="Aniversários");
+ if(!n)n=make70("Aniversários","Nome :: DD/MM\n","aniversários","editar");
+ const rows=[...(n.body||"").matchAll(/^(.+?)\s*::\s*(\d{1,2})\/(\d{1,2})/gm)]
+  .map(m=>({name:m[1].replace(/^[-#\s]+/,"").trim(),d:+m[2],mo:+m[3]}));
+ const now=new Date();rows.forEach(r=>{let dt=new Date(now.getFullYear(),r.mo-1,r.d);
+  if(dt<new Date(now.getFullYear(),now.getMonth(),now.getDate()))
+   dt=new Date(now.getFullYear()+1,r.mo-1,r.d);
+  r.days=Math.round((dt-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)});
+ rows.sort((a,b)=>a.days-b.days);
+ const m=modal110("Aniversários",
+  `<div class="hublist">${rows.map(r=>`<div class="hubrow"><span class="grow"><b>${esc(r.name)}</b><small>${String(r.d).padStart(2,"0")}/${String(r.mo).padStart(2,"0")}</small></span><b>${r.days===0?"hoje":r.days+" dia(s)"}</b></div>`).join("")||"Sem aniversários ainda."}</div>
+   <div class="row" style="gap:9px;margin-top:10px"><button class="btn grow" id="bd70add">Adicionar</button>
+   <button class="btn ghost grow" id="bd70open">Abrir nota</button></div>`);
+ m.querySelector("#bd70open").onclick=()=>{closeModal();openNote(n.id,"editar")};
+ m.querySelector("#bd70add").onclick=()=>promptBox("Nome :: DD/MM","",v=>{
+  if(!v||!v.trim())return;append70(n,v.trim());birthdays70()})}
+const TEMPLATES70={
+ 61:["Viagem","## Antes\n- [ ] Documentos\n- [ ] Passagem\n- [ ] Hospedagem\n\n## Durante\n\n## Depois\n","viagem"],
+ 62:["Roteiro","## Dia 1\n- Manhã:\n- Tarde:\n- Noite:\n\n## Dia 2\n- Manhã:\n- Tarde:\n- Noite:\n","roteiro"],
+ 63:["Mala","- [ ] Documentos\n- [ ] Carregador\n- [ ] Roupa\n- [ ] Higiene\n- [ ] Remédios\n","mala"],
+ 66:["Contatos","Nome :: telefone :: nota\n","contatos"],
+ 68:["Presentes","Pessoa :: ideia :: valor\n","presentes"],
+ 69:["Filmes pra ver","- [ ] Título — onde ver\n","filmes"],
+ 70:["Livros pra ler","- [ ] Título — autor\n","livros"],
+ 56:["Exercício","- "+today70()+": \n","exercício"],
+ 57:["Leitura","Livro :: página atual :: total\n","leitura"]};
+const ITEMS70=[
+ [1,"Sincronizar com outra pessoa","Mesma conta + partilhar cópia, sem fingir tempo real"],
+ [2,"Comentários na nota","Guardados na nota, sincronizam com a conta"],
+ [3,"Menções","@nome nas notas e comentários, num lugar só"],
+ [4,"Aprovação de alterações","Quem aprovou, o quê e quando"],
+ [5,"Assinatura digital","Impressão SHA-256 do texto atual"],
+ [6,"Carimbo de data/hora","Põe data e hora no fim da nota"],
+ [7,"Notas no mapa geral","Todas as notas com lugar"],
+ [8,"Rota entre lugares","Caminho pelos lugares das notas"],
+ [9,"Importar do WhatsApp","Exportar conversa .txt vira nota"],
+ [10,"Importar do Instagram","Ficheiro da cópia de dados vira nota"],
+ [11,"Importar e-mail como nota",".eml, .html ou .txt"],
+ [12,"Ler nota em voz alta","Voz do aparelho, em português"],
+ [13,"Podcast das notas","Roteiro e leitura das recentes"],
+ [14,"Vídeo da nota","Linhas em vídeo quadrado, com gravação"],
+ [15,"Animação da capa","Capa respira devagar, liga/desliga"],
+ [16,"Capa com vídeo","Vídeo curto anexado e em prévia"],
+ [17,"Fundo animado por nota","Fundo vivo atrás da nota, liga/desliga"],
+ [18,"Papel pautado/quadriculado","Folha de caderno na nota aberta"],
+ [19,"Margem de caderno","Linha de margem, liga/desliga"],
+ [20,"Espiral de caderno","Argolas na lateral, liga/desliga"],
+ [21,"Letra de mão","Fonte manuscrita na nota"],
+ [22,"Caligrafia","Letra desenhada na nota"],
+ [23,"Caneta tinteiro","Tinta e serifada clássica"],
+ [24,"Marca-página","Põe numa nota, volta depois"],
+ [25,"Índice automático","Dos títulos # da nota"],
+ [26,"Sumário da coleção","Lista numerada com ligações"],
+ [27,"Numeração de páginas","Número na folha, liga/desliga"],
+ [28,"Cabeçalho/rodapé","Texto teu em cima e embaixo"],
+ [29,"Marca d'água","Texto suave atrás da nota"],
+ [30,"Assinatura no fim","O teu nome assinado"],
+ [31,"Poema formatado","Versos centrados, copiar ou guardar"],
+ [32,"Rima sugerida","Rimas das tuas notas + dicionário"],
+ [33,"Contagem de sílabas","Por verso, aproximada"],
+ [34,"Métrica","Medida comum e versos fora dela"],
+ [35,"Dicionário de rimas","Abre fora do app"],
+ [36,"Sinônimos","Abre fora do app"],
+ [37,"Antônimos","Abre fora do app"],
+ [38,"Etimologia","Origem da palavra, fora do app"],
+ [39,"Citação formatada","Autor, título e ano"],
+ [40,"Referências","Links da nota em lista"],
+ [41,"Linha do tempo da coleção","Notas por data de criação"],
+ [42,"Mapa mental","Subpáginas, ligações e tags"],
+ [43,"Fluxograma","Modelo de passos e decisões"],
+ [44,"Diagrama","Modelo em texto, editável"],
+ [45,"Quadro branco","Desenhar na nota atual"],
+ [46,"Canvas infinito","O canvas de sempre"],
+ [47,"Post-its","Notas em quadradinhos coloridos"],
+ [48,"Cartões de estudo","pergunta :: resposta"],
+ [49,"Repetição espaçada","Rever em 1, 3, 7, 15, 30 dias"],
+ [50,"Quiz da nota","Dos teus cartões, com placar"],
+ [51,"Diário de humor","Como estás, por dia"],
+ [52,"Diário de gratidão","Uma gratidão por dia"],
+ [53,"Hábitos","Marcar os de hoje"],
+ [54,"Água","Copos de hoje"],
+ [55,"Sono","Dormiu, acordou, quantas horas"],
+ [56,"Exercício","Registo por dia"],
+ [57,"Leitura","Livro e página atual"],
+ [58,"Finanças na nota","+ entra, − sai, total somado"],
+ [59,"Lista de compras inteligente","Agrupa por tipo de produto"],
+ [61,"Viagem","Antes, durante e depois"],
+ [62,"Roteiro","Dia a dia, manhã/tarde/noite"],
+ [63,"Mala","Checklist de viagem"],
+ [64,"Documentos","Foto/PDF anexado à nota"],
+ [65,"Senhas guardadas","Com aviso: não é cofre"],
+ [66,"Contatos","Nome, telefone e nota"],
+ [67,"Aniversários","Quem faz anos primeiro"],
+ [68,"Presentes","Pessoa, ideia e valor"],
+ [69,"Filmes pra ver","Lista com onde ver"],
+ [70,"Livros pra ler","Lista com autor"]];
+function act70(id){const x=p70();
+ switch(id){
+  case 1:collab70();break;
+  case 2:comments70();break;
+  case 3:mentions70();break;
+  case 4:approvals70();break;
+  case 5:sign70();break;
+  case 6:stamp70();break;
+  case 7:mapAll70();break;
+  case 8:route70();break;
+  case 9:importText70("whats");break;
+  case 10:importText70("insta");break;
+  case 11:importText70("email");break;
+  case 12:readAloud70();break;
+  case 13:podcast70();break;
+  case 14:video70();break;
+  case 15:toggle70("coverAnim","Animação da capa");break;
+  case 16:coverVideo70();break;
+  case 17:toggle70("bgAnim","Fundo animado");break;
+  case 18:paper70();break;
+  case 19:toggle70("margin","Margem de caderno");break;
+  case 20:toggle70("spiral","Espiral de caderno");break;
+  case 21:hand70("mao","Letra de mão");break;
+  case 22:hand70("caligrafia","Caligrafia");break;
+  case 23:hand70("tinteiro","Caneta tinteiro");break;
+  case 24:bookmark70();break;
+  case 25:index70();break;
+  case 26:summaryCol70();break;
+  case 27:toggle70("pageNum","Numeração de páginas");break;
+  case 28:{const m=modal110("Cabeçalho/rodapé",
+   `<div class="hublist">
+    <button class="hubrow" id="hf70h"><span class="grow"><b>Cabeçalho</b><small>${esc(x.header||"desligado")}</small></span><span>›</span></button>
+    <button class="hubrow" id="hf70f"><span class="grow"><b>Rodapé</b><small>${esc(x.footer||"desligado")}</small></span><span>›</span></button></div>`);
+   m.querySelector("#hf70h").onclick=()=>headerFooter70("header");
+   m.querySelector("#hf70f").onclick=()=>headerFooter70("footer");break}
+  case 29:watermark70();break;
+  case 30:signature70();break;
+  case 31:poem70();break;
+  case 32:case 35:rhyme70();break;
+  case 33:syllable70();break;
+  case 34:meter70();break;
+  case 36:wordLinks70("sin");break;
+  case 37:wordLinks70("ant");break;
+  case 38:wordLinks70("eti");break;
+  case 39:citation70();break;
+  case 40:references70();break;
+  case 41:timelineCol70();break;
+  case 42:mindmap70();break;
+  case 43:closeModal();make70("Fluxograma",
+   "Início\n  ↓\nPasso 1\n  ↓\nDecisão? — sim → Passo 2\n  ↓ não\nFim\n","fluxograma","editar");break;
+  case 44:closeModal();make70("Diagrama",
+   "```\n[ Ideia ] ──► [ Nota ] ──► [ Coleção ]\n                │\n                └──► [ Subpágina ]\n```\n","diagrama","editar");break;
+  case 45:curNote110("Quadro branco",n=>showDraw(n));break;
+  case 46:closeModal();showCanvas();break;
+  case 47:postits70();break;
+  case 48:flashcards70();break;
+  case 49:spaced70();break;
+  case 50:quiz70();break;
+  case 51:mood70();break;
+  case 52:gratitude70();break;
+  case 53:habits70();break;
+  case 54:water70();break;
+  case 55:sleep70();break;
+  case 58:finance70();break;
+  case 59:shopping70();break;
+  case 64:documents70();break;
+  case 65:passwords70();break;
+  case 67:birthdays70();break;
+  default:{const t=TEMPLATES70[id];
+   if(t){closeModal();log70(t[0],t[2],t[1])}
+   else toast("Item "+id)}}}
+function hub70(){const x=p70();
+ const groups=[["Colaborar e importar",1,11],["Ouvir, ver e papel",12,23],
+  ["Página e assinatura",24,30],["Poesia e língua",31,40],
+  ["Visual e estudo",41,50],["Vida prática",51,59],["Viagem e listas",61,70]];
+ const m=modal(`<h3>${ic('sparkles')} 70 menos receitas</h3>
+  <p class="syncnote">A lista nova, sem o 60 (receitas). Toca num número para usar. Liga/desliga fica guardado.</p>
+  <input type="text" id="h70q" placeholder="Procurar nas 70…">
+  <div class="hub110list" id="h70list"></div>
+  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
+ m.classList.add("modal110","hub110modal");
+ const state=id=>{const on={15:x.coverAnim,17:x.bgAnim,19:x.margin,
+   20:x.spiral,27:x.pageNum,21:x.hand==="mao",22:x.hand==="caligrafia",
+   23:x.hand==="tinteiro"}[id];
+  return on===undefined?"":on?" · ligado":" · desligado"};
+ const draw=q=>{q=(q||"").toLowerCase();
+  m.querySelector("#h70list").innerHTML=groups.map(([g,a,b])=>{
+   const items=ITEMS70.filter(([id,t])=>id>=a&&id<=b&&
+    (!q||t.toLowerCase().includes(q)||String(id)===q));
+   if(!items.length)return"";
+   return `<div class="lab" style="margin-top:14px">${g} · ${a}–${b}</div><div class="hublist">`+
+    items.map(([id,t,s])=>`<button class="hubrow" data-h70="${id}">
+     <span class="num110">${id}</span><span class="grow"><b>${esc(t)}</b>
+     <small>${esc(s||"")}${state(id)}</small></span><span>›</span></button>`).join("")+"</div>"}).join("")
+   ||`<p class="syncnote">Nada com esse nome nas 70.</p>`;
+  m.querySelectorAll("[data-h70]").forEach(btn=>btn.onclick=()=>act70(+btn.dataset.h70))};
+ draw("");m.querySelector("#h70q").oninput=e=>draw(e.target.value)}
+function init70(){p70();apply70();
+ setInterval(()=>{const x=p70(),paper=document.querySelector("#paper");
+  if(!paper)return;
+  let wm=paper.querySelector(".watermark70");
+  if(x.watermark&&!wm){wm=document.createElement("div");
+   wm.className="watermark70";paper.appendChild(wm)}
+  if(wm)wm.textContent=x.watermark||"";
+  let ft=paper.querySelector(".paperfoot70");
+  if(x.footer&&!ft){ft=document.createElement("div");
+   ft.className="paperfoot70";ft.style.cssText=
+   "text-align:center;font-size:12.5px;color:var(--ds-muted);padding:14px 0 4px";
+   paper.appendChild(ft)}
+  if(ft)ft.textContent=x.footer||""},900)}
+init70();
+
 
 elInit22();
