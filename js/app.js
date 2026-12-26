@@ -82,14 +82,16 @@ if(!DB.prefs.maisBarra247){DB.prefs.chipsAfter=false;DB.prefs.maisBarra247=true;
    removido volta para Verde; nenhuma nota é apagada.
    skin é a fonte atual; minimal/cottage ficam sincronizados para
    backups e versões antigas continuarem a entender a escolha. */
-const SKINS=[["caderno","notebookPen","Caderno","Papel pautado, abas de fichário e fita"],["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","sparkles","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"]];
+const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","sparkles","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["caderno","notebookPen","Caderno","Papel pautado, abas de fichário e fita"]];
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
-/* 2.53 (Jean aprovou no espaço): layout caderno vira o padrão uma
-   vez; os temas antigos continuam no menu Tema e a escolha dele
-   depois disso fica guardada (caderno253). */
-if(!DB.prefs.caderno253){DB.prefs.caderno253=true;setSkin("caderno")}
+/* 2.54 (Jean: "Volte pro antigo, mas aplique isso em temas do
+   mesmo jeito que tá"): o padrão volta a ser o antigo (Verde) e o
+   layout caderno fica só como tema, igualzinho, no menu Tema.
+   Quem abriu a 2.53 e foi passado para Caderno volta uma vez ao
+   antigo; depois a escolha no menu Tema fica guardada. */
+if(!DB.prefs.antigo254){DB.prefs.antigo254=true;if(DB.prefs.caderno253&&DB.prefs.skin==="caderno")setSkin("verde")}
 DB.notes=Array.isArray(DB.notes)?DB.notes:[];DB.folders=Array.isArray(DB.folders)?DB.folders:[];DB.collections=Array.isArray(DB.collections)?DB.collections:[];DB.canvas=Array.isArray(DB.canvas)?DB.canvas:[];DB.templates=Array.isArray(DB.templates)?DB.templates:[];DB.stats=DB.stats&&typeof DB.stats==="object"?DB.stats:{};DB.prefs=DB.prefs&&typeof DB.prefs==="object"?DB.prefs:{};
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null,saveDirty=false,_perfEpoch=0;
@@ -813,7 +815,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.53</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -859,7 +861,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.53</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -933,7 +935,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.53</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1103,7 +1105,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.53</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -2978,7 +2980,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.53, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.54, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -4805,8 +4807,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.53",EL_CACHE="entrelinhas-novo-v159";
+const EL_VERSION="2.54",EL_CACHE="entrelinhas-novo-v160";
 const EL_CHANGELOG=[
+ ["2.54","Volta ao antigo (Jean: \u201cVolte pro antigo, mas aplique isso em temas do mesmo jeito que tá\u201d): o tema padrão volta a ser o Verde de antes e o layout caderno fica só como tema Caderno no menu Tema, do mesmo jeito que estava — papel pautado, abas de fichário, chips de categoria, cartões com fita e botão redondo de escrever. Quem abriu a 2.53 volta uma vez ao antigo; escolher Caderno no menu Tema liga o layout e a escolha fica guardada. Nada mais muda: funções, modos e dados intactos."],
  ["2.53","Layout caderno aprovado no espaço (Jean: \u201cMude totalmente pra esse layout\u201d, depois \u201cAprovado\u201d): papel pautado creme com margem vermelha e costura, título Notas manuscrito, chips de categoria das coleções, abas coloridas de fichário na lateral direita (Índice, Diário, Tarefas, Notas, Grafo, Coleções, Lixeira), notas como cartões de papel com fita colorida e botão redondo marrom de escrever. Mantém todas as funções, modos, dados e temas antigos (menu Tema); editor em papel pautado."],
  ["2.52","Subpáginas só dentro das notas (Jean: \u201cAs subpaginas é só pra aparecer dentro das notas, não fora\u201d): saem da lista principal em todos os modos, das contagens de coleções/tags, da busca geral, do grafo, recentes e favoritos — continuam dentro da nota mãe, em todos os modos dela, e na busca de subpáginas. Se a nota mãe for apagada/arquivada, a subpágina volta a aparecer para não se perder. Nome da subpágina ainda menor em todos os modos e no cabeçalho."],
  ["2.51","As 70 menos receitas (Jean: \u201cAdicione 70 menos receitas\u201d): centro numerado no menu + e em Organizar e rever, com a numeração original e sem o 60 (receitas). Colaboração honesta (mesma conta + partilhar cópia, sem fingir tempo real), comentários, menções, aprovações, assinatura SHA-256, carimbo, mapa geral e rota, importar WhatsApp/Instagram/e-mail, ler em voz alta, podcast, vídeo da nota, capa animada/com vídeo, fundo animado, papel pautado/quadriculado, margem, espiral, letra de mão, caligrafia, tinteiro, marca-página, índice, sumário, páginas, cabeçalho/rodapé, marca d\u2019água, assinatura, poema, rimas, sílabas, métrica, sinônimos, antônimos, etimologia, citação, referências, linha do tempo, mapa mental, fluxograma, diagrama, quadro branco, canvas, post-its, cartões, repetição espaçada, quiz, humor, gratidão, hábitos, água, sono, exercício, leitura, finanças, compras inteligentes, viagem, roteiro, mala, documentos, senhas com aviso de que não é cofre, contatos, aniversários, presentes, filmes e livros."],
@@ -4943,7 +4946,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.53"&&EL_CACHE.endsWith("v159"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.54"&&EL_CACHE.endsWith("v160"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
