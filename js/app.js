@@ -703,7 +703,7 @@ function rainCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
   ${effShow(n,"preview","chuva")&&preview(n)?`<div class="rain-prev">${previewHTML(n,false)}</div>`:""}
   <div class="rain-foot"><div class="rain-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${ci&&effShow(n,"checklist","chuva")?`<div class="rain-meta">${ci.done}/${ci.total} · ${100-ci.falta}% feita</div>`:effShow(n,"tags","chuva")&&tags.length?`<div class="rain-meta">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:effShow(n,"date","chuva")?`<div class="rain-meta">${fmtDate(n.updated)}${n.reminder?" "+ic('bell'):""}</div>`:""}
-  </div>${selMode?"":`<div class="nbcolors" role="group" aria-label="Cor deste card"><button class="nbdot auto ${!n.color?"on":""}" data-nbcolor="" title="Cor automática" aria-label="Cor automática" aria-pressed="${!n.color}"></button>${NOTEBOOK_CORES.map(([c,l])=>`<button class="nbdot ${(n.color||"").toLowerCase()===c?"on":""}" data-nbcolor="${c}" style="background:${c}" title="${l}" aria-label="Cor ${l}" aria-pressed="${(n.color||"").toLowerCase()===c}"></button>`).join("")}<label class="nbdot custom ${_nbCustom?"on":""}" title="Outra cor…"${_nbCustom?` style="background:${n.color.toLowerCase()};color:${contrastInk(n.color)}"`:""}><span aria-hidden="true">+</span><input type="color" data-nbcustom value="${_nbCustom?n.color.toLowerCase():cor}" aria-label="Escolher outra cor"></label></div>`}</div>${dimHandle(n)}
+  </div>${selMode?"":`<div class="nbwrap"><button class="nbarrow" data-nbscroll="-1" aria-label="Cores anteriores">‹</button><div class="nbcolors" role="group" aria-label="Cor deste card"><button class="nbdot auto ${!n.color?"on":""}" data-nbexpand title="Mostrar todas as cores" aria-label="Mostrar todas as cores" aria-pressed="${!n.color}"></button>${NOTEBOOK_CORES.map(([c,l])=>`<button class="nbdot ${(n.color||"").toLowerCase()===c?"on":""}" data-nbcolor="${c}" style="background:${c}" title="${l}" aria-label="Cor ${l}" aria-pressed="${(n.color||"").toLowerCase()===c}"></button>`).join("")}<label class="nbdot custom ${_nbCustom?"on":""}" title="Outra cor…"${_nbCustom?` style="background:${n.color.toLowerCase()};color:${contrastInk(n.color)}"`:""}><span aria-hidden="true">+</span><input type="color" data-nbcustom value="${_nbCustom?n.color.toLowerCase():cor}" aria-label="Escolher outra cor"></label></div><button class="nbarrow" data-nbscroll="1" aria-label="Mais cores">›</button></div>`}</div>${dimHandle(n)}
 </article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const co=coverOf(n,"out");
@@ -1454,18 +1454,64 @@ function bindCards(root){if(!root)return;
   card.addEventListener("contextmenu",e=>e.preventDefault())});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){const id=el.dataset.open;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}openNote(el.dataset.open)});
  root.querySelectorAll("[data-ckprev]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const [id,idx]=b.dataset.ckprev.split(":");const n=note(id);if(!n||n.locked)return;const ls=(n.body||"").split("\n");let seen=-1;for(let i=0;i<ls.length;i++){if(/^\s*[-*] \[(?: |x|X)\] ?/.test(ls[i])&&++seen===+idx){checkUndoSave(n);ls[i]=/\[[xX]\]/.test(ls[i])?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);if(navigator.vibrate)navigator.vibrate(8);renderSide();return}}});
- /* 2.44: rolar as cores de lado (Jean: "Não consigo rolar nas cores").
-    O card tem touch-action:pan-y, então o gesto lateral não vira
-    rolagem nativa da fileira; arrastamos scrollLeft à mão. Vertical
-    continua rolando a lista, toque escolhe a cor, arrastar não abre
-    a nota nem troca a cor (clique suprimido se mexeu). */
- root.querySelectorAll(".nbcolors").forEach(strip=>{let down=false,sx=0,sl=0,pid=null,moved=false;
-  strip.addEventListener("pointerdown",e=>{e.stopPropagation();down=true;moved=false;sx=e.clientX;sl=strip.scrollLeft;pid=e.pointerId});
-  strip.addEventListener("pointermove",e=>{if(!down||e.pointerId!==pid)return;const dx=e.clientX-sx;
-   if(Math.abs(dx)>6){if(!moved){moved=true;try{strip.setPointerCapture(pid)}catch(_){}}e.preventDefault();strip.scrollLeft=sl-dx}});
-  ["pointerup","pointercancel"].forEach(ev=>strip.addEventListener(ev,()=>{down=false;pid=null}));
-  strip.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+ /* 2.45: rolar as cores de lado, de verdade (Jean: "As cores não
+    estão deslizando"). A 2.44 só ouvia pointermove na fileira e o
+    gesto morria no celular: tela e card tinham touch-action:pan-y,
+    que trava o gesto lateral. Agora são três caminhos: (1) gesto
+    lateral liberado no CSS (pan-x pan-y na fileira, nas bolinhas,
+    no card Notebooks e na tela quando há Notebooks) para a rolagem
+    nativa; (2) arrasto manual por touchmove/pointermove na janela,
+    com trava de direção — horizontal rola as cores e impede a
+    lista, vertical continua rolando a lista; (3) setinhas ‹ › nas
+    pontas, que rolam a fileira no toque. Tocar escolhe a cor;
+    arrastar não abre a nota nem troca a cor. */
+ root.querySelectorAll(".nbcolors").forEach(strip=>{
+  let sx=0,sy=0,sl=0,lock="",moved=false,active=false;
+  const begin=(x,y)=>{active=true;lock="";moved=false;sx=x;sy=y;sl=strip.scrollLeft};
+  const drag=(x,y,ev)=>{if(!active)return false;const dx=x-sx,dy=y-sy;
+   if(!lock&&Math.hypot(dx,dy)>7)lock=Math.abs(dx)>=Math.abs(dy)?"x":"y";
+   if(lock!=="x")return false;
+   moved=true;if(ev&&ev.cancelable)ev.preventDefault();
+   strip.scrollLeft=sl-dx;return true};
+  const finish=()=>{active=false;lock=""};
+  strip.addEventListener("touchstart",e=>{e.stopPropagation();
+   const t=e.touches[0];if(t)begin(t.clientX,t.clientY)},{passive:true});
+  strip.addEventListener("touchmove",e=>{const t=e.touches[0];
+   if(t)drag(t.clientX,t.clientY,e)},{passive:false});
+  ["touchend","touchcancel"].forEach(ev=>strip.addEventListener(ev,finish));
+  strip.addEventListener("pointerdown",e=>{e.stopPropagation();
+   if(e.pointerType==="touch")return; /* toque vai pelo touchmove */
+   begin(e.clientX,e.clientY);
+   const mv=ev=>{if(ev.pointerId===e.pointerId)drag(ev.clientX,ev.clientY,ev)};
+   const up=ev=>{if(ev.pointerId!==e.pointerId)return;finish();
+    removeEventListener("pointermove",mv);removeEventListener("pointerup",up);
+    removeEventListener("pointercancel",up)};
+   addEventListener("pointermove",mv,{passive:false});
+   addEventListener("pointerup",up);addEventListener("pointercancel",up)});
+  strip.addEventListener("click",e=>{if(moved){e.preventDefault();
+   e.stopPropagation();moved=false}},true);
   strip.addEventListener("click",e=>e.stopPropagation())});
+ /* 2.45 (Jean): clicar no primeiro ícone de cor mostra todas —
+    a primeira bolinha abre a fileira expandida com as 18 cores, a
+    automática e a livre; clicar nela de novo volta à automática. */
+ root.querySelectorAll("[data-nbexpand]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>e.stopPropagation());
+  b.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();
+   const wrap=b.closest(".nbwrap"),card=b.closest(".note-card");
+   if(card&&card.dataset.suppress)return;
+   if(wrap&&wrap.classList.contains("expanded")){
+    const n=note(card&&card.dataset.id);if(!n)return;
+    n.color="";touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}
+   if(wrap){wrap.classList.add("expanded");
+    if(navigator.vibrate)navigator.vibrate(6)}}});
+ root.querySelectorAll("[data-nbscroll]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>e.stopPropagation());
+  b.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();
+   const strip=b.parentElement.querySelector(".nbcolors");if(!strip)return;
+   const d=+b.dataset.nbscroll*Math.max(56,strip.clientWidth-24);
+   try{strip.scrollBy({left:d,behavior:"smooth"})}catch(_){strip.scrollLeft+=d}}});
  root.querySelectorAll("[data-nbcolor]").forEach(b=>{b.onclick=e=>{e.preventDefault();e.stopPropagation();const card=b.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n)return;n.color=b.dataset.nbcolor;touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});  root.querySelectorAll("[data-nbcustom]").forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onchange=e=>{e.stopPropagation();const card=inp.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n||!/^#[0-9a-f]{6}$/i.test(inp.value))return;n.color=inp.value.toLowerCase();touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
@@ -2969,7 +3015,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Capa da nota','O nome aparece sempre na capa — dentro da nota, no card e na galeria. O ícone miúdo no cantinho abre Cores, Foto (só upload do aparelho), Fita e Desenho, com a fonte do nome numa tira discreta. Tocar aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa dentro e fora','São independentes: no modal da capa, alterna Dentro da nota / Fora · no card e muda cada uma sem mexer na outra (cor, foto, fita, desenho, fonte e texto). Tocar na capa dentro da nota edita a de dentro; tocar na capa do card edita a de fora.'],
   ['Fitinha e adesivos','No ⋯ do card, nas Ferramentas e na capa: tons, padrões antigos e as fitas 3–24 novas, sem apagar nenhuma. Segura a fita e arrasta para qualquer lugar; gira de −180° a 180° e muda o tamanho de 3 a 8. Centrar/repor não apaga cor nem padrão.'],
-  ['Tons','Primeira opção no ⋯ da nota e na aba Capa do ⋯ do card: fileira de pílulas deslizável com as 18 cores Notebooks primeiro e depois os tons pastel e marrom; no card Notebooks as bolinhas deslizam de lado e a bolinha + abre uma cor livre; muda a cor de fundo só daquela nota, dentro e fora. Sem cor volta ao normal.']])}
+  ['Tons','Primeira opção no ⋯ da nota e na aba Capa do ⋯ do card: fileira de pílulas deslizável com as 18 cores Notebooks primeiro e depois os tons pastel e marrom; no card Notebooks as bolinhas deslizam de lado (pelas setinhas ‹ › ou clicando na primeira bolinha para ver todas) e a bolinha + abre uma cor livre; muda a cor de fundo só daquela nota, dentro e fora. Sem cor volta ao normal.']])}
  ${sec('command','Ferramentas',[
   ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas. Passa o dedo ou o rato pelas ferramentas para ver o nome de cada uma. Os ícones mexem ao tocar/passar: coração bate, sino balança, lixeira abre, enviar voa e por aí fora.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
@@ -4701,8 +4747,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.44",EL_CACHE="entrelinhas-novo-v150";
+const EL_VERSION="2.45",EL_CACHE="entrelinhas-novo-v151";
 const EL_CHANGELOG=[
+ ["2.45","As cores do card Notebooks deslizam de verdade: gesto lateral liberado na fileira, nas bolinhas, no card e na tela (era o touch-action só vertical que travava), arrasto por toque com trava de direção e setinhas ‹ › nas pontas para rolar no toque e clicar na primeira bolinha mostra todas as cores de uma vez. Vertical continua rolando a lista, tocar escolhe a cor e arrastar não abre a nota nem troca a cor."],
  ["2.44","Corrigido o rolar nas cores do card Notebooks: a fileira das 18 bolinhas agora desliza de lado com o dedo (o gesto lateral era travado pelo card, que só permitia rolar a lista na vertical). Tocar continua escolhendo a cor daquela nota e arrastar não abre a nota nem troca a cor."],
  ["2.43","Mais opções de cores no modo Notebooks: cada card passa a ter 18 bolinhas de cor (as 6 da imagem e 12 novas — Café, Terracota, Ameixa, Índigo, Turquesa, Oliva, Coral, Framboesa, Rosa pó, Lilás, Menta e Pêssego) numa fileira que desliza de lado, mais a bolinha + para escolher qualquer outra cor. Os Tons do ⋯ do card trazem as 18 cores Notebooks primeiro. O ciclo automático continua com as 6 cores da imagem e a cor escolhida fica guardada só naquela nota."],
  ["2.42","Correção do Jean: as cores escolhem-se no card de cada nota — no modo Notebooks (nome novo do modo Chuva) cada card tem as bolinhas das 6 cores e a automática, e os Tons do ⋯ do card trazem as cores Notebooks primeiro. Saiu a personalização global do modo; a cor guardada é a da nota."],
@@ -4830,7 +4877,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.44"&&EL_CACHE.endsWith("v150"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.45"&&EL_CACHE.endsWith("v151"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
