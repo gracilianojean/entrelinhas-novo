@@ -5740,3 +5740,49 @@ body .topbox .row.nova .fabslot{width:auto!important;flex:0 0 auto!important;
 body.skin-caderno .topbox .row.nova{display:flex!important;
  justify-content:flex-end!important;margin-top:6px}
 @media(min-width:761px){body .topbox .apoie{width:auto!important;max-width:none!important;flex:0 0 auto!important;padding:0 12px!important;font-size:12px!important;gap:5px!important}}
+
+/* 2.59: Jean — "Quero que a barra inicial fique igual da
+   segunda imagem" (Fluxo) + "Coração torto corrigir".
+   Estrutura em TODOS os temas, como na imagem: fileira 1 =
+   busca em pílula + 4 círculos (coração, noturno, tema,
+   conta) na mesma altura e alinhados; fileira 2 = Nova Nota
+   larga à esquerda + ajuda e grade em círculos à direita.
+   No Caderno a Nova Nota deixa de ser o botão redondo fixo
+   sobre as notas e entra na barra. Coração: o .apoie não era
+   grade centrada (ícone encostado/torto) e rodava ao tocar
+   (dsBellSwing) — agora centrado e sem rotação. */
+body .topbox>.row:not(.nova){display:flex!important;flex-wrap:nowrap!important;
+ align-items:center!important;gap:7px!important}
+body .topbox .search{flex:1 1 auto!important;min-width:0!important;
+ height:38px!important;min-height:38px!important;border-radius:999px!important;
+ align-items:center!important;padding:0 14px!important}
+body .topbox .search input{min-width:0!important}
+body .topbox :is(.apoie,.accountbtn,.helpbtn,.modefab.docked){
+ width:38px!important;height:38px!important;min-width:38px!important;
+ max-width:38px!important;min-height:38px!important;flex:0 0 38px!important;
+ padding:0!important;border-radius:50%!important;display:grid!important;
+ place-items:center!important;line-height:0!important;text-align:center!important;
+ box-shadow:none!important}
+body .topbox :is(.apoie,.accountbtn,.helpbtn,.modefab.docked) .icn{
+ width:18px!important;height:18px!important;display:block!important;
+ margin:0 auto!important;transform:none!important}
+body .topbox .apoie{font-size:0!important;gap:0!important;overflow:hidden!important}
+body .topbox .apoie .icn{transform:none!important;animation:none!important}
+body .topbox .apoie:active .icn{transform:none!important;animation:none!important}
+body .topbox .row.nova{display:grid!important;align-items:center!important;
+ gap:7px!important;margin-top:8px!important;
+ grid-template-columns:minmax(0,1fr) 38px 38px!important}
+body .topbox .row.nova .nova-main{position:static!important;width:100%!important;
+ max-width:none!important;height:40px!important;min-height:40px!important;
+ flex:none!important;border-radius:16px!important;padding:0 16px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;box-shadow:none!important}
+body .topbox .row.nova .nova-main .plus{display:grid!important;place-items:center!important;
+ width:24px;height:24px;flex:0 0 24px;border-radius:50%;
+ background:color-mix(in srgb,currentColor 22%,transparent);
+ font-size:16px;line-height:1}
+body .topbox .row.nova .fabslot{width:38px!important;flex:0 0 38px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important}
+body.skin-caderno .topbox .row.nova{display:grid!important;justify-content:stretch!important}
+@media(min-width:761px){body .topbox .apoie{width:38px!important;max-width:38px!important;
+ flex:0 0 38px!important;padding:0!important;font-size:0!important;gap:0!important}}
