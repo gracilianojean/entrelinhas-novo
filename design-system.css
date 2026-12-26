@@ -5375,3 +5375,109 @@ body.watermark70 #paper .watermark70{display:grid}
 .subbar-name{font-size:11.5px}
 .submap-node{font-size:10px}
 .subcol-head b{font-size:12px}
+
+/* 2.53: layout caderno aprovado no espaço (referência do Jean) —
+   papel pautado creme, margem vermelha, costura, título
+   manuscrito, chips de categoria, abas de fichário à direita,
+   cartões de papel com fita e botão redondo marrom de escrever.
+   Só no tema Caderno; funções/modos/dados intactos. */
+body.skin-caderno{--ds-bg:#f6efdd;--ds-panel:#efe4cb;--ds-card:#fffdf4;
+ --ds-ink:#2e2a24;--ds-ink-2:#4a4234;--ds-muted:#6b6252;
+ --ds-accent:#5b4632;--ds-accent-2:#4a3826;--ds-on-accent:#fff8ea;
+ --ds-border:#d8c9a8;--ds-soft:#eadfc2;--ds-soft-2:#f3ead2;
+ --ds-glass:rgba(255,253,244,.92);
+ --ds-shadow-card:0 5px 14px rgba(91,70,50,.14);
+ --ds-shadow-pop:0 14px 34px rgba(91,70,50,.28)}
+[data-theme=dark] body.skin-caderno{--ds-bg:#211a14;--ds-panel:#2c231a;
+ --ds-card:#2c231a;--ds-ink:#f3e9d2;--ds-ink-2:#e2d3b4;--ds-muted:#c9b896;
+ --ds-accent:#d99a2b;--ds-accent-2:#e8b04b;--ds-on-accent:#211a14;
+ --ds-border:#57452f;--ds-soft:#3a2e20;--ds-soft-2:#33281b;
+ --ds-glass:rgba(44,35,26,.94);
+ --ds-shadow-card:0 5px 14px rgba(0,0,0,.4);
+ --ds-shadow-pop:0 14px 34px rgba(0,0,0,.55)}
+body.skin-caderno #side,body.skin-caderno #main{
+ background-color:var(--ds-bg);
+ background-image:
+  linear-gradient(90deg,transparent 0 33px,rgba(198,106,94,.45) 33px 34px,transparent 34px),
+  repeating-linear-gradient(180deg,transparent 0 31px,rgba(91,120,140,.20) 31px 32px)}
+[data-theme=dark] body.skin-caderno #side,[data-theme=dark] body.skin-caderno #main{
+ background-image:
+  linear-gradient(90deg,transparent 0 33px,rgba(232,150,130,.35) 33px 34px,transparent 34px),
+  repeating-linear-gradient(180deg,transparent 0 31px,rgba(201,184,150,.14) 31px 32px)}
+body.skin-caderno #side{padding-right:56px;position:relative;
+ box-shadow:inset 14px 0 0 -12px rgba(91,70,50,.35)}
+body.skin-caderno .topbox.nb-top{background:transparent;border:0;
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ padding:6px 2px 10px;border-radius:0}
+.nb-head{position:relative;padding:2px 2px 12px}
+.nb-title{font-family:"Caveat",cursive;font-size:46px;font-weight:700;
+ line-height:1;color:var(--ds-ink)}
+.nb-sub{font-size:10px;font-weight:800;letter-spacing:.22em;
+ color:var(--ds-muted);margin-top:2px}
+.nb-count{position:absolute;right:2px;bottom:14px;font-size:11px;
+ letter-spacing:.14em;text-transform:uppercase;color:var(--ds-muted)}
+body.skin-caderno .search{background:var(--ds-card);
+ border:1px solid var(--ds-border);border-radius:8px}
+body.skin-caderno .apoie{border-width:1.5px;box-shadow:2px 2px 0 var(--ds-ink);
+ font-size:11px;padding:7px 9px}
+body.skin-caderno #chipsRow .chip{background:var(--ds-card);
+ border:1px solid var(--ds-border);border-radius:6px;text-transform:none;
+ letter-spacing:0;font-size:12.5px}
+body.skin-caderno #chipsRow .chip.on{background:var(--ds-soft);
+ border-color:var(--ds-accent)}
+.catchips{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 6px;
+ scrollbar-width:none}
+.catchips::-webkit-scrollbar{display:none}
+.catchip{flex:0 0 auto;border:0;border-left:4px solid var(--cat,#6d7f57);
+ background:var(--ds-soft-2);color:var(--ds-ink);border-radius:5px;
+ padding:7px 13px;font-family:"Caveat",cursive;font-size:20px;
+ font-weight:700;line-height:1;cursor:pointer}
+.catchip.on{background:#3b332a;color:#fff8ea;border-left-color:#3b332a}
+[data-theme=dark] .catchip.on{background:#d99a2b;color:#211a14;
+ border-left-color:#d99a2b}
+.bindertabs{position:fixed;top:118px;left:307px;z-index:35;
+ display:flex;flex-direction:column;gap:5px}
+.bindertab{writing-mode:vertical-rl;width:34px;min-height:74px;
+ border:0;border-radius:0 9px 9px 0;background:var(--tab);
+ color:#fff8ea;font-size:10px;font-weight:900;letter-spacing:.24em;
+ text-transform:uppercase;padding:10px 0;cursor:pointer;
+ box-shadow:2px 3px 8px rgba(46,42,36,.25);opacity:.92}
+.bindertab.on{opacity:1;width:38px;box-shadow:3px 4px 10px rgba(46,42,36,.35)}
+.bindertab:active{transform:scale(.97)}
+@media(max-width:760px){.bindertabs{left:auto;right:0;top:104px}}
+body.skin-caderno .note-card{background:var(--ds-card);border-radius:5px;
+ border:1px solid color-mix(in srgb,var(--ds-border) 65%,transparent);
+ box-shadow:0 4px 12px rgba(91,70,50,.13);padding-top:20px;margin:16px 0}
+body.skin-caderno .note-card .nc-title{font-family:"Caveat",cursive;
+ font-size:25px;font-weight:700;line-height:1.05}
+body.skin-caderno .note-card .nc-prev{font-family:"Caveat",cursive;
+ font-size:20px;line-height:1.15;color:var(--ds-ink-2)}
+body.skin-caderno .note-card .nc-meta,body.skin-caderno .nc-rel{
+ text-align:right;font-size:10px;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--ds-muted)}
+body.skin-caderno .note-card .washi{width:74px;height:19px;opacity:.82}
+body.skin-caderno .gtitle{font-family:"Caveat",cursive;font-size:23px}
+body.skin-caderno .grade-title,body.skin-caderno .caltitle{
+ font-family:"Caveat",cursive;font-size:36px;font-weight:700}
+body.skin-caderno .kcol{background:color-mix(in srgb,var(--ds-card) 72%,transparent);
+ border:1px dashed var(--ds-border);border-radius:8px}
+body.skin-caderno .nova-main.nb-write{position:fixed;left:262px;bottom:24px;
+ z-index:36;width:60px;height:60px;flex:0 0 60px;border-radius:50%;
+ background:#5b4632;color:#fff8ea;padding:0;display:grid;place-items:center;
+ box-shadow:0 8px 20px rgba(46,42,36,.38)}
+body.skin-caderno .nova-main.nb-write .icn{width:26px;height:26px}
+@media(max-width:760px){body.skin-caderno .nova-main.nb-write{
+ left:auto;right:54px;bottom:calc(22px + env(safe-area-inset-bottom))}}
+body.skin-caderno .notebar{background:var(--ds-card);
+ border:1px solid var(--ds-border);border-radius:10px}
+body.skin-caderno #noteTitle{font-family:"Caveat",cursive;
+ font-size:36px;font-weight:700;line-height:1.05}
+body.skin-caderno #editor{line-height:32px;
+ background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(91,120,140,.18) 31px 32px)}
+body.skin-caderno .sheet,body.skin-caderno .modal,body.skin-caderno .menu{
+ background:var(--ds-card)}
+@media(prefers-reduced-motion:reduce){.bindertab{transition:none}}
+body.skin-caderno .nb-top>.row{flex-wrap:wrap}
+body.skin-caderno .nb-top .search{flex:1 1 170px}
+body.skin-caderno .topbox .row.nova{grid-template-columns:1fr auto auto;align-items:center}
+body.skin-caderno .topbox .row.nova .helpbtn{justify-self:end}

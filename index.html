@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Entrelinhas</title>
 <meta name="description" content="Notas em Markdown, ligadas umas às outras. Grátis, login opcional.">
-<meta name="theme-color" content="#f8f5ee">
-<script>window.__EL_VERSION__="2.52";(function(){function log(m){try{var k="entrelinhas-novo-errors",a=JSON.parse(localStorage.getItem(k)||"[]");if(!Array.isArray(a))a=[];a.push({at:Date.now(),msg:String(m||"erro").slice(0,300),v:"2.52"});localStorage.setItem(k,JSON.stringify(a.slice(-30)))}catch(e){}}
+<meta name="theme-color" content="#f6efdd">
+<script>window.__EL_VERSION__="2.53";(function(){function log(m){try{var k="entrelinhas-novo-errors",a=JSON.parse(localStorage.getItem(k)||"[]");if(!Array.isArray(a))a=[];a.push({at:Date.now(),msg:String(m||"erro").slice(0,300),v:"2.53"});localStorage.setItem(k,JSON.stringify(a.slice(-30)))}catch(e){}}
 window.addEventListener("error",function(e){log(e.message||"erro")});
 window.addEventListener("unhandledrejection",function(e){log(e.reason&&e.reason.message||e.reason||"promessa rejeitada")})})();</script>
-<link rel="icon" href="assets/icon.svg?v=158" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest?v=158">
-<link rel="stylesheet" href="styles.css?v=158">
-<link rel="stylesheet" href="design-system.css?v=158">
+<link rel="icon" href="assets/icon.svg?v=159" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest?v=159">
+<link rel="stylesheet" href="styles.css?v=159">
+<link rel="stylesheet" href="design-system.css?v=159">
 <script>try{var d=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null");if(d&&d.prefs&&d.prefs.theme)document.documentElement.dataset.theme=d.prefs.theme}catch(e){}</script>
 </head>
 <body data-view="list">
-<script>try{var d=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null");if(d&&d.prefs){if(d.prefs.cottage)document.body.classList.add("cottage");else if(d.prefs.minimal)document.body.classList.add("minimal")}}catch(e){}</script>
+<script>try{var d=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null");if(d&&d.prefs){if(!d.prefs.caderno253||d.prefs.skin==="caderno")document.body.classList.add("skin-caderno");else if(d.prefs.cottage)document.body.classList.add("cottage");else if(d.prefs.minimal)document.body.classList.add("minimal")}}catch(e){}</script>
 <div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-e">E</div><div class="sp-name">Entrelinhas</div><div class="sp-line shimmer"></div><div class="dotwave sp-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <div id="app">
   <aside id="side"></aside>
@@ -24,8 +24,8 @@ window.addEventListener("unhandledrejection",function(e){log(e.reason&&e.reason.
 </div>
 <nav class="bottomnav glass" id="bottomnav"></nav>
 <div id="overlay"></div>
-<script src="js/pix.js?v=158"></script>
-<script src="js/config.js?v=158"></script>
-<script src="js/app.js?v=158"></script>
+<script src="js/pix.js?v=159"></script>
+<script src="js/config.js?v=159"></script>
+<script src="js/app.js?v=159"></script>
 </body>
 </html>
