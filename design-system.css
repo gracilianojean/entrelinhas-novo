@@ -5703,3 +5703,40 @@ body .topbox>.row:not(.nova){flex-wrap:nowrap!important;gap:6px}
 body .topbox>.row:not(.nova) .search{flex:1 1 auto;min-width:0}
 body:is(.skin-caderno,.skin-reflexao,.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .topbox :is(.apoie,.accountbtn){flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;padding:0!important;box-shadow:none!important}
 body:is(.skin-caderno,.skin-reflexao) .topbox :is(.search,.helpbtn,.modefab){box-shadow:none!important}
+
+/* 2.58: Jean (captura Caderno) — "Estão tortos os ícones no
+   início, faz mais discreto". Causas: círculos grandes com
+   borda pesada na fileira da busca e, na linha de baixo, o
+   .fabslot com width:100% a centrar o ícone de grade sozinho
+   (o ? ficava espremido/fora). Agora todos os ícones do início
+   têm o mesmo tamanho discreto (34px, desenho 15px), alinhados
+   ao centro na mesma fileira, fundo quase transparente, borda
+   fina e sem sombra; ajuda e grade ficam juntinhos à direita,
+   alinhados, sem ícone solto no meio. Busca na mesma altura. */
+body .topbox>.row:not(.nova){align-items:center!important;gap:5px!important}
+body .topbox .search{height:34px!important;min-height:34px!important;
+ align-items:center!important}
+body .topbox .search .icn{width:15px;height:15px;opacity:.65}
+body .topbox .search .qsbtn{width:26px;height:26px;flex:0 0 26px;
+ opacity:.55;box-shadow:none!important}
+body .topbox :is(.apoie,.accountbtn,.helpbtn,.modefab.docked){
+ width:34px!important;height:34px!important;min-width:34px!important;
+ max-width:34px!important;min-height:34px!important;flex:0 0 34px!important;
+ padding:0!important;border-radius:50%!important;
+ border:1px solid color-mix(in srgb,var(--ds-border) 70%,transparent)!important;
+ background:color-mix(in srgb,var(--ds-card) 45%,transparent)!important;
+ color:var(--ds-ink-2)!important;box-shadow:none!important;opacity:.92}
+body .topbox :is(.apoie,.accountbtn,.helpbtn,.modefab.docked) .icn{
+ width:15px;height:15px}
+body .topbox .apoie{font-size:0!important;gap:0!important}
+body .topbox .apoie .icn{color:#3d7a52!important;fill:#3d7a52!important}
+[data-theme=dark] body .topbox .apoie .icn{color:#7fc9a8!important;fill:#7fc9a8!important}
+body .topbox .minbtn.on{background:var(--ds-soft)!important;color:var(--ds-ink)!important}
+body .topbox .row.nova{align-items:center!important;gap:5px!important;
+ grid-template-columns:minmax(0,1fr) 34px 34px}
+body .topbox .row.nova .nova-main{height:34px;min-height:34px}
+body .topbox .row.nova .fabslot{width:auto!important;flex:0 0 auto!important;
+ display:flex!important;align-items:center;justify-content:center}
+body.skin-caderno .topbox .row.nova{display:flex!important;
+ justify-content:flex-end!important;margin-top:6px}
+@media(min-width:761px){body .topbox .apoie{width:auto!important;max-width:none!important;flex:0 0 auto!important;padding:0 12px!important;font-size:12px!important;gap:5px!important}}
