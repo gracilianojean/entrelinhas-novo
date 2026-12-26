@@ -804,7 +804,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.49</div>
+  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -850,7 +850,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.49</div>
+  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -924,7 +924,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.49</div>
+  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1072,7 +1072,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.49</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.50</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1384,6 +1384,14 @@ function allTagsModal(){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
   m.querySelectorAll("[data-atag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.atag?(filter.tag===b.dataset.atag?null:b.dataset.atag):null;closeModal();renderSide()})};
  draw("");m.querySelector("#tagQ").oninput=e=>draw(e.target.value);
  setTimeout(()=>m.querySelector("#tagQ").focus(),80)}
+/* 2.50 (Jean: "Não tá selecionando", captura 13:38): o toque
+   alternava duas vezes — o clique do corpo do card marcava e o
+   clique delegado no documento, logo a seguir, desmarcava; o
+   contador ficava sempre em 0. Agora cada toque marca uma vez só
+   (o evento fica assinalado), tocar em qualquer parte do card —
+   círculo, capa, título ou preview — seleciona, e segurar/deslizar
+   não abre opções nem arrasta enquanto seleciona. */
+function toggleSel250(id){if(!id)return;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide()}
 function bindCards(root){if(!root)return;
  (root.classList&&root.classList.contains("note-card")?[root]:root.querySelectorAll(".note-card")).forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
   const cancelPress=()=>{if(pressTimer)clearTimeout(pressTimer);pressTimer=0;card.classList.remove("acts-pressing")};
@@ -1410,6 +1418,7 @@ function bindCards(root){if(!root)return;
    const a=card.getBoundingClientRect();sx+=a.left-b.left;sy+=a.top-b.top;moved=true;
    if(navigator.vibrate)navigator.vibrate(4);place(x,y);packGrid()};
   card.addEventListener("pointerdown",e=>{
+   if(selMode)return; /* 2.50: a selecionar, toque simples manda — sem segurar/arrastar/deslizar */
    if(e.target.closest("button,input,.handle,[data-tape]"))return;
    sx=lastX=e.clientX;sy=lastY=e.clientY;dx=0;sw=false;armed=false;dragging=false;moved=false;pressId=e.pointerId;
    card.classList.add("acts-pressing");
@@ -1460,8 +1469,8 @@ function bindCards(root){if(!root)return;
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
   card.addEventListener("pointerleave",e=>{if(!armed&&pressId===e.pointerId)cancelPress()});
   card.addEventListener("contextmenu",e=>e.preventDefault())});
- root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){const id=el.dataset.open;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}openNote(el.dataset.open)});
- root.querySelectorAll("[data-ckprev]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const [id,idx]=b.dataset.ckprev.split(":");const n=note(id);if(!n||n.locked)return;const ls=(n.body||"").split("\n");let seen=-1;for(let i=0;i<ls.length;i++){if(/^\s*[-*] \[(?: |x|X)\] ?/.test(ls[i])&&++seen===+idx){checkUndoSave(n);ls[i]=/\[[xX]\]/.test(ls[i])?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);if(navigator.vibrate)navigator.vibrate(8);renderSide();return}}});
+ root.querySelectorAll("[data-open]").forEach(el=>el.onclick=e=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){e.__elSelHandled=true;toggleSel250(el.dataset.open);return}openNote(el.dataset.open)});
+ root.querySelectorAll("[data-ckprev]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const [id,idx]=b.dataset.ckprev.split(":");if(selMode){e.__elSelHandled=true;toggleSel250(id);return}const n=note(id);if(!n||n.locked)return;const ls=(n.body||"").split("\n");let seen=-1;for(let i=0;i<ls.length;i++){if(/^\s*[-*] \[(?: |x|X)\] ?/.test(ls[i])&&++seen===+idx){checkUndoSave(n);ls[i]=/\[[xX]\]/.test(ls[i])?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);if(navigator.vibrate)navigator.vibrate(8);renderSide();return}}});
  /* 2.45: rolar as cores de lado, de verdade (Jean: "As cores não
     estão deslizando"). A 2.44 só ouvia pointermove na fileira e o
     gesto morria no celular: tela e card tinham touch-action:pan-y,
@@ -1521,9 +1530,9 @@ function bindCards(root){if(!root)return;
    const d=+b.dataset.nbscroll*Math.max(56,strip.clientWidth-24);
    try{strip.scrollBy({left:d,behavior:"smooth"})}catch(_){strip.scrollLeft+=d}}});
  root.querySelectorAll("[data-nbcolor]").forEach(b=>{b.onclick=e=>{e.preventDefault();e.stopPropagation();const card=b.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n)return;n.color=b.dataset.nbcolor;touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});  root.querySelectorAll("[data-nbcustom]").forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onchange=e=>{e.stopPropagation();const card=inp.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n||!/^#[0-9a-f]{6}$/i.test(inp.value))return;n.color=inp.value.toLowerCase();touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});
- root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
- root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
- root.querySelectorAll("[data-linkout]").forEach(a=>a.onclick=e=>{e.stopPropagation();const card=a.closest(".note-card");if(card&&card.dataset.suppress){e.preventDefault();return}if(selMode){e.preventDefault();const id=card&&card.dataset.id;if(id){selected.has(id)?selected.delete(id):selected.add(id);renderSide()}}});
+ root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){e.__elSelHandled=true;toggleSel250(el.dataset.coverdel);return}const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
+ root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();if(selMode){e.__elSelHandled=true;toggleSel250(el.dataset.ocover);return}const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
+ root.querySelectorAll("[data-linkout]").forEach(a=>a.onclick=e=>{e.stopPropagation();const card=a.closest(".note-card");if(card&&card.dataset.suppress){e.preventDefault();return}if(selMode){e.preventDefault();e.__elSelHandled=true;toggleSel250(card&&card.dataset.id)}});
  hydrateLinkOuts(root);
  root.querySelectorAll("[data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=note(b.dataset.pin);n.pinned=!n.pinned;touch(n);if(n.pinned)likeBurst(b);if(navigator.vibrate)navigator.vibrate(8);setTimeout(renderSide,reducedMotion()?0:180);toast(n.pinned?"Fixada":"Desafixada")});
 }
@@ -2935,7 +2944,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.49, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.50, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -4059,7 +4068,7 @@ function ensureFabVisible(){const fab=fabEl||document.getElementById("modeFab");
 setInterval(ensureFabVisible,4000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)ensureFabVisible()});
 addEventListener("focus",ensureFabVisible);
-document.addEventListener("pointerdown",e=>{const hd=e.target.closest&&e.target.closest("[data-dim]");if(!hd)return;
+document.addEventListener("pointerdown",e=>{const hd=e.target.closest&&e.target.closest("[data-dim]");if(!hd||selMode)return;
  const card=hd.closest(".note-card"),n=note(hd.dataset.dim);if(!card||!n)return;
  e.preventDefault();e.stopPropagation();const r0=card.getBoundingClientRect(),parent=card.parentElement,pr=parent?parent.getBoundingClientRect():r0;
  const startW=dimW(n),startH=dimH(n)||Math.round(r0.height);let moved=false,scrolling=false,lastY=e.clientY;
@@ -4082,7 +4091,7 @@ document.addEventListener("pointerdown",e=>{const hd=e.target.closest&&e.target.
   if(moved){touch(n);save();if(navigator.vibrate)navigator.vibrate(6);toast("Dimensões ajustadas");renderSide()}
   else toast("Pressiona e arrasta o canto para ajustar")};
  hd.addEventListener("pointermove",move);hd.addEventListener("pointerup",up);hd.addEventListener("pointercancel",up)},true);
-document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest("[data-tape],[data-covertape]");if(!el)return;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest("[data-tape],[data-covertape]");if(!el||(selMode&&el.closest(".note-card")))return;
  const parent=el.parentElement;if(!parent)return;
  const coverSpec=el.dataset.covertape||"";const id=coverSpec?coverSpec.split(":")[0]:el.dataset.tape;
  const where=coverSpec?(coverSpec.split(":")[1]==="out"?"out":"in"):null;
@@ -4143,12 +4152,17 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!window.A
    tocar no corpo da nota abre. Guarda contra clique duplicado. */
 let _lastOpenTap={id:"",t:0};
 document.addEventListener("click",e=>{
+ if(e.__elSelHandled)return; /* 2.50: já marcado neste toque — não desmarcar */
+ const selCard=e.target.closest&&e.target.closest(".note-card[data-id]");
+ if(selMode&&selCard){if(selCard.dataset.suppress)return;
+  if(e.target.closest("button,input,textarea,select,a"))return;
+  toggleSel250(selCard.dataset.id);return}
  const el=e.target.closest&&e.target.closest("[data-open]");if(!el)return;
  const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;
  if(e.target.closest("button,input,textarea,select,a,[data-ckprev],[data-pin],[data-ocover],[data-coverdel]")&&el.tagName!=="BUTTON")return;
  const id=el.dataset.open,now=Date.now();
  if(_lastOpenTap.id===id&&now-_lastOpenTap.t<500)return;_lastOpenTap={id,t:now};
- if(selMode){selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}
+ if(selMode){toggleSel250(id);return}
  openNote(id);
 });
 
@@ -4757,8 +4771,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.49",EL_CACHE="entrelinhas-novo-v155";
+const EL_VERSION="2.50",EL_CACHE="entrelinhas-novo-v156";
 const EL_CHANGELOG=[
+ ["2.50","Selecionar notas corrigido (Jean: \u201cNão tá selecionando\u201d): o toque marcava e desmarcava no mesmo instante, por isso o contador ficava em 0. Agora tocar em qualquer parte do card — círculo, capa, título ou preview — marca uma vez, tocar de novo desmarca, e o círculo já não tapa o título."],
  ["2.49","As 110 melhorias (Jean: \u201cAdicionar as 110\u201d): centro numerado de 1 a 110 no menu + e em Organizar e rever, com busca. O que já existia abre a função de sempre; o novo inclui busca nas subpáginas, duplicar com subpáginas, filtro combinado cor/tag/data, modelos prontos, contador de palavras na lista, resumo no aparelho, corrigir texto com desfazer, traduzir, dicionário, importar PDF, linha do tempo, nota secreta, lixeira com prazo, histórico de exclusões, duplicar/mesclar/ordenar coleções, link com texto dentro, tags coloridas/favoritas/renomear/apagar sem apagar notas, subtarefas, progresso por coleção, modo foco, pomodoro, temporizador, cronômetro, contador, calculadora, conversor, mapa, clima na nota diária e frase do dia. Sons, vibração, modo compacto e animações ligam/desligam e ficam guardados."],
  ["2.48","Nome da subpágina menor (Jean): o título das subpáginas reduz em todos os modos — Lista, Galeria, Tabela, Quadro, Gráfico, Cronograma, Feed e Mapa — e o cabeçalho Subpáginas também fica mais discreto."],
  ["2.47","Botão mais de volta à barra inicial (Jean: \u201cBotão mais que existia na barra inicial\u201d): o + do menu Mais fica primeiro na fileira de chips, logo abaixo de Nova nota, sempre antes das notas — quem tinha os chips depois das notas volta ao topo. Maior e bem visível; arrastar os chips já não o manda para baixo."],
@@ -4891,7 +4906,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.49"&&EL_CACHE.endsWith("v155"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.50"&&EL_CACHE.endsWith("v156"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
