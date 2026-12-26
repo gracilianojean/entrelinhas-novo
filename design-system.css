@@ -5245,3 +5245,11 @@ body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
 .rainrow input[type=color]{width:46px;height:36px;flex:none;padding:2px;border:1px solid var(--ds-border);
  border-radius:12px;background:var(--ds-card);cursor:pointer}
 .rainrow input[type=text]{width:92px;flex:none;text-align:center;text-transform:uppercase}
+
+/* 2.42: modo Notebooks — cor escolhida no card de cada nota (Jean) */
+.nbcolors{position:relative;z-index:2;display:flex;gap:5px;margin-top:8px;padding:5px 6px;border-radius:999px;background:rgba(247,245,238,.28);width:max-content;max-width:100%}
+.nbdot{width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid rgba(247,245,238,.85);padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(18,46,62,.35)}
+.nbdot.auto{background:conic-gradient(#122e3e 0 16%,#c3d1d8 0 33%,#759a72 0 50%,#3a5853 0 66%,#f4b845 0 83%,#88a3bd 0)}
+.nbdot.on{outline:2px solid currentColor;outline-offset:1.5px;transform:scale(1.12)}
+.nbdot:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.nbdot{transition:none}}
