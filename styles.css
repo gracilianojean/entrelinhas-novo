@@ -924,12 +924,3 @@ button,.chip{transition:transform .14s ease,background .2s ease,color .2s ease,b
 .nova-main:active::after{animation:catShine .55s ease}
 .toast{animation:catPop .32s cubic-bezier(.2,.9,.3,1.15) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* 2.34: Kanban desce — cada coluna rola na vertical para ver todas as
-   notas; o quadro continua rolando de lado entre colunas. Sem isto o
-   gesto vertical ficava preso no quadro (só lateral) e não descia. */
-.kanban{overflow-x:auto;overflow-y:hidden;align-items:flex-start;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-.kcol{max-height:calc(100dvh - 218px - var(--sab));min-height:180px;overflow-y:auto;overflow-x:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto;scrollbar-width:none}
-.kcol::-webkit-scrollbar{display:none}
-.kcol .khead{position:sticky;top:-10px;z-index:3;background:var(--panel);padding:10px 2px 6px;margin:-10px -2px 4px}
-@media(max-height:560px){.kcol{max-height:calc(100dvh - 150px)}}

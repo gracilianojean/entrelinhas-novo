@@ -5138,33 +5138,3 @@ body.skin-cosmos .notebar .seg button{color:var(--top-ink)!important;opacity:1}
 body.skin-cosmos .notebar .seg button.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
 body.skin-cosmos .writebar-pill button{color:var(--top-ink)!important;opacity:1}
 body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
-
-/* 2.35: Kanban sem sobreposição + mais fluido (Jean, 2026-12-26).
-   Causa: a coluna é flex em coluna com altura máxima (2.34); sem
-   flex:none os cards ENCOLHIAM para caber na altura da coluna e o
-   conteúdo vazava por cima da nota seguinte. Agora cada card fica
-   com a sua altura real e a coluna rola por dentro.
-   Fluido: sem animação de entrada nem blur/sombra pesada nos cards
-   do Kanban, sem snap a prender o deslize lateral e gesto livre
-   nos dois sentidos a partir do card. */
-.kcol>.note-card,.kcol>.khead,.kcol>.kempty{flex:0 0 auto;min-height:min-content}
-.kanban{scroll-snap-type:none;overscroll-behavior-x:contain}
-.kcol{overscroll-behavior:contain;scroll-behavior:auto}
-.kanban .note-card{animation:none!important;transition:none;box-shadow:0 2px 8px rgba(23,64,44,.06);touch-action:pan-x pan-y;will-change:auto}
-.kanban .note-card:active{transform:none}
-.kanban .cardacts{backdrop-filter:none;-webkit-backdrop-filter:none}
-
-/* 2.36: Kanban até ao fundo (Jean, 2026-12-26).
-   Causa do espaço vazio embaixo: a coluna tinha teto fixo
-   (100dvh - 218px) e ainda ficavam reservados o respiro da lista,
-   a margem do rodapé de contagem e o padding de baixo da tela.
-   Agora, só no Kanban, a tela vira coluna flexível: barra/chips
-   ficam com a altura deles, a lista ocupa o resto e cada coluna
-   estica até perto do rodapé, rolando por dentro. */
-#side:has(.kanban){display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + var(--sab))!important}
-#side:has(.kanban)>*:not(#noteList){flex:0 0 auto}
-#side:has(.kanban)>#noteList{flex:1 1 auto;min-height:0;padding-bottom:0}
-#side:has(.kanban) .kanban{height:100%;padding-bottom:2px}
-#side:has(.kanban) .kcol{height:100%;max-height:none;flex:1 0 min(78vw,262px)}
-#side:has(.kanban)>.sidecount{margin-top:8px!important}
-#side:has(.kanban) .kanban{width:100%;margin-inline:0}
