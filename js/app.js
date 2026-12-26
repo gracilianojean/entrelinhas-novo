@@ -535,6 +535,11 @@ const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#
    para o MODO Chuva (layout das notas, como Grade/Kanban) — não é
    paleta dos Tons. */
 const RAIN_CORES=[["#122e3e","Botas brilhantes"],["#c3d1d8","Céu de chuva"],["#759a72","Folhas molhadas"],["#3a5853","Chaleira"],["#f4b845","Capa de chuva"],["#88a3bd","Dedos frios"]];
+/* 2.43: mais opções de cores no card Notebooks (Jean). As 6 da
+   imagem continuam no ciclo automático; estas 12 entram nas
+   bolinhas do card e nos Tons, e a bolinha + abre cor livre. */
+const NOTEBOOK_EXTRA_CORES=[["#7a4a2b","Café"],["#b3543f","Terracota"],["#8c5a7d","Ameixa"],["#5563b8","Índigo"],["#27736e","Turquesa"],["#606c38","Oliva"],["#e76f51","Coral"],["#bf3650","Framboesa"],["#e8b4b8","Rosa pó"],["#cdb4db","Lilás"],["#b7e4c7","Menta"],["#ffc8a2","Pêssego"]];
+const NOTEBOOK_CORES=[...RAIN_CORES,...NOTEBOOK_EXTRA_CORES];
 /* 2.41: Jean escolhe as cores do modo Chuva e dá outro nome ao modo.
    Fica nas preferências (guarda/sincroniza/backup); vazio volta ao
    nome e às cores da imagem. A chave interna continua "chuva". */
@@ -566,7 +571,7 @@ const COTTAGE_CORES=[["#fbf6ea","Creme"],["#f7e3cf","Pêssego"],["#f6dcd6","Rosa
    pílulas deslizável e animada, primeira opção nos menus. */
 function tonePillsHTML(n,attr){const cur=n.color||"";
  const pill=(c,l,i,grp)=>`<button class="tonepill ${cur===c?"on":""}" ${attr}="${c}" style="--i:${i};background:${c||"var(--ds-card)"};color:${c?contrastInk(c):"var(--ds-ink)"}" title="${grp||"Tons"} · ${l}${c?" · "+c.toUpperCase():""}" aria-label="Tom ${l}" aria-pressed="${cur===c}">${cur===c?"✓ ":""}${l}</button>`;
- return `<div class="tonepills" role="group" aria-label="Tons">${pill("","Sem cor",0)}${RAIN_CORES.map(([c,l],i)=>pill(c,l,i+1,"Notebooks")).join("")}${COTTAGE_CORES.map(([c,l],i)=>pill(c,l,i+7)).join("")}</div>`}
+ return `<div class="tonepills" role="group" aria-label="Tons">${pill("","Sem cor",0)}${NOTEBOOK_CORES.map(([c,l],i)=>pill(c,l,i+1,"Notebooks")).join("")}${COTTAGE_CORES.map(([c,l],i)=>pill(c,l,i+NOTEBOOK_CORES.length+1)).join("")}</div>`}
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez","coracoes","estrelas","circulos","diagonal","confete","listrasv","gradefina","meialua","flores","arcos",...Array.from({length:22},(_,i)=>"f"+(i+3))];
 const TAPE_LABEL_EXTRA=Object.fromEntries(Array.from({length:22},(_,i)=>["f"+(i+3),"Fita "+(i+3)]));
 /* 1.96: fitas/ícones das imagens do Jean (recortados, fundo transparente)
@@ -691,14 +696,14 @@ function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effF
    em letra de mão. Cor própria da nota manda, se tiver. */
 function rainCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const _rc=rainColors();const cor=n.color&&/^#[0-9a-f]{6}$/i.test(n.color)?n.color:_rc[i%_rc.length];
- const ink=contrastInk(cor);
+ const ink=contrastInk(cor);const _nbCustom=/^#[0-9a-f]{6}$/i.test(n.color||"")&&!NOTEBOOK_CORES.some(([c])=>c===(n.color||"").toLowerCase());
  return`<article class="note-card rain-card view-chuva${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}${selMode&&selected.has(n.id)?" picked":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;background:${cor};color:${ink}">
  ${washi(n,i,"chuva")}${pinMini(n,"chuva")}${selMode?`<span class="selcheck ${selected.has(n.id)?"on":""}" aria-hidden="true">${selected.has(n.id)?ic('check'):""}</span>`:""}
  <div class="rain-in" data-open="${n.id}" style="cursor:pointer">
   ${effShow(n,"preview","chuva")&&preview(n)?`<div class="rain-prev">${previewHTML(n,false)}</div>`:""}
   <div class="rain-foot"><div class="rain-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
   ${ci&&effShow(n,"checklist","chuva")?`<div class="rain-meta">${ci.done}/${ci.total} · ${100-ci.falta}% feita</div>`:effShow(n,"tags","chuva")&&tags.length?`<div class="rain-meta">${tags.map(t=>"#"+esc(t)).join(" ")}</div>`:effShow(n,"date","chuva")?`<div class="rain-meta">${fmtDate(n.updated)}${n.reminder?" "+ic('bell'):""}</div>`:""}
-  </div>${selMode?"":`<div class="nbcolors" role="group" aria-label="Cor deste card"><button class="nbdot auto ${!n.color?"on":""}" data-nbcolor="" title="Cor automática" aria-label="Cor automática" aria-pressed="${!n.color}"></button>${RAIN_CORES.map(([c,l])=>`<button class="nbdot ${(n.color||"").toLowerCase()===c?"on":""}" data-nbcolor="${c}" style="background:${c}" title="${l}" aria-label="Cor ${l}" aria-pressed="${(n.color||"").toLowerCase()===c}"></button>`).join("")}</div>`}</div>${dimHandle(n)}
+  </div>${selMode?"":`<div class="nbcolors" role="group" aria-label="Cor deste card"><button class="nbdot auto ${!n.color?"on":""}" data-nbcolor="" title="Cor automática" aria-label="Cor automática" aria-pressed="${!n.color}"></button>${NOTEBOOK_CORES.map(([c,l])=>`<button class="nbdot ${(n.color||"").toLowerCase()===c?"on":""}" data-nbcolor="${c}" style="background:${c}" title="${l}" aria-label="Cor ${l}" aria-pressed="${(n.color||"").toLowerCase()===c}"></button>`).join("")}<label class="nbdot custom ${_nbCustom?"on":""}" title="Outra cor…"${_nbCustom?` style="background:${n.color.toLowerCase()};color:${contrastInk(n.color)}"`:""}><span aria-hidden="true">+</span><input type="color" data-nbcustom value="${_nbCustom?n.color.toLowerCase():cor}" aria-label="Escolher outra cor"></label></div>`}</div>${dimHandle(n)}
 </article>`}
 function galleryCardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);
  const co=coverOf(n,"out");
@@ -1449,7 +1454,7 @@ function bindCards(root){if(!root)return;
   card.addEventListener("contextmenu",e=>e.preventDefault())});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){const id=el.dataset.open;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}openNote(el.dataset.open)});
  root.querySelectorAll("[data-ckprev]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const [id,idx]=b.dataset.ckprev.split(":");const n=note(id);if(!n||n.locked)return;const ls=(n.body||"").split("\n");let seen=-1;for(let i=0;i<ls.length;i++){if(/^\s*[-*] \[(?: |x|X)\] ?/.test(ls[i])&&++seen===+idx){checkUndoSave(n);ls[i]=/\[[xX]\]/.test(ls[i])?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);if(navigator.vibrate)navigator.vibrate(8);renderSide();return}}});
- root.querySelectorAll("[data-nbcolor]").forEach(b=>{b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.preventDefault();e.stopPropagation();const card=b.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n)return;n.color=b.dataset.nbcolor;touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});
+ root.querySelectorAll("[data-nbcolor]").forEach(b=>{b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.preventDefault();e.stopPropagation();const card=b.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n)return;n.color=b.dataset.nbcolor;touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});  root.querySelectorAll("[data-nbcustom]").forEach(inp=>{inp.onpointerdown=e=>e.stopPropagation();inp.onclick=e=>e.stopPropagation();inp.onchange=e=>{e.stopPropagation();const card=inp.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n||!/^#[0-9a-f]{6}$/i.test(inp.value))return;n.color=inp.value.toLowerCase();touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-linkout]").forEach(a=>a.onclick=e=>{e.stopPropagation();const card=a.closest(".note-card");if(card&&card.dataset.suppress){e.preventDefault();return}if(selMode){e.preventDefault();const id=card&&card.dataset.id;if(id){selected.has(id)?selected.delete(id):selected.add(id);renderSide()}}});
@@ -2952,7 +2957,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Capa da nota','O nome aparece sempre na capa — dentro da nota, no card e na galeria. O ícone miúdo no cantinho abre Cores, Foto (só upload do aparelho), Fita e Desenho, com a fonte do nome numa tira discreta. Tocar aplica na hora, sem Guardar. Arrasta/pinça na prévia para enquadrar a foto e segura a capa na nota para mover.'],
   ['Capa dentro e fora','São independentes: no modal da capa, alterna Dentro da nota / Fora · no card e muda cada uma sem mexer na outra (cor, foto, fita, desenho, fonte e texto). Tocar na capa dentro da nota edita a de dentro; tocar na capa do card edita a de fora.'],
   ['Fitinha e adesivos','No ⋯ do card, nas Ferramentas e na capa: tons, padrões antigos e as fitas 3–24 novas, sem apagar nenhuma. Segura a fita e arrasta para qualquer lugar; gira de −180° a 180° e muda o tamanho de 3 a 8. Centrar/repor não apaga cor nem padrão.'],
-  ['Tons','Primeira opção no ⋯ da nota e na aba Capa do ⋯ do card: fileira de pílulas deslizável com as cores Notebooks primeiro e depois os tons pastel e marrom; muda a cor de fundo só daquela nota, dentro e fora. Sem cor volta ao normal.']])}
+  ['Tons','Primeira opção no ⋯ da nota e na aba Capa do ⋯ do card: fileira de pílulas deslizável com as 18 cores Notebooks primeiro e depois os tons pastel e marrom; no card Notebooks as bolinhas deslizam de lado e a bolinha + abre uma cor livre; muda a cor de fundo só daquela nota, dentro e fora. Sem cor volta ao normal.']])}
  ${sec('command','Ferramentas',[
   ['Onde ficam','Na nota em Editar, a barra de ferramentas fica mostrada, pequena e discreta; ao escrever sobe para cima do teclado e some em Ler. Também no ícone de quadradinhos → Ferramentas. Passa o dedo ou o rato pelas ferramentas para ver o nome de cada uma. Os ícones mexem ao tocar/passar: coração bate, sino balança, lixeira abre, enviar voa e por aí fora.'],
   ['Tag, tarefa, tabela','Insere #tag, item de tarefa ou tabela que soma valores.'],
@@ -4684,8 +4689,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.42",EL_CACHE="entrelinhas-novo-v148";
+const EL_VERSION="2.43",EL_CACHE="entrelinhas-novo-v149";
 const EL_CHANGELOG=[
+ ["2.43","Mais opções de cores no modo Notebooks: cada card passa a ter 18 bolinhas de cor (as 6 da imagem e 12 novas — Café, Terracota, Ameixa, Índigo, Turquesa, Oliva, Coral, Framboesa, Rosa pó, Lilás, Menta e Pêssego) numa fileira que desliza de lado, mais a bolinha + para escolher qualquer outra cor. Os Tons do ⋯ do card trazem as 18 cores Notebooks primeiro. O ciclo automático continua com as 6 cores da imagem e a cor escolhida fica guardada só naquela nota."],
  ["2.42","Correção do Jean: as cores escolhem-se no card de cada nota — no modo Notebooks (nome novo do modo Chuva) cada card tem as bolinhas das 6 cores e a automática, e os Tons do ⋯ do card trazem as cores Notebooks primeiro. Saiu a personalização global do modo; a cor guardada é a da nota."],
  ["2.41","Jean escolhe as cores do modo Chuva e dá outro nome a esse modo: no chip do formato, Personalizar abre o nome do modo e as 6 cores dos quadradinhos (seletor de cor e código), com prévia e botão para voltar às cores da imagem. O nome novo aparece no chip, nos menus de formato, no botão flutuante e no formato por nota; fica guardado nas preferências e sincroniza. A cor própria de uma nota continua a mandar nela."],
  ["2.40","Subpáginas com modos de visualização, como na imagem do Jean: no painel das subpáginas, o botão do modo abre a lista Tabela, Quadro, Galeria (ícone de quadradinhos), Lista, Gráfico, Painel, Cronograma, Feed, Mapa, Calendário e Personalizado, com Concluído. O modo fica guardado em cada nota mãe; Tabela mostra nome/estado/checklist/data, Quadro agrupa por estado, Galeria em quadradinhos com capa, Gráfico com barras de checklist/palavras, Painel com contagens, Cronograma por data, Feed por edição recente, Mapa das ligações à volta da nota, Calendário por lembrete/edição e Personalizado com base, colunas, preview, detalhes e capa a mostrar/esconder. Tocar abre a subpágina em todos; Lista mantém ordenar e mover."],
@@ -4811,7 +4817,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.42"&&EL_CACHE.endsWith("v148"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.43"&&EL_CACHE.endsWith("v149"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
