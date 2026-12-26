@@ -82,7 +82,7 @@ if(!DB.prefs.maisBarra247){DB.prefs.chipsAfter=false;DB.prefs.maisBarra247=true;
    removido volta para Verde; nenhuma nota é apagada.
    skin é a fonte atual; minimal/cottage ficam sincronizados para
    backups e versões antigas continuarem a entender a escolha. */
-const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","sparkles","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["caderno","notebookPen","Caderno","Papel pautado, abas de fichário e fita"]];
+const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","sparkles","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["caderno","notebookPen","Caderno","Papel pautado, abas de fichário e fita"],["reflexao","book","Reflexão","Verde-oliva, papel creme e abas laterais"]];
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
@@ -815,7 +815,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.55</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -861,7 +861,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.55</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -935,7 +935,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.55</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1042,8 +1042,10 @@ let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(pa
    temas a tela fica como estava. Todas as funções continuam. */
 const BINDER_TABS=[["indice","Índice","#3b332a"],["diario","Diário","#a85b52"],["tarefas","Tarefas","#6d7f57"],["notas","Notas","#d99a2b"],["grafo","Grafo","#42617a"],["colecoes","Coleções","#6b5570"],["lixeira","Lixeira","#5a5a72"]];
 function binderActive(){if(panelOpen==="colecoes")return"colecoes";if(filter.smart==="checklist")return"tarefas";if(filter.smart==="diario")return"diario";if(!filter.col&&!filter.tag&&!filter.smart&&!filter.q)return"notas";return""}
-function binderTabsHTML(){if(currentSkin()!=="caderno")return"";const act=binderActive();
- return`<nav class="bindertabs" aria-label="Abas do caderno">${BINDER_TABS.map(([k,l,c])=>`<button class="bindertab ${act===k?"on":""}" data-bindertab="${k}" style="--tab:${c}" aria-pressed="${act===k}">${l}</button>`).join("")}</nav>`}
+const REFLEX_TABS=[["inicio","Início","#e8e0cc","#3f4a3a"],["manha","Manhã","#96613c","#fff8ea"],["meiodia","Meio-dia","#66755a","#fff8ea"],["noite","Noite","#3f4a3a","#fff8ea"],["arquivo","Arquivo","#5f6b50","#fff8ea"],["apoio","Apoio","#96613c","#fff8ea"]];
+function binderTabsHTML(){const skin=currentSkin();if(skin!=="caderno"&&skin!=="reflexao")return"";const act=binderActive();
+ const tabs=skin==="reflexao"?REFLEX_TABS:BINDER_TABS;
+ return`<nav class="bindertabs${skin==="reflexao"?" rf-tabs":""}" aria-label="Abas laterais">${tabs.map(([k,l,c,fg])=>{const on=act===k||(k==="inicio"&&act==="notas")||(k==="manha"&&act==="diario")||(k==="meiodia"&&act==="tarefas");return`<button class="bindertab ${on?"on":""}" data-bindertab="${k}" style="--tab:${c}${fg?`;color:${fg}`:""}" aria-pressed="${on}">${l}</button>`}).join("")}</nav>`}
 function categoryChipsHTML(){if(currentSkin()!=="caderno")return"";
  const cols=DB.collections.slice(0,12);
  return`<div class="catchips" role="group" aria-label="Categorias"><button class="catchip ${!filter.col?"on":""}" data-pcol="">Todas</button>${cols.map((c,i)=>`<button class="catchip ${filter.col===c.id?"on":""}" data-pcol="${c.id}" style="--cat:${["#6d7f57","#c46a5e","#d99a2b","#42617a","#6b5570","#3f7d6b"][i%6]}">${esc(c.name)}</button>`).join("")}</div>`}
@@ -1051,9 +1053,12 @@ function bindBinderTabs(){$$("[data-bindertab]").forEach(b=>b.onclick=()=>{const
  if(k==="grafo"){showGraph();return}
  if(k==="lixeira"){showBox("lixeira");return}
  if(k==="colecoes"){panelOpen=panelOpen==="colecoes"?null:"colecoes";renderSide();return}
+ if(k==="arquivo"){showBox("arquivadas");return}
+ if(k==="apoio"){showApoie();return}
  panelOpen=null;filter.col=null;filter.tag=null;filter.smart=null;filter.archive=null;filter.archYear=null;
- if(k==="tarefas"){filter.smart="checklist";filter.q=""}
- else if(k==="diario"){filter.q="";filter.smart="diario"}
+ if(k==="tarefas"||k==="meiodia"){filter.smart="checklist";filter.q=""}
+ else if(k==="diario"||k==="manha"){filter.q="";filter.smart="diario"}
+ else if(k==="noite"){filter.q="";filter.smart="lembretes"}
  else{filter.q="";if(k==="indice"){DB.prefs.format="lista";save()}}
  renderSide()})}
 function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections.find(c=>c.id===filter.col):null);const ns=filtered();const allTags=[...new Set(topLive().flatMap(tagsOf))];
@@ -1086,10 +1091,11 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  else listHTML=`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`;
  listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
- const caderno=currentSkin()==="caderno";
+ const caderno=currentSkin()==="caderno",reflexao=currentSkin()==="reflexao";
  $("#side").innerHTML=`${binderTabsHTML()}
- <div class="topbox glass${caderno?" nb-top":""}">
+ <div class="topbox glass${caderno?" nb-top":reflexao?" rf-top":""}">
   ${caderno?`<div class="nb-head"><div class="nb-title">Notas</div><div class="nb-sub">CADERNO · SEMPRE À MÃO</div><div class="nb-count">${topLive().length} notas</div></div>`:""}
+  ${reflexao?`<div class="rf-head"><div class="rf-title">Reflexão semanal</div><div class="rf-sub">Pausa. Reflete. Realinha.</div></div><div class="rf-week"><span>Semana de</span><b>${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"})}</b></div>`:""}
   <div class="row"><label class="search">${ic('search')}<input id="q" placeholder="Buscar nota…" value="${esc(filter.q)}"><button type="button" class="qsbtn" id="qsBtn" title="Busca rápida (Ctrl+K)" aria-label="Busca rápida">${ic('command')}</button></label>
   <button class="apoie" id="apoieBtn">${ic('heart')} Apoie o projeto</button>
   <button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}</button>
@@ -1105,7 +1111,8 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.54</div>
+ ${reflexao?`<div class="rf-foot"><button data-rfback>‹ VOLTAR</button><span>NOTAS · ${topLive().length}</span><button data-rfnext>PRONTO&nbsp; SEGUINTE ›</button></div>`:""}
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.55</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1146,6 +1153,8 @@ function bindSide(){
  /* 2.20: cards primeiro — se algum ícone/chip falhar a ligar,
     as notas continuam a abrir (foi o que quebrou na 2.19). */
  bindCards($("#side"));bindBinderTabs();
+ const rfb=$("[data-rfback]");if(rfb)rfb.onclick=()=>{panelOpen=null;filter.col=null;filter.tag=null;filter.smart=null;filter.q="";renderSide()};
+ const rfn=$("[data-rfnext]");if(rfn)rfn.onclick=()=>{const nb=$("#novaBtn");if(nb)nb.click()};
  const q=$("#q");const qsb=$("#qsBtn");if(qsb)qsb.onclick=e=>{e.preventDefault();quickSearch()};
  const sp=$("#syncPill");if(sp)sp.onclick=showLogin;
  const rob=$("#remsOpenBtn");if(rob)rob.onclick=()=>{remsOpen=true;renderSide()};
@@ -2980,7 +2989,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.54, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.55, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -4061,8 +4070,8 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode
 if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
-function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["caderno","carimbo","selo","coral","blocos","fichario","cosmos","mar"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
- const meta={caderno:["#f6efdd","#211a14"],verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"],cosmos:["#141b3d","#070a1f"],mar:["#dff3f7","#06222e"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
+function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["caderno","reflexao","carimbo","selo","coral","blocos","fichario","cosmos","mar"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
+ const meta={caderno:["#f6efdd","#211a14"],reflexao:["#3f4a3a","#171f16"],verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"],cosmos:["#141b3d","#070a1f"],mar:["#dff3f7","#06222e"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
@@ -4807,8 +4816,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.54",EL_CACHE="entrelinhas-novo-v160";
+const EL_VERSION="2.55",EL_CACHE="entrelinhas-novo-v161";
 const EL_CHANGELOG=[
+ ["2.55","Tema novo Reflexão, como na imagem do Jean: faixa verde-oliva no topo com Reflexão semanal e Pausa. Reflete. Realinha., papel creme pautado, Semana de com a data em letra de mão, notas como entradas manuscritas com rótulo em caixa-alta, abas verticais à direita nas cores da imagem (Início, Manhã, Meio-dia, Noite, Arquivo e Apoio, todas funcionais) e rodapé Voltar · Notas · Pronto Seguinte. Fica no menu Tema, no fim; o padrão continua o antigo (Verde) e o Caderno continua do mesmo jeito. Editor em papel pautado com letra de mão."],
  ["2.54","Volta ao antigo (Jean: \u201cVolte pro antigo, mas aplique isso em temas do mesmo jeito que tá\u201d): o tema padrão volta a ser o Verde de antes e o layout caderno fica só como tema Caderno no menu Tema, do mesmo jeito que estava — papel pautado, abas de fichário, chips de categoria, cartões com fita e botão redondo de escrever. Quem abriu a 2.53 volta uma vez ao antigo; escolher Caderno no menu Tema liga o layout e a escolha fica guardada. Nada mais muda: funções, modos e dados intactos."],
  ["2.53","Layout caderno aprovado no espaço (Jean: \u201cMude totalmente pra esse layout\u201d, depois \u201cAprovado\u201d): papel pautado creme com margem vermelha e costura, título Notas manuscrito, chips de categoria das coleções, abas coloridas de fichário na lateral direita (Índice, Diário, Tarefas, Notas, Grafo, Coleções, Lixeira), notas como cartões de papel com fita colorida e botão redondo marrom de escrever. Mantém todas as funções, modos, dados e temas antigos (menu Tema); editor em papel pautado."],
  ["2.52","Subpáginas só dentro das notas (Jean: \u201cAs subpaginas é só pra aparecer dentro das notas, não fora\u201d): saem da lista principal em todos os modos, das contagens de coleções/tags, da busca geral, do grafo, recentes e favoritos — continuam dentro da nota mãe, em todos os modos dela, e na busca de subpáginas. Se a nota mãe for apagada/arquivada, a subpágina volta a aparecer para não se perder. Nome da subpágina ainda menor em todos os modos e no cabeçalho."],
@@ -4946,7 +4956,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.54"&&EL_CACHE.endsWith("v160"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.55"&&EL_CACHE.endsWith("v161"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
