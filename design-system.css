@@ -5364,3 +5364,14 @@ body.watermark70 #paper .watermark70{display:grid}
 .post70 small{display:block;line-height:1.35;overflow:hidden}
 .flash70{display:grid;place-items:center;min-height:170px;padding:22px;border:1.5px solid var(--ds-border);border-radius:20px;background:var(--ds-soft);color:var(--ds-ink);font-size:21px;font-weight:700;text-align:center;cursor:pointer}
 @media (prefers-reduced-motion:reduce){body.coveranim70 .coverband,body.coveranim70 .cardthumb,body.bganim70 #main{animation:none}}
+
+/* 2.52: nome da subpágina ainda menor (Jean: "Nome subpagina tá grande") */
+.subhead b{font-size:12.5px}
+.subhead-count{min-width:22px;height:22px;font-size:11px}
+.subcard-title{font-size:12.5px;line-height:1.25}
+.submini-title{font-size:12px;line-height:1.25}
+.subtname{font-size:12px}
+.subtable{font-size:12px}
+.subbar-name{font-size:11.5px}
+.submap-node{font-size:10px}
+.subcol-head b{font-size:12px}
