@@ -5247,13 +5247,16 @@ body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
 .rainrow input[type=text]{width:92px;flex:none;text-align:center;text-transform:uppercase}
 
 /* 2.42/2.43: modo Notebooks — cor escolhida no card de cada nota
-   (Jean); 18 cores + cor livre numa fileira que desliza de lado. */
-.nbcolors{position:relative;z-index:2;display:flex;gap:5px;margin-top:8px;padding:5px 7px;border-radius:999px;background:rgba(247,245,238,.28);width:max-content;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-snap-type:x proximity}
+   (Jean); 18 cores + cor livre numa fileira que desliza de lado.
+   2.44: o card só permite gesto vertical (touch-action:pan-y), por
+   isso o navegador nunca rolava a fileira de lado — agora o arrasto
+   lateral é manual no JS (bindCards) e o vertical continua nativo. */
+.nbcolors{position:relative;z-index:2;display:flex;gap:5px;margin-top:8px;padding:5px 7px;border-radius:999px;background:rgba(247,245,238,.28);width:100%;max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;cursor:grab}
 .nbcolors::-webkit-scrollbar{display:none}
-.nbdot{position:relative;display:grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid rgba(247,245,238,.85);padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(18,46,62,.35);scroll-snap-align:start}
+.nbdot{position:relative;display:grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid rgba(247,245,238,.85);padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(18,46,62,.35);touch-action:pan-y}
 .nbdot.auto{background:conic-gradient(#122e3e 0 16%,#c3d1d8 0 33%,#759a72 0 50%,#3a5853 0 66%,#f4b845 0 83%,#88a3bd 0)}
 .nbdot.custom{background:conic-gradient(#d1495b,#f4b845,#759a72,#27736e,#5563b8,#8c5a7d,#d1495b);color:#f7f5ee;font-size:13px;font-weight:800;line-height:1;text-shadow:0 1px 2px rgba(18,46,62,.65)}
-.nbdot.custom input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.nbdot.custom input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;touch-action:pan-y}
 .nbdot.on{outline:2px solid currentColor;outline-offset:1.5px;transform:scale(1.12)}
 .nbdot:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){.nbdot{transition:none}}

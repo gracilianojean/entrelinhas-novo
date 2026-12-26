@@ -1454,7 +1454,19 @@ function bindCards(root){if(!root)return;
   card.addEventListener("contextmenu",e=>e.preventDefault())});
  root.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;if(selMode){const id=el.dataset.open;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide();return}openNote(el.dataset.open)});
  root.querySelectorAll("[data-ckprev]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const [id,idx]=b.dataset.ckprev.split(":");const n=note(id);if(!n||n.locked)return;const ls=(n.body||"").split("\n");let seen=-1;for(let i=0;i<ls.length;i++){if(/^\s*[-*] \[(?: |x|X)\] ?/.test(ls[i])&&++seen===+idx){checkUndoSave(n);ls[i]=/\[[xX]\]/.test(ls[i])?ls[i].replace(/\[[xX]\]/,"[ ]"):ls[i].replace("[ ]","[x]");n.body=ls.join("\n");snapshot(n);touch(n);if(navigator.vibrate)navigator.vibrate(8);renderSide();return}}});
- root.querySelectorAll("[data-nbcolor]").forEach(b=>{b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.preventDefault();e.stopPropagation();const card=b.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n)return;n.color=b.dataset.nbcolor;touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});  root.querySelectorAll("[data-nbcustom]").forEach(inp=>{inp.onpointerdown=e=>e.stopPropagation();inp.onclick=e=>e.stopPropagation();inp.onchange=e=>{e.stopPropagation();const card=inp.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n||!/^#[0-9a-f]{6}$/i.test(inp.value))return;n.color=inp.value.toLowerCase();touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});
+ /* 2.44: rolar as cores de lado (Jean: "Não consigo rolar nas cores").
+    O card tem touch-action:pan-y, então o gesto lateral não vira
+    rolagem nativa da fileira; arrastamos scrollLeft à mão. Vertical
+    continua rolando a lista, toque escolhe a cor, arrastar não abre
+    a nota nem troca a cor (clique suprimido se mexeu). */
+ root.querySelectorAll(".nbcolors").forEach(strip=>{let down=false,sx=0,sl=0,pid=null,moved=false;
+  strip.addEventListener("pointerdown",e=>{e.stopPropagation();down=true;moved=false;sx=e.clientX;sl=strip.scrollLeft;pid=e.pointerId});
+  strip.addEventListener("pointermove",e=>{if(!down||e.pointerId!==pid)return;const dx=e.clientX-sx;
+   if(Math.abs(dx)>6){if(!moved){moved=true;try{strip.setPointerCapture(pid)}catch(_){}}e.preventDefault();strip.scrollLeft=sl-dx}});
+  ["pointerup","pointercancel"].forEach(ev=>strip.addEventListener(ev,()=>{down=false;pid=null}));
+  strip.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  strip.addEventListener("click",e=>e.stopPropagation())});
+ root.querySelectorAll("[data-nbcolor]").forEach(b=>{b.onclick=e=>{e.preventDefault();e.stopPropagation();const card=b.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n)return;n.color=b.dataset.nbcolor;touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});  root.querySelectorAll("[data-nbcustom]").forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onchange=e=>{e.stopPropagation();const card=inp.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(card&&card.dataset.id);if(!n||!/^#[0-9a-f]{6}$/i.test(inp.value))return;n.color=inp.value.toLowerCase();touch(n);if(navigator.vibrate)navigator.vibrate(6);renderSide()}});
  root.querySelectorAll("[data-coverdel]").forEach(el=>el.onclick=e=>{e.stopPropagation();const card=el.closest(".note-card");if(card&&card.dataset.suppress)return;const n=note(el.dataset.coverdel);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-ocover]").forEach(el=>el.onclick=e=>{e.stopPropagation();const n=note(el.dataset.ocover);if(n)coverModal(n,"out")});
  root.querySelectorAll("[data-linkout]").forEach(a=>a.onclick=e=>{e.stopPropagation();const card=a.closest(".note-card");if(card&&card.dataset.suppress){e.preventDefault();return}if(selMode){e.preventDefault();const id=card&&card.dataset.id;if(id){selected.has(id)?selected.delete(id):selected.add(id);renderSide()}}});
@@ -4689,8 +4701,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.43",EL_CACHE="entrelinhas-novo-v149";
+const EL_VERSION="2.44",EL_CACHE="entrelinhas-novo-v150";
 const EL_CHANGELOG=[
+ ["2.44","Corrigido o rolar nas cores do card Notebooks: a fileira das 18 bolinhas agora desliza de lado com o dedo (o gesto lateral era travado pelo card, que só permitia rolar a lista na vertical). Tocar continua escolhendo a cor daquela nota e arrastar não abre a nota nem troca a cor."],
  ["2.43","Mais opções de cores no modo Notebooks: cada card passa a ter 18 bolinhas de cor (as 6 da imagem e 12 novas — Café, Terracota, Ameixa, Índigo, Turquesa, Oliva, Coral, Framboesa, Rosa pó, Lilás, Menta e Pêssego) numa fileira que desliza de lado, mais a bolinha + para escolher qualquer outra cor. Os Tons do ⋯ do card trazem as 18 cores Notebooks primeiro. O ciclo automático continua com as 6 cores da imagem e a cor escolhida fica guardada só naquela nota."],
  ["2.42","Correção do Jean: as cores escolhem-se no card de cada nota — no modo Notebooks (nome novo do modo Chuva) cada card tem as bolinhas das 6 cores e a automática, e os Tons do ⋯ do card trazem as cores Notebooks primeiro. Saiu a personalização global do modo; a cor guardada é a da nota."],
  ["2.41","Jean escolhe as cores do modo Chuva e dá outro nome a esse modo: no chip do formato, Personalizar abre o nome do modo e as 6 cores dos quadradinhos (seletor de cor e código), com prévia e botão para voltar às cores da imagem. O nome novo aparece no chip, nos menus de formato, no botão flutuante e no formato por nota; fica guardado nas preferências e sincroniza. A cor própria de uma nota continua a mandar nela."],
@@ -4817,7 +4830,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.43"&&EL_CACHE.endsWith("v149"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.44"&&EL_CACHE.endsWith("v150"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
