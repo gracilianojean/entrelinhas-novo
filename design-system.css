@@ -5287,3 +5287,44 @@ body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
 .subtname{font-size:13.5px}
 .subbar-name{font-size:13px}
 .submap-node{font-size:11px}
+
+/* 2.49: as 110 melhorias (Jean: "Adicionar as 110") */
+.modal110 .hubrow{min-height:44px}
+.hub110modal{max-height:92dvh;overflow:auto}
+.num110{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;
+ background:var(--ds-soft);color:var(--ds-accent);font-weight:800;font-size:13px}
+.sw110{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.sw110 button{min-height:40px;padding:8px 12px;border:1px solid var(--ds-border);
+ border-radius:13px;background:var(--ds-card);color:var(--ds-ink);font-weight:700;cursor:pointer}
+.sw110 button.on110{outline:2.5px solid var(--ds-accent);outline-offset:1px}
+.modal110 .sh-stick{width:46px;height:46px;font-size:21px}
+.read110{font-size:16px;line-height:1.65;color:var(--ds-ink)}
+.clock110{font-size:52px;font-weight:800;text-align:center;letter-spacing:.02em;
+ padding:14px 0;color:var(--ds-ink);font-variant-numeric:tabular-nums}
+.calc110{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.calc110 .chip{min-height:46px;font-size:17px;justify-content:center}
+.stat110{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat110 div{padding:12px 4px;border:1px solid var(--ds-border);border-radius:16px;background:var(--ds-soft)}
+.stat110 b{display:block;font-size:21px;color:var(--ds-ink)}
+.stat110 span{font-size:11.5px;color:var(--ds-muted)}
+.bar110{display:block;height:7px;border-radius:99px;background:var(--ds-border);margin-top:6px;overflow:hidden}
+.bar110 i{display:block;height:100%;background:var(--ds-accent);border-radius:99px}
+.wc110{font-size:11px;font-weight:700;color:var(--ds-muted);white-space:nowrap}
+.ic110{font-size:.95em}
+body.compact110 .note-card{padding:9px 11px!important;margin-bottom:7px!important}
+body.compact110 .nc-title{font-size:15.5px}
+body.compact110 .nc-prev{font-size:12.5px;-webkit-line-clamp:1}
+body.compact110 .chip{min-height:34px}
+body.hideprev110 .nc-prev,body.hideprev110 .gprev,body.hideprev110 .rain-prev{display:none!important}
+body.focus110 .topbox,body.focus110 #chipsRow,body.focus110 .dlappwrap,
+body.focus110 .sidecount,body.focus110 .remsummary{display:none!important}
+body.focus110 #main .notebar{opacity:.25}
+body.focus110 #main .notebar:hover,body.focus110 #main .notebar:focus-within{opacity:1}
+body.anim110 .note-card{animation:rise110 .45s cubic-bezier(.2,.9,.25,1) backwards}
+body.anim110 .hubrow,body.anim110 .chip{transition:transform .18s ease,background .18s ease}
+body.anim110 .hubrow:active,body.anim110 .chip:active{transform:scale(.97)}
+@keyframes rise110{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.anim110 .note-card{animation:none}
+ body.anim110 .hubrow,body.anim110 .chip{transition:none}}
+@media (max-width:430px){.stat110{grid-template-columns:repeat(2,1fr)}
+ .clock110{font-size:44px}.num110{width:31px;height:31px}}
