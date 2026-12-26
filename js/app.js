@@ -341,6 +341,88 @@ function newNote(tpl){if(tpl&&typeof tpl==="object"){const n={id:uid(),title:tpl
  DB.notes.unshift(n);save();openNote(n.id,"editar");return n}
 function subpagesOf(n){return live().filter(o=>o.parentId===n.id)
  .sort((a,b)=>((a.subOrder??a.created)-(b.subOrder??b.created))||a.created-b.created)}
+/* 2.40: subpáginas com modos de visualização (imagem do Jean):
+   Tabela, Quadro, Galeria, Lista, Gráfico, Painel, Cronograma,
+   Feed, Mapa, Calendário e Personalizado. O modo fica guardado
+   na nota mãe (n.subView) e vale só para as subpáginas dela;
+   nenhuma subpágina é apagada ao trocar de modo. */
+const SUB_VIEWS=[["tabela","table","Tabela"],["quadro","columns","Quadro"],["galeria","grid","Galeria"],["lista","list","Lista"],["grafico","chart","Gráfico"],["painel","layers","Painel"],["cronograma","clock","Cronograma"],["feed","file","Feed"],["mapa","network","Mapa"],["calendario","calendar","Calendário"],["personalizado","palette","Personalizado"]];
+let subCalAt=null;
+function subViewOf(n){return SUB_VIEWS.some(v=>v[0]===n.subView)?n.subView:"lista"}
+function subViewLabel(k){const v=SUB_VIEWS.find(x=>x[0]===k);return v?v[2]:"Lista"}
+function subCustomOf(n){const c=n.subCustom||{};return{base:["lista","galeria","tabela","quadro"].includes(c.base)?c.base:"galeria",cols:[1,2,3].includes(c.cols)?c.cols:2,prev:c.prev!==false,meta:c.meta!==false,cover:c.cover!==false}}
+function subMetaTx(o){const ci=checkInfo(o),subN=subpagesOf(o).length;
+ return[ci?ci.done+"/"+ci.total+" · falta "+ci.falta+"%":"",subN?subN+" subpágina(s)":"",fmtDate(o.updated)].filter(Boolean).join(" · ")}
+function subCoverTx(o,cls){return coverOf(o,"out")?`<span class="${cls}${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:""}
+function subTone(o){return o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""}
+function subMiniCard(o,opts){opts=opts||{};const pv=o.locked?"Nota trancada":preview(o);
+ return`<button class="submini" data-subopen="${o.id}"${subTone(o)} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}">${opts.cover!==false?subCoverTx(o,"submini-cover"):""}<span class="submini-title">${esc(o.title||"Sem título")}</span>${opts.prev!==false&&pv?`<span class="submini-prev">${esc(pv)}</span>`:""}${opts.meta!==false?`<span class="submini-meta">${esc(subMetaTx(o))}</span>`:""}</button>`}
+function subListHTML(subs){return`<div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<div class="subcard-wrap"><button class="subpage subcard${o.color?` tone-${contrastInk(o.color)==="#14231b"?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}"><span class="subgrip" data-subgrip title="Arrastar para ordenar" aria-hidden="true">⋮⋮</span>${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button><button class="submove" data-submove="${o.id}" title="Mover para outra nota" aria-label="Mover subpágina ${esc(o.title||"Sem título")} para outra nota">⇄</button></div>`}).join("")+`</div>`}
+function subTabelaHTML(subs){return`<div class="subtablewrap"><table class="subtable"><thead><tr><th>Nome</th><th>Estado</th><th>Checklist</th><th>Atualizada</th></tr></thead><tbody>`+
+ subs.map(o=>{const ci=checkInfo(o);return`<tr><td><button class="subtname" data-subopen="${o.id}">${esc(o.title||"Sem título")}</button>${tagsOf(o).length?`<small>${tagsOf(o).map(t=>"#"+esc(t)).join(" ")}</small>`:""}</td><td>${esc((o.props&&o.props.estado)||"—")}</td><td>${ci?ci.done+"/"+ci.total+" · "+(100-ci.falta)+"%":"—"}</td><td>${fmtDate(o.updated)}</td></tr>`}).join("")+`</tbody></table></div>`}
+function subQuadroHTML(subs){const groups=new Map();
+ subs.forEach(o=>{const ci=checkInfo(o);const g=(o.props&&o.props.estado)||(ci?(ci.falta===0?"Feito":ci.done?"Em andamento":"A fazer"):"Sem estado");
+  if(!groups.has(g))groups.set(g,[]);groups.get(g).push(o)});
+ return`<div class="subboard">`+[...groups.entries()].map(([g,list])=>`<div class="subcol"><div class="subcol-head"><b>${esc(g)}</b><span>${list.length}</span></div>${list.map(o=>subMiniCard(o)).join("")}</div>`).join("")+`</div>`}
+function subGraficoHTML(subs){const rows=subs.map(o=>{const ci=checkInfo(o);const words=(o.body||"").trim()?(o.body||"").trim().split(/\s+/).length:0;
+  return{o,ci,words,pct:ci?100-ci.falta:0}});
+ const maxW=Math.max(1,...rows.map(r=>r.words));
+ const done=rows.reduce((a,r)=>a+(r.ci?r.ci.done:0),0),total=rows.reduce((a,r)=>a+(r.ci?r.ci.total:0),0);
+ return`<div class="subchart"><p class="subchart-sum">${subs.length} subpágina(s)${total?` · checklist ${done}/${total} (${Math.round(done/total*100)}%)`:" · sem checklist"} · ${rows.reduce((a,r)=>a+r.words,0)} palavras</p>`+
+ rows.map(r=>`<button class="subbar-row" data-subopen="${r.o.id}"><span class="subbar-name">${esc(r.o.title||"Sem título")}</span><span class="subbar"><i style="width:${r.ci?r.pct:Math.round(r.words/maxW*100)}%"></i></span><span class="subbar-val">${r.ci?r.pct+"%":r.words+" pal."}</span></button>`).join("")+`</div>`}
+function subPainelHTML(subs){const ciAll=subs.map(o=>checkInfo(o)).filter(Boolean);
+ const done=ciAll.reduce((a,c)=>a+c.done,0),total=ciAll.reduce((a,c)=>a+c.total,0);
+ const tiles=[[subs.length,"Subpáginas"],[total?done+"/"+total:"—","Checklist"],[subs.filter(o=>o.pinned).length,"Fixadas"],[subs.filter(o=>coverOf(o,"out")).length,"Com capa"],[subs.filter(o=>o.reminder).length,"Lembretes"],[subs.filter(o=>subpagesOf(o).length).length,"Com subpáginas"]];
+ return`<div class="subtiles">${tiles.map(([v,l])=>`<div class="subtile"><b>${v}</b><span>${l}</span></div>`).join("")}</div><div class="subgrid2">${subs.map(o=>subMiniCard(o)).join("")}</div>`}
+function subCronogramaHTML(subs){const list=[...subs].sort((a,b)=>((a.reminder||a.updated)-(b.reminder||b.updated)));
+ return`<div class="subtime">`+list.map(o=>`<div class="subtime-row"><span class="subtime-dot" aria-hidden="true"></span><button class="subtime-card" data-subopen="${o.id}"${subTone(o)}><span class="subtime-when">${o.reminder?"Lembrete · ":""}${fmtDate(o.reminder||o.updated)}</span><span class="submini-title">${esc(o.title||"Sem título")}</span><span class="submini-meta">${esc(subMetaTx(o))}</span></button></div>`).join("")+`</div>`}
+function subFeedHTML(subs){const list=[...subs].sort((a,b)=>b.updated-a.updated);
+ return`<div class="subfeed">`+list.map(o=>{const pv=o.locked?"Nota trancada":preview(o,true);
+  return`<button class="subfeed-card" data-subopen="${o.id}"${subTone(o)}>${subCoverTx(o,"subfeed-cover")}<span class="submini-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subfeed-prev">${esc(pv)}</span>`:""}<span class="submini-meta">${esc(subMetaTx(o))}</span></button>`}).join("")+`</div>`}
+function subMapaHTML(n,subs){const W=320,H=Math.max(220,Math.min(340,120+subs.length*26)),cx=W/2,cy=H/2;
+ const pts=subs.map((o,i)=>{const a=(i/Math.max(1,subs.length))*Math.PI*2-Math.PI/2;
+  return{o,x:Math.round(cx+Math.cos(a)*(W/2-52)),y:Math.round(cy+Math.sin(a)*(H/2-34))}});
+ return`<div class="submap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa das subpáginas de ${esc(n.title||"Sem título")}">${pts.map(p=>`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" class="submap-line"/>`).join("")}<circle cx="${cx}" cy="${cy}" r="26" class="submap-hub"/><text x="${cx}" y="${cy+4}" text-anchor="middle" class="submap-hubtx">${esc((n.title||"Nota").slice(0,12))}</text></svg>${pts.map(p=>`<button class="submap-node" data-subopen="${p.o.id}" style="left:${Math.round(p.x/W*100)}%;top:${Math.round(p.y/H*100)}%"${p.o.color?` data-tone="1"`:""}>${esc((p.o.title||"Sem título").slice(0,18))}</button>`).join("")}</div><p class="subhint">Mapa das ligações: no meio a nota, à volta as subpáginas. Toca num nome para abrir.</p>`}
+function subCalendarioHTML(subs){const now=new Date();
+ if(!subCalAt)subCalAt={y:now.getFullYear(),m:now.getMonth()};
+ const{y,m}=subCalAt,first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ const byDay={};subs.forEach(o=>{const d=new Date(o.reminder||o.updated);
+  if(d.getFullYear()===y&&d.getMonth()===m)(byDay[d.getDate()]=byDay[d.getDate()]||[]).push(o)});
+ let cells="";for(let i=0;i<start;i++)cells+=`<span class="subcal-cell empty"></span>`;
+ for(let d=1;d<=days;d++){const list=byDay[d]||[];
+  cells+=`<span class="subcal-cell${list.length?" has":""}${d===now.getDate()&&m===now.getMonth()&&y===now.getFullYear()?" today":""}"><b>${d}</b>${list.length?`<i>${list.length}</i>`:""}</span>`}
+ const monthList=Object.keys(byDay).sort((a,b)=>a-b).flatMap(d=>byDay[d]);
+ return`<div class="subcal"><div class="subcal-head"><button class="chip minichip" data-subcal="-1" aria-label="Mês anterior">‹</button><b>${first.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</b><button class="chip minichip" data-subcal="1" aria-label="Mês seguinte">›</button></div><div class="subcal-week">${["S","T","Q","Q","S","S","D"].map(d=>`<span>${d}</span>`).join("")}</div><div class="subcal-grid">${cells}</div>${monthList.length?`<div class="sublist">${monthList.map(o=>subMiniCard(o)).join("")}</div>`:`<p class="subhint">Nenhuma subpágina neste mês (pela data do lembrete ou da última edição).</p>`}</div>`}
+function subPersonalizadoHTML(n,subs){const c=subCustomOf(n);
+ const seg=(key,opts)=>`<div class="subcustom-row"><span>${key==="base"?"Base":key==="cols"?"Colunas":key==="prev"?"Preview":key==="meta"?"Detalhes":"Capa"}</span><span class="subcustom-seg">${opts.map(([v,l])=>`<button class="chip minichip${String(c[key])===String(v)?" on":""}" data-subcustom="${key}:${v}">${l}</button>`).join("")}</span></div>`;
+ const controls=`<div class="subcustom">${seg("base",[["lista","Lista"],["galeria","Galeria"],["tabela","Tabela"],["quadro","Quadro"]])}${seg("cols",[[1,"1"],[2,"2"],[3,"3"]])}${seg("prev",[[true,"Mostrar"],[false,"Esconder"]])}${seg("meta",[[true,"Mostrar"],[false,"Esconder"]])}${seg("cover",[[true,"Mostrar"],[false,"Esconder"]])}</div>`;
+ let body="";
+ if(c.base==="tabela")body=subTabelaHTML(subs);
+ else if(c.base==="quadro")body=subQuadroHTML(subs);
+ else if(c.base==="lista")body=`<div class="sublist">${subs.map(o=>subMiniCard(o,c)).join("")}</div>`;
+ else body=`<div class="subgridc" style="grid-template-columns:repeat(${c.cols},minmax(0,1fr))">${subs.map(o=>subMiniCard(o,c)).join("")}</div>`;
+ return controls+body}
+function subPanelHTML(n,subs){const view=subViewOf(n);
+ const bodies={lista:()=>subListHTML(subs),tabela:()=>subTabelaHTML(subs),quadro:()=>subQuadroHTML(subs),
+  galeria:()=>`<div class="subgrid2">${subs.map(o=>subMiniCard(o)).join("")}</div>`,
+  grafico:()=>subGraficoHTML(subs),painel:()=>subPainelHTML(subs),cronograma:()=>subCronogramaHTML(subs),
+  feed:()=>subFeedHTML(subs),mapa:()=>subMapaHTML(n,subs),calendario:()=>subCalendarioHTML(subs),
+  personalizado:()=>subPersonalizadoHTML(n,subs)};
+ const v=SUB_VIEWS.find(x=>x[0]===view);
+ return`<section class="subpages subpanel" aria-label="Subpáginas"><div class="subhead"><span class="subhead-ico">${ic('layers')}</span><b>Subpáginas</b><span class="subhead-count">${subs.length}</span><button class="chip subviewbtn" data-subview-open aria-haspopup="dialog" title="Modo de visualização das subpáginas">${ic(v[1])} ${v[2]}</button></div>${view==="lista"?`<p class="subhint">Segura na alcinha ⋮⋮ para ordenar · ⇄ move para outra nota</p>`:""}${(bodies[view]||bodies.lista)()}<button class="chip subnewchip" data-subnew>+ Nova subpágina</button></section>`}
+function subViewMenu(n){const view=subViewOf(n);
+ const m=modal(`<div class="subview-head"><h3>Adicionar uma visualização</h3><button class="subview-done" data-subview-done>Concluído</button></div><div class="subview-list" role="listbox" aria-label="Modos de visualização das subpáginas">${SUB_VIEWS.map(([k,icon,label])=>`<button class="subview-row${k===view?" on":""}" data-subview="${k}" role="option" aria-selected="${k===view}">${ic(icon)}<span>${label}</span>${k===view?`<span class="subview-check">${ic('check')}</span>`:""}</button>`).join("")}</div>`);
+ m.querySelector("[data-subview-done]").onclick=closeModal;
+ m.querySelectorAll("[data-subview]").forEach(b=>b.onclick=()=>{n.subView=b.dataset.subview;
+  if(n.subView==="calendario")subCalAt=null;touch(n);closeModal();renderNote();
+  toast("Subpáginas em "+subViewLabel(n.subView))})}
+function bindSubViews(n){const open=document.querySelector("[data-subview-open]");
+ if(open)open.onclick=()=>subViewMenu(n);
+ document.querySelectorAll("[data-subcal]").forEach(b=>b.onclick=()=>{if(!subCalAt){const d=new Date();subCalAt={y:d.getFullYear(),m:d.getMonth()}}
+  subCalAt.m+=+b.dataset.subcal;if(subCalAt.m<0){subCalAt.m=11;subCalAt.y--}if(subCalAt.m>11){subCalAt.m=0;subCalAt.y++}renderNote()});
+ document.querySelectorAll("[data-subcustom]").forEach(b=>b.onclick=()=>{const[key,val]=b.dataset.subcustom.split(":");
+  const c=subCustomOf(n);c[key]=key==="cols"?+val:(val==="true"?true:val==="false"?false:val);
+  n.subCustom=c;touch(n);renderNote()})}
 /* 2.13 subpáginas arrastáveis e movíveis entre notas (Jean) */
 function isDescendantOf(candidateId,rootId){let cur2=note(candidateId),guard=0;
  while(cur2&&cur2.parentId&&guard++<60){if(cur2.parentId===rootId)return true;cur2=note(cur2.parentId)}return false}
@@ -1549,7 +1631,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
    return order.map(k=>defs[k]).join("")})()}
   </div>
   ${remPanelOpen?remPanelHTML(n):""}
-  ${(()=>{const subs=subpagesOf(n);if(subPanelOpenFor!==n.id||!subs.length)return"";return`<section class="subpages subpanel" aria-label="Subpáginas"><div class="subhead"><span class="subhead-ico">${ic('layers')}</span><b>Subpáginas</b><span class="subhead-count">${subs.length}</span></div><p class="subhint">Segura na alcinha ⋮⋮ para ordenar · ⇄ move para outra nota</p><div class="sublist">`+subs.map(o=>{const ci=checkInfo(o);const pv=o.locked?"Nota trancada":preview(o);const subN=subpagesOf(o).length;return`<div class="subcard-wrap"><button class="subpage subcard${o.color?` tone-${contrastInk(o.color)==="#14231b"?"light":"dark"}`:""}" data-subopen="${o.id}"${o.color?` style="background:${o.color};color:${contrastInk(o.color)}"`:""} aria-label="Abrir subpágina ${esc(o.title||"Sem título")}"><span class="subgrip" data-subgrip title="Arrastar para ordenar" aria-hidden="true">⋮⋮</span>${coverOf(o,"out")?`<span class="subcard-cover${coverCls(o,"out")}" style="${coverStyle(o,"out")}">${coverOverlayHTML(o,null,"out")}</span>`:`<span class="subcard-ico">${ic('notebookPen')}</span>`}<span class="subcard-main"><span class="subcard-title">${esc(o.title||"Sem título")}</span>${pv?`<span class="subcard-prev">${esc(pv)}</span>`:""}<span class="subcard-meta">${ci?`${ci.done}/${ci.total} · falta ${ci.falta}% · `:""}${subN?subN+" subpágina(s) · ":""}${fmtDate(o.updated)}</span></span><span class="subcard-arrow">${ic('chev')}</span></button><button class="submove" data-submove="${o.id}" title="Mover para outra nota" aria-label="Mover subpágina ${esc(o.title||"Sem título")} para outra nota">⇄</button></div>`}).join("")+`</div><button class="chip subnewchip" data-subnew>+ Nova subpágina</button></section>`})()}
+  ${(()=>{const subs=subpagesOf(n);if(subPanelOpenFor!==n.id||!subs.length)return"";return subPanelHTML(n,subs)})()}
   ${noteMode==="checklist"||noteMode==="ambos"?checkCardHTML(n,true):""}
   ${valuesCardHTML(n)}
   <div id="linkPreviews"></div>
@@ -1583,7 +1665,7 @@ function renderNote(){const n=note(cur);const main=$("#main");if(!n){main.innerH
  main.querySelectorAll("[data-subnew]").forEach(sb=>sb.onclick=()=>createSubpage(n));
  main.querySelectorAll("[data-submove]").forEach(b=>b.onclick=e=>{e.stopPropagation();
   const child=note(b.dataset.submove);if(child)moveSubpageMenu(child)});
- bindSubDrag(n)
+ bindSubDrag(n);bindSubViews(n)
  const ccb=$("#createCoverBtn");if(ccb)ccb.onclick=e=>coverMenu(e.currentTarget,n);
  const ce=$("#coverEl");if(ce){let suppressCoverClick=false;
   ce.onclick=()=>{if(suppressCoverClick){suppressCoverClick=false;return}coverModal(n,"in")};
@@ -2820,7 +2902,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Busca','Procura no título e no texto. Também aceita tag:poema e colecao:Nome.'],
   ['Busca rápida','Botão de comando na busca, Ctrl+K ou tecla /: poucas letras (sem acento) acham a nota pelo título, texto, tag, coleção ou apelido; setas e Enter abrem. Também tem comandos.'],
   ['Desfazer exclusões','Apagou sem querer? O aviso tem botão Desfazer — nota, várias notas, coleção, checklist e até a lixeira esvaziada voltam.'],
-  ['Subpáginas','No chip Subpágina ao lado do sino do lembrete: sem subpáginas, toca e cria; com subpáginas, toca e elas aparecem como cards. Segura na alcinha ⋮⋮ para ordenar e toca em ⇄ para mover a subpágina para outra nota (ou soltar, sem nota mãe).'],
+  ['Subpáginas','No chip Subpágina ao lado do sino do lembrete: sem subpáginas, toca e cria; com subpáginas, toca e elas aparecem. No botão do modo (ex.: Lista) escolhes como ver: Tabela, Quadro, Galeria, Lista, Gráfico, Painel, Cronograma, Feed, Mapa, Calendário ou Personalizado — fica guardado nesta nota. Em Lista, segura na alcinha ⋮⋮ para ordenar e toca em ⇄ para mover a subpágina para outra nota (ou soltar, sem nota mãe).'],
   ['Fixar, arquivar, esconder','Fixadas ficam no topo. Arquivadas e escondidas saem da lista sem apagar.'],
   ['Lixeira','Notas apagadas ficam na lixeira para recuperar ou apagar de vez.'],
   ['Selecionar várias','No menu +, toca nas notas para selecionar várias: coleção, fixar, arquivar, exportar, livro ou lixeira, tudo de uma vez.'],
@@ -4575,8 +4657,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.39",EL_CACHE="entrelinhas-novo-v145";
+const EL_VERSION="2.40",EL_CACHE="entrelinhas-novo-v146";
 const EL_CHANGELOG=[
+ ["2.40","Subpáginas com modos de visualização, como na imagem do Jean: no painel das subpáginas, o botão do modo abre a lista Tabela, Quadro, Galeria (ícone de quadradinhos), Lista, Gráfico, Painel, Cronograma, Feed, Mapa, Calendário e Personalizado, com Concluído. O modo fica guardado em cada nota mãe; Tabela mostra nome/estado/checklist/data, Quadro agrupa por estado, Galeria em quadradinhos com capa, Gráfico com barras de checklist/palavras, Painel com contagens, Cronograma por data, Feed por edição recente, Mapa das ligações à volta da nota, Calendário por lembrete/edição e Personalizado com base, colunas, preview, detalhes e capa a mostrar/esconder. Tocar abre a subpágina em todos; Lista mantém ordenar e mover."],
  ["2.39","Correção do Jean: não é paleta, é modo de layout das notas — modo Chuva, como Grade e Kanban, no menu do formato e por nota no ⋯ do card. As notas viram os quadradinhos da imagem: grade de quadrados arredondados e granulados nas cores da captura (Botas brilhantes, Céu de chuva, Folhas molhadas, Chaleira, Capa de chuva e Dedos frios) em ciclo, título embaixo à esquerda em letra de mão, preview e tag/data dentro. Os Tons voltam a ser só os de antes."],
  ["2.38","Paleta Chuva como opção de cor da nota (corrigido na 2.39: virou modo de layout)."],
  ["2.33","Contraste do Cosmos claro corrigido na lista e na nota aberta: barra, busca, ícones e chips legíveis e folha da nota com superfície sólida e tinta forte. O noturno também ganhou tinta mais forte. Temas Floresta e Contraste alto tirados das opções; quem estava num deles cai para o Verde, sem apagar nada."],
@@ -4699,7 +4782,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.39"&&EL_CACHE.endsWith("v145"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.40"&&EL_CACHE.endsWith("v146"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
