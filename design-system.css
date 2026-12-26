@@ -5275,3 +5275,7 @@ body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
 .nbdot.nbplus{width:19px;height:19px;font-size:15px;border-width:2px;box-shadow:0 1px 4px rgba(18,46,62,.45)}
 .nbdot:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){.nbdot{transition:none}}
+
+/* 2.47: botão + (Mais) de volta à barra inicial, primeiro e visível */
+#chipsRow .maischip{flex:0 0 38px;width:38px;min-width:38px;padding:0}
+#chipsRow .maisplus{font-size:22px;font-weight:800;line-height:1}

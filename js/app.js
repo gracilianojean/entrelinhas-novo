@@ -72,6 +72,11 @@ let DB;
 try{DB=JSON.parse(localStorage.getItem("entrelinhas-novo")||"null")}catch(e){}
 if(!DB||!DB.notes)DB={notes:[],folders:[],collections:[],canvas:[],stats:{},prefs:{theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,linkGallery:false,fontFamily:"garamond"},user:null};
 DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardView:"preview",hideDate:false,fontFamily:"garamond",coverPreview:false,minimal:false,cottage:false,skin:"",linkPreview:true,onboarded:false,shareHandle:"@gracilianojean",lastBackup:0,cleanHome:true,shareFmt:"cartao",chipOrder:["mais","colecoes","lista","ordenar","tags"],chipsAfter:false,fab:null},DB.prefs);if(typeof DB.prefs.font!=="number")DB.prefs.font=20;if(JSON.stringify(DB.prefs.chipOrder)===JSON.stringify(["mais","colecoes","tags","lista","ordenar"]))DB.prefs.chipOrder=["mais","colecoes","lista","ordenar","tags"];
+/* 2.47 (Jean: "Botão mais que existia na barra inicial"): o +
+   (menu Mais) volta à barra inicial — chips sempre antes das
+   notas, + primeiro. Quem tinha os chips depois das notas
+   (arrasto/"Mover partes") volta ao topo uma vez. */
+if(!DB.prefs.maisBarra247){DB.prefs.chipsAfter=false;DB.prefs.maisBarra247=true;DB.prefs.chipOrder=["mais",...(DB.prefs.chipOrder||[]).filter(k=>k!=="mais")]}
 /* 2.05: só os 3 primeiros temas (Jean): Verde, Minimalista e
    Cottagecore, cada um com o seu noturno. Quem estava num tema
    removido volta para Verde; nenhuma nota é apagada.
@@ -799,7 +804,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.46</div>
+  <div class="sec-lab sidecount bd-countline">${live().length} notas · ${DB.collections.length} coleções · v2.47</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -845,7 +850,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.46</div>
+  <div class="sec-lab sidecount kp-count">${live().length} notas · ${DB.collections.length} coleções · v2.47</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -919,7 +924,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.46</div>
+  <div class="sec-lab sidecount dr-count">${live().length} notas · ${DB.collections.length} coleções · v2.47</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1060,15 +1065,14 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   <div class="row nova"><button class="nova-main" data-menu id="novaBtn"><span class="plus">+</span> NOVA NOTA</button>${syncPillHTML()}<button class="accountbtn helpbtn" id="helpBtn" aria-label="Explicar as funções do app" title="Funções do app">${ic('help')}</button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- ${DB.prefs.chipsAfter?"":chipsHTML()+panelHTML()}
+ ${chipsHTML()+panelHTML()}
  ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selAll">${selected.size&&selected.size>=ns.length?"Nenhuma":"Todas"}</button><button class="chip" id="selMove">Coleção</button><button class="chip" id="selPin">Fixar</button><button class="chip" id="selArch">Arquivar</button><button class="chip" id="selExport">Exportar</button><button class="chip" id="selBook">Livro</button><button class="chip" id="selBatch40">Lote</button><button class="chip sel-danger" id="selTrash">Lixeira</button><button class="chip on" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
  ${reviewHTML()}<div id="noteList">${listHTML}</div>
- ${DB.prefs.chipsAfter?chipsHTML():""}
 
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.46</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${live().length} notas · ${DB.collections.length} coleções · v2.47</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1099,8 +1103,8 @@ function dragChips(row,sel,onDrop){if(!row)return;
 function bindChipDrag(){const row=$("#chipsRow");if(!row)return;
  dragChips(row,"[data-chip]",dy=>{
   DB.prefs.chipOrder=[...row.querySelectorAll("[data-chip]")].map(x=>x.dataset.chip);
-  if(dy>80)DB.prefs.chipsAfter=true;else if(dy<-80)DB.prefs.chipsAfter=false;
-  save();renderSide();toast(DB.prefs.chipsAfter?"Chips depois das notas":"Chips movidos")})}
+  DB.prefs.chipsAfter=false; /* 2.47: barra inicial fica no topo */
+  save();renderSide();toast("Chips movidos")})}
 function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
  dragChips(row,"[data-nchip]",()=>{
   DB.prefs.noteChipOrder=[...new Set([...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip))];
@@ -1178,12 +1182,12 @@ function bindSide(){
   +`<div class="lab">Período</div><div class="periodchips">`
   +[["tudo","Tudo"],["hoje","Hoje"],["semana","7 dias"],["mes","30 dias"]].map(([k,l])=>`<button data-p="${k}" class="periodchip ${filter.period===k?"on":""}">${l}</button>`).join("")
   +`</div><div class="sorthint">Na busca: tag:poema · colecao:Nome</div>`
-  +`<button data-move="1" class="move-parts">⋮⋮ Mover partes</button>`);
+  );
   m.classList.add("sortmenu");
   m.style.left=Math.max(8,Math.min(e.currentTarget.getBoundingClientRect().right-m.offsetWidth,innerWidth-m.offsetWidth-8))+"px";
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{DB.prefs.sort=b.dataset.k;save();closeMenus();renderSide()});
   m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{filter.period=b.dataset.p;closeMenus();renderSide()});
-  m.querySelector("[data-move]").onclick=()=>{DB.prefs.chipsAfter=!DB.prefs.chipsAfter;save();closeMenus();renderSide();toast(DB.prefs.chipsAfter?"Partes depois das notas — arrasta os chips":"Partes no começo — arrasta os chips")}};
+  const _mv=m.querySelector("[data-move]");if(_mv)_mv.onclick=()=>{DB.prefs.chipsAfter=false;save();closeMenus();renderSide();toast("Barra inicial no topo")}};
  $$("[data-tag]").forEach(b=>b.onclick=()=>{filter.tag=filter.tag===b.dataset.tag?null:b.dataset.tag;renderSide()});
  $$("[data-pintag]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.pintag;DB.prefs.pinnedTags=pinnedTags().includes(t)?pinnedTags().filter(x=>x!==t):[t,...pinnedTags()];save();renderSide();toast(pinnedTags().includes(t)?"Tag #"+t+" fixada no topo":"Tag #"+t+" desafixada")});
  $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.ptag?(filter.tag===b.dataset.ptag?null:b.dataset.ptag):null;renderSide()});
@@ -2929,7 +2933,7 @@ function showHub(){const broken=brokenLinks().length;
   <button class="hubrow" data-hub="mais40"><span class="grow"><b>Mais 40 melhorias</b>
    <small>Pesquisas, lote, anexos, palco, e-book e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="diag"><span class="grow"><b>Diagnóstico e atualização</b>
-   <small>Versão v2.46, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
+   <small>Versão v2.47, testes, erros, backup, cache e modo seguro</small></span><span>›</span></button>
   <button class="hubrow" data-hub="a11y"><span class="grow"><b>Acessibilidade</b>
    <small>Letra maior, contraste alto, ouvir nota</small></span><span>›</span></button>
  </div>
@@ -4751,8 +4755,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.46",EL_CACHE="entrelinhas-novo-v152";
+const EL_VERSION="2.47",EL_CACHE="entrelinhas-novo-v153";
 const EL_CHANGELOG=[
+ ["2.47","Botão mais de volta à barra inicial (Jean: \u201cBotão mais que existia na barra inicial\u201d): o + do menu Mais fica primeiro na fileira de chips, logo abaixo de Nova nota, sempre antes das notas — quem tinha os chips depois das notas volta ao topo. Maior e bem visível; arrastar os chips já não o manda para baixo."],
  ["2.46","Botão mais de volta e sempre visível (Jean: \u201cBotão mais foi pra onde\u201d): a bolinha + de outra cor estava no fim das 18 cores do card Notebooks, escondida fora da fileira — agora fica logo depois da primeira bolinha, sem precisar deslizar. O chip + do topo também fica sempre primeiro."],
  ["2.45","As cores do card Notebooks deslizam de verdade: gesto lateral liberado na fileira, nas bolinhas, no card e na tela (era o touch-action só vertical que travava), arrasto por toque com trava de direção e setinhas ‹ › nas pontas para rolar no toque e clicar na primeira bolinha mostra todas as cores de uma vez. Vertical continua rolando a lista, tocar escolhe a cor e arrastar não abre a nota nem troca a cor."],
  ["2.44","Corrigido o rolar nas cores do card Notebooks: a fileira das 18 bolinhas agora desliza de lado com o dedo (o gesto lateral era travado pelo card, que só permitia rolar a lista na vertical). Tocar continua escolhendo a cor daquela nota e arrastar não abre a nota nem troca a cor."],
@@ -4882,7 +4887,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.46"&&EL_CACHE.endsWith("v152"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.47"&&EL_CACHE.endsWith("v153"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","calendario","tempo"];
