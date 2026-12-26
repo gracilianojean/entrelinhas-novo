@@ -5614,3 +5614,92 @@ body:is(.skin-caderno,.skin-reflexao) :is(.cardacts,.gtopacts) [data-pin]{
  box-shadow:none}
 body:is(.skin-caderno,.skin-reflexao) .catchips{padding-right:2px}
 body:is(.skin-caderno,.skin-reflexao) .catchip{font-size:18px;padding:6px 10px}
+
+/* 2.57: mais 4 temas das imagens do Jean — Escuta, Agenda,
+   Arquivo e Fluxo. Nada espremido: nenhum usa barra lateral a
+   reservar largura; cabeçalho por cima, #side com o respiro
+   normal, notas com a largura toda e título sem cortar. */
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo){--ds-shadow-hard:none}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) #side{padding-right:14px}
+@media(max-width:760px){body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) #side{padding-right:calc(8px + var(--sar))}}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .topbox.th-top{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 0 10px;border-radius:0}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .th-top>.row{flex-wrap:nowrap}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .topbox .search{flex:1 1 auto;min-width:0;background:var(--ds-card);border:1px solid var(--ds-border);box-shadow:none}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .topbox .apoie{flex:0 0 36px;width:36px;height:36px;padding:0;font-size:0;gap:0;box-shadow:none}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .topbox .accountbtn{flex:0 0 36px;width:36px;height:36px;box-shadow:none}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .note-card{margin:10px 0;padding:14px;min-width:0;max-width:100%}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .grid2{gap:10px}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .grid2 .note-card{margin:0}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .note-card :is(.nc-title,.nc-prev){overflow-wrap:anywhere;white-space:normal;color:inherit}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .note-card .nc-meta{white-space:normal;color:inherit;opacity:.75}
+body:is(.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) :is(.cardacts,.gtopacts) [data-pin]{width:26px;height:26px;flex-basis:26px;background:var(--ds-card)!important;color:var(--ds-ink-2)!important;border:1px solid var(--ds-border);box-shadow:none}
+.th-head{display:flex;align-items:center;gap:14px;padding:8px 2px 12px;min-width:0}
+.th-grow{flex:1 1 auto;min-width:0}
+.th-title{font-size:30px;font-weight:800;line-height:1.05;color:var(--ds-ink);overflow-wrap:anywhere}
+.th-sub{font-size:13px;color:var(--ds-muted);margin-top:3px;text-transform:capitalize}
+.th-lab{font-size:15px;font-weight:800;color:var(--ds-ink);padding:2px 2px 0}
+/* Escuta: creme, disco azul-marinho/laranja, abas e faixa marinho */
+body.skin-escuta{--ds-bg:#f3e9dc;--ds-panel:#efe2d2;--ds-card:#fffaf2;--ds-ink:#2f3248;--ds-ink-2:#4a4d63;--ds-muted:#6d6a72;--ds-accent:#2f3248;--ds-accent-2:#23263a;--ds-on-accent:#fffaf2;--ds-border:#e2d3bf;--ds-soft:#f6e7d2;--ds-soft-2:#fbf2e4;--ds-glass:rgba(255,250,242,.94);--ds-shadow-card:0 3px 10px rgba(47,50,72,.08);--ds-shadow-pop:0 14px 34px rgba(47,50,72,.25)}
+[data-theme=dark] body.skin-escuta{--ds-bg:#1d1f2e;--ds-panel:#26293d;--ds-card:#2b2e44;--ds-ink:#f6ecdd;--ds-ink-2:#e4d8c6;--ds-muted:#b9b2ac;--ds-accent:#ff9a66;--ds-accent-2:#ffb08a;--ds-on-accent:#2f3248;--ds-border:#454863;--ds-soft:#343850;--ds-soft-2:#2f334c;--ds-glass:rgba(43,46,68,.95)}
+body.skin-escuta #side,body.skin-escuta #main{background:var(--ds-bg)}
+.es-disc{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:#2f3248;display:grid;place-items:center}
+.es-disc i{width:20px;height:20px;border-radius:50%;background:#ff9a66;display:block}
+.es-tabs{display:flex;gap:6px;padding:0 0 12px}
+.es-tabs button{flex:1 1 0;min-width:0;border:0;border-radius:10px;background:var(--tab);color:#2f3248;font:inherit;font-size:13px;font-weight:800;padding:11px 4px;cursor:pointer;overflow-wrap:anywhere}
+body.skin-escuta .note-card{background:var(--ds-card);border:1px solid var(--ds-border);border-radius:16px;box-shadow:var(--ds-shadow-card)}
+body.skin-escuta #noteList .note-card:first-child{border-top:6px solid #ff9a66}
+body.skin-escuta .nova-main{background:#2f3248;color:#fffaf2;border-radius:14px}
+body.skin-escuta .notebar{background:#2f3248;color:#fffaf2;border:0;border-radius:14px}
+body.skin-escuta .notebar .icn{color:#fffaf2}
+body.skin-escuta .sheet,body.skin-escuta .modal,body.skin-escuta .menu{background:var(--ds-card)}
+/* Agenda: branco, dia grande, semana e cartões coloridos */
+body.skin-agenda{--ds-bg:#ffffff;--ds-panel:#f4f4f4;--ds-card:#ffffff;--ds-ink:#171717;--ds-ink-2:#3d3d3d;--ds-muted:#6b6b6b;--ds-accent:#171717;--ds-accent-2:#000;--ds-on-accent:#fff;--ds-border:#e3e3e3;--ds-soft:#f1f1f1;--ds-soft-2:#f8f8f8;--ds-glass:rgba(255,255,255,.95);--ds-shadow-card:0 3px 10px rgba(0,0,0,.06);--ds-shadow-pop:0 14px 34px rgba(0,0,0,.2)}
+[data-theme=dark] body.skin-agenda{--ds-bg:#141414;--ds-panel:#1e1e1e;--ds-card:#232323;--ds-ink:#f5f5f5;--ds-ink-2:#dedede;--ds-muted:#b5b5b5;--ds-accent:#f5b921;--ds-accent-2:#ffc94d;--ds-on-accent:#171717;--ds-border:#383838;--ds-soft:#2b2b2b;--ds-soft-2:#262626;--ds-glass:rgba(35,35,35,.95)}
+body.skin-agenda #side,body.skin-agenda #main{background:var(--ds-bg)}
+.ag-day{flex:0 0 auto;font-size:52px;font-weight:800;line-height:1;color:var(--ds-ink)}
+.ag-week{display:flex;gap:4px;padding:0 0 14px}
+.ag-week span{flex:1 1 0;min-width:0;text-align:center;border-radius:9px;padding:6px 0;color:var(--ds-muted)}
+.ag-week small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em}
+.ag-week b{display:block;font-size:15px;color:var(--ds-ink)}
+.ag-week span.on{background:#f5b921;color:#2e1f04}
+.ag-week span.on b{color:#2e1f04}
+body.skin-agenda .note-card{border:0;border-radius:14px;box-shadow:none;background:#eef1f3;color:#222}
+body.skin-agenda #noteList .note-card:nth-child(4n+1){background:#63c7d6;color:#12333a}
+body.skin-agenda #noteList .note-card:nth-child(4n+2){background:#f07d2e;color:#2a1608}
+body.skin-agenda #noteList .note-card:nth-child(4n+3){background:#9b7ed9;color:#21143d}
+body.skin-agenda #noteList .note-card:nth-child(4n){background:#f5b921;color:#2e1f04}
+body.skin-agenda .nova-main{background:#171717;color:#fff;border-radius:12px}
+[data-theme=dark] body.skin-agenda .nova-main{background:#f5b921;color:#171717}
+body.skin-agenda .sheet,body.skin-agenda .modal,body.skin-agenda .menu{background:var(--ds-card)}
+/* Arquivo: verde-oliva, pastas claras, anel de contagem */
+body.skin-arquivo{--ds-bg:#eef3df;--ds-panel:#e2ebc9;--ds-card:#ffffff;--ds-ink:#2e3a1c;--ds-ink-2:#475631;--ds-muted:#68754f;--ds-accent:#5c6e3a;--ds-accent-2:#4c5d30;--ds-on-accent:#fff;--ds-border:#d3dec0;--ds-soft:#e6eecf;--ds-soft-2:#f2f6e6;--ds-glass:rgba(255,255,255,.94);--ds-shadow-card:0 3px 10px rgba(70,90,40,.09);--ds-shadow-pop:0 14px 34px rgba(70,90,40,.24)}
+[data-theme=dark] body.skin-arquivo{--ds-bg:#232b18;--ds-panel:#2d371f;--ds-card:#323e24;--ds-ink:#eef3df;--ds-ink-2:#d9e4bf;--ds-muted:#b3c096;--ds-accent:#b7c98c;--ds-accent-2:#c9d8a6;--ds-on-accent:#232b18;--ds-border:#4a5a35;--ds-soft:#3a482a;--ds-soft-2:#344124;--ds-glass:rgba(50,62,36,.95)}
+body.skin-arquivo #side,body.skin-arquivo #main{background:var(--ds-bg)}
+.ar-head{background:#6d7f45;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.ar-head .th-title,.ar-head .th-sub{color:#fff}
+.ar-ring{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:5px solid #dfe8c4;display:grid;place-items:center;font-weight:800;font-size:16px}
+body.skin-arquivo .catchip{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px 14px 10px 10px;background:#dde7c2;color:#3d4a22;padding:11px 14px}
+body.skin-arquivo .catchip.on{background:#5c6e3a;color:#fff}
+body.skin-arquivo .note-card{background:var(--ds-card);border:1px solid var(--ds-border);border-radius:16px;box-shadow:var(--ds-shadow-card)}
+body.skin-arquivo .nova-main{background:#5c6e3a;color:#fff;border-radius:12px}
+body.skin-arquivo .sheet,body.skin-arquivo .modal,body.skin-arquivo .menu{background:var(--ds-card)}
+/* Fluxo: cinza claro, Meus fluxos, pastas pastel */
+body.skin-fluxo{--ds-bg:#f4f4f6;--ds-panel:#ececf0;--ds-card:#ffffff;--ds-ink:#1d1e24;--ds-ink-2:#3e4048;--ds-muted:#6d6f78;--ds-accent:#1d1e24;--ds-accent-2:#000;--ds-on-accent:#fff;--ds-border:#e1e1e6;--ds-soft:#eeeeF2;--ds-soft-2:#f8f8fa;--ds-glass:rgba(255,255,255,.95);--ds-shadow-card:0 3px 12px rgba(30,30,40,.07);--ds-shadow-pop:0 14px 34px rgba(30,30,40,.2)}
+[data-theme=dark] body.skin-fluxo{--ds-bg:#191a1e;--ds-panel:#222329;--ds-card:#26272e;--ds-ink:#f2f2f5;--ds-ink-2:#dcdce2;--ds-muted:#a9abb4;--ds-accent:#e7e4f7;--ds-accent-2:#fff;--ds-on-accent:#1d1e24;--ds-border:#3a3b44;--ds-soft:#30313a;--ds-soft-2:#2b2c34;--ds-glass:rgba(38,39,46,.95)}
+body.skin-fluxo #side,body.skin-fluxo #main{background:var(--ds-bg)}
+body.skin-fluxo .catchip{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px 18px 12px 12px;background:#e7e4f7;color:#33304d;padding:13px 15px}
+body.skin-fluxo .catchips .catchip:nth-child(3n){background:#d9ecf7;color:#24455c}
+body.skin-fluxo .catchips .catchip:nth-child(3n+1){background:#f7e3d3;color:#5c3a22}
+body.skin-fluxo .catchip.on{background:#1d1e24;color:#fff}
+body.skin-fluxo .note-card{background:var(--ds-card);border:1px solid var(--ds-border);border-radius:18px;box-shadow:var(--ds-shadow-card)}
+body.skin-fluxo .nova-main{background:#1d1e24;color:#fff;border-radius:12px}
+[data-theme=dark] body.skin-fluxo .nova-main{background:#e7e4f7;color:#1d1e24}
+body.skin-fluxo .sheet,body.skin-fluxo .modal,body.skin-fluxo .menu{background:var(--ds-card)}
+/* 2.57 (captura do Jean, Reflexão): barra inicial com ícones
+   espaçados e a conta sozinha na linha de baixo. A fileira da
+   busca não quebra em tema nenhum: busca flexível e botões
+   redondos fixos de 36px, juntinhos, sem sombra turquesa. */
+body .topbox>.row:not(.nova){flex-wrap:nowrap!important;gap:6px}
+body .topbox>.row:not(.nova) .search{flex:1 1 auto;min-width:0}
+body:is(.skin-caderno,.skin-reflexao,.skin-escuta,.skin-agenda,.skin-arquivo,.skin-fluxo) .topbox :is(.apoie,.accountbtn){flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;padding:0!important;box-shadow:none!important}
+body:is(.skin-caderno,.skin-reflexao) .topbox :is(.search,.helpbtn,.modefab){box-shadow:none!important}
