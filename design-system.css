@@ -5138,3 +5138,18 @@ body.skin-cosmos .notebar .seg button{color:var(--top-ink)!important;opacity:1}
 body.skin-cosmos .notebar .seg button.on{background:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
 body.skin-cosmos .writebar-pill button{color:var(--top-ink)!important;opacity:1}
 body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
+
+/* 2.35: Kanban sem sobreposição + mais fluido (Jean, 2026-12-26).
+   Causa: a coluna é flex em coluna com altura máxima (2.34); sem
+   flex:none os cards ENCOLHIAM para caber na altura da coluna e o
+   conteúdo vazava por cima da nota seguinte. Agora cada card fica
+   com a sua altura real e a coluna rola por dentro.
+   Fluido: sem animação de entrada nem blur/sombra pesada nos cards
+   do Kanban, sem snap a prender o deslize lateral e gesto livre
+   nos dois sentidos a partir do card. */
+.kcol>.note-card,.kcol>.khead,.kcol>.kempty{flex:0 0 auto;min-height:min-content}
+.kanban{scroll-snap-type:none;overscroll-behavior-x:contain}
+.kcol{overscroll-behavior:contain;scroll-behavior:auto}
+.kanban .note-card{animation:none!important;transition:none;box-shadow:0 2px 8px rgba(23,64,44,.06);touch-action:pan-x pan-y;will-change:auto}
+.kanban .note-card:active{transform:none}
+.kanban .cardacts{backdrop-filter:none;-webkit-backdrop-filter:none}
