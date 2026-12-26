@@ -5271,5 +5271,7 @@ body.skin-cosmos .writebar-pill button .icn{color:var(--top-ink)!important}
 .nbdot.custom{background:conic-gradient(#d1495b,#f4b845,#759a72,#27736e,#5563b8,#8c5a7d,#d1495b);color:#f7f5ee;font-size:13px;font-weight:800;line-height:1;text-shadow:0 1px 2px rgba(18,46,62,.65)}
 .nbdot.custom input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;touch-action:pan-x pan-y}
 .nbdot.on{outline:2px solid currentColor;outline-offset:1.5px;transform:scale(1.12)}
+/* 2.46: botão + logo no início da fileira, sempre visível */
+.nbdot.nbplus{width:19px;height:19px;font-size:15px;border-width:2px;box-shadow:0 1px 4px rgba(18,46,62,.45)}
 .nbdot:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){.nbdot{transition:none}}
