@@ -5564,3 +5564,53 @@ body.skin-reflexao .sheet,body.skin-reflexao .modal,body.skin-reflexao .menu{
  background:var(--ds-card)}
 body.skin-reflexao .rf-top>.row{flex-wrap:wrap}
 body.skin-reflexao .rf-top .search{flex:1 1 170px}
+
+/* 2.56: Jean — notas espremidas nos temas Caderno e Reflexão e
+   coisas estranhas na captura (botão oval gigante etc.).
+   Causa do oval: .topbox .row.nova .nova-main{width:100%} vencia
+   o botão redondo de escrever. Causa do espremido: respiro de
+   56px para as abas. Agora abas mais finas, respiro menor,
+   botão redondo de verdade, topo sem quebrar nem sombras
+   turquesa, pin discreto e título/preview sem cortar. */
+body.skin-caderno,body.skin-reflexao{--ds-shadow-hard:none}
+body.skin-caderno #side,body.skin-reflexao #side{padding-right:32px}
+.bindertabs{left:314px}
+.bindertab{width:26px;min-height:64px;font-size:9px;
+ letter-spacing:.18em;padding:8px 0}
+.bindertab.on{width:29px}
+.bindertabs.rf-tabs .bindertab{min-height:70px}
+@media(max-width:760px){.bindertabs{left:auto;right:0}}
+body.skin-caderno .topbox .row.nova .nova-main.nb-write{
+ position:fixed!important;width:56px!important;height:56px!important;
+ min-width:56px!important;max-width:56px!important;flex:0 0 56px!important;
+ border-radius:50%!important;padding:0!important;left:auto!important;
+ right:40px!important;bottom:calc(22px + env(safe-area-inset-bottom))!important;
+ display:grid!important;place-items:center!important;overflow:hidden}
+@media(min-width:761px){body.skin-caderno .topbox .row.nova .nova-main.nb-write{
+ right:auto!important;left:262px!important}}
+body:is(.skin-caderno,.skin-reflexao) .nb-top>.row,
+body:is(.skin-caderno,.skin-reflexao) .rf-top>.row{flex-wrap:nowrap}
+body:is(.skin-caderno,.skin-reflexao) .topbox .search{
+ flex:1 1 auto;min-width:0}
+body:is(.skin-caderno,.skin-reflexao) .topbox .apoie{
+ flex:0 0 36px;width:36px;height:36px;padding:0;font-size:0;gap:0;
+ box-shadow:none}
+body:is(.skin-caderno,.skin-reflexao) .topbox .accountbtn{
+ flex:0 0 36px;width:36px;height:36px;box-shadow:none}
+body:is(.skin-caderno,.skin-reflexao) .topbox :is(.search,.apoie,.accountbtn,.helpbtn,.modefab){
+ box-shadow:none!important}
+body.skin-caderno .topbox .row.nova{display:flex;justify-content:flex-end;
+ align-items:center;gap:7px;margin-top:7px}
+body:is(.skin-caderno,.skin-reflexao) .note-card{
+ margin:12px 0;padding-left:12px;padding-right:12px}
+body.skin-caderno .note-card{padding-top:18px}
+body:is(.skin-caderno,.skin-reflexao) .note-card :is(.nc-title,.nc-prev){
+ overflow-wrap:anywhere;white-space:normal}
+body:is(.skin-caderno,.skin-reflexao) .grid2{gap:8px}
+body:is(.skin-caderno,.skin-reflexao) .grid2 .note-card{margin:0}
+body:is(.skin-caderno,.skin-reflexao) :is(.cardacts,.gtopacts) [data-pin]{
+ width:26px;height:26px;flex-basis:26px;background:var(--ds-card)!important;
+ color:var(--ds-ink-2)!important;border:1px solid var(--ds-border);
+ box-shadow:none}
+body:is(.skin-caderno,.skin-reflexao) .catchips{padding-right:2px}
+body:is(.skin-caderno,.skin-reflexao) .catchip{font-size:18px;padding:6px 10px}
