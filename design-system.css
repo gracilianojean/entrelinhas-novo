@@ -6033,3 +6033,61 @@ body.skin-caderno .topbox .row.juntos-barra{display:flex!important;justify-conte
   width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;
   min-height:24px!important;flex-basis:24px!important}
  body .topbox .row.juntos-barra .nova-main{font-size:9.5px!important;padding:0 5px!important}}
+
+/* 2.65: Jean (captura) — "Não precisa ter nome nova nota é
+   só a caneta, na busca só precisa ter a lupa e aproveita pra
+   aumentar os outros ícones" + "Aumentar um pouco" + "Tudo
+   mesma fileira". Lupa abre a busca ao tocar (sobre a fileira);
+   Nova Nota só caneta; ícones 26->34px, desenho 15->19px. */
+body .topbox>.row.juntos-barra{position:relative!important;gap:5px!important;
+ align-items:center!important}
+body .topbox>.row.juntos-barra .search.solo-lupa{flex:0 0 34px!important;
+ width:34px!important;height:34px!important;min-height:34px!important;
+ padding:0!important;gap:0!important;border-radius:50%!important;
+ justify-content:center!important;cursor:pointer!important;
+ transition:width .22s ease,border-radius .22s ease!important}
+body .topbox>.row.juntos-barra .search.solo-lupa>.icn{width:19px!important;
+ height:19px!important;flex:0 0 19px!important;display:block!important;margin:0!important}
+body .topbox>.row.juntos-barra .search.solo-lupa input{width:0!important;
+ flex:0 0 0!important;opacity:0!important;pointer-events:none!important;padding:0!important}
+body .topbox>.row.juntos-barra .search.solo-lupa.aberta{position:absolute!important;
+ left:0!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
+ width:auto!important;height:40px!important;min-height:40px!important;z-index:30!important;
+ border-radius:999px!important;padding:0 14px!important;gap:8px!important;
+ justify-content:flex-start!important;background:var(--card)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
+body .topbox>.row.juntos-barra .search.solo-lupa.aberta input{width:auto!important;
+ flex:1 1 auto!important;opacity:1!important;pointer-events:auto!important;
+ font-size:15px!important}
+body .topbox .row.juntos-barra .nova-main.so-caneta{flex:0 0 40px!important;
+ width:40px!important;height:34px!important;min-height:34px!important;
+ padding:0!important;gap:0!important;border-radius:999px!important}
+body .topbox .row.juntos-barra .nova-main.so-caneta .plus{width:20px!important;
+ height:20px!important;flex:0 0 20px!important}
+body .topbox .row.juntos-barra .nova-main.so-caneta .plus.caneta .icn{
+ width:15px!important;height:15px!important}
+body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked){
+ width:34px!important;height:34px!important;min-width:34px!important;
+ max-width:34px!important;min-height:34px!important;flex:0 0 34px!important}
+body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked) .icn{
+ width:19px!important;height:19px!important}
+body .topbox .row.juntos-barra .maisbtn .maisplus{font-size:20px!important}
+body .topbox .row.juntos-barra .fabslot{width:34px!important;flex:0 0 34px!important}
+@media(max-width:360px){body .topbox>.row.juntos-barra{gap:3px!important}
+ body .topbox>.row.juntos-barra .search.solo-lupa,
+ body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:30px!important;height:30px!important;min-width:30px!important;
+  max-width:30px!important;min-height:30px!important;flex-basis:30px!important}
+ body .topbox .row.juntos-barra .nova-main.so-caneta{flex-basis:36px!important;
+  width:36px!important;height:30px!important;min-height:30px!important}
+ body .topbox>.row.juntos-barra .search.solo-lupa.aberta{width:auto!important;
+  height:38px!important;min-height:38px!important;flex-basis:auto!important}}
+@media(min-width:761px){body .topbox>.row.juntos-barra{gap:6px!important}
+ body .topbox>.row.juntos-barra .search.solo-lupa,
+ body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:40px!important;height:40px!important;min-width:40px!important;
+  max-width:40px!important;min-height:40px!important;flex-basis:40px!important}
+ body .topbox .row.juntos-barra .nova-main.so-caneta{flex-basis:48px!important;
+  width:48px!important;height:40px!important;min-height:40px!important}
+ body .topbox>.row.juntos-barra .search.solo-lupa.aberta{width:auto!important;
+  height:44px!important;min-height:44px!important;flex-basis:auto!important}}
