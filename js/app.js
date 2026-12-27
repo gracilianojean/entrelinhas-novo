@@ -878,7 +878,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.66</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.67</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -924,7 +924,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.66</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.67</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -998,7 +998,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.66</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.67</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1191,7 +1191,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
  ${reflexao?`<div class="rf-foot"><button data-rfback>‹ VOLTAR</button><span>NOTAS · ${topLive().length}</span><button data-rfnext>PRONTO&nbsp; SEGUINTE ›</button></div>`:""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.66</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.67</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1264,13 +1264,13 @@ function bindSide(){
  $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";c.updated=Date.now();save();renderSide();toast("Capa apagada")})});
  bindChipDrag();
  $("#maisBtn").onclick=e=>{if(menuOpenFor(e.currentTarget)){closeMenus();return}const nArq=DB.notes.filter(n=>n.archived).length,nEsc=live().filter(n=>n.hidden).length,nLix=DB.notes.filter(n=>n.trashed).length;
-  const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["hub",`${ic('layers')} Organizar e rever`],["mais110",`${ic('sparkles')} 110 melhorias`],["mais70",`${ic('sparkles')} 70 menos receitas`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
+  const m=menu(e.currentTarget,[["tarefas",`${ic('checkSq')} Tarefas`],["canvas",`${ic('penTool')} Canvas`],["escrita",`${ic('chart')} Escrita`],["hub",`${ic('layers')} Organizar e rever`],["mais38",`${ic('sparkles')} 38 melhorias`],["mais110",`${ic('sparkles')} 110 melhorias`],["mais70",`${ic('sparkles')} 70 menos receitas`],["selecionar",`${ic('checkSq')} Selecionar várias`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div>`
   +[["arquivadas",`${ic('archive')} Arquivadas ${nArq}`],["escondidas",`${ic('eyeOff')} Mostrar escondidas ${nEsc}`],["lixeira",`${ic('trash')} Lixeira ${nLix}`],["importar",`${ic('upload')} Importar tudo`],["backup",`${ic('download')} Exportar tudo`]].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")
   +`<div class="menusep"></div><button data-k="busca">${ic('command')} Busca rápida</button>`
   +`<button data-k="diag">${ic('help')} Diagnóstico e atualização</button>`
    +`<button data-k="limpa" class="switchrow ${DB.prefs.cleanHome!==false?"on":""}" role="switch" aria-checked="${DB.prefs.cleanHome!==false}">${ic('sparkles')}<span class="grow">Primeira tela limpa</span><span class="uiswitch" aria-hidden="true"><i></i></span></button>`);m.classList.add("maismenu");m.style.left=Math.max(6,Math.min(e.currentTarget.getBoundingClientRect().left,innerWidth-m.offsetWidth-6))+"px";
-  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,hub:showHub,mais110:hub110,mais70:hub70,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu,busca:quickSearch,diag:showDiagnostics22,limpa:()=>{DB.prefs.cleanHome=DB.prefs.cleanHome===false?true:false;save();renderSide();toast(DB.prefs.cleanHome?"Primeira tela limpa ligada":"Primeira tela completa")}})[b.dataset.k]()})};
+  m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeMenus();({tarefas:showTasks,canvas:showCanvas,escrita:showStats,hub:showHub,mais38:hub38,mais110:hub110,mais70:hub70,selecionar:()=>{selMode=true;renderSide()},arquivadas:()=>showBox("arquivadas"),escondidas:()=>{filter.hidden=!filter.hidden;renderSide();toast(filter.hidden?"Notas escondidas":"Notas visíveis")},lixeira:()=>showBox("lixeira"),importar:importFile,backup:backupMenu,busca:quickSearch,diag:showDiagnostics22,limpa:()=>{DB.prefs.cleanHome=DB.prefs.cleanHome===false?true:false;save();renderSide();toast(DB.prefs.cleanHome?"Primeira tela limpa ligada":"Primeira tela completa")}})[b.dataset.k]()})};
  const openFormatMenu=anchor=>{const icons={lista:"list",grade:"grid",notas:"folder",gaveta:"layers",bundled:"bolt",keep:"grid",galeria:"image",kanban:"columns",chuva:"grid",aleatorio:"swap",calendario:"calendar",tempo:"clock"};
   const m=menu(anchor,[["lista","Lista","Uma embaixo da outra"],["grade","Grade","Duas colunas, título como na captura"],["galeria","Galeria","Capa grande"],["kanban","Kanban","Colunas por coleção"],["chuva",rainName(),"Quadradinhos; cor em cada card"],["aleatorio","Aleatório","Cada nota do teu jeito"],["notas","Obsidian","Pastas que abrem e fecham, só o nome"],["gaveta","Obsidian gaveta","Gaveta com Fixadas e Outras"],["calendario","Calendário","Por mês e dia"],["tempo","Tempo","Hoje, ontem, 7 e 30 dias"]].map(([k,l,d])=>`<button data-k="${k}" class="fmtitem ${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?"on":""}">${ic(icons[k])}<span class="fmt-tx"><b>${esc(l)}</b><small>${d}</small></span>${(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista")===k?ic('check'):""}</button>`).join("")
   +`<div class="lab">Nos cards</div>`
@@ -3076,6 +3076,8 @@ function showHub(){const broken=brokenLinks().length;
    <small>Navegar pelas notas antigas</small></span><span>›</span></button>
   <button class="hubrow" data-hub="bloqueio"><span class="grow"><b>Bloqueio do app</b>
    <small>${DB.prefs.appLock?"Ativo (PIN)":"Desligado"}</small></span><span>›</span></button>
+  <button class="hubrow" data-hub="mais38"><span class="grow"><b>38 melhorias</b>
+   <small>As conferidas: rima, busca, scanner, criptografia e mais</small></span><span>›</span></button>
   <button class="hubrow" data-hub="mais110"><span class="grow"><b>110 melhorias</b>
    <small>Tudo num lugar só, numerado de 1 a 110</small></span><span>›</span></button>
   <button class="hubrow" data-hub="mais70"><span class="grow"><b>70 menos receitas</b>
@@ -3093,7 +3095,7 @@ function showHub(){const broken=brokenLinks().length;
   quebrados:showBrokenLinks,duplicatas:showDuplicates,modelos:manageTemplates,
   voz:()=>{closeModal();voiceNote()},ocr:()=>{closeModal();ocrNewNote()},
   link:()=>{closeModal();saveLinkClean()},escrita:()=>{closeModal();showStats()},
-  arquivo:showArchive,bloqueio:appLockMenu,a11y:a11yMenu,mais40:hub40,mais110:hub110,mais70:hub70,diag:showDiagnostics22};
+  arquivo:showArchive,bloqueio:appLockMenu,a11y:a11yMenu,mais40:hub40,mais38:hub38,mais110:hub110,mais70:hub70,diag:showDiagnostics22};
  m.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>acts[b.dataset.hub]&&acts[b.dataset.hub]())}
 function showArchive(){const months=archiveMonths();
  const m=modal(`<h3>${ic('archive')} Arquivo por ano/mês</h3>
@@ -4910,8 +4912,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.66",EL_CACHE="entrelinhas-novo-v172";
+const EL_VERSION="2.67",EL_CACHE="entrelinhas-novo-v173";
 const EL_CHANGELOG=[
+ ["2.67","As 38 melhorias (Jean: \u201cTodas\u201d), conferidas antes no código: nota pela notificação, arrastar nota para coleção, duas notas lado a lado, rima por som dentro do app, dicionário pessoal que completa ao escrever, fichas de personagem/lugar, bibliografia ABNT/BibTeX, leitura acompanhada, comentário num trecho, minimapa, busca por significado, sugestão automática, detetar datas/tarefas, busca avançada, alerta de busca guardada, automações, dependência entre tarefas, anotar PDF, scanner de várias páginas com OCR, transcrição com falantes/tempos e legendas, editor de foto, editar áudio, galeria de mídia, exportar DOCX/HTML, importar Notion/Evernote/Keep, página web limpa e YouTube com transcrição, publicar página + RSS prontos, Google Calendar por .ics, backup WebDAV, criptografia AES-GCM com senha mestra, link com senha e prazo, nota que se apaga sozinha, espaços pessoal/trabalho e modo convidado, privacidade nos recentes, criar o teu tema, foto de fundo, barra do teu jeito e leitura para dislexia. Limites honestos dentro de cada item. Menu + e Organizar e rever → 38 melhorias."],
  ["2.66","Modo Aleatório novo (Jean): no Aleatório, cada nota fica do jeito que quiseres — formato e tamanho próprios de cada uma. Nos outros modos (Lista, Grade, Galeria, Kanban, Notebooks, Calendário e Tempo), todas as notas ficam do jeito daquele modo, sem mistura. Saiu o nome Notas depois da barra inicial na Grade. Modo Obsidian de volta (pastas que abrem e fecham, só o nome da nota) e Obsidian gaveta também, nos menus do formato; no Aleatório cada nota também pode ficar em Obsidian. Temas, funções e dados intactos."],
  ["2.65","Barra inicial só com ícones, tudo na mesma fileira (captura do Jean): Nova Nota fica só com a caneta, sem nome; a busca fica só com a lupa e abre ao tocar para escrever; os outros ícones aumentaram um pouco. Coração continua centrado. Temas, funções, modos e dados intactos."],
  ["2.64","Barra inicial com tudo junto (captura do Jean): a busca fica menor e, na mesma fileira, Nova Nota e todos os ícones — coração, noturno, tema, conta, +, lista/ordenar/tags/coleções e grade — ficam juntinhos na mesma fileira, discretos e alinhados, para sobrar mais espaço. Nova Nota com ícone de caneta. Coração continua centrado. Temas, funções, modos e dados intactos."],
@@ -5061,7 +5064,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.66"&&EL_CACHE.endsWith("v172"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.67"&&EL_CACHE.endsWith("v173"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","gaveta","calendario","tempo"];
@@ -6857,5 +6860,1093 @@ function init70(){p70();apply70();
   if(ft)ft.textContent=x.footer||""},900)}
 init70();
 
+
+
+/* ===== 2.67: as 38 melhorias (Jean: "Todas") =====
+   1–3 = as 3 que faltavam; 4–38 = a lista conferida de 35.
+   Centro no menu + e em Organizar e rever. Limites honestos
+   dentro de cada item: sem servidor próprio não há publicação
+   automática, sync OAuth nem contagem de aberturas à distância;
+   nesses casos o app prepara o ficheiro/link e diz o passo. */
+function p38(){const p=DB.prefs;p.x38=p.x38||{};const x=p.x38;
+ x.dict=x.dict||[];x.fichas=x.fichas||[];x.rules=x.rules||[];
+ x.savedSearch=x.savedSearch||[];x.deps=x.deps||[];x.pdfNotes=x.pdfNotes||{};
+ x.themes=x.themes||[];x.hiddenIcons=x.hiddenIcons||[];return x}
+const norm38=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const words38=s=>norm38(s).split(/[^a-z0-9]+/).filter(w=>w.length>2);
+function modal38(t,h){return modal110(t,h)}
+function pick38(t,cb){curNote110(t,cb)}
+function toggle38(k,label,after){const x=p38();x[k]=!x[k];save();
+ toast(label+(x[k]?" ligado":" desligado"));if(after)after(x[k]);hub38()}
+/* 1: nota pela notificação */
+async function notifNote38(){const x=p38();
+ if(x.notifNote){x.notifNote=false;save();toast("Nota pela notificação desligada");hub38();return}
+ if(!("Notification"in window)){toast("Este aparelho/navegador não mostra notificações aqui — no APK pode depender da permissão");quickNote38();return}
+ let perm=Notification.permission;
+ if(perm==="default")perm=await Notification.requestPermission().catch(()=>"denied");
+ if(perm!=="granted"){toast("Permissão de notificação negada — ativa nas definições do aparelho");return}
+ x.notifNote=true;save();await postNotif38();toast("Notificação posta: toca nela para escrever a nota");hub38()}
+async function postNotif38(){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+ const opts={body:"Toca para escrever uma nota rápida",tag:"el-quick-note",renotify:true,
+  data:{url:"./?quick=1"},actions:[{action:"quick",title:"Escrever nota"}]};
+ if(reg&&reg.showNotification)await reg.showNotification("Entrelinhas — nota rápida",opts);
+ else new Notification("Entrelinhas — nota rápida",opts)}catch(e){}}
+function quickNote38(){const m=modal38("Nota rápida",
+ `<input type="text" id="qnT" placeholder="Título (opcional)">
+  <textarea id="qnB" rows="5" placeholder="Escreve aqui…" style="width:100%;margin-top:8px"></textarea>
+  <button class="btn" id="qnGo" style="width:100%;margin-top:10px">Guardar nota</button>
+  <p class="syncnote">É esta a tela que a notificação abre. Escrever dentro da própria notificação (responder sem abrir) o Android só deixa em apps de mensagens — aqui toca e escreve.</p>`);
+ m.querySelector("#qnB").focus();
+ m.querySelector("#qnGo").onclick=()=>{const b=m.querySelector("#qnB").value.trim();
+  if(!b){toast("Escreve alguma coisa");return}
+  const n=newNote();n.title=m.querySelector("#qnT").value.trim()||b.split("\n")[0].slice(0,60);
+  n.body=b;touch(n);save();closeModal();openNote(n.id,"ler");toast("Nota guardada")}}
+/* 2: arrastar nota para coleção */
+function dragCol38(){const x=p38();x.dragCol=!x.dragCol;save();closeModal();goList();
+ toast(x.dragCol?"Arrasta um card para cima de um chip de coleção (abre Coleções no ícone agrupado se não vires os chips)":"Arrastar para coleção desligado",5200)}
+function bindDragCol38(){document.addEventListener("dragstart",e=>{
+  const card=e.target.closest&&e.target.closest(".note-card[data-id]");
+  if(!card||!p38().dragCol)return;e.dataTransfer.setData("text/el-note",card.dataset.id);
+  e.dataTransfer.effectAllowed="copyMove"});
+ document.addEventListener("dragover",e=>{const t=e.target.closest&&e.target.closest("[data-pcol],[data-col]");
+  if(t&&p38().dragCol){e.preventDefault();t.classList.add("drop38")}});
+ document.addEventListener("dragleave",e=>{const t=e.target.closest&&e.target.closest("[data-pcol],[data-col]");
+  if(t)t.classList.remove("drop38")});
+ document.addEventListener("drop",e=>{const t=e.target.closest&&e.target.closest("[data-pcol],[data-col]");
+  if(!t)return;t.classList.remove("drop38");
+  const id=e.dataTransfer.getData("text/el-note"),n=note(id);
+  const colId=t.dataset.pcol||t.dataset.col,c=DB.collections.find(v=>v.id===colId);
+  if(!n||!c)return;e.preventDefault();n.collections=n.collections||[];
+  if(!n.collections.includes(c.id))n.collections.push(c.id);
+  touch(n);save();renderSide();toast("“"+(n.title||"Nota")+"” foi para "+c.name)});
+ setInterval(()=>{if(!p38().dragCol)return;
+  document.querySelectorAll(".note-card[data-id]").forEach(c=>{c.draggable=true})},900)}
+/* 3: duas notas lado a lado */
+function sideBySide38(){pickNote110("Primeira nota",a=>pickNote110("Segunda nota",b=>{
+ const col=n=>`<div class="grow" style="min-width:0"><b>${esc(n.title||"Sem título")}</b>
+  <textarea data-sbs="${n.id}" rows="14" style="width:100%;margin-top:6px">${esc(n.body||"")}</textarea></div>`;
+ const m=modal38("Lado a lado",`<div class="row" style="gap:10px;align-items:flex-start">${col(a)}${col(b)}</div>
+  <button class="btn" id="sbsSave" style="width:100%;margin-top:10px">Guardar as duas</button>
+  <p class="syncnote">Edita nas duas colunas e guarda — cada uma volta à sua nota, com histórico.</p>`);
+ m.classList.add("modal110");
+ m.querySelector("#sbsSave").onclick=()=>{m.querySelectorAll("[data-sbs]").forEach(t=>{
+   const n=note(t.dataset.sbs);if(n&&n.body!==t.value){snapshot(n);n.body=t.value;touch(n)}});
+  save();closeModal();renderSide();toast("As duas guardadas")}}))}
+/* 4: rima por som dentro do app */
+const RIMAS38="amor dor flor cor mar luar olhar cantar sonhar lugar coração canção mão chão irmão verão solidão paixão ilusão céu véu papel mel fiel cruel anel jardim fim assim mim capim luz cruz conduz seduz azul sul baú tatu rua lua sua nua crua vento tempo lento momento pensamento sentimento vida partida ferida querida escondida noite açoite deleite sorte morte forte norte corte rio frio vazio desafio terra guerra serra espera primavera alma calma palma palma pedra queda moeda seda segredo medo cedo degredo manhã maçã irmã afã você café fé maré até caminho carinho ninho passarinho destino menino divino azulino verdade saudade cidade liberdade eternidade beleza tristeza natureza certeza janela dela estrela aquela vela boca pouca louca roupa vento dentro centro encontro ponto conto pronto sonho risonho outono dono abandono fogo jogo logo rogo chuva uva viúva curva palavra lavra cabra sombra obra sobra pedra vidraça praça graça desgraça esperança criança dança lembrança distância ânsia infância rio desafio navio vazio frio brio amor maior menor calor valor senhor esplendor".split(/\s+/);
+function rhymeEnd38(w){w=norm38(w).replace(/[^a-z]/g,"");
+ const m=w.match(/[aeiou][^aeiou]*$/);return m?m[0]:w.slice(-3)}
+function rhyme38(){promptBox("Palavra para rimar (por som)","",w=>{w=(w||"").trim();if(!w)return;
+ const end=rhymeEnd38(w),vocab=new Set(RIMAS38);
+ live().forEach(n=>words38((n.title||"")+" "+(n.body||"")).forEach(v=>vocab.add(v)));
+ const found=[...vocab].filter(v=>v!==norm38(w)&&rhymeEnd38(v)===end)
+  .sort((a,b)=>a.length-b.length).slice(0,60);
+ const near=[...vocab].filter(v=>v!==norm38(w)&&!found.includes(v)&&
+  rhymeEnd38(v).slice(-2)===end.slice(-2)).slice(0,30);
+ const m=modal38("Rimas por som — "+esc(w),
+  `<p class="syncnote">Terminação sonora: <b>-${esc(end)}</b>. Tudo dentro do app, das tuas notas + vocabulário de poesia guardado no aparelho.</p>
+   <p class="read110">${found.length?found.map(esc).join(", "):"Nenhuma rima exata encontrada."}</p>
+   ${near.length?`<div class="lab">Quase rimas</div><p class="read110">${near.map(esc).join(", ")}</p>`:""}`)})}
+/* 5: dicionário pessoal + completar */
+function dict38(){const x=p38();
+ const m=modal38("Dicionário pessoal",
+  `<div class="row" style="gap:8px"><input type="text" id="d38w" placeholder="Palavra tua" class="grow">
+   <input type="text" id="d38s" placeholder="Sentido / exemplo" class="grow">
+   <button class="btn" id="d38add">Guardar</button></div>
+   <div id="d38list" style="margin-top:10px"></div>
+   <p class="syncnote">Ao escrever numa nota, as tuas palavras aparecem como sugestão para completar.</p>`);
+ const draw=()=>{m.querySelector("#d38list").innerHTML=x.dict.length?
+   rows110(x.dict.map((d,i)=>[String(i),d.w,d.s||""])):`<p class="syncnote">Ainda vazio.</p>`;
+  bindRows110(m,i=>{x.dict.splice(+i,1);save();draw();toast("Palavra apagada")})};
+ draw();m.querySelector("#d38add").onclick=()=>{const w=m.querySelector("#d38w").value.trim();
+  if(!w)return;x.dict.unshift({w,s:m.querySelector("#d38s").value.trim()});save();draw()}}
+function bindDict38(){document.addEventListener("input",e=>{
+ const t=e.target;if(!t||t.id!=="editor")return;const x=p38();if(!x.dict.length)return;
+ const before=t.value.slice(0,t.selectionStart),frag=(before.match(/[\p{L}]{2,}$/u)||[])[0];
+ let bar=document.getElementById("dict38bar");
+ if(!frag){if(bar)bar.remove();return}
+ const hits=x.dict.filter(d=>norm38(d.w).startsWith(norm38(frag))&&norm38(d.w)!==norm38(frag)).slice(0,6);
+ if(!hits.length){if(bar)bar.remove();return}
+ if(!bar){bar=document.createElement("div");bar.id="dict38bar";bar.className="dict38bar";
+  t.parentNode.insertBefore(bar,t.nextSibling)}
+ bar.innerHTML=hits.map(d=>`<button class="chip" data-d38="${esc(d.w)}">${esc(d.w)}</button>`).join("");
+ bar.querySelectorAll("[data-d38]").forEach(b=>b.onclick=()=>{
+  const pos=t.selectionStart;t.value=t.value.slice(0,pos-frag.length)+b.dataset.d38+" "+t.value.slice(pos);
+  t.dispatchEvent(new Event("input",{bubbles:true}));bar.remove();t.focus()})})}
+/* 6: fichas de personagem e lugar */
+function fichas38(){const x=p38();
+ const m=modal38("Fichas de personagem e lugar",
+  `<div class="row" style="gap:8px;flex-wrap:wrap">
+   <select id="f38k"><option>Personagem</option><option>Lugar</option></select>
+   <input type="text" id="f38n" placeholder="Nome" class="grow">
+   <button class="btn" id="f38add">Criar ficha</button></div>
+   <div id="f38list" style="margin-top:10px"></div>`);
+ const draw=()=>{m.querySelector("#f38list").innerHTML=x.fichas.length?
+   rows110(x.fichas.map((f,i)=>{const hits=live().filter(n=>norm38((n.title||"")+" "+(n.body||"")).includes(norm38(f.name))).length;
+    return[String(i),f.kind+" · "+f.name,hits+" nota(s) mencionam"]})):`<p class="syncnote">Sem fichas ainda.</p>`;
+  bindRows110(m,i=>{const f=x.fichas[+i];if(!f)return;
+   const hits=live().filter(n=>norm38((n.title||"")+" "+(n.body||"")).includes(norm38(f.name)));
+   const mm=modal38(esc(f.kind)+" — "+esc(f.name),
+    `<textarea id="f38body" rows="6" style="width:100%" placeholder="Quem é, como fala, onde fica…">${esc(f.body||"")}</textarea>
+     <button class="btn" id="f38save" style="width:100%;margin-top:8px">Guardar ficha</button>
+     <div class="lab" style="margin-top:12px">Aparece em</div>
+     ${hits.length?rows110(hits.map(n=>[n.id,n.title||"Sem título",fmtDate(n.updated)])):`<p class="syncnote">Nenhuma nota menciona ainda.</p>`}
+     <button class="btn ghost" id="f38del" style="width:100%;margin-top:8px">Apagar ficha</button>`);
+   mm.querySelector("#f38save").onclick=()=>{f.body=mm.querySelector("#f38body").value;save();toast("Ficha guardada");fichas38()};
+   mm.querySelector("#f38del").onclick=()=>{x.fichas.splice(+i,1);save();fichas38()};
+   bindRows110(mm,id=>{closeModal();openNote(id,"ler")})})};
+ draw();m.querySelector("#f38add").onclick=()=>{const name=m.querySelector("#f38n").value.trim();
+  if(!name)return;x.fichas.unshift({kind:m.querySelector("#f38k").value,name,body:""});save();draw()}}
+/* 7: bibliografia ABNT / BibTeX */
+function biblio38(){const refs=[];
+ live().forEach(n=>{const b=n.body||"";
+  [...b.matchAll(/https?:\/\/[^\s)]+/g)].forEach(m=>refs.push({n,url:m[0]}));
+  if(/refer[êe]ncia|bibliografia/i.test(b))refs.push({n,url:""})});
+ const seen=new Set(),uniq=refs.filter(r=>{const k=r.n.id+r.url;if(seen.has(k))return false;seen.add(k);return true});
+ const abnt=uniq.map(r=>`GRACILIANO, Jean. ${r.n.title||"Sem título"}. ${r.url?"Disponível em: "+r.url+". ":""}Acesso em: ${new Date().toLocaleDateString("pt-BR")}.`).join("\n\n");
+ const bib=uniq.map((r,i)=>`@misc{nota${i+1},\n  author = {Graciliano, Jean},\n  title = {${(r.n.title||"Sem título").replace(/[{}]/g,"")}},\n  year = {${new Date(r.n.updated||Date.now()).getFullYear()}}${r.url?`,\n  url = {${r.url}}`:""}\n}`).join("\n\n");
+ const m=modal38("Bibliografia ABNT / BibTeX",
+  `<p class="syncnote">${uniq.length} referência(s) encontradas nas notas (links e notas de referência).</p>
+   <div class="lab">ABNT</div><textarea rows="7" style="width:100%" readonly>${esc(abnt||"Sem referências ainda — põe links nas notas.")}</textarea>
+   <div class="lab" style="margin-top:10px">BibTeX</div><textarea rows="7" style="width:100%" readonly>${esc(bib)}</textarea>
+   <div class="row" style="gap:9px;margin-top:10px">
+   <button class="btn grow" id="bibDl">Baixar .bib</button>
+   <button class="btn ghost grow" id="bibNote">Guardar como nota</button></div>`);
+ m.querySelector("#bibDl").onclick=()=>download("referencias.bib",bib,"text/plain");
+ m.querySelector("#bibNote").onclick=()=>{const n=newNote();n.title="Referências";
+  n.body="## ABNT\n\n"+abnt+"\n\n## BibTeX\n\n```\n"+bib+"\n```";touch(n);save();closeModal();openNote(n.id,"ler")}}
+/* 8: leitura acompanhada */
+function readAlong38(){pick38("Leitura acompanhada",n=>{
+ const txt=((n.title||"")+". "+(n.body||"")).replace(/[#>*`\[\]]/g," ");
+ const words=txt.split(/\s+/).filter(Boolean);
+ const mins=Math.max(1,Math.round(words.length/150));
+ const m=modal38("Leitura acompanhada — "+esc(n.title||""),
+  `<p class="syncnote">${words.length} palavras · cerca de ${mins} min a ler</p>
+   <p class="read110" id="ra38">${words.map((w,i)=>`<span data-w38="${i}">${esc(w)}</span>`).join(" ")}</p>
+   <div class="row" style="gap:9px"><button class="btn grow" id="raGo">Ouvir acompanhando</button>
+   <button class="btn ghost grow" id="raStop">Parar</button></div>`);
+ let timer=null;
+ m.querySelector("#raStop").onclick=()=>{speechSynthesis&&speechSynthesis.cancel();clearInterval(timer)};
+ m.querySelector("#raGo").onclick=()=>{if(!window.speechSynthesis){toast("Voz não suportada aqui");return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.95;
+  const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;
+  let i=0;const spans=m.querySelectorAll("[data-w38]");
+  u.onboundary=e=>{if(e.charIndex!=null){let acc=0;
+    for(let k=0;k<words.length;k++){acc+=words[k].length+1;if(acc>e.charIndex){i=k;break}}}}
+  clearInterval(timer);timer=setInterval(()=>{spans.forEach((s,k)=>s.classList.toggle("ra-on",k===i));
+   if(spans[i])spans[i].scrollIntoView({block:"nearest"});
+   if(!speechSynthesis.speaking)clearInterval(timer)},180);
+  speechSynthesis.speak(u)}})}
+/* 9: comentário num trecho */
+function trecho38(){pick38("Comentar trecho",n=>{
+ const lines=(n.body||"").split("\n").filter(l=>l.trim());
+ if(!lines.length){toast("Nota vazia");return}
+ n.trechos=n.trechos||[];
+ const m=modal38("Comentário num trecho — "+esc(n.title||""),
+  `<p class="syncnote">Toca numa frase para comentar só ela, na margem.</p>`+
+  rows110(lines.slice(0,40).map((l,i)=>[String(i),l.slice(0,90),
+   (n.trechos.find(t=>t.line===l)||{}).comment||""])));
+ bindRows110(m,i=>{const line=lines[+i];
+  promptBox("Comentário: "+line.slice(0,60),"",c=>{if(!c)return;
+   n.trechos=n.trechos.filter(t=>t.line!==line);
+   n.trechos.push({line,comment:c,at:Date.now()});touch(n);save();toast("Comentário guardado no trecho")})})})}
+/* 10: minimapa da nota longa */
+function minimap38(){pick38("Minimapa",n=>{
+ const lines=(n.body||"").split("\n");
+ const m=modal38("Minimapa — "+esc(n.title||""),
+  `<div class="mini38">${lines.map((l,i)=>`<button data-mini38="${i}" class="${/^#{1,6} /.test(l)?"h":""}" style="width:${Math.min(100,18+l.length)}%">${esc(l.slice(0,60))||"·"}</button>`).join("")}</div>
+   <p class="syncnote">A nota toda pequenina: toca numa linha para saltar para ela na nota.</p>`);
+ m.querySelectorAll("[data-mini38]").forEach(b=>b.onclick=()=>{closeModal();openNote(n.id,"editar");
+  setTimeout(()=>{const ed=$("#editor");if(!ed)return;
+   const upto=lines.slice(0,+b.dataset.mini38).join("\n").length+1;
+   ed.focus();ed.setSelectionRange(upto,upto);
+   ed.scrollTop=Math.max(0,(+b.dataset.mini38)*22-80)},350)})})}
+/* 11: busca por significado (sinónimos + TF-IDF no aparelho) */
+const SYN38={mar:["oceano","praia","onda","sal","areia"],amor:["paixao","carinho","coracao","saudade"],
+ triste:["dor","choro","lagrima","solidao","luto"],feliz:["alegria","riso","festa","luz"],
+ noite:["lua","estrela","escuro","madrugada","sonho"],casa:["lar","quarto","porta","janela","rua"],
+ mae:["familia","colo","infancia"],deus:["fe","oracao","ceu","alma","espirito"],
+ dinheiro:["preco","venda","trabalho","conta"],livro:["poema","poesia","verso","pagina","leitura"],
+ morte:["fim","adeus","luto","cinza"],vida:["nascer","crescer","respirar","tempo"],
+ cidade:["rua","predio","onibus","centro"],campo:["mato","rio","terra","arvore","passaro"],
+ medo:["susto","escuro","tremor","fuga"],raiva:["furia","grito","fogo","briga"]};
+function semantic38(){promptBox("Buscar por significado","",q=>{q=(q||"").trim();if(!q)return;
+ const qws=words38(q),expanded=new Set(qws);
+ qws.forEach(w=>{(SYN38[w]||[]).forEach(s=>expanded.add(s));
+  Object.entries(SYN38).forEach(([k,v])=>{if(v.includes(w))expanded.add(k)})});
+ const docs=live().filter(n=>!n.locked);
+ const df={};docs.forEach(n=>new Set(words38((n.title||"")+" "+(n.body||""))).forEach(w=>df[w]=(df[w]||0)+1));
+ const scored=docs.map(n=>{const ws=words38((n.title||"")+" "+(n.title||"")+" "+(n.body||""));
+  const tf={};ws.forEach(w=>tf[w]=(tf[w]||0)+1);let sc=0;
+  expanded.forEach(w=>{if(tf[w])sc+=(1+Math.log(tf[w]))*Math.log(1+docs.length/(1+(df[w]||0)))});
+  return[n,sc]}).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).slice(0,20);
+ const m=modal38("Por significado — "+esc(q),
+  `<p class="syncnote">Procurei também por: ${[...expanded].slice(0,14).map(esc).join(", ")}. Feito no aparelho, sem enviar nada.</p>`+
+  (scored.length?rows110(scored.map(([n,s])=>[n.id,n.title||"Sem título","semelhança "+s.toFixed(1)]))
+   :`<p class="syncnote">Nada parecido encontrado.</p>`));
+ bindRows110(m,id=>{closeModal();openNote(id,"ler")})})}
+/* 12: sugestão automática */
+function suggest38(){pick38("Sugerir tags, coleção e título",n=>{
+ const ws=words38((n.title||"")+" "+(n.body||"")).filter(w=>w.length>3);
+ const freq={};ws.forEach(w=>freq[w]=(freq[w]||0)+1);
+ const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([w])=>w);
+ const cols=DB.collections.map(c=>[c,collectionNotes(c).filter(o=>o.id!==n.id)
+   .reduce((a,o)=>a+words38(o.body||"").filter(w=>ws.includes(w)).length,0)])
+  .sort((a,b)=>b[1]-a[1]).filter(([,s])=>s>0).slice(0,3);
+ const first=(n.body||"").split("\n").find(l=>l.trim())||"";
+ const m=modal38("Sugestões — "+esc(n.title||""),
+  `<div class="lab">Tags sugeridas</div><div class="row" style="gap:7px;flex-wrap:wrap">
+   ${top.map(w=>`<button class="chip" data-sug38="${esc(w)}">#${esc(w)}</button>`).join("")||"—"}</div>
+   <div class="lab" style="margin-top:12px">Coleção parecida</div>
+   ${cols.length?rows110(cols.map(([c,s])=>[c.id,c.name,s+" palavras em comum"])):`<p class="syncnote">Nenhuma coleção parecida ainda.</p>`}
+   <div class="lab" style="margin-top:12px">Título sugerido</div>
+   <p class="read110">${esc(first.slice(0,70)||"—")}</p>
+   <button class="btn ghost" id="sugTitle" style="width:100%">Usar como título</button>`);
+ m.querySelectorAll("[data-sug38]").forEach(b=>b.onclick=()=>{
+  if(!(n.body||"").includes("#"+b.dataset.sug38)){snapshot(n);
+   n.body=(n.body||"")+"\n#"+b.dataset.sug38;touch(n);save();renderSide();toast("Tag #"+b.dataset.sug38+" posta")}});
+ bindRows110(m,id=>{n.collections=n.collections||[];
+  if(!n.collections.includes(id))n.collections.push(id);touch(n);save();renderSide();toast("Nota posta na coleção")});
+ m.querySelector("#sugTitle").onclick=()=>{if(first){snapshot(n);n.title=first.slice(0,70);touch(n);save();renderSide();toast("Título trocado")}}})}
+/* 13: detetar datas e tarefas */
+function detect38(){pick38("Detetar datas e tarefas",n=>{
+ const txt=n.body||"",found=[];
+ const hoje=new Date();const iso=d=>d.toISOString().slice(0,10);
+ const add=(label,d)=>{const x=new Date(hoje);x.setDate(x.getDate()+d);found.push([label,iso(x)])};
+ if(/\bhoje\b/i.test(txt))add("hoje",0);
+ if(/\bamanh[ãa]\b/i.test(txt))add("amanhã",1);
+ if(/semana que vem/i.test(txt))add("semana que vem",7);
+ [...txt.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)].forEach(m=>{
+  const y=m[3]?(m[3].length===2?"20"+m[3]:m[3]):hoje.getFullYear();
+  found.push([m[0],y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")])});
+ const hora=(txt.match(/\b(\d{1,2})h(\d{2})?\b/)||[])[0]||"";
+ const verbs=[...txt.matchAll(/\b(ligar|comprar|pagar|enviar|marcar|buscar|levar|fazer|escrever|postar)\b[^.\n]{0,50}/gi)]
+  .map(m=>m[0].trim()).slice(0,8);
+ const m=modal38("Datas e tarefas — "+esc(n.title||""),
+  `<div class="lab">Datas encontradas ${hora?"· hora "+esc(hora):""}</div>
+   ${found.length?rows110(found.map(([l,d],i)=>["d"+i,l+" → "+d.split("-").reverse().join("/"),"toca para pôr lembrete"])):`<p class="syncnote">Nenhuma data no texto.</p>`}
+   <div class="lab" style="margin-top:12px">Tarefas prováveis</div>
+   ${verbs.length?rows110(verbs.map((v,i)=>["t"+i,v,"toca para virar checklist"])):`<p class="syncnote">Nenhum verbo de tarefa encontrado.</p>`}`);
+ bindRows110(m,id=>{if(id[0]==="d"){const d=found[+id.slice(1)][1];
+    n.reminder={at:new Date(d+"T09:00:00").getTime()};touch(n);save();
+    toast("Lembrete posto para "+d.split("-").reverse().join("/"))}
+  else{const v=verbs[+id.slice(1)];snapshot(n);
+    n.body=(n.body||"")+"\n- [ ] "+v;touch(n);save();renderSide();toast("Tarefa posta na checklist")}})} )}
+/* 14: busca avançada */
+function advSearch38(){const m=modal38("Busca avançada",
+ `<input type="text" id="advQ" placeholder='ex.: poema OU verso NÃO rascunho "maré alta"'>
+  <div id="advList" style="margin-top:10px"></div>
+  <p class="syncnote">OU = qualquer uma · NÃO = excluir · aspas = frase exata · tolera erro de uma letra.</p>`);
+ const near=(a,b)=>{if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
+  let d=0;for(let i=0,j=0;i<a.length&&j<b.length;){if(a[i]===b[j]){i++;j++}else{d++;a.length>b.length?i++:j++}}
+  return d<=1};
+ const run=q=>{const phrases=[...q.matchAll(/"([^"]+)"/g)].map(x=>norm38(x[1]));
+  const rest=q.replace(/"[^"]+"/g," ");
+  const groups=rest.split(/\bOU\b/i).map(g=>g.trim()).filter(Boolean);
+  const match=n=>{const txt=norm38((n.title||"")+" "+(n.body||"")),ws=words38(txt);
+   if(phrases.some(p=>!txt.includes(p)))return false;
+   if(!groups.length)return true;
+   return groups.some(g=>{const parts=g.split(/\bN[ÃA]O\b/i);
+    const yes=words38(parts[0]),no=words38(parts.slice(1).join(" "));
+    return yes.every(w=>ws.some(v=>near(v,w)))&&!no.some(w=>ws.includes(w))})};
+  const hits=live().filter(n=>!n.locked&&match(n)).slice(0,30);
+  m.querySelector("#advList").innerHTML=q.trim()?
+   (hits.length?rows110(hits.map(n=>[n.id,n.title||"Sem título",fmtDate(n.updated)]))
+    :`<p class="syncnote">Nada encontrado.</p>`):"";
+  bindRows110(m,id=>{closeModal();openNote(id,"ler")})};
+ m.querySelector("#advQ").oninput=e=>run(e.target.value);m.querySelector("#advQ").focus()}
+/* 15: alerta de busca guardada */
+function savedSearch38(){const x=p38();
+ const m=modal38("Buscas guardadas com alerta",
+  `<div class="row" style="gap:8px"><input type="text" id="ssQ" placeholder="Palavra ou #tag" class="grow">
+   <button class="btn" id="ssAdd">Guardar</button></div><div id="ssList" style="margin-top:10px"></div>
+   <p class="syncnote">Quando uma nota nova entrar numa destas buscas, o app avisa ao abrir.</p>`);
+ const count=q=>live().filter(n=>norm38((n.title||"")+" "+(n.body||"")).includes(norm38(q.replace(/^#/,"")))).length;
+ const draw=()=>{m.querySelector("#ssList").innerHTML=x.savedSearch.length?
+   rows110(x.savedSearch.map((s,i)=>[String(i),s.q,count(s.q)+" nota(s) agora · toca para apagar"]))
+   :`<p class="syncnote">Nenhuma busca guardada.</p>`;
+  bindRows110(m,i=>{x.savedSearch.splice(+i,1);save();draw()})};
+ draw();m.querySelector("#ssAdd").onclick=()=>{const q=m.querySelector("#ssQ").value.trim();
+  if(!q)return;x.savedSearch.push({q,seen:count(q)});save();draw()}}
+function checkSaved38(){const x=p38();let changed=false;
+ x.savedSearch.forEach(s=>{const c=live().filter(n=>norm38((n.title||"")+" "+(n.body||""))
+   .includes(norm38(s.q.replace(/^#/,"")))).length;
+  if(c>(s.seen||0)){toast("Busca guardada “"+s.q+"”: "+(c-s.seen)+" nota(s) nova(s)",6000);
+   if(window.Notification&&Notification.permission==="granted")
+    new Notification("Entrelinhas",{body:"Busca “"+s.q+"” ganhou nota nova"})}
+  if(c!==s.seen){s.seen=c;changed=true}});
+ if(changed)save()}
+/* 16: automações */
+function rules38(){const x=p38();
+ const m=modal38("Automações",
+  `<div class="row" style="gap:8px;flex-wrap:wrap">
+   <input type="text" id="rTag" placeholder="#tag" style="max-width:110px">
+   <span>→ coleção</span>
+   <select id="rCol">${DB.collections.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+   <button class="btn" id="rAdd">Criar regra</button></div>
+   <div id="rList" style="margin-top:10px"></div>
+   <button class="btn ghost" id="rRun" style="width:100%;margin-top:8px">Aplicar regras agora</button>
+   <p class="syncnote">Regras correm ao abrir o app e neste botão. Nota com prazo amanhã também ganha lembrete se ligares abaixo.</p>
+   <button class="btn ghost" id="rDue" style="width:100%">Prazo amanhã cria lembrete: ${x.ruleDue?"ligado":"desligado"}</button>`);
+ const draw=()=>{m.querySelector("#rList").innerHTML=x.rules.length?
+   rows110(x.rules.map((r,i)=>{const c=DB.collections.find(v=>v.id===r.col);
+    return[String(i),"#"+r.tag+" → "+(c?c.name:"(coleção apagada)"),"toca para apagar"]}))
+   :`<p class="syncnote">Sem regras ainda.</p>`;
+  bindRows110(m,i=>{x.rules.splice(+i,1);save();draw()})};
+ draw();
+ m.querySelector("#rAdd").onclick=()=>{const tag=m.querySelector("#rTag").value.trim().replace(/^#/,"");
+  const col=m.querySelector("#rCol").value;if(!tag||!col){toast("Põe a tag e escolhe a coleção");return}
+  x.rules.push({tag,col});save();draw();runRules38()};
+ m.querySelector("#rRun").onclick=()=>{const n=runRules38();toast(n?n+" nota(s) movida(s) pelas regras":"Nada para mover")};
+ m.querySelector("#rDue").onclick=()=>{x.ruleDue=!x.ruleDue;save();rules38()}}
+function runRules38(){const x=p38();let moved=0;
+ x.rules.forEach(r=>live().forEach(n=>{if(tagsOf(n).includes(r.tag)){
+  n.collections=n.collections||[];
+  if(!n.collections.includes(r.col)&&DB.collections.some(c=>c.id===r.col)){
+   n.collections.push(r.col);touch(n);moved++}}}));
+ if(x.ruleDue){const am=new Date();am.setDate(am.getDate()+1);
+  const iso=am.toISOString().slice(0,10);
+  live().forEach(n=>{if(!n.reminder&&tasksOf(n).some(t=>!t.done&&t.due===iso)){
+   n.reminder={at:new Date(iso+"T09:00:00").getTime()};touch(n);moved++}})}
+ if(moved){save();renderSide()}return moved}
+/* 17: dependência entre tarefas */
+function deps38(){const x=p38();const all=[];
+ live().forEach(n=>tasksOf(n).forEach(t=>all.push({n,t})));
+ if(all.length<2){toast("Precisas de pelo menos 2 tarefas em checklists");return}
+ const m=modal38("Dependência entre tarefas",
+  `<p class="syncnote">Escolhe a tarefa que espera, depois a que tem de acabar primeiro.</p>
+   <div id="depList">${rows110(all.slice(0,40).map((a,i)=>[String(i),
+    (a.t.done?"✓ ":"")+a.t.text,a.n.title||""]))}</div>
+   <div class="lab" style="margin-top:12px">Dependências</div>
+   ${x.deps.length?rows110(x.deps.map((d,i)=>["x"+i,d.wait+"  ⟵ espera  "+d.after,"toca para apagar"]))
+    :`<p class="syncnote">Nenhuma ainda.</p>`}`);
+ let wait=null;
+ bindRows110(m,id=>{if(id[0]==="x"){x.deps.splice(+id.slice(1),1);save();deps38();return}
+  const a=all[+id];if(!a)return;
+  if(!wait){wait=a;toast("Agora toca na tarefa que vem primeiro");return}
+  x.deps.push({wait:wait.t.text,after:a.t.text,waitNote:wait.n.id,afterNote:a.n.id});
+  save();toast("Dependência guardada");deps38()})}
+function depBlocked38(text){return p38().deps.some(d=>d.wait===text&&
+ !live().some(n=>tasksOf(n).some(t=>t.done&&t.text===d.after)))}
+/* 18: anotar PDF anexado */
+function pdfAnnot38(){const pdfs=Object.entries(fileMeta).filter(([,v])=>!v.deleted&&
+  ((v.type||"").includes("pdf")||/\.pdf$/i.test(v.name||"")));
+ if(!pdfs.length){toast("Sem PDF anexado ainda — anexa um PDF a uma nota");return}
+ const x=p38();
+ const m=modal38("Anotar PDF",rows110(pdfs.map(([id,v])=>[id,v.name||"PDF",
+  (x.pdfNotes[id]||[]).length+" anotação(ões)"])));
+ bindRows110(m,async id=>{const blob=await getFile(id);
+  const url=blob?URL.createObjectURL(blob):"";
+  x.pdfNotes[id]=x.pdfNotes[id]||[];
+  const mm=modal38("PDF — "+esc((fileMeta[id]||{}).name||""),
+   `${url?`<iframe src="${url}" style="width:100%;height:46vh;border:1px solid var(--ds-border,#ccc);border-radius:10px"></iframe>`
+     :`<p class="syncnote">Ficheiro não está neste aparelho (pode estar só na conta).</p>`}
+    <div class="row" style="gap:8px;margin-top:10px">
+     <input type="text" id="paPage" placeholder="Pág." style="max-width:70px">
+     <input type="text" id="paText" placeholder="Anotação / destaque" class="grow">
+     <button class="btn" id="paAdd">Anotar</button></div>
+    <div id="paList" style="margin-top:10px"></div>
+    <button class="btn ghost" id="paNote" style="width:100%;margin-top:8px">Guardar anotações numa nota</button>`);
+  const draw=()=>{mm.querySelector("#paList").innerHTML=x.pdfNotes[id].length?
+    rows110(x.pdfNotes[id].map((a,i)=>[String(i),"p."+(a.page||"?")+" — "+a.text,"toca para apagar"]))
+    :`<p class="syncnote">Sem anotações ainda.</p>`;
+   bindRows110(mm,i=>{x.pdfNotes[id].splice(+i,1);save();draw()})};
+  draw();
+  mm.querySelector("#paAdd").onclick=()=>{const t=mm.querySelector("#paText").value.trim();
+   if(!t)return;x.pdfNotes[id].push({page:mm.querySelector("#paPage").value.trim(),text:t,at:Date.now()});
+   save();draw()};
+  mm.querySelector("#paNote").onclick=()=>{const n=newNote();
+   n.title="Anotações — "+((fileMeta[id]||{}).name||"PDF");
+   n.body=x.pdfNotes[id].map(a=>"- p."+(a.page||"?")+": "+a.text).join("\n");
+   touch(n);save();closeModal();openNote(n.id,"ler")}})}
+/* 19: scanner completo */
+function scanner38(){const pages=[];
+ const m=modal38("Scanner de várias páginas",
+  `<p class="syncnote">Fotografa/escolhe as páginas uma a uma. O app corta as margens claras, lê o texto (OCR) e gera PDF pesquisável.</p>
+   <div id="scList"></div>
+   <div class="row" style="gap:9px;margin-top:10px">
+   <button class="btn grow" id="scAdd">Adicionar página</button>
+   <button class="btn ghost grow" id="scGo">Gerar PDF + texto</button></div>`);
+ const draw=()=>{m.querySelector("#scList").innerHTML=pages.length?
+   rows110(pages.map((p,i)=>[String(i),"Página "+(i+1),p.name])):`<p class="syncnote">Nenhuma página ainda.</p>`;
+  bindRows110(m,i=>{pages.splice(+i,1);draw()})};
+ draw();
+ m.querySelector("#scAdd").onclick=()=>{const i=document.createElement("input");
+  i.type="file";i.accept="image/*";i.capture="environment";
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;
+   const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");
+    const sc=Math.min(1,1400/img.width);cv.width=img.width*sc;cv.height=img.height*sc;
+    const cx=cv.getContext("2d");cx.drawImage(img,0,0,cv.width,cv.height);
+    /* corte de bordas claras */
+    try{const d=cx.getImageData(0,0,cv.width,cv.height).data;
+     let minX=cv.width,minY=cv.height,maxX=0,maxY=0;
+     for(let y=0;y<cv.height;y+=4)for(let xx=0;xx<cv.width;xx+=4){
+      const o=(y*cv.width+xx)*4;
+      if(d[o]<235||d[o+1]<235||d[o+2]<235){
+       if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+     if(maxX>minX+40&&maxY>minY+40){const c2=document.createElement("canvas");
+      c2.width=maxX-minX;c2.height=maxY-minY;
+      c2.getContext("2d").drawImage(cv,minX,minY,c2.width,c2.height,0,0,c2.width,c2.height);
+      pages.push({name:f.name,data:c2.toDataURL("image/jpeg",.82)});draw();return}}catch(e){}
+    pages.push({name:f.name,data:cv.toDataURL("image/jpeg",.82)});draw()};
+   img.src=URL.createObjectURL(f)};i.click()};
+ m.querySelector("#scGo").onclick=async()=>{if(!pages.length){toast("Adiciona páginas primeiro");return}
+  toast("A ler o texto das páginas…");
+  let texto="";
+  try{if(!window.Tesseract)await new Promise((res,rej)=>{const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+   for(let i=0;i<pages.length;i++){const r=await Tesseract.recognize(pages[i].data,"por");
+    texto+="\n\n## Página "+(i+1)+"\n"+(r.data.text||"").trim()}}
+  catch(e){texto="\n\n(OCR não carregou — sem internet? As imagens vão no PDF.)"}
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Digitalizado</title></head><body>${
+   pages.map(p=>`<img src="${p.data}" style="width:100%;page-break-after:always">`).join("")}
+   <pre style="white-space:pre-wrap;font-family:Georgia,serif">${esc(texto)}</pre>
+   <script>print()<\/script></body></html>`;
+  const w=window.open("","_blank");
+  if(w){w.document.write(html);w.document.close()}
+  else download("digitalizado.html",html,"text/html");
+  const n=newNote();n.title="Digitalizado · "+fmtDate(Date.now());
+  n.body=texto.trim();touch(n);save();
+  toast("PDF aberto para guardar/imprimir; texto guardado em nota",6000)}}
+/* 20: transcrição com falantes e tempos + legendas */
+function transcript38(){const audios=Object.entries(fileMeta).filter(([,v])=>!v.deleted&&
+  ((v.type||"").startsWith("audio")||/\.(mp3|m4a|wav|ogg|webm)$/i.test(v.name||"")));
+ const videos=Object.entries(fileMeta).filter(([,v])=>!v.deleted&&(v.type||"").startsWith("video"));
+ const m=modal38("Transcrição com falantes e tempos",
+  `<p class="syncnote">Transcrever áudio gravado exige um serviço de voz: o app usa o reconhecimento do aparelho ao vivo (ditar) e organiza por falante/tempo aqui. Para ficheiro já gravado, toca, ouve e dita por cima, ou escreve com os tempos.</p>
+   <div class="lab">Áudios e vídeos anexados</div>
+   ${audios.length||videos.length?rows110([...audios,...videos].map(([id,v])=>[id,v.name||"mídia",v.type||""]))
+    :`<p class="syncnote">Sem áudio/vídeo anexado ainda.</p>`}
+   <div class="lab" style="margin-top:12px">Organizar transcrição</div>
+   <textarea id="trIn" rows="6" style="width:100%" placeholder="Cola ou dita o texto aqui…"></textarea>
+   <div class="row" style="gap:9px;margin-top:9px">
+   <button class="btn grow" id="trGo">Separar por falante/tempo</button>
+   <button class="btn ghost grow" id="trSrt">Baixar legendas .srt</button></div>
+   <div id="trOut" style="margin-top:10px"></div>`);
+ let cues=[];
+ const build=()=>{const txt=m.querySelector("#trIn").value.trim();if(!txt)return[];
+  const sents=txt.split(/(?<=[.!?…])\s+/).filter(Boolean);let t=0;
+  return sents.map((s,i)=>{const dur=Math.max(2,s.split(/\s+/).length/2.4);
+   const c={start:t,end:t+dur,speaker:i%2?"Falante 2":"Falante 1",text:s};t+=dur;return c})};
+ const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0");
+ m.querySelector("#trGo").onclick=()=>{cues=build();
+  m.querySelector("#trOut").innerHTML=cues.length?rows110(cues.map((c,i)=>
+   [String(i),fmt(c.start)+" "+c.speaker,c.text.slice(0,80)])):`<p class="syncnote">Cola texto primeiro.</p>`;
+  bindRows110(m,i=>{const c=cues[+i];if(!c)return;
+   promptBox("Falante desta fala",c.speaker,v=>{if(v){c.speaker=v;
+    m.querySelector("#trGo").click()}})})};
+ m.querySelector("#trSrt").onclick=()=>{if(!cues.length)cues=build();
+  if(!cues.length){toast("Sem texto");return}
+  const ts=t=>{const h=String(Math.floor(t/3600)).padStart(2,"0"),
+   mi=String(Math.floor(t/60)%60).padStart(2,"0"),s=String(Math.floor(t%60)).padStart(2,"0"),
+   ms=String(Math.floor((t%1)*1000)).padStart(3,"0");return h+":"+mi+":"+s+","+ms};
+  download("legendas.srt",cues.map((c,i)=>(i+1)+"\n"+ts(c.start)+" --> "+ts(c.end)+"\n"+
+   c.speaker+": "+c.text).join("\n\n"),"text/plain");toast("Legendas baixadas")};
+ m.querySelectorAll("[data-r110]").forEach(b=>{const id=b.dataset.r110;
+  if(fileMeta[id])b.onclick=async()=>{const blob=await getFile(id);
+   if(blob)window.open(URL.createObjectURL(blob),"_blank");
+   else toast("Ficheiro não está neste aparelho")}})}
+/* 21: editor de foto */
+function photoEdit38(){const i=document.createElement("input");i.type="file";i.accept="image/*";
+ i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{let rot=0,filter="none",crop=0;
+   const m=modal38("Editor de foto",
+    `<canvas id="peCv" style="width:100%;border-radius:12px;background:#eee"></canvas>
+     <div class="row" style="gap:7px;flex-wrap:wrap;margin-top:10px">
+     <button class="chip" data-pe="rot">Girar</button>
+     <button class="chip" data-pe="crop">Recortar centro</button>
+     <button class="chip" data-pe="pb">Preto e branco</button>
+     <button class="chip" data-pe="sepia">Sépia</button>
+     <button class="chip" data-pe="vivo">Vivo</button>
+     <button class="chip" data-pe="bg">Remover fundo claro</button></div>
+     <div class="row" style="gap:9px;margin-top:10px">
+     <button class="btn grow" id="peNote">Guardar numa nota</button>
+     <button class="btn ghost grow" id="peDl">Baixar</button></div>
+     <p class="syncnote">Remover fundo aqui apaga fundo claro/uniforme; fundo de foto complexa precisa de serviço externo.</p>`);
+   const cv=m.querySelector("#peCv"),cx=cv.getContext("2d");
+   const draw=()=>{const swap=rot%180!==0;
+    cv.width=swap?img.height:img.width;cv.height=swap?img.width:img.height;
+    cx.save();cx.filter=filter;cx.translate(cv.width/2,cv.height/2);
+    cx.rotate(rot*Math.PI/180);
+    const s=crop?0.7:1;
+    cx.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s);
+    cx.restore()};
+   draw();
+   m.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{const k=b.dataset.pe;
+    if(k==="rot")rot=(rot+90)%360;
+    if(k==="crop")crop=crop?0:1;
+    if(k==="pb")filter="grayscale(1)";
+    if(k==="sepia")filter="sepia(.8)";
+    if(k==="vivo")filter="saturate(1.6) contrast(1.1)";
+    draw();
+    if(k==="bg"){try{const d=cx.getImageData(0,0,cv.width,cv.height);
+      const px=d.data;for(let o=0;o<px.length;o+=4){
+       if(px[o]>235&&px[o+1]>235&&px[o+2]>235)px[o+3]=0}
+      cx.putImageData(d,0,0);toast("Fundo claro removido")}catch(e){toast("Não deu neste formato")}}});
+   m.querySelector("#peDl").onclick=()=>cv.toBlob(b=>downloadBlob40("foto-editada.png",b),"image/png");
+   m.querySelector("#peNote").onclick=()=>cv.toBlob(async b=>{
+    const n=newNote();n.title="Foto editada";touch(n);
+    await attachFile(n,new File([b],"foto-editada.png",{type:"image/png"}));
+    save();closeModal();openNote(n.id,"ler")},"image/png")};
+  img.src=URL.createObjectURL(f)};i.click()}
+/* 22: editar áudio */
+async function audioEdit38(){const audios=Object.entries(fileMeta).filter(([,v])=>!v.deleted&&
+  ((v.type||"").startsWith("audio")||/\.(mp3|m4a|wav|ogg|webm)$/i.test(v.name||"")));
+ if(!audios.length){toast("Sem áudio anexado ainda");return}
+ const m=modal38("Editar áudio",rows110(audios.map(([id,v])=>[id,v.name||"áudio",""])));
+ bindRows110(m,async id=>{const blob=await getFile(id);
+  if(!blob){toast("Áudio não está neste aparelho");return}
+  const url=URL.createObjectURL(blob);
+  const mm=modal38("Áudio — "+esc((fileMeta[id]||{}).name||""),
+   `<audio id="aeAu" controls src="${url}" style="width:100%"></audio>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+     <label>Velocidade <select id="aeRate"><option>0.5</option><option>0.75</option>
+     <option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+     <input type="number" id="aeFrom" placeholder="Cortar de (s)" style="max-width:110px">
+     <input type="number" id="aeTo" placeholder="até (s)" style="max-width:110px"></div>
+    <div class="row" style="gap:9px;margin-top:10px">
+     <button class="btn grow" id="aeCut">Guardar corte numa nota</button>
+     <button class="btn ghost grow" id="aeJoin">Juntar com outro</button></div>
+    <p class="syncnote">Corte e junção geram WAV novo no aparelho, sem apagar o original.</p>`);
+  const au=mm.querySelector("#aeAu");
+  mm.querySelector("#aeRate").onchange=e=>au.playbackRate=+e.target.value;
+  const decode=async b=>{const AC=window.AudioContext||window.webkitAudioContext;
+   const ctx=new AC();return ctx.decodeAudioData(await b.arrayBuffer())};
+  const toWav=buf=>{const ch=Math.min(2,buf.numberOfChannels),len=buf.length*ch*2+44;
+   const out=new ArrayBuffer(len),v=new DataView(out);
+   const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+   ws(0,"RIFF");v.setUint32(4,len-8,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);
+   v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,buf.sampleRate,true);
+   v.setUint32(28,buf.sampleRate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+   ws(36,"data");v.setUint32(40,len-44,true);
+   const chans=[];for(let c=0;c<ch;c++)chans.push(buf.getChannelData(c));
+   let o=44;for(let i=0;i<buf.length;i++)for(let c=0;c<ch;c++){
+    const s=Math.max(-1,Math.min(1,chans[c][i]));
+    v.setInt16(o,s<0?s*0x8000:s*0x7FFF,true);o+=2}
+   return new Blob([out],{type:"audio/wav"})};
+  mm.querySelector("#aeCut").onclick=async()=>{try{toast("A cortar…");
+    const buf=await decode(blob),sr=buf.sampleRate;
+    const from=Math.max(0,+mm.querySelector("#aeFrom").value||0);
+    const to=Math.min(buf.duration,+mm.querySelector("#aeTo").value||buf.duration);
+    if(to<=from){toast("Põe um intervalo válido");return}
+    const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+    const out=ctx.createBuffer(buf.numberOfChannels,Math.floor((to-from)*sr),sr);
+    for(let c=0;c<buf.numberOfChannels;c++)
+     out.copyToChannel(buf.getChannelData(c).slice(Math.floor(from*sr),Math.floor(to*sr)),c);
+    const n=newNote();n.title="Corte de áudio";touch(n);
+    await attachFile(n,new File([toWav(out)],"corte.wav",{type:"audio/wav"}));
+    save();closeModal();openNote(n.id,"ler")}catch(e){toast("Não deu para cortar este formato")}};
+  mm.querySelector("#aeJoin").onclick=()=>{const others=audios.filter(([x])=>x!==id);
+   if(!others.length){toast("Só há este áudio");return}
+   const m3=modal38("Juntar com…",rows110(others.map(([x,v])=>[x,v.name||"áudio",""])));
+   bindRows110(m3,async id2=>{try{toast("A juntar…");const b2=await getFile(id2);
+     const buf1=await decode(blob),buf2=await decode(b2),sr=buf1.sampleRate;
+     const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+     const out=ctx.createBuffer(1,buf1.length+buf2.length,sr),ch=out.getChannelData(0);
+     ch.set(buf1.getChannelData(0),0);ch.set(buf2.getChannelData(0),buf1.length);
+     const n=newNote();n.title="Áudios juntos";touch(n);
+     await attachFile(n,new File([toWav(out)],"juntos.wav",{type:"audio/wav"}));
+     save();closeModal();openNote(n.id,"ler")}catch(e){toast("Não deu para juntar estes formatos")}})}})}
+/* 23: galeria de mídia */
+async function mediaGallery38(){const entries=Object.entries(fileMeta).filter(([,v])=>!v.deleted&&
+  ((v.type||"").startsWith("image")||(v.type||"").startsWith("audio")||(v.type||"").startsWith("video")));
+ const m=modal38("Galeria de mídia",
+  `<p class="syncnote">${entries.length} foto(s), áudio(s) e vídeo(s) de todas as notas.</p>
+   <div class="media38" id="mg38"></div>`);
+ const box=m.querySelector("#mg38");
+ for(const[id,v]of entries.slice(0,60)){const blob=await getFile(id);
+  const owner=live().find(n=>(n.body||"").includes("[[arquivo:"+id+"]]"));
+  const cell=document.createElement("button");cell.className="media38cell";
+  if(blob&&(v.type||"").startsWith("image"))
+   cell.innerHTML=`<img src="${URL.createObjectURL(blob)}" alt=""><small>${esc(owner?owner.title||"nota":"")}</small>`;
+  else cell.innerHTML=`<span>${(v.type||"").startsWith("video")?"Vídeo":"Áudio"}</span><small>${esc(v.name||"")}</small>`;
+  cell.onclick=()=>{if(owner){closeModal();openNote(owner.id,"ler")}
+   else if(blob)window.open(URL.createObjectURL(blob),"_blank")};
+  box.appendChild(cell)}
+ if(!entries.length)box.innerHTML=`<p class="syncnote">Sem mídia ainda.</p>`}
+/* 24: exportar DOCX e HTML */
+function exportDoc38(){pick38("Exportar DOCX / HTML",n=>{
+ const paras=(n.body||"").split("\n").map(l=>l.trim()).filter(Boolean);
+ const escXml=s=>esc(s);
+ const docxXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t xml:space="preserve">${escXml(n.title||"Sem título")}</w:t></w:r></w:p>
+${paras.map(l=>`<w:p><w:r><w:t xml:space="preserve">${escXml(l.replace(/^#{1,6} /,""))}</w:t></w:r></w:p>`).join("\n")}
+</w:body></w:document>`;
+ const m=modal38("Exportar — "+esc(n.title||""),
+  `<div class="row" style="gap:9px">
+   <button class="btn grow" id="exDocx">Baixar DOCX</button>
+   <button class="btn ghost grow" id="exHtml">Baixar HTML</button></div>
+   <p class="syncnote">DOCX simples (título e parágrafos), abre no Word/Google Docs.</p>`);
+ m.querySelector("#exHtml").onclick=()=>download((n.title||"nota")+".html",
+  `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(n.title||"")}</title>
+   <style>body{font-family:Georgia,serif;max-width:680px;margin:40px auto;padding:0 20px;line-height:1.6}</style></head>
+   <body><h1>${esc(n.title||"")}</h1>${paras.map(l=>`<p>${esc(l)}</p>`).join("")}</body></html>`,"text/html");
+ m.querySelector("#exDocx").onclick=async()=>{
+  if(typeof zipStore40!=="function"){toast("Gerador de zip não disponível");return}
+  const files=[
+   {name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
+   {name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+   {name:"word/document.xml",data:docxXml}];
+  const blob=zipStore40(files.map(f=>({name:f.name,data:new TextEncoder().encode(f.data)})));
+  downloadBlob40((n.title||"nota")+".docx",blob);toast("DOCX baixado")}})}
+/* 25: importar Notion, Evernote e Google Keep */
+function import38(){const m=modal38("Importar Notion, Evernote e Keep",
+ `<p class="syncnote">Exporta lá e traz o ficheiro: Notion (ZIP/Markdown), Evernote (.enex), Google Keep (Takeout JSON/ZIP). Tudo lido no aparelho.</p>
+  <button class="btn" id="imp38go" style="width:100%">Escolher ficheiro</button>
+  <div id="imp38out" style="margin-top:10px"></div>`);
+ m.querySelector("#imp38go").onclick=()=>{const i=document.createElement("input");
+  i.type="file";i.accept=".enex,.json,.md,.txt,.html,.zip";
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;let made=0;
+   const mk=(title,body)=>{const n=newNote();n.title=(title||"Importada").slice(0,90);
+    n.body=body||"";touch(n);made++};
+   try{
+    if(/\.enex$/i.test(f.name)){const txt=await f.text();
+     const doc=new DOMParser().parseFromString(txt,"text/xml");
+     doc.querySelectorAll("note").forEach(en=>{
+      const title=en.querySelector("title")?.textContent||"Evernote";
+      const content=en.querySelector("content")?.textContent||"";
+      const body=content.replace(/<[^>]+>/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+      mk(title,body)})}
+    else if(/\.json$/i.test(f.name)){const d=JSON.parse(await f.text());
+     const arr=Array.isArray(d)?d:[d];
+     arr.forEach(o=>{if(o&&(o.title||o.textContent||o.listContent)){
+      const body=o.textContent||(o.listContent||[]).map(x=>"- ["+(x.isChecked?"x":" ")+"] "+x.text).join("\n");
+      mk(o.title||"Keep",body)}})}
+    else if(/\.zip$/i.test(f.name)){toast("ZIP: usa Importar tudo no menu + para ZIP do Notion/Keep — ele lê os .md/.json de dentro",7000);
+     if(typeof importFilesList==="function")await importFilesList([f]);made=-1}
+    else{const txt=await f.text();
+     mk(f.name.replace(/\.[^.]+$/,""),txt.replace(/<[^>]+>/g,"\n"))}
+   }catch(e){toast("Não consegui ler esse ficheiro")}
+   if(made>0){save();renderSide();
+    m.querySelector("#imp38out").innerHTML=`<p class="syncnote">${made} nota(s) importada(s).</p>`;
+    toast(made+" nota(s) importada(s)")}};
+  i.click()}}
+/* 26: página web limpa + YouTube com transcrição */
+function webClean38(){promptBox("Link da página ou vídeo do YouTube","",async url=>{
+ url=(url||"").trim();if(!url)return;toast("A buscar…");
+ const yt=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+ try{
+  if(yt){let title="Vídeo do YouTube",transcript="";
+   try{const r=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent(url)+"&format=json");
+    if(r.ok)title=(await r.json()).title||title}catch(e){}
+   try{const r=await fetch("https://www.youtube.com/api/timedtext?v="+yt[1]+"&lang=pt&fmt=json3");
+    if(r.ok){const d=await r.json();
+     transcript=(d.events||[]).map(ev=>{const t=Math.floor((ev.tStartMs||0)/1000);
+      const mm=String(Math.floor(t/60)).padStart(2,"0"),ss=String(t%60).padStart(2,"0");
+      return "["+mm+":"+ss+"] "+(ev.segs||[]).map(s=>s.utf8).join("")}).join("\n")}}
+   catch(e){}
+   const n=newNote();n.title=title;
+   n.body=url+"\n\n"+(transcript||"(Transcrição não disponível para este vídeo — nem todos têm legendas públicas.)");
+   touch(n);save();openNote(n.id,"ler");return}
+  const r=await fetch(url);if(!r.ok)throw 0;
+  const html=await r.text();
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  doc.querySelectorAll("script,style,nav,header,footer,aside,iframe,form").forEach(e=>e.remove());
+  const title=doc.querySelector("title")?.textContent||url;
+  const paras=[...doc.querySelectorAll("article p,main p,p")].map(p=>p.textContent.trim())
+   .filter(t=>t.length>40);
+  const n=newNote();n.title=title.trim().slice(0,90);
+  n.body=url+"\n\n"+[...new Set(paras)].join("\n\n");
+  touch(n);save();openNote(n.id,"ler");toast("Página guardada limpa")
+ }catch(e){toast("O site bloqueou a leitura direta (CORS). Cola o texto numa nota ou usa Partilhar → Entrelinhas",7000)}})}
+/* 27: publicar nota como página + RSS (ficheiros prontos) */
+function publish38(){pick38("Publicar como página",n=>{
+ const page=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(n.title||"Nota")}</title>
+<style>body{font-family:Georgia,serif;max-width:680px;margin:48px auto;padding:0 22px;line-height:1.7;color:#1d2a22;background:#faf7ef}h1{line-height:1.2}footer{color:#777;font-size:14px;margin-top:48px}</style>
+</head><body><h1>${esc(n.title||"Sem título")}</h1>
+${(n.body||"").split("\n").filter(l=>l.trim()).map(l=>`<p>${esc(l)}</p>`).join("\n")}
+<footer>Jean Graciliano · ${new Date().toLocaleDateString("pt-BR")}</footer></body></html>`;
+ const rss=`<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Jean Graciliano</title>
+<link>https://gracilianojean.github.io/</link><description>Notas e poemas</description>
+<item><title>${esc(n.title||"Nota")}</title><guid>${n.id}</guid>
+<pubDate>${new Date(n.updated||Date.now()).toUTCString()}</pubDate>
+<description>${esc((n.body||"").slice(0,500))}</description></item>
+</channel></rss>`;
+ const m=modal38("Página pronta — "+esc(n.title||""),
+  `<p class="syncnote">Sem servidor próprio, publicar = pôr estes ficheiros onde já tens site (GitHub Pages/Netlify). Baixa e arrasta para lá; o link passa a ser o do teu site.</p>
+   <div class="row" style="gap:9px">
+   <button class="btn grow" id="pubHtml">Baixar página</button>
+   <button class="btn ghost grow" id="pubRss">Baixar RSS</button></div>
+   <button class="btn ghost" id="pubShare" style="width:100%;margin-top:9px">Partilhar texto</button>`);
+ m.querySelector("#pubHtml").onclick=()=>download("index.html",page,"text/html");
+ m.querySelector("#pubRss").onclick=()=>download("feed.xml",rss,"application/rss+xml");
+ m.querySelector("#pubShare").onclick=()=>shareText110(n.title||"Nota",plain110(n))})}
+/* 28: Google Calendar via .ics */
+function calendar38(){const evs=live().filter(n=>n.reminder&&n.reminder.at);
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Entrelinhas//PT",
+  ...evs.flatMap(n=>{const d=new Date(n.reminder.at);
+   const f=x=>x.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+   return["BEGIN:VEVENT","UID:"+n.id+"@entrelinhas","DTSTAMP:"+f(new Date()),
+    "DTSTART:"+f(d),"DTEND:"+f(new Date(d.getTime()+36e5)),
+    "SUMMARY:"+(n.title||"Nota").replace(/\n/g," "),"END:VEVENT"]}),
+  "END:VCALENDAR"].join("\r\n");
+ const m=modal38("Ligar ao Google Calendar",
+  `<p class="syncnote">${evs.length} lembrete(s) com data. Baixa o .ics e importa no Google Calendar (Definições → Importar), ou abre um evento direto lá. Sincronização automática dos dois lados exigiria login Google dentro do app.</p>
+   <button class="btn" id="calDl" style="width:100%">Baixar calendário (.ics)</button>
+   <div style="margin-top:10px">${evs.length?rows110(evs.map(n=>[n.id,n.title||"Nota",
+     new Date(n.reminder.at).toLocaleString("pt-BR")+" · toca: abrir no Google"]))
+     :`<p class="syncnote">Sem lembretes ainda — põe um sino numa nota.</p>`}</div>
+   <div class="lab" style="margin-top:12px">Trazer do Google</div>
+   <button class="btn ghost" id="calImp" style="width:100%">Importar .ics exportado do Google</button>`);
+ m.querySelector("#calDl").onclick=()=>download("entrelinhas.ics",ics,"text/calendar");
+ bindRows110(m,id=>{const n=note(id);if(!n||!n.reminder)return;
+  const f=x=>x.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const d=new Date(n.reminder.at);
+  window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text="+
+   encodeURIComponent(n.title||"Nota")+"&dates="+f(d)+"/"+f(new Date(d.getTime()+36e5)),"_blank")});
+ m.querySelector("#calImp").onclick=()=>{const i=document.createElement("input");
+  i.type="file";i.accept=".ics,text/calendar";
+  i.onchange=async()=>{const txt=await i.files[0].text();let made=0;
+   txt.split("BEGIN:VEVENT").slice(1).forEach(ev=>{
+    const sum=(ev.match(/SUMMARY:(.+)/)||[])[1]||"Evento";
+    const dt=(ev.match(/DTSTART[^:]*:(\d{8}T\d{6}Z?)/)||[])[1];
+    const n=newNote();n.title=sum.trim();
+    if(dt)n.reminder={at:new Date(dt.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/,"$1-$2-$3T$4:$5:$6Z")).getTime()};
+    touch(n);made++});
+   save();renderSide();toast(made+" evento(s) importado(s) como notas com lembrete")};
+  i.click()}}
+/* 29: backup WebDAV / Dropbox / OneDrive */
+function webdav38(){const x=p38();
+ const m=modal38("Backup na nuvem",
+  `<p class="syncnote">WebDAV envia direto daqui (Nextcloud e afins). Dropbox/OneDrive não deixam enviar sem login deles: baixa o backup e guarda na pasta deles, ou partilha para a app deles.</p>
+   <input type="text" id="wdUrl" placeholder="URL WebDAV (…/remote.php/dav/files/USER/entrelinhas.json)" value="${esc(x.wdUrl||"")}">
+   <input type="text" id="wdUser" placeholder="Utilizador" value="${esc(x.wdUser||"")}" style="margin-top:8px">
+   <input type="password" id="wdPass" placeholder="Senha (não fica guardada)" style="margin-top:8px">
+   <button class="btn" id="wdGo" style="width:100%;margin-top:10px">Enviar backup por WebDAV</button>
+   <div class="row" style="gap:9px;margin-top:9px">
+   <button class="btn ghost grow" id="wdDl">Baixar backup</button>
+   <button class="btn ghost grow" id="wdShare">Partilhar backup</button></div>`);
+ const payload=()=>JSON.stringify({app:"entrelinhas-novo",at:new Date().toISOString(),
+  notes:DB.notes,collections:DB.collections,prefs:DB.prefs});
+ m.querySelector("#wdDl").onclick=()=>download("entrelinhas-backup.json",payload(),"application/json");
+ m.querySelector("#wdShare").onclick=()=>shareText110("Backup Entrelinhas",payload().slice(0,9000));
+ m.querySelector("#wdGo").onclick=async()=>{const url=m.querySelector("#wdUrl").value.trim();
+  const user=m.querySelector("#wdUser").value.trim(),pass=m.querySelector("#wdPass").value;
+  if(!url){toast("Põe o URL WebDAV");return}
+  x.wdUrl=url;x.wdUser=user;save();toast("A enviar…");
+  try{const r=await fetch(url,{method:"PUT",
+    headers:{"Content-Type":"application/json",
+     ...(user?{Authorization:"Basic "+btoa(user+":"+pass)}:{})},body:payload()});
+   toast(r.ok?"Backup enviado por WebDAV":"Servidor respondeu "+r.status+" — confere URL/senha",6000)}
+  catch(e){toast("Não deu: o servidor pode bloquear pedidos do navegador (CORS)",7000)}}}
+/* 30–31: criptografia de verdade + link com senha/prazo */
+async function key38(pass,salt){const base=await crypto.subtle.importKey("raw",
+  new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},
+  base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+const b64_38=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64_38=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function enc38(text,pass){const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await key38(pass,salt);
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text));
+ return{salt:b64_38(salt),iv:b64_38(iv),data:b64_38(ct)}}
+async function dec38(obj,pass){const key=await key38(pass,unb64_38(obj.salt));
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64_38(obj.iv)},key,unb64_38(obj.data));
+ return new TextDecoder().decode(pt)}
+function crypto38(){pick38("Cifrar / decifrar nota",n=>{
+ const isEnc=(n.body||"").startsWith("ELENC1:");
+ const m=modal38("Criptografia — "+esc(n.title||""),
+  `<p class="syncnote">AES-GCM com senha mestra (PBKDF2). ${isEnc?"Esta nota está cifrada.":"Cifrar troca o texto por código: sem a senha, nem o app lê. Faz backup antes; senha esquecida = nota perdida."}</p>
+   <input type="password" id="crPass" placeholder="Senha mestra">
+   <button class="btn" id="crGo" style="width:100%;margin-top:10px">${isEnc?"Decifrar nota":"Cifrar nota"}</button>`);
+ m.querySelector("#crGo").onclick=async()=>{const pass=m.querySelector("#crPass").value;
+  if(pass.length<4){toast("Senha curta demais");return}
+  try{if(isEnc){const obj=JSON.parse(n.body.slice(7));
+    n.body=await dec38(obj,pass);touch(n);save();closeModal();renderSide();
+    toast("Nota decifrada")}
+   else{snapshot(n);const obj=await enc38(n.body||"",pass);
+    n.body="ELENC1:"+JSON.stringify(obj);touch(n);save();closeModal();renderSide();
+    toast("Nota cifrada de verdade",5000)}}
+  catch(e){toast("Senha errada ou dados danificados")}}})
+function secretLink38(){pick38("Link com senha e prazo",n=>{
+ const m=modal38("Link secreto — "+esc(n.title||""),
+  `<input type="password" id="slPass" placeholder="Senha do link">
+   <div class="row" style="gap:8px;margin-top:8px">
+   <label>Expira em <select id="slDays"><option value="1">1 dia</option>
+   <option value="7" selected>7 dias</option><option value="30">30 dias</option></select></label>
+   <label>Aberturas <select id="slMax"><option value="1">1</option>
+   <option value="5" selected>5</option><option value="0">sem limite</option></select></label></div>
+   <button class="btn" id="slGo" style="width:100%;margin-top:10px">Criar link</button>
+   <div id="slOut" style="margin-top:10px"></div>
+   <p class="syncnote">O texto vai cifrado dentro do link. Prazo é conferido ao abrir; contagem de aberturas só neste aparelho de quem abre — sem servidor não dá para contar à distância.</p>`);
+ m.querySelector("#slGo").onclick=async()=>{const pass=m.querySelector("#slPass").value;
+  if(pass.length<4){toast("Senha curta demais");return}
+  const payload=JSON.stringify({t:n.title,b:n.body,
+   exp:Date.now()+ (+m.querySelector("#slDays").value)*864e5,
+   max:+m.querySelector("#slMax").value});
+  const obj=await enc38(payload,pass);
+  const link=location.origin+location.pathname+"#segredo="+
+   encodeURIComponent(btoa(JSON.stringify(obj)));
+  m.querySelector("#slOut").innerHTML=
+   `<textarea rows="3" style="width:100%" readonly>${esc(link)}</textarea>
+    <button class="btn ghost" id="slCopy" style="width:100%;margin-top:8px">Copiar link</button>`;
+  m.querySelector("#slCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);
+   toast("Link copiado — manda a senha por outro caminho")}}})}}
+async function openSecret38(){const h=location.hash||"";
+ if(!h.startsWith("#segredo="))return;
+ try{const obj=JSON.parse(atob(decodeURIComponent(h.slice(9))));
+  const m=modal38("Nota secreta",
+   `<input type="password" id="osPass" placeholder="Senha do link">
+    <button class="btn" id="osGo" style="width:100%;margin-top:10px">Abrir</button>
+    <div id="osOut" style="margin-top:10px"></div>`);
+  m.querySelector("#osGo").onclick=async()=>{
+   try{const d=JSON.parse(await dec38(obj,m.querySelector("#osPass").value));
+    if(d.exp&&Date.now()>d.exp){m.querySelector("#osOut").innerHTML=
+      `<p class="syncnote">Este link expirou.</p>`;return}
+    const key="el-secret-opens-"+obj.data.slice(0,24);
+    const opens=+(localStorage.getItem(key)||0)+1;
+    localStorage.setItem(key,opens);
+    if(d.max&&opens>d.max){m.querySelector("#osOut").innerHTML=
+      `<p class="syncnote">Limite de aberturas atingido neste aparelho.</p>`;return}
+    m.querySelector("#osOut").innerHTML=`<b>${esc(d.t||"Nota")}</b>
+     <p class="read110" style="white-space:pre-wrap">${esc(d.b||"")}</p>
+     <button class="btn ghost" id="osSave" style="width:100%">Guardar cópia nas minhas notas</button>`;
+    m.querySelector("#osSave").onclick=()=>{const n=newNote();n.title=d.t||"Nota secreta";
+     n.body=d.b||"";touch(n);save();closeModal();openNote(n.id,"ler")}}
+   catch(e){toast("Senha errada")}}}
+ catch(e){}}
+/* 32: nota que se apaga sozinha */
+function selfDestruct38(){pick38("Nota que se apaga sozinha",n=>{
+ const m=modal38("Autoapagar — "+esc(n.title||""),
+  `<p class="syncnote">Na data marcada a nota vai para a lixeira (dá para recuperar de lá). ${n.selfDestruct?"Marcada para "+new Date(n.selfDestruct).toLocaleString("pt-BR"):""}</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap">
+   ${[["1 hora",36e5],["Amanhã",864e5],["7 dias",7*864e5],["30 dias",30*864e5]]
+     .map(([l,ms])=>`<button class="chip" data-sd38="${ms}">${l}</button>`).join("")}
+   <button class="chip" data-sd38="0">Desmarcar</button></div>
+   <button class="btn ghost" id="sdRead" style="width:100%;margin-top:10px">Apagar depois de lida: ${n.selfDestructRead?"ligado":"desligado"}</button>`);
+ m.querySelectorAll("[data-sd38]").forEach(b=>b.onclick=()=>{const ms=+b.dataset.sd38;
+  n.selfDestruct=ms?Date.now()+ms:0;touch(n);save();closeModal();
+  toast(ms?"Vai para a lixeira em "+new Date(n.selfDestruct).toLocaleString("pt-BR"):"Desmarcado")});
+ m.querySelector("#sdRead").onclick=()=>{n.selfDestructRead=!n.selfDestructRead;
+  touch(n);save();selfDestruct38()}})}
+function checkSelf38(){let moved=0;
+ DB.notes.forEach(n=>{if(!n.trashed&&n.selfDestruct&&Date.now()>n.selfDestruct){
+  n.trashed=true;n.selfDestruct=0;moved++}});
+ if(moved){save();renderSide();toast(moved+" nota(s) foram para a lixeira (autoapagar)")}}
+/* 33: espaços separados + modo convidado */
+function spaces38(){const x=p38();
+ const m=modal38("Espaços e modo convidado",
+  `<p class="syncnote">Espaço atual: <b>${esc(x.space||"Todos")}</b>. Notas novas podem ser marcadas; ao filtrar, só aparecem as desse espaço (as outras não são apagadas).</p>
+   <div class="row" style="gap:7px;flex-wrap:wrap">
+   ${["Todos","Pessoal","Trabalho"].map(s=>`<button class="chip" data-sp38="${s}">${s}</button>`).join("")}</div>
+   <button class="btn ghost" id="spMark" style="width:100%;margin-top:12px">Marcar nota aberta no espaço atual</button>
+   <button class="btn ghost" id="spGuest" style="width:100%;margin-top:9px">Modo convidado (esconde trancadas/escondidas): ${x.guest?"ligado":"desligado"}</button>`);
+ m.querySelectorAll("[data-sp38]").forEach(b=>b.onclick=()=>{
+  x.space=b.dataset.sp38==="Todos"?"":b.dataset.sp38;save();closeModal();goList();
+  toast(x.space?"Espaço "+x.space:"Todos os espaços")});
+ m.querySelector("#spMark").onclick=()=>{const n=cur?note(cur):null;
+  if(!n){toast("Abre uma nota primeiro");return}
+  n.space38=x.space||"Pessoal";touch(n);save();toast("Nota marcada: "+n.space38)};
+ m.querySelector("#spGuest").onclick=()=>{x.guest=!x.guest;save();closeModal();goList();
+  toast(x.guest?"Modo convidado ligado":"Modo convidado desligado")}}
+function applySpaces38(){const x=p38();
+ document.querySelectorAll(".note-card[data-id]").forEach(card=>{
+  const n=note(card.dataset.id);if(!n)return;
+  let hide=false;
+  if(x.space&&n.space38&&n.space38!==x.space)hide=true;
+  if(x.space&&!n.space38&&x.space!=="Pessoal")hide=true;
+  if(x.guest&&(n.locked||n.hidden))hide=true;
+  card.style.display=hide?"none":""})}
+/* 34: privacidade na tela de recentes */
+function privacy38(){const x=p38();x.privacy=!x.privacy;save();
+ applyPrivacy38();toast(x.privacy?
+  "Privacidade ligada: borra ao sair do app e bloqueia captura no APK":
+  "Privacidade desligada");hub38()}
+function applyPrivacy38(){const x=p38();
+ try{if(window.AndroidBridge&&AndroidBridge.setPrivacy)AndroidBridge.setPrivacy(!!x.privacy)}catch(e){}
+ document.body.classList.toggle("privacy38",!!x.privacy)}
+/* 35: criar o teu tema */
+function myTheme38(){const x=p38();
+ const m=modal38("Criar o teu tema",
+  `<label>Nome <input type="text" id="mtName" placeholder="Meu tema"></label>
+   <div class="row" style="gap:14px;margin-top:10px;flex-wrap:wrap">
+   <label>Fundo <input type="color" id="mtBg" value="#faf7ef"></label>
+   <label>Texto <input type="color" id="mtTx" value="#1d2a22"></label>
+   <label>Destaque <input type="color" id="mtAc" value="#2f6b4f"></label>
+   <label>Cartão <input type="color" id="mtCard" value="#ffffff"></label></div>
+   <button class="btn" id="mtSave" style="width:100%;margin-top:12px">Guardar e usar</button>
+   <div style="margin-top:10px">${x.themes.length?rows110(x.themes.map((t,i)=>
+     [String(i),t.name,"toca para usar · segurar apaga no botão abaixo"])):""}</div>
+   ${x.themes.length?`<button class="btn ghost" id="mtOff" style="width:100%">Voltar ao tema normal</button>`:""}`);
+ m.querySelector("#mtSave").onclick=()=>{const t={
+   name:m.querySelector("#mtName").value.trim()||"Meu tema",
+   bg:m.querySelector("#mtBg").value,tx:m.querySelector("#mtTx").value,
+   ac:m.querySelector("#mtAc").value,card:m.querySelector("#mtCard").value};
+  x.themes.unshift(t);x.myTheme=t;save();applyMyTheme38();closeModal();renderSide();
+  toast("Tema “"+t.name+"” ligado")};
+ bindRows110(m,i=>{x.myTheme=x.themes[+i];save();applyMyTheme38();closeModal();renderSide();
+  toast("Tema ligado")});
+ const off=m.querySelector("#mtOff");
+ if(off)off.onclick=()=>{x.myTheme=null;save();applyMyTheme38();closeModal();renderSide()}}
+function applyMyTheme38(){const t=p38().myTheme;const r=document.documentElement.style;
+ if(!t){["--ds-bg","--ds-text","--ds-accent","--ds-card","--bg","--ink","--accent"]
+   .forEach(k=>r.removeProperty(k));return}
+ r.setProperty("--ds-bg",t.bg);r.setProperty("--bg",t.bg);
+ r.setProperty("--ds-text",t.tx);r.setProperty("--ink",t.tx);
+ r.setProperty("--ds-accent",t.ac);r.setProperty("--accent",t.ac);
+ r.setProperty("--ds-card",t.card)}
+/* 36: foto tua como fundo */
+function bgPhoto38(){const x=p38();
+ if(x.bgPhoto){confirmBox("Tirar a foto de fundo?","Tirar",()=>{
+   x.bgPhoto="";save();applyBg38();toast("Fundo normal de volta")});return}
+ const i=document.createElement("input");i.type="file";i.accept="image/*";
+ i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const cv=document.createElement("canvas");
+   const sc=Math.min(1,900/img.width);cv.width=img.width*sc;cv.height=img.height*sc;
+   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+   x.bgPhoto=cv.toDataURL("image/jpeg",.7);save();applyBg38();toast("Foto de fundo posta")};
+  img.src=URL.createObjectURL(f)};i.click()}
+function applyBg38(){const x=p38();
+ document.body.style.backgroundImage=x.bgPhoto?`url(${x.bgPhoto})`:"";
+ document.body.style.backgroundSize=x.bgPhoto?"cover":"";
+ document.body.style.backgroundAttachment=x.bgPhoto?"fixed":"";
+ document.body.classList.toggle("bgphoto38",!!x.bgPhoto)}
+/* 37: barra de ferramentas do teu jeito */
+function toolbar38(){const x=p38();
+ const icons=[["apoieBtn","Coração"],["themeBtn","Noturno"],["minimalBtn","Tema"],
+  ["loginBtn","Conta"],["maisBtn","Mais (+)"],["groupBtn","Agrupado"]];
+ const m=modal38("Barra do teu jeito",
+  `<p class="syncnote">Toca para mostrar/esconder cada ícone da barra inicial. Nova Nota e busca ficam sempre.</p>`+
+  rows110(icons.map(([id,l])=>[id,l,x.hiddenIcons.includes(id)?"escondido":"visível"])));
+ bindRows110(m,id=>{const i=x.hiddenIcons.indexOf(id);
+  if(i>=0)x.hiddenIcons.splice(i,1);else x.hiddenIcons.push(id);
+  save();applyToolbar38();toolbar38()})}
+function applyToolbar38(){const x=p38();
+ ["apoieBtn","themeBtn","minimalBtn","loginBtn","maisBtn","groupBtn"].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.style.display=x.hiddenIcons.includes(id)?"none":""})}
+/* 38: leitura para dislexia */
+function dyslexia38(){const x=p38();x.dyslexia=!x.dyslexia;save();
+ applyDyslexia38();toast(x.dyslexia?
+  "Leitura para dislexia ligada: fonte espaçada e régua na nota":
+  "Leitura para dislexia desligada");hub38()}
+function applyDyslexia38(){document.body.classList.toggle("dyslexia38",!!p38().dyslexia)}
+function bindRuler38(){document.addEventListener("pointermove",e=>{
+ if(!p38().dyslexia)return;
+ const paper=e.target.closest&&e.target.closest("#paper,#editor,.read110");
+ let ruler=document.getElementById("ruler38");
+ if(!paper){if(ruler)ruler.remove();return}
+ if(!ruler){ruler=document.createElement("div");ruler.id="ruler38";document.body.appendChild(ruler)}
+ ruler.style.top=(e.clientY+14)+"px"},{passive:true})}
+/* centro das 38 */
+const ITEMS38=[
+ [1,"Nota pela notificação","Tocar na notificação e escrever"],
+ [2,"Arrastar nota para coleção","Soltar o card em cima da coleção"],
+ [3,"Duas notas lado a lado","Comparar e editar as duas"],
+ [4,"Rima por som dentro do app","Sem sair para o dicionário"],
+ [5,"Dicionário pessoal","Palavras tuas que completam ao escrever"],
+ [6,"Fichas de personagem e lugar","Ligadas às notas onde aparecem"],
+ [7,"Bibliografia ABNT / BibTeX","Referências completas e exportar"],
+ [8,"Leitura acompanhada","Palavra destacada + tempo de leitura"],
+ [9,"Comentário num trecho","Comentar uma frase, na margem"],
+ [10,"Minimapa da nota longa","Saltar para qualquer parte"],
+ [11,"Busca por significado","Mesmo sem a palavra exata"],
+ [12,"Sugestão automática","Tags, coleção e título a partir do texto"],
+ [13,"Detetar datas e tarefas","“amanhã às 9h ligar…” vira lembrete"],
+ [14,"Busca avançada","OU, NÃO, aspas, erro de digitação"],
+ [15,"Alerta de busca guardada","Avisa quando entrar nota nova"],
+ [16,"Automações","Tag vai para coleção, prazo cria lembrete"],
+ [17,"Dependência entre tarefas","Uma só libera quando outra acabar"],
+ [18,"Anotar PDF anexado","Destaques e notas por página"],
+ [19,"Scanner completo","Várias páginas, corte e PDF pesquisável"],
+ [20,"Transcrição com falantes","Tempos, falantes e legendas .srt"],
+ [21,"Editor de foto","Recortar, girar, filtros, fundo claro"],
+ [22,"Editar áudio","Cortar, juntar e velocidade"],
+ [23,"Galeria de mídia","Fotos, áudios e vídeos num lugar só"],
+ [24,"Exportar DOCX e HTML","Além de MD, PDF, EPUB e imagem"],
+ [25,"Importar Notion/Evernote/Keep","ENEX, JSON do Keep, Markdown"],
+ [26,"Página web limpa + YouTube","Texto sem propaganda, transcrição"],
+ [27,"Publicar nota como página","Página + RSS prontos para o teu site"],
+ [28,"Ligar ao Google Calendar",".ics nos dois sentidos"],
+ [29,"Backup WebDAV/Dropbox/OneDrive","Enviar ou guardar na pasta deles"],
+ [30,"Criptografia com senha mestra","AES-GCM de verdade na nota"],
+ [31,"Link com senha e prazo","Texto cifrado dentro do link"],
+ [32,"Nota que se apaga sozinha","Por data ou depois de lida"],
+ [33,"Espaços separados","Pessoal/trabalho e modo convidado"],
+ [34,"Privacidade nos recentes","Borra ao sair, bloqueia captura no APK"],
+ [35,"Criar o teu tema","Cores tuas guardadas no menu"],
+ [36,"Foto tua como fundo","Foto tua atrás do app"],
+ [37,"Barra do teu jeito","Mostrar/esconder ícones do início"],
+ [38,"Leitura para dislexia","Fonte espaçada e régua de linha"]];
+function act38(id){const x=p38();
+ const map={1:notifNote38,2:dragCol38,3:sideBySide38,4:rhyme38,5:dict38,
+  6:fichas38,7:biblio38,8:readAlong38,9:trecho38,10:minimap38,11:semantic38,
+  12:suggest38,13:detect38,14:advSearch38,15:savedSearch38,16:rules38,
+  17:deps38,18:pdfAnnot38,19:scanner38,20:transcript38,21:photoEdit38,
+  22:audioEdit38,23:mediaGallery38,24:exportDoc38,25:import38,26:webClean38,
+  27:publish38,28:calendar38,29:webdav38,30:crypto38,31:secretLink38,
+  32:selfDestruct38,33:spaces38,34:privacy38,35:myTheme38,36:bgPhoto38,
+  37:toolbar38,38:dyslexia38};
+ if(map[id])map[id]()}
+function hub38(){const x=p38();
+ const groups=[["As 3 que faltavam",1,3],["Escrita e poesia",4,10],
+  ["Busca e organização",11,17],["Fotos, áudio e documentos",18,23],
+  ["Exportar, importar e ligar",24,29],["Segurança",30,34],["Jeito teu",35,38]];
+ const m=modal(`<h3>${ic('sparkles')} 38 melhorias</h3>
+  <p class="syncnote">Todas as que pediste, conferidas antes no código. Toca num número para usar.</p>
+  <input type="text" id="h38q" placeholder="Procurar nas 38…">
+  <div class="hub110list" id="h38list"></div>
+  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
+ m.classList.add("modal110","hub110modal");
+ const state=id=>{const on={1:x.notifNote,2:x.dragCol,34:x.privacy,38:x.dyslexia}[id];
+  return on===undefined?"":on?" · ligado":" · desligado"};
+ const draw=q=>{q=(q||"").toLowerCase();
+  m.querySelector("#h38list").innerHTML=groups.map(([g,a,b])=>{
+   const items=ITEMS38.filter(([id,t])=>id>=a&&id<=b&&
+    (!q||t.toLowerCase().includes(q)||String(id)===q));
+   if(!items.length)return"";
+   return `<div class="lab" style="margin-top:14px">${g} · ${a}–${b}</div><div class="hublist">`+
+    items.map(([id,t,s])=>`<button class="hubrow" data-h38="${id}">
+     <span class="num110">${id}</span><span class="grow"><b>${esc(t)}</b>
+     <small>${esc(s||"")}${state(id)}</small></span><span>›</span></button>`).join("")+"</div>"}).join("")
+   ||`<p class="syncnote">Nada com esse nome nas 38.</p>`;
+  m.querySelectorAll("[data-h38]").forEach(btn=>btn.onclick=()=>act38(+btn.dataset.h38))};
+ draw("");m.querySelector("#h38q").oninput=e=>draw(e.target.value)}
+function init38(){p38();
+ const st=document.createElement("style");st.textContent=`
+ .dict38bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+ .mini38{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto}
+ .mini38 button{text-align:left;font-size:11px;line-height:1.25;padding:2px 7px;border:0;
+  border-radius:5px;background:var(--ds-card,#fff);color:var(--ds-muted,#666);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+ .mini38 button.h{font-weight:700;color:var(--ds-text,#222)}
+ .ra-on{background:#ffe58a;border-radius:3px}
+ .media38{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .media38cell{border:0;border-radius:12px;overflow:hidden;background:var(--ds-card,#fff);
+  padding:0;cursor:pointer;display:flex;flex-direction:column}
+ .media38cell img{width:100%;height:92px;object-fit:cover}
+ .media38cell small{padding:5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .drop38{outline:2px dashed var(--ds-accent,#2f6b4f);outline-offset:2px}
+ body.privacy38.privacy-blur #app,body.privacy38.privacy-blur main{filter:blur(18px)}
+ body.bgphoto38{background-attachment:fixed}
+ body.dyslexia38 #editor,body.dyslexia38 .read110,body.dyslexia38 #paper{
+  letter-spacing:.06em;word-spacing:.16em;line-height:1.9;
+  font-family:Verdana,"Comic Sans MS",sans-serif!important}
+ #ruler38{position:fixed;left:4%;right:4%;height:3px;border-radius:2px;
+  background:rgba(47,107,79,.55);pointer-events:none;z-index:9999}`;
+ document.head.appendChild(st);
+ bindDragCol38();bindDict38();bindRuler38();
+ applyMyTheme38();applyBg38();applyDyslexia38();applyPrivacy38();
+ setTimeout(()=>{applyToolbar38();applySpaces38();
+  if(p38().notifNote)postNotif38();
+  checkSaved38();runRules38();checkSelf38();openSecret38();
+  try{if(new URLSearchParams(location.search).get("quick")==="1")quickNote38()}catch(e){}
+ },700);
+ setInterval(()=>{applyToolbar38();applySpaces38();checkSelf38()},2500);
+ document.addEventListener("visibilitychange",()=>{
+  document.body.classList.toggle("privacy-blur",document.hidden&&!!p38().privacy)});
+ /* apagar depois de lida: ao sair da nota marcada */
+ let lastCur38=null;
+ setInterval(()=>{if(lastCur38&&lastCur38!==cur){const n=note(lastCur38);
+   if(n&&n.selfDestructRead&&!n.trashed){n.trashed=true;n.selfDestructRead=false;
+    save();renderSide();toast("Nota lida foi para a lixeira")}}
+  lastCur38=cur},900)}
+init38();
 
 elInit22();

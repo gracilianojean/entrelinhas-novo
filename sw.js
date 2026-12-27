@@ -1,6 +1,6 @@
-const C="entrelinhas-novo-v172";
+const C="entrelinhas-novo-v173";
 const META="entrelinhas-novo-meta";
-const CORE=[".","index.html?v=172","styles.css?v=172","design-system.css?v=172","js/app.js?v=172","js/pix.js?v=172","js/config.js?v=172","assets/icon.svg?v=172","manifest.webmanifest?v=172"];
+const CORE=[".","index.html?v=173","styles.css?v=173","design-system.css?v=173","js/app.js?v=173","js/pix.js?v=173","js/config.js?v=173","assets/icon.svg?v=173","manifest.webmanifest?v=173"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>{
  const vers=ks.filter(k=>/^entrelinhas-novo-v\d+$/.test(k)).sort();
@@ -14,7 +14,7 @@ self.addEventListener("message",e=>{const d=e.data||{};
  if(d.type==="CLEAR_CACHE")e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))});
 async function rollbackCache(){try{const m=await caches.open(META);const r=await m.match("/rollback");
  return r?await r.text():null}catch(e){return null}}
-/* 2.66: rede primeiro; cache anterior fica guardado para voltar, sem apagar dados. */
+/* 2.67: rede primeiro; cache anterior fica guardado para voltar, sem apagar dados. */
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
  const u=new URL(e.request.url);
  if(u.origin!==location.origin||u.pathname.endsWith(".apk")||u.pathname.endsWith(".apk.b64"))return;
@@ -26,3 +26,11 @@ self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
    catch(err){return caches.match(e.request,{ignoreSearch:true})}})());return}
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(r=>{
    if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r})))});
+
+/* 2.67: tocar na notificação de nota rápida abre o compositor */
+self.addEventListener("notificationclick",e=>{
+ e.notification.close();
+ const url=(e.notification.data&&e.notification.data.url)||"./?quick=1";
+ e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
+  for(const c of cs){if("focus"in c){c.navigate(url);return c.focus()}}
+  return clients.openWindow(url)}))});
