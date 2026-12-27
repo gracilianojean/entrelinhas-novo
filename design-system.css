@@ -5914,3 +5914,34 @@ body.skin-painel .nova-main{background:#6b5741;color:#fff8ea;border-radius:14px}
 [data-theme=dark] body.skin-painel .nova-main{background:#d8c3a5;color:#211d18}
 body.skin-painel .notebar{background:#6b5741;color:#fff8ea;border:0;border-radius:16px}
 body.skin-painel .notebar .icn{color:#fff8ea}
+
+/* 2.62: barra inicial (captura do Jean) — sai a interrogação,
+   entra o ícone agrupado (Lista/Ordenar/Tags/Coleções) com o +
+   ao lado, na mesma fileira; Nova Nota menor. E notas
+   encaixadas sem espaço vazio: masonry por spans, sem sobrepor. */
+body .topbox .row.nova{display:grid!important;align-items:center!important;
+ gap:6px!important;margin-top:7px!important;
+ grid-template-columns:minmax(0,1fr) 36px 36px 36px!important}
+body .topbox .row.nova .nova-main{height:36px!important;min-height:36px!important;
+ width:100%!important;padding:0 10px!important;gap:7px!important;
+ font-size:11.5px!important;border-radius:14px!important}
+body .topbox .row.nova .nova-main .plus{width:20px!important;height:20px!important;
+ flex:0 0 20px!important;font-size:14px!important}
+body .topbox .row.nova :is(.maisbtn,.groupbtn){
+ width:36px!important;height:36px!important;min-width:36px!important;
+ max-width:36px!important;min-height:36px!important;flex:0 0 36px!important;
+ padding:0!important;border-radius:50%!important;display:grid!important;
+ place-content:center!important;place-items:center!important;line-height:0!important;
+ box-shadow:none!important}
+body .topbox .row.nova .maisbtn .maisplus{display:grid!important;place-items:center!important;
+ font-size:20px!important;line-height:1!important;font-weight:600}
+body .topbox .row.nova .groupbtn .icn{width:17px!important;height:17px!important;
+ display:block!important;margin:0!important}
+body .topbox .row.nova .groupbtn.on{background:var(--ds-soft)!important;color:var(--ds-ink)!important}
+body .topbox .row.nova .fabslot{width:36px!important;flex:0 0 36px!important}
+body .topbox .row.nova .modefab.docked{width:36px!important;height:36px!important;
+ min-width:36px!important;max-width:36px!important;min-height:36px!important;flex:0 0 36px!important}
+.grid2.packed,.mixedgrid.packed{display:grid!important;grid-auto-rows:2px!important;
+ row-gap:10px!important;column-gap:10px!important;grid-auto-flow:dense!important;
+ align-items:start!important}
+.grid2.packed>.note-card,.mixedgrid.packed>.note-card{margin:0!important;min-width:0}
