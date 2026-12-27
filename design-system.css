@@ -6091,3 +6091,7 @@ body .topbox .row.juntos-barra .fabslot{width:34px!important;flex:0 0 34px!impor
   width:48px!important;height:40px!important;min-height:40px!important}
  body .topbox>.row.juntos-barra .search.solo-lupa.aberta{width:auto!important;
   height:44px!important;min-height:44px!important;flex-basis:auto!important}}
+/* 2.66: Jean — modo Aleatório (cada nota do teu jeito: formato e
+   tamanho próprios só aí); nos outros modos todas as notas ficam
+   do jeito daquele modo. Sem o nome "Notas" depois da barra
+   inicial na Grade (cabeçalho omitido no app.js). */
