@@ -5982,3 +5982,54 @@ body .topbox .row.nova .modefab.docked{width:36px!important;height:36px!importan
  #noteList.accord-on .note-card{transition:none!important;transform:none!important;filter:none!important;opacity:1!important}
  .el-fly{display:none!important}
  #main.el-detail-in :is(.notebar,#paper,#paper .cover,#paper #noteTitle,#paper .meta,#paper .notechips,#paper .checkcard,#paper .valcard,#paper .props2,#paper #editor,#paper #reader){animation:none!important}}
+
+/* 2.64: Jean (captura) — "Deixe todos os ícones juntos na
+   barra inicial pra deixar mais espaço" + "Nova Nota junto
+   também" + "Buscar nota menor". Uma fileira só: busca menor,
+   Nova Nota e TODOS os ícones (coração, noturno, tema, conta,
+   +, agrupado, grade) juntinhos, discretos, mesmo tamanho e
+   alinhados. As notas ganham a altura da segunda fileira.
+   Coração centrado (2.60), sem texto dentro do botão. */
+body .topbox>.row.juntos-barra{display:flex!important;flex-wrap:nowrap!important;
+ align-items:center!important;gap:3px!important}
+body .topbox>.row.juntos-barra .search{flex:1 1 auto!important;min-width:0!important;
+ height:32px!important;min-height:32px!important;border-radius:999px!important;
+ align-items:center!important;padding:0 9px!important;gap:5px!important}
+body .topbox>.row.juntos-barra .search input{min-width:0!important;font-size:13px!important}
+body .topbox>.row.juntos-barra .search .qsbtn{display:none!important}
+body .topbox .row.juntos-barra .nova-main{flex:0 0 auto!important;min-width:0!important;
+ width:auto!important;height:32px!important;min-height:32px!important;
+ padding:0 7px!important;gap:5px!important;font-size:10.5px!important;
+ letter-spacing:.02em!important;border-radius:12px!important;white-space:nowrap!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-shadow:none!important}
+body .topbox .row.juntos-barra .nova-main .plus{width:16px!important;height:16px!important;
+ flex:0 0 16px!important;font-size:12px!important;display:grid!important;place-items:center!important}
+body .topbox .row.juntos-barra .nova-main .plus.caneta .icn{width:11px!important;height:11px!important;
+ display:block!important;margin:0!important}
+body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked){
+ width:26px!important;height:26px!important;min-width:26px!important;
+ max-width:26px!important;min-height:26px!important;flex:0 0 26px!important;
+ padding:0!important;border-radius:50%!important;display:grid!important;
+ place-content:center!important;place-items:center!important;line-height:0!important;
+ box-shadow:none!important}
+body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked) .icn{
+ width:15px!important;height:15px!important;display:block!important;margin:0!important;
+ transform:none!important;animation:none!important}
+body .topbox .row.juntos-barra .apoie>.icn{grid-area:1/1!important}
+body .topbox .row.juntos-barra .maisbtn .maisplus{display:grid!important;
+ place-items:center!important;font-size:16px!important;line-height:1!important}
+body .topbox .row.juntos-barra .fabslot{width:26px!important;flex:0 0 26px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important}
+body.skin-caderno .topbox .row.juntos-barra{display:flex!important;justify-content:stretch!important}
+@media(min-width:761px){body .topbox>.row.juntos-barra{gap:6px!important}
+ body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;
+  min-height:34px!important;flex-basis:34px!important}
+ body .topbox>.row.juntos-barra .search{height:36px!important;min-height:36px!important}
+ body .topbox .row.juntos-barra .nova-main{height:36px!important;min-height:36px!important;font-size:11.5px!important}}
+@media(max-width:360px){body .topbox>.row.juntos-barra{gap:2px!important}
+ body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;
+  min-height:24px!important;flex-basis:24px!important}
+ body .topbox .row.juntos-barra .nova-main{font-size:9.5px!important;padding:0 5px!important}}
