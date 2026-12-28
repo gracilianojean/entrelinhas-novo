@@ -6237,3 +6237,25 @@ body.skin-agenda .note-card .nc-pill{background:rgba(255,255,255,.55)!important;
 [data-theme=dark] body.skin-agenda #noteList .note-card:nth-child(4n+3){background:#4b367c!important;color:#f1eaff!important}
 [data-theme=dark] body.skin-agenda #noteList .note-card:nth-child(4n){background:#7a5a08!important;color:#fff6d8!important}
 [data-theme=dark] body.skin-agenda .note-card .nc-pill{background:rgba(0,0,0,.28)!important;color:inherit!important}
+
+/* 2.70: notas do Caderno no tamanho da captura (grade de
+   2 colunas como na Agenda da imagem): título/preview
+   proporcionais ao cartão, sem letra gigante espremida. */
+body.skin-caderno .grid2{gap:10px!important}
+body.skin-caderno .grid2 .note-card,
+body.skin-caderno .mixedgrid .view-grade{
+ padding:14px 12px 34px!important;min-height:168px!important;margin:0!important}
+body.skin-caderno .grid2 .note-card .nc-title,
+body.skin-caderno .mixedgrid .view-grade .nc-title{
+ font-size:22px!important;line-height:1.05!important}
+body.skin-caderno .grid2 .note-card .nc-prev,
+body.skin-caderno .mixedgrid .view-grade .nc-prev{
+ font-size:17px!important;line-height:1.18!important}
+body.skin-caderno .grid2 .cardthumb,
+body.skin-caderno .mixedgrid .view-grade .cardthumb{
+ height:64px!important;border-radius:10px!important}
+body.skin-caderno .grid2 .nc-meta,
+body.skin-caderno .grid2 .nc-rel{font-size:10px!important}
+@media(max-width:360px){
+ body.skin-caderno .grid2 .note-card,
+ body.skin-caderno .mixedgrid .view-grade{min-height:150px!important;padding:12px 10px 32px!important}}
