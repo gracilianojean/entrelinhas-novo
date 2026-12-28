@@ -6095,3 +6095,73 @@ body .topbox .row.juntos-barra .fabslot{width:34px!important;flex:0 0 34px!impor
    tamanho próprios só aí); nos outros modos todas as notas ficam
    do jeito daquele modo. Sem o nome "Notas" depois da barra
    inicial na Grade (cabeçalho omitido no app.js). */
+
+/* 2.68: pedidos da captura do Jean.
+   - Caderno: barra inicial sai do topo e vira fichas inclinadas
+     do lado direito (busca, caneta, coração, noturno, tema, conta,
+     +, agrupado e grade), junto das fichas do fichário.
+   - Folha da nota mais opaca; letras certinhas na linha pautada.
+   - Agenda: dias clicáveis e navegação de data na barra. */
+body.skin-caderno #side{padding-right:48px!important}
+body.skin-caderno .topbox.nb-top{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra{
+ position:fixed!important;right:0!important;top:calc(6px + var(--sat,0px))!important;z-index:40!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:4px!important;
+ width:auto!important;background:transparent!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*{
+ transform:rotate(-3deg)!important;transform-origin:right center!important;
+ border-radius:10px 0 0 10px!important;box-shadow:-2px 3px 8px rgba(46,42,36,.28)!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(even){transform:rotate(2deg)!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.search.solo-lupa,.nova-main.so-caneta,.apoie,.accountbtn,.modefab.docked,.fabslot){
+ width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;flex:0 0 38px!important;
+ background:var(--ds-card)!important;border:1px solid var(--ds-border)!important;color:var(--ds-ink)!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .nova-main.so-caneta{background:#5b4632!important;color:#fff8ea!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .search.solo-lupa.aberta{
+ position:fixed!important;left:10px!important;right:52px!important;top:calc(10px + var(--sat,0px))!important;
+ width:auto!important;max-width:none!important;height:42px!important;min-height:42px!important;flex:none!important;
+ transform:none!important;border-radius:999px!important;z-index:60!important}
+body.skin-caderno .bindertabs{top:calc(384px + var(--sat,0px))!important;right:0!important;left:auto!important;gap:4px!important}
+body.skin-caderno .bindertab{width:30px!important;min-height:44px!important;font-size:9px!important;
+ transform:rotate(-3deg)!important;transform-origin:right center!important;border-radius:9px 0 0 9px!important}
+body.skin-caderno .bindertab:nth-child(even){transform:rotate(2deg)!important}
+body.skin-caderno .bindertab.on{width:34px!important}
+body.skin-caderno .bindertab.tabdrag{opacity:.85!important;z-index:5!important;box-shadow:-4px 6px 14px rgba(46,42,36,.4)!important}
+body.skin-caderno .bindertab.bindersort{background:#8a7a5c!important;color:#fff8ea!important}
+@media(max-height:760px){
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra{gap:2px!important}
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.search.solo-lupa,.nova-main.so-caneta,.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;flex-basis:32px!important}
+ body.skin-caderno .bindertabs{top:calc(312px + var(--sat,0px))!important}
+ body.skin-caderno .bindertab{min-height:38px!important}}
+@media(min-width:761px){
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra{right:calc(50% - 520px)!important}
+ body.skin-caderno .bindertabs{right:calc(50% - 520px)!important}}
+/* folha mais opaca (não se vê através dela) */
+body:is(.skin-caderno,.skin-reflexao) #paper{background:rgba(255,253,244,.985)!important;opacity:1!important}
+[data-theme=dark] body:is(.skin-caderno,.skin-reflexao) #paper{background:rgba(44,35,26,.985)!important}
+body.skin-caderno .paper{box-shadow:0 6px 22px rgba(91,70,50,.18)}
+/* letras certinhas na linha: pauta de 32px, linha de base do texto
+   pousada na pauta (padding-top compensa a meia-entrelinha) */
+body:is(.skin-caderno,.skin-reflexao) :is(#editor,#reader){
+ line-height:32px!important;padding-top:10px!important;
+ background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(91,120,140,.28) 31px 32px)!important;
+ background-size:100% 32px!important;background-position:0 0!important;background-attachment:local!important}
+[data-theme=dark] body:is(.skin-caderno,.skin-reflexao) :is(#editor,#reader){
+ background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(201,184,150,.30) 31px 32px)!important}
+body:is(.skin-caderno,.skin-reflexao) #reader :is(p,li,h1,h2,h3,blockquote){line-height:32px!important;margin-top:0!important;margin-bottom:0!important}
+body.paper-ruled70 :is(#editor,#reader){line-height:32px!important;padding-top:10px!important;
+ background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(47,107,79,.28) 31px 32px)!important;
+ background-size:100% 32px!important;background-attachment:local!important}
+/* Agenda: mudar a data na barra inicial */
+.ag-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.ag-nav .chip{cursor:pointer}
+.ag-pick{position:relative;overflow:hidden}
+.ag-pick input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ag-week .ag-daybtn{flex:1 1 0;min-width:0;text-align:center;border:0;border-radius:9px;padding:6px 0;
+ color:var(--ds-muted);background:transparent;cursor:pointer;font:inherit}
+.ag-week .ag-daybtn small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em}
+.ag-week .ag-daybtn b{display:block;font-size:15px;color:var(--ds-ink)}
+.ag-week .ag-daybtn.on{background:#f5b921;color:#2e1f04}
+.ag-week .ag-daybtn.on b{color:#2e1f04}
+.ag-week .ag-daybtn:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){body.skin-caderno .bindertab,body.skin-caderno .topbox.nb-top>.row.juntos-barra>*{transition:none!important}}
