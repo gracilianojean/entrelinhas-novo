@@ -230,66 +230,7 @@ function likeBurst(el){if(!el||reducedMotion())return;el.classList.remove("like-
  p.style.setProperty("--dx",Math.cos(a)*d+"px");p.style.setProperty("--dy",Math.sin(a)*d-8+"px");el.appendChild(p);setTimeout(()=>p.remove(),650)}}
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function vt(fn){if(document.startViewTransition&&!reducedMotion()){try{document.startViewTransition(fn);return}catch(e){}}fn()}
-/* 2.63/2.75 (Jean: efeito do Pin, abertura rápida):
-   1) acordeão vertical — passar o rato / tocar numa nota expande
-      a faixa dela e comprime as vizinhas (só transform: o encaixe
-      masonry, a rolagem e o abrir ficam intactos; mexer o dedo
-      para rolar cancela logo o acordeão);
-   2) abrir a nota — zoom de elemento partilhado: um clone do
-      cartão levanta na diagonal, roda até -35deg, endireita e
-      cresce até ao papel da nota, enquanto a nota real já abriu
-      por baixo (não atrasa nem bloqueia o toque);
-   3) detalhe em camadas — capa, título, chips e texto entram com
-      parallax pan/zoom em tempos diferentes e assentam suaves.
-   Tudo desligado com prefers-reduced-motion. */
-let elAccCard=null;
-function elAccClear(card){if(card&&elAccCard&&card!==elAccCard)return;
- document.querySelectorAll(".accord-on").forEach(g=>g.classList.remove("accord-on"));
- document.querySelectorAll(".accord-open,.accord-near,.accord-far").forEach(c=>c.classList.remove("accord-open","accord-near","accord-far"));
- elAccCard=null}
-function elAccSet(card){if(reducedMotion()||selMode||!card||card.classList.contains("dragging"))return;
- const list=card.closest("#noteList");if(!list)return;
- if(elAccCard===card)return;elAccClear();
- const cards=[...list.querySelectorAll(".note-card[data-id]")],i=cards.indexOf(card);
- if(i<0)return;elAccCard=card;list.classList.add("accord-on");card.classList.add("accord-open");
- cards.forEach((c,j)=>{const d=Math.abs(j-i);if(d===1)c.classList.add("accord-near");else if(d===2)c.classList.add("accord-far")})}
-function elBindAccordion(card){if(!card||card._elAcc)return;card._elAcc=1;let sx=0,sy=0;
- card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")elAccSet(card)});
- card.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")setTimeout(()=>elAccClear(card),70)});
- card.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;
-  if(e.pointerType==="touch"&&!e.target.closest("button,input,textarea,select,a"))elAccSet(card)},{passive:true});
- card.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>14)elAccClear(card)},{passive:true});
- ["pointerup","pointercancel"].forEach(ev=>card.addEventListener(ev,()=>setTimeout(()=>elAccClear(card),220),{passive:true}));
- card.addEventListener("focusin",()=>elAccSet(card));
- card.addEventListener("focusout",()=>elAccClear(card))}
-function elSharedZoomStart(src){if(reducedMotion()||!src||!src.animate)return null;
- const r=src.getBoundingClientRect();
- if(r.width<40||r.height<30||r.bottom<0||r.top>innerHeight)return null;
- const clone=src.cloneNode(true);clone.removeAttribute("id");
- clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
- clone.classList.remove("accord-open","accord-near","accord-far","sel","picked");
- clone.classList.add("el-fly");clone.setAttribute("aria-hidden","true");
- clone.style.left=r.left+"px";clone.style.top=r.top+"px";
- clone.style.width=r.width+"px";clone.style.height=r.height+"px";
- clone.style.margin="0";clone.style.animation="none";
- document.body.appendChild(clone);
- return()=>{const paper=document.querySelector("#main .paper")||document.querySelector("#main");
-  const t=paper?paper.getBoundingClientRect():{left:8,top:64,width:innerWidth-16,height:innerHeight*.8};
-  const tw=Math.min(t.width,innerWidth-12),th=Math.min(Math.max(t.height,220),innerHeight*.9);
-  const dx=(t.left+tw/2)-(r.left+r.width/2),dy=(Math.max(t.top,8)+th/2)-(r.top+r.height/2);
-  const s=Math.max(1,Math.min(2.4,tw/Math.max(r.width,1)));
-  const done=()=>clone.remove();
-  try{const anim=clone.animate([
-   {transform:"translate(0,0) rotate(0deg) scale(1)",opacity:1,offset:0},
-   {transform:`translate(${dx*.34}px,${dy*.34-26}px) rotate(-35deg) scale(${1+(s-1)*.38})`,opacity:1,offset:.38},
-   {transform:`translate(${dx*.78}px,${dy*.78}px) rotate(-9deg) scale(${1+(s-1)*.8})`,opacity:.96,offset:.72},
-   {transform:`translate(${dx}px,${dy}px) rotate(0deg) scale(${s})`,opacity:0,offset:1}],
-   {duration:300,easing:"cubic-bezier(.2,.9,.25,1)",fill:"forwards"});
-   anim.onfinish=done;anim.oncancel=done}catch(e){done()}
-  setTimeout(done,420)}}
-function elDetailSettle(){if(reducedMotion())return;const main=document.querySelector("#main");if(!main)return;
- main.classList.remove("el-detail-in");void main.offsetWidth;main.classList.add("el-detail-in");
- clearTimeout(main._elSettleT);main._elSettleT=setTimeout(()=>main.classList.remove("el-detail-in"),430)}
+/* 2.76 (Jean: "Tire"): sem efeito ao abrir notas — fora o acordeão, o zoom diagonal e o detalhe em camadas; a nota abre direto. */
 /* toque espetacular e leve: ondulação só transform/opacity, removida logo */
 document.addEventListener("pointerdown",e=>{if(reducedMotion())return;const b=e.target.closest("button");if(b&&!b.disabled){b.classList.remove("tap-pop");void b.offsetWidth;b.classList.add("tap-pop");setTimeout(()=>b.classList.remove("tap-pop"),380)}if(!b||b.disabled||b.classList.contains("modefab")||b.classList.contains("handle"))return;const r=b.getBoundingClientRect();if(r.width<24||r.height<24)return;const d=Math.max(r.width,r.height)*2.1,rip=document.createElement("span");rip.className="ripple";rip.style.width=rip.style.height=d+"px";rip.style.left=(e.clientX-r.left-d/2)+"px";rip.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(rip);setTimeout(()=>rip.remove(),560)},{passive:true});
 
@@ -875,7 +816,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.75</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -921,7 +862,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.75</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -995,7 +936,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.75</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1196,7 +1137,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
  ${reflexao?`<div class="rf-foot"><button data-rfback>‹ VOLTAR</button><span>NOTAS · ${topLive().length}</span><button data-rfnext>PRONTO&nbsp; SEGUINTE ›</button></div>`:""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.75</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1534,7 +1475,7 @@ function allTagsModal(){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
    não abre opções nem arrasta enquanto seleciona. */
 function toggleSel250(id){if(!id)return;selected.has(id)?selected.delete(id):selected.add(id);if(navigator.vibrate)navigator.vibrate(6);renderSide()}
 function bindCards(root){if(!root)return;
- (root.classList&&root.classList.contains("note-card")?[root]:root.querySelectorAll(".note-card")).forEach(card=>{elBindAccordion(card);let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
+ (root.classList&&root.classList.contains("note-card")?[root]:root.querySelectorAll(".note-card")).forEach(card=>{let sx=0,sy=0,dx=0,sw=false,pressTimer=0,pressId=null,armed=false,dragging=false,moved=false,wasShown=false,lastX=0,lastY=0,scrollRaf=0,lastMoveKey="";
   const cancelPress=()=>{if(pressTimer)clearTimeout(pressTimer);pressTimer=0;card.classList.remove("acts-pressing")};
   const side=document.querySelector("#side");
   const stopScroll=()=>{if(scrollRaf)cancelAnimationFrame(scrollRaf);scrollRaf=0;if(side)side.style.scrollBehavior=""};
@@ -1736,11 +1677,7 @@ async function hydrateAttachments(root){for(const el of root.querySelectorAll("[
    if(n){n.body=prevBody;touch(n);renderNote()}toast("Arquivo de volta")})}))}
 /* ---------- nota aberta ---------- */
 function openNote(id,m){const _on=note(id);if(_on&&cur!==id){_on.opens=(_on.opens||0)+1;_on.lastOpen=Date.now();save()}if(!elNavFromPop)elNavPush("note",id);
- /* 2.63: zoom partilhado a partir do cartão tocado; sem cartão
-    visível (busca, subpágina, link) fica a transição de sempre. */
- let fly=null;try{fly=elSharedZoomStart(document.querySelector(`#noteList .note-card[data-id="${CSS.escape(id)}"]`))}catch(e){fly=null}
- const go=()=>{cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0;elDetailSettle();if(fly)fly()};
- if(fly)go();else vt(go)}
+ cur=id;mode=m||"editar";view="note";document.body.dataset.view="note";renderSide();renderNote();$("#main").scrollTop=0}
 function counts(n){const c=noteCache(n);if(!c.counts)c.counts=countsRaw(n);return{...c.counts}}
 function countsRaw(n){const b=(n.body||"").replace(/\[\[arquivo:[^\]]+\]\]/g,"");return{words:(b.match(/\S+/g)||[]).length,lines:b?b.split("\n").length:0,chars:b.length}}
 const CHECKRE=/^\s*[-*] \[(?: |x|X)\] /;
@@ -4922,8 +4859,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.75",EL_CACHE="entrelinhas-novo-v181";
+const EL_VERSION="2.76",EL_CACHE="entrelinhas-novo-v182";
 const EL_CHANGELOG=[
+ ["2.76","Sem efeito ao abrir notas (Jean: \u201cTire\u201d): saiu o acorde\u00e3o ao tocar/passar nas notas, o zoom diagonal que rodava e endireitava ao abrir e o detalhe em camadas \u2014 a nota abre direto, sem transi\u00e7\u00e3o. As outras anima\u00e7\u00f5es leves (\u00edcones do topo, abas laterais, capa, subp\u00e1ginas, check, cora\u00e7\u00e3o) ficam. Temas, modos, fun\u00e7\u00f5es e dados intactos."],
  ["2.75","Abrir a nota rápido (Jean: \u201cQuando abre a nota, a transição tá lenta\u201d): o zoom diagonal do cartão passa de 640ms para 300ms e as camadas do detalhe assentam em cerca de 400ms no total, mantendo o efeito de levantar, rodar e endireitar. No Reflexão, as fontes são a escolha do Jean: a família escolhida em Fontes manda nos cartões, título, editor, leitura e checklist (Caveat só se for a escolhida), e o tamanho escolhido manda na mesma proporção maior do tema. Mais animações leves: ícones do topo em cascata, abas laterais a deslizar, capa a aproximar ao tocar, subpáginas em cascata, check a saltar e coração fixado a pulsar ao entrar, tudo desligado com movimento reduzido. Temas, modos, funções e dados intactos."],
  ["2.74","Reflexão com as letras dentro da nota maiores (captura do Jean: pequenas comparadas com a frente do tema): o texto da nota passa de 23px para 29px e o título para 36px, com a pauta a crescer na mesma proporção (32px para 40px) para a base da letra continuar certinha na linha, a editar e a ler. Cores dos ícones ilegíveis corrigidas: na nota aberta do Reflexão a barra volta ao verde-oliva do tema com ícones creme bem visíveis, e os ícones do topo e da barra de escrita ficam com a cor de tinta de cada tema, sem desvanecer e com traço mais grosso, claro e noturno. Saiu a barra verde inicial do Reflexão (Reflexão semanal / Pausa. Reflete. Realinha.), mantendo Semana de, ícones e abas laterais. Temas, modos, funções e dados intactos."],
  ["2.73","Tema Caderno apagado (Jean: \u201cApague o modo caderno\u201d): saiu do menu Tema e quem estava nele volta ao Verde, sem apagar notas nem dados. Só a fonte do Caderno fica no Reflexão: Caveat nos títulos, nas notas e no editor do tema Reflexão. Todos os outros temas, modos e funções intactos."],
@@ -5082,7 +5020,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.75"&&EL_CACHE.endsWith("v181"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.76"&&EL_CACHE.endsWith("v182"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","calendario","tempo"];
