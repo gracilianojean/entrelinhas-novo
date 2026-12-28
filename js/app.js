@@ -82,16 +82,13 @@ if(!DB.prefs.maisBarra247){DB.prefs.chipsAfter=false;DB.prefs.maisBarra247=true;
    removido volta para Verde; nenhuma nota é apagada.
    skin é a fonte atual; minimal/cottage ficam sincronizados para
    backups e versões antigas continuarem a entender a escolha. */
-const SKINS=[["caderno","notebookPen","Caderno","Papel pautado, fichas inclinadas à direita e fita"],["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","star","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["reflexao","book","Reflexão","Verde-oliva, papel creme e abas laterais"],["escuta","mic","Escuta","Creme, azul-marinho, laranja e azul"],["agenda","calendar","Agenda","Branco, preto e cartões coloridos"],["arquivo","archive","Arquivo","Verde-oliva e pastas claras"],["fluxo","layers","Fluxo","Cinza claro e pastas pastel"],["campo","camera","Campo","Espiral, quadriculado e polaroides"],["papelaria","edit","Papelaria","Creme, verde e cores de papelaria"],["pastas","folder","Pastas","Quadriculado e pastas coloridas"],["painel","grid","Painel","Bege, coluna lateral e cartões"]];
+const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","star","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["reflexao","book","Reflexão","Verde-oliva, papel creme e abas laterais"],["escuta","mic","Escuta","Creme, azul-marinho, laranja e azul"],["agenda","calendar","Agenda","Branco, preto e cartões coloridos"],["arquivo","archive","Arquivo","Verde-oliva e pastas claras"],["fluxo","layers","Fluxo","Cinza claro e pastas pastel"],["campo","camera","Campo","Espiral, quadriculado e polaroides"],["papelaria","edit","Papelaria","Creme, verde e cores de papelaria"],["pastas","folder","Pastas","Quadriculado e pastas coloridas"],["painel","grid","Painel","Bege, coluna lateral e cartões"]];
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
 function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
 function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
-/* 2.54 (Jean: "Volte pro antigo, mas aplique isso em temas do
-   mesmo jeito que tá"): o padrão volta a ser o antigo (Verde) e o
-   layout caderno fica só como tema, igualzinho, no menu Tema.
-   Quem abriu a 2.53 e foi passado para Caderno volta uma vez ao
-   antigo; depois a escolha no menu Tema fica guardada. */
-if(!DB.prefs.antigo254){DB.prefs.antigo254=true;if(DB.prefs.caderno253&&DB.prefs.skin==="caderno")setSkin("verde")}
+/* 2.73 (Jean: "Apague o modo caderno"): tema Caderno apagado.
+   Quem estava nele volta ao Verde; notas e dados intactos. */
+if(DB.prefs.skin==="caderno")setSkin("verde")
 DB.notes=Array.isArray(DB.notes)?DB.notes:[];DB.folders=Array.isArray(DB.folders)?DB.folders:[];DB.collections=Array.isArray(DB.collections)?DB.collections:[];DB.canvas=Array.isArray(DB.canvas)?DB.canvas:[];DB.templates=Array.isArray(DB.templates)?DB.templates:[];DB.stats=DB.stats&&typeof DB.stats==="object"?DB.stats:{};DB.prefs=DB.prefs&&typeof DB.prefs==="object"?DB.prefs:{};
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null,saveDirty=false,_perfEpoch=0;
@@ -878,7 +875,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.72</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.73</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -924,7 +921,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.72</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.73</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -998,7 +995,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.72</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.73</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1103,28 +1100,16 @@ function packGrid(){/* 2.62: encaixar sem espaço vazio (Jean) — masonry
    const span=Math.max(1,Math.ceil((h+gap)/(rowH+gap)));
    c.style.gridRowEnd="span "+span})})}
 let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(packGrid,120)});
-/* 2.53: estrutura do layout caderno aprovado no espaço —
-   abas coloridas de fichário na lateral direita e chips de
-   categoria (coleções) no topo. Só no tema Caderno; nos outros
-   temas a tela fica como estava. Todas as funções continuam. */
-const BINDER_TABS=[["indice","Índice","#3b332a"],["diario","Diário","#a85b52"],["tarefas","Tarefas","#6d7f57"],["notas","Notas","#d99a2b"],["grafo","Grafo","#42617a"],["colecoes","Coleções","#6b5570"],["lixeira","Lixeira","#5a5a72"]];
+/* Abas laterais do tema Reflexão. */
 function binderActive(){if(panelOpen==="colecoes")return"colecoes";if(filter.smart==="checklist")return"tarefas";if(filter.smart==="diario")return"diario";if(!filter.col&&!filter.tag&&!filter.smart&&!filter.q)return"notas";return""}
 const REFLEX_TABS=[["inicio","Início","#e8e0cc","#3f4a3a"],["manha","Manhã","#96613c","#fff8ea"],["meiodia","Meio-dia","#66755a","#fff8ea"],["noite","Noite","#3f4a3a","#fff8ea"],["arquivo","Arquivo","#5f6b50","#fff8ea"],["apoio","Apoio","#96613c","#fff8ea"]];
-function binderTabsOrdered(){const base=BINDER_TABS;const ord=Array.isArray(DB.prefs.binderOrder)?DB.prefs.binderOrder:[];const by={};base.forEach(t=>by[t[0]]=t);const out=ord.map(k=>by[k]).filter(Boolean);base.forEach(t=>{if(!out.includes(t))out.push(t)});return out}
-function binderTabsHTML(){const skin=currentSkin();if(skin!=="caderno"&&skin!=="reflexao")return"";const act=binderActive();
- const tabs=skin==="reflexao"?REFLEX_TABS:binderTabsOrdered();
- return`<nav class="bindertabs${skin==="reflexao"?" rf-tabs":""}" aria-label="Fichas laterais">${tabs.map(([k,l,c,fg])=>{const on=act===k||(k==="inicio"&&act==="notas")||(k==="manha"&&act==="diario")||(k==="meiodia"&&act==="tarefas");return`<button class="bindertab ${on?"on":""}" data-bindertab="${k}" style="--tab:${c}${fg?`;color:${fg}`:""}" aria-pressed="${on}" title="${l} — segurar e arrastar para ordenar">${l}</button>`}).join("")}${skin==="caderno"?`<button class="bindertab bindersort" data-bindersort="1" style="--tab:#8a7a5c" aria-label="Ordenar fichas" title="Ordenar fichas">Ordenar</button>`:""}</nav>`}
-function binderSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar fichas</div>`+[["original","Ordem original"],["az","A a Z"],["za","Z a A"],["inverter","Inverter a ordem atual"]].map(([k,l])=>`<button data-bsort="${k}">${l}</button>`).join("")+`<div class="mi">Também podes segurar uma ficha e arrastar para cima ou para baixo.</div>`);
- m.querySelectorAll("[data-bsort]").forEach(b=>b.onclick=()=>{const k=b.dataset.bsort;let ord=binderTabsOrdered().map(t=>t[0]);
-  if(k==="original")ord=BINDER_TABS.map(t=>t[0]);
-  else if(k==="az")ord=binderTabsOrdered().slice().sort((a,b)=>a[1].localeCompare(b[1],"pt")).map(t=>t[0]);
-  else if(k==="za")ord=binderTabsOrdered().slice().sort((a,b)=>b[1].localeCompare(a[1],"pt")).map(t=>t[0]);
-  else ord=ord.reverse();
-  DB.prefs.binderOrder=ord;save();closeMenus();renderSide();toast("Fichas ordenadas")})}
-function categoryChipsHTML(){if(!["caderno","arquivo","fluxo","papelaria","pastas"].includes(currentSkin()))return"";
+function binderTabsHTML(){const skin=currentSkin();if(skin!=="reflexao")return"";const act=binderActive();
+ const tabs=REFLEX_TABS;
+ return`<nav class="bindertabs${skin==="reflexao"?" rf-tabs":""}" aria-label="Fichas laterais">${tabs.map(([k,l,c,fg])=>{const on=act===k||(k==="inicio"&&act==="notas")||(k==="manha"&&act==="diario")||(k==="meiodia"&&act==="tarefas");return`<button class="bindertab ${on?"on":""}" data-bindertab="${k}" style="--tab:${c}${fg?`;color:${fg}`:""}" aria-pressed="${on}" title="${l}">${l}</button>`}).join("")}</nav>`}
+function categoryChipsHTML(){if(!["arquivo","fluxo","papelaria","pastas"].includes(currentSkin()))return"";
  const cols=DB.collections.slice(0,12);
  return`<div class="catchips" role="group" aria-label="Categorias"><button class="catchip ${!filter.col?"on":""}" data-pcol="">Todas</button>${cols.map((c,i)=>`<button class="catchip ${filter.col===c.id?"on":""}" data-pcol="${c.id}" style="--cat:${["#6d7f57","#c46a5e","#d99a2b","#42617a","#6b5570","#3f7d6b"][i%6]}">${esc(c.name)}</button>`).join("")}</div>`}
-function bindBinderTabs(){const bs=$("[data-bindersort]");if(bs)bs.onclick=e=>{e.stopPropagation();binderSortMenu(e.currentTarget)};
+function bindBinderTabs(){
  $$("[data-bindertab]").forEach(b=>{let sy=0,drag=false,pid=null;
   b.addEventListener("pointerdown",e=>{sy=e.clientY;drag=false;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(err){}});
   b.addEventListener("pointermove",e=>{if(pid===null||e.pointerId!==pid)return;const dy=e.clientY-sy;if(!drag&&Math.abs(dy)>14){drag=true;b.classList.add("tabdrag")}if(!drag)return;e.preventDefault();b.style.transform=`translateY(${dy}px) rotate(-3deg)`;
@@ -1133,7 +1118,7 @@ function bindBinderTabs(){const bs=$("[data-bindersort]");if(bs)bs.onclick=e=>{e
    if(before&&before!==b.nextElementSibling)b.parentElement.insertBefore(b,before);
    else if(!before&&b.nextElementSibling&&b.nextElementSibling.dataset.bindertab)b.parentElement.appendChild(b)});
   const up=e=>{if(pid===null||e.pointerId!==pid)return;pid=null;if(!drag)return;drag=false;b.classList.remove("tabdrag");b.style.transform="";b.dataset.suppress="1";setTimeout(()=>delete b.dataset.suppress,400);
-   DB.prefs.binderOrder=[...b.parentElement.querySelectorAll("[data-bindertab]")].map(x=>x.dataset.bindertab);save();renderSide();toast("Fichas ordenadas")};
+   renderSide()};
   b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
   b.onclick=()=>{if(b.dataset.suppress)return;const k=b.dataset.bindertab;
  if(k==="grafo"){showGraph();return}
@@ -1194,9 +1179,9 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  else listHTML=`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`;
  listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
- const caderno=currentSkin()==="caderno",reflexao=currentSkin()==="reflexao",skin257=currentSkin();
+ const reflexao=currentSkin()==="reflexao",skin257=currentSkin();
  $("#side").innerHTML=`${binderTabsHTML()}
- <div class="topbox glass${caderno?" nb-top":reflexao?" rf-top":["escuta","agenda","arquivo","fluxo","campo","papelaria","pastas","painel"].includes(skin257)?" th-top th-"+skin257:""}">
+ <div class="topbox glass${reflexao?" rf-top":["escuta","agenda","arquivo","fluxo","campo","papelaria","pastas","painel"].includes(skin257)?" th-top th-"+skin257:""}">
 
   ${reflexao?`<div class="rf-head"><div class="rf-title">Reflexão semanal</div><div class="rf-sub">Pausa. Reflete. Realinha.</div></div><div class="rf-week"><span>Semana de</span><b>${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"})}</b></div>`:""}
   ${themeHeadHTML()}
@@ -1211,7 +1196,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
  ${reflexao?`<div class="rf-foot"><button data-rfback>‹ VOLTAR</button><span>NOTAS · ${topLive().length}</span><button data-rfnext>PRONTO&nbsp; SEGUINTE ›</button></div>`:""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.72</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.73</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -2808,7 +2793,7 @@ function collectionThemeMenu(anchor,c){const m=menu(anchor,
   c.updated=Date.now();save();closeMenus();renderSide();
   toast(c.skin?"Tema da coleção: "+skinMeta(c.skin)[2]:"Coleção sem tema próprio")})}
 let skinBeforeCol=null;
-function applyCollectionSkin(colObj){const want=colObj&&colObj.skin?colObj.skin:null;
+function applyCollectionSkin(colObj){const want=colObj&&colObj.skin&&SKINS.some(x=>x[0]===colObj.skin)?colObj.skin:null;
  if(want&&currentSkin()!==want){if(skinBeforeCol===null)skinBeforeCol=currentSkin();
   setSkin(want);applyTheme()}
  else if(!want&&skinBeforeCol!==null){setSkin(skinBeforeCol);skinBeforeCol=null;applyTheme()}}
@@ -4191,8 +4176,8 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode
 if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
-function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["caderno","reflexao","escuta","agenda","arquivo","fluxo","campo","papelaria","pastas","painel","carimbo","selo","coral","blocos","fichario","cosmos","mar"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
- const meta={caderno:["#f6efdd","#211a14"],reflexao:["#3f4a3a","#171f16"],verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"],cosmos:["#141b3d","#070a1f"],mar:["#dff3f7","#06222e"],escuta:["#f3e9dc","#1d1f2e"],agenda:["#ffffff","#141414"],arquivo:["#eef3df","#232b18"],fluxo:["#f4f4f6","#191a1e"],campo:["#f7f1e3","#211c15"],papelaria:["#fbf6ea","#1e241a"],pastas:["#f6f1e3","#1c1a24"],painel:["#f1eadd","#211d18"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
+function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["reflexao","escuta","agenda","arquivo","fluxo","campo","papelaria","pastas","painel","carimbo","selo","coral","blocos","fichario","cosmos","mar"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
+ const meta={reflexao:["#3f4a3a","#171f16"],verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"],cosmos:["#141b3d","#070a1f"],mar:["#dff3f7","#06222e"],escuta:["#f3e9dc","#1d1f2e"],agenda:["#ffffff","#141414"],arquivo:["#eef3df","#232b18"],fluxo:["#f4f4f6","#191a1e"],campo:["#f7f1e3","#211c15"],papelaria:["#fbf6ea","#1e241a"],pastas:["#f6f1e3","#1c1a24"],painel:["#f1eadd","#211d18"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
@@ -4937,8 +4922,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.72",EL_CACHE="entrelinhas-novo-v178";
+const EL_VERSION="2.73",EL_CACHE="entrelinhas-novo-v179";
 const EL_CHANGELOG=[
+ ["2.73","Tema Caderno apagado (Jean: \u201cApague o modo caderno\u201d): saiu do menu Tema e quem estava nele volta ao Verde, sem apagar notas nem dados. Só a fonte do Caderno fica no Reflexão: Caveat nos títulos, nas notas e no editor do tema Reflexão. Todos os outros temas, modos e funções intactos."],
  ["2.72","Obsidian com as letras nas linhas (captura do Jean): no Caderno e na Reflexão, cada linha do modo Obsidian — coleções e notas — pousa a base da letra na pauta, sem a linha atravessar o texto. Mini cards deitados à direita e ícone do Tema único por tema da 2.71 intactos."],
  ["2.71","Mini cards tudo deitado no lado direito do Caderno (Jean: \u201cMas é tudo deitado como tava assim no lado direito\u201d): Buscar, Nova, Apoie, Noturno, Tema, Conta, Mais, Lista, Modos e as fichas do fichário (Índice, Diário, Tarefas, Notas, Grafo, Coleções, Lixeira e Ordenar) voltam a ser fichas estreitas com o nome deitado na vertical, como as abas da captura. Sem ícones, só nomes. Nos outros modos, o ícone do Tema muda mesmo ao passar os temas: cada tema tem ícone único (Cosmos estrela, Campo câmara, Arquivo arquivo) e cor própria no botão. Funções, modos e dados intactos."],
  ["2.70","Notas do Caderno no tamanho da captura do Jean: no modo Grade, duas notas por fileira como na imagem, com título e preview proporcionais ao cartão (sem a letra gigante que espremia), capa inteira mais baixa e altura mínima de cartão de grade. Lista continua largura toda e cada modo continua do jeito dele; mini cards com nomes à direita e contraste da Agenda da 2.69 intactos."],
@@ -5094,7 +5080,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.72"&&EL_CACHE.endsWith("v178"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.73"&&EL_CACHE.endsWith("v179"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","calendario","tempo"];
