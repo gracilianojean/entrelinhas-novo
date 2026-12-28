@@ -2161,3 +2161,16 @@ body.skin-reflexao .task .ttin{font-size:calc(var(--note-font,20px)*1.25)!import
 .kanban .kcol::-webkit-scrollbar{display:none}
 .kanban .khead{position:sticky;top:-10px;z-index:3;padding-top:10px;margin-top:-10px;background:inherit}
 .kanban .note-card{touch-action:pan-x pan-y}
+
+/* ---------- 2.78 KANBAN SEM VAZIO EMBAIXO (Jean, captura 05:22: "Pq esse vazio em baixo?") ----------
+   Causa: a coluna parava na altura do conteudo (max-height da 2.77) e o
+   resto da tela ficava vazio. Agora, no modo Kanban, a lista vira coluna
+   flexivel: barra inicial/chips/rodape na altura deles e o quadro ocupa
+   todo o espaco que sobra ate ao fim da tela; cada coluna estica com ele
+   e continua a descer por dentro (2.77), sem vazio embaixo. */
+#side:has(>#noteList>.kanban){display:flex;flex-direction:column;padding-bottom:calc(8px + var(--sab))!important}
+#side:has(>#noteList>.kanban)>*{flex:0 0 auto}
+#side:has(>#noteList>.kanban)>#noteList{flex:1 1 auto;min-height:0;display:flex}
+#side:has(>#noteList>.kanban) .kanban{flex:1 1 auto;min-height:0;align-items:stretch;padding-bottom:0}
+#side:has(>#noteList>.kanban) .kanban .kcol{align-self:stretch;max-height:none}
+#side:has(>#noteList>.kanban)>.sidecount{margin-top:8px!important}
