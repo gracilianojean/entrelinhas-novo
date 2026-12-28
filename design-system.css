@@ -6316,3 +6316,25 @@ body.skin-caderno .bindertab.on{width:36px!important}
 .minbtn[data-skin="pastas"]{color:#7a4fa3!important}
 .minbtn[data-skin="painel"]{color:#7a5c3e!important}
 [data-theme=dark] .minbtn[data-skin]{filter:brightness(1.55)}
+
+/* 2.72: Obsidian — letras nas linhas (captura do Jean): no
+   Caderno/Reflexão cada linha do Obsidian (coleção e nota) tem
+   a sua pauta no fundo e a base da letra pousa nela, sem a
+   linha atravessar o texto. */
+body:is(.skin-caderno,.skin-reflexao) .obslist{gap:0!important}
+body:is(.skin-caderno,.skin-reflexao) .obscol-notes{gap:0!important}
+body:is(.skin-caderno,.skin-reflexao) .obscol,
+body:is(.skin-caderno,.skin-reflexao) .obslist .note-card.obsrow,
+body:is(.skin-caderno,.skin-reflexao) .note-card.obsrow{
+ height:56px!important;min-height:56px!important;max-height:56px!important;
+ align-items:flex-end!important;padding:0 14px 11px!important;
+ background:rgba(246,239,221,.94)!important;border-radius:0!important;
+ border-bottom:1px solid rgba(91,120,140,.38)!important;box-shadow:none!important}
+body:is(.skin-caderno,.skin-reflexao) .obsname,
+body:is(.skin-caderno,.skin-reflexao) .obscol-name{
+ font-size:19px!important;line-height:1.15!important}
+[data-theme=dark] body:is(.skin-caderno,.skin-reflexao) .obscol,
+[data-theme=dark] body:is(.skin-caderno,.skin-reflexao) .obslist .note-card.obsrow,
+[data-theme=dark] body:is(.skin-caderno,.skin-reflexao) .note-card.obsrow{
+ background:rgba(33,26,20,.94)!important;
+ border-bottom-color:rgba(201,184,150,.34)!important}
