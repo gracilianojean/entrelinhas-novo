@@ -2081,3 +2081,44 @@
 
 /* 2.73: tema Caderno apagado; só a fonte dele (Caveat) fica no Reflexão */
 body.skin-reflexao .rf-title,body.skin-reflexao .rf-sub,body.skin-reflexao .grade-title,body.skin-reflexao .caltitle,body.skin-reflexao #noteTitle,body.skin-reflexao .note-card .nc-title,body.skin-reflexao .note-card .nc-prev,body.skin-reflexao #editor,body.skin-reflexao #reader{font-family:"Caveat",cursive}
+
+/* 2.74: Reflexão — letras dentro da nota maiores (captura do Jean:
+   pequenas comparadas com a frente do tema, título 26px/preview 21px).
+   Texto 23px -> 29px, pauta 32px -> 40px na mesma proporção, base da
+   letra continua pousada na linha. Título 32px -> 36px. */
+body.skin-reflexao #noteTitle{font-size:36px!important}
+body.skin-reflexao :is(#editor,#reader){font-size:29px!important;line-height:40px!important;padding-top:12px!important;background-image:repeating-linear-gradient(180deg,transparent 0 39px,rgba(91,120,140,.28) 39px 40px)!important;background-size:100% 40px!important}
+[data-theme=dark] body.skin-reflexao :is(#editor,#reader){background-image:repeating-linear-gradient(180deg,transparent 0 39px,rgba(201,184,150,.30) 39px 40px)!important}
+body.skin-reflexao #reader :is(p,li,blockquote){font-size:29px!important;line-height:40px!important}
+body.skin-reflexao #reader :is(h1,h2,h3){line-height:40px!important}
+body.skin-reflexao .task .ttin{font-family:"Caveat",cursive;font-size:25px!important}
+/* 2.74: cores dos ícones ilegíveis (captura do Jean) — na nota aberta do
+   Reflexão a barra estava clara com ícones claros por cima. Barra volta
+   ao verde-oliva do tema com ícones creme (contraste alto), círculos com
+   fundo e borda visíveis; no noturno, barra escura e ícones claros. */
+body.skin-reflexao .notebar{background:#3f4a3a!important;color:#f7f3e8!important;border:1px solid #333d30!important}
+[data-theme=dark] body.skin-reflexao .notebar{background:#171f16!important;border-color:#47523f!important}
+body.skin-reflexao .notebar :is(.iconbtn,.modefab,.helpbtn){background:rgba(247,243,232,.16)!important;color:#f7f3e8!important;border:1px solid rgba(247,243,232,.55)!important;opacity:1!important}
+body.skin-reflexao .notebar :is(.iconbtn,.modefab,.helpbtn) .icn{color:#f7f3e8!important;opacity:1!important}
+body.skin-reflexao .notebar .seg{background:#efe9d8!important;border:1px solid rgba(247,243,232,.55)!important}
+body.skin-reflexao .notebar .seg button{color:#33382c!important;opacity:1!important}
+body.skin-reflexao .notebar .seg button.on{background:#2e3a2c!important;color:#f7f3e8!important}
+body.skin-reflexao .notebar .seg button.on .icn{color:#f7f3e8!important}
+/* ícones do topo e das barras legíveis em todos os temas: cor de tinta do
+   tema, sem desvanecer, traço mais grosso */
+body .topbox :is(.apoie,.accountbtn,.helpbtn,.modefab.docked,.iconbtn,.circle){color:var(--ds-ink)!important;opacity:1!important}body .topbox .minbtn{opacity:1!important}
+body .topbox :is(.apoie,.accountbtn,.helpbtn,.modefab.docked,.minbtn,.iconbtn,.circle) .icn{opacity:1!important;stroke-width:2.2}
+body .topbox .apoie .icn{color:#2e6b45!important;fill:#2e6b45!important}
+[data-theme=dark] body .topbox .apoie .icn{color:#8fd8ae!important;fill:#8fd8ae!important}
+body .notebar :is(.iconbtn,.modefab,.helpbtn) .icn{opacity:1!important;stroke-width:2.2}
+body .writebar-pill button{color:var(--ds-ink)!important;opacity:1!important}
+body .writebar-pill button .icn{color:var(--ds-ink)!important;opacity:1!important;stroke-width:2.1}
+/* ícone do Tema: cores mais escuras no claro para se ler no creme/branco */
+.minbtn[data-skin="agenda"]{color:#8a5f00!important}
+.minbtn[data-skin="painel"]{color:#5f4426!important}
+.minbtn[data-skin="campo"]{color:#5a3a20!important}
+.minbtn[data-skin="arquivo"]{color:#45551f!important}
+.minbtn[data-skin="reflexao"]{color:#3f4a3a!important}
+
+/* 2.74: sem a barra verde inicial do Reflexão (captura do Jean) */
+body.skin-reflexao .rf-head{display:none!important}
