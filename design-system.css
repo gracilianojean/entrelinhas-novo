@@ -2148,3 +2148,16 @@ body.skin-reflexao .task .ttin{font-size:calc(var(--note-font,20px)*1.25)!import
 .ckprev-item.done .ckprev-box,input[type=checkbox]:checked{animation:elCheckPop .3s cubic-bezier(.2,.9,.25,1)}
 .note-card .pinmini{animation:elPinPulse .38s cubic-bezier(.2,.9,.25,1) backwards}
 @media(prefers-reduced-motion:reduce){.topbox .row>*,.bindertabs .bindertab,.subcard-wrap,.ckprev-item.done .ckprev-box,input[type=checkbox]:checked,.note-card .pinmini{animation:none!important}.note-card .cardthumb{transition:none!important}.note-card:hover .cardthumb,.note-card:active .cardthumb{transform:none;filter:none}}
+
+/* ---------- 2.77 KANBAN DESCE (Jean, captura 05:18: "não consigo descer pra ver as notas") ----------
+   Causa: .kanban tinha overflow-x:auto (o overflow-y vira auto) com
+   overscroll-behavior:contain herdado da regra geral — o gesto vertical
+   morria no quadro e nunca encadeava para a lista (#side). Agora cada
+   coluna desce por dentro até ao fim e, no fim, o gesto encadeia para a
+   lista; de lado continua a passar de coluna. Cabeçalho da coluna fica
+   visível enquanto desce. */
+.kanban{touch-action:pan-x pan-y;overscroll-behavior-x:contain;overscroll-behavior-y:auto;align-items:flex-start}
+.kanban .kcol{align-self:flex-start;max-height:calc(100dvh - 148px - var(--sat) - var(--sab));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y}
+.kanban .kcol::-webkit-scrollbar{display:none}
+.kanban .khead{position:sticky;top:-10px;z-index:3;padding-top:10px;margin-top:-10px;background:inherit}
+.kanban .note-card{touch-action:pan-x pan-y}

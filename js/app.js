@@ -816,7 +816,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.77</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -862,7 +862,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.77</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -936,7 +936,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.77</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1137,7 +1137,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
  ${reflexao?`<div class="rf-foot"><button data-rfback>‹ VOLTAR</button><span>NOTAS · ${topLive().length}</span><button data-rfnext>PRONTO&nbsp; SEGUINTE ›</button></div>`:""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.76</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.77</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1482,6 +1482,11 @@ function bindCards(root){if(!root)return;
   const autoScroll=()=>{scrollRaf=0;if(!dragging)return;const vh=innerHeight;let v=0;
    if(lastY<120)v=-Math.ceil((120-lastY)/4);else if(lastY>vh-120)v=Math.ceil((lastY-(vh-120))/4);
    if(v&&side){side.style.scrollBehavior="auto";side.scrollTop+=v;place(lastX,lastY)}
+   const kc=document.elementFromPoint?document.elementFromPoint(lastX,lastY):null;
+   const kcol=kc&&kc.closest?kc.closest(".kanban .kcol"):null;
+   if(kcol&&kcol.scrollHeight>kcol.clientHeight){const kr=kcol.getBoundingClientRect();let kv=0;
+    if(lastY<kr.top+70)kv=-Math.ceil((kr.top+70-lastY)/4);else if(lastY>kr.bottom-70)kv=Math.ceil((lastY-(kr.bottom-70))/4);
+    if(kv){kcol.scrollTop+=kv;place(lastX,lastY);reorder(lastX,lastY)}}
    scrollRaf=requestAnimationFrame(autoScroll)};
   const place=(x,y)=>{card.style.transform=`translate(${x-sx}px,${y-sy}px) scale(1.03) rotate(-1deg)`};
   const reorder=(x,y)=>{const els=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)].filter(Boolean);
@@ -4859,8 +4864,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.76",EL_CACHE="entrelinhas-novo-v182";
+const EL_VERSION="2.77",EL_CACHE="entrelinhas-novo-v183";
 const EL_CHANGELOG=[
+ ["2.77","Kanban desce: cada coluna rola por dentro at\u00e9 ao fim para ver as notas de baixo, o cabe\u00e7alho da coluna fica vis\u00edvel e, no fim da coluna, o gesto continua para a lista; de lado continua a passar de coluna. Temas, modos, fun\u00e7\u00f5es e dados intactos."],
  ["2.76","Sem efeito ao abrir notas (Jean: \u201cTire\u201d): saiu o acorde\u00e3o ao tocar/passar nas notas, o zoom diagonal que rodava e endireitava ao abrir e o detalhe em camadas \u2014 a nota abre direto, sem transi\u00e7\u00e3o. As outras anima\u00e7\u00f5es leves (\u00edcones do topo, abas laterais, capa, subp\u00e1ginas, check, cora\u00e7\u00e3o) ficam. Temas, modos, fun\u00e7\u00f5es e dados intactos."],
  ["2.75","Abrir a nota rápido (Jean: \u201cQuando abre a nota, a transição tá lenta\u201d): o zoom diagonal do cartão passa de 640ms para 300ms e as camadas do detalhe assentam em cerca de 400ms no total, mantendo o efeito de levantar, rodar e endireitar. No Reflexão, as fontes são a escolha do Jean: a família escolhida em Fontes manda nos cartões, título, editor, leitura e checklist (Caveat só se for a escolhida), e o tamanho escolhido manda na mesma proporção maior do tema. Mais animações leves: ícones do topo em cascata, abas laterais a deslizar, capa a aproximar ao tocar, subpáginas em cascata, check a saltar e coração fixado a pulsar ao entrar, tudo desligado com movimento reduzido. Temas, modos, funções e dados intactos."],
  ["2.74","Reflexão com as letras dentro da nota maiores (captura do Jean: pequenas comparadas com a frente do tema): o texto da nota passa de 23px para 29px e o título para 36px, com a pauta a crescer na mesma proporção (32px para 40px) para a base da letra continuar certinha na linha, a editar e a ler. Cores dos ícones ilegíveis corrigidas: na nota aberta do Reflexão a barra volta ao verde-oliva do tema com ícones creme bem visíveis, e os ícones do topo e da barra de escrita ficam com a cor de tinta de cada tema, sem desvanecer e com traço mais grosso, claro e noturno. Saiu a barra verde inicial do Reflexão (Reflexão semanal / Pausa. Reflete. Realinha.), mantendo Semana de, ícones e abas laterais. Temas, modos, funções e dados intactos."],
@@ -5020,7 +5026,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.76"&&EL_CACHE.endsWith("v182"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.77"&&EL_CACHE.endsWith("v183"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","calendario","tempo"];
