@@ -6259,3 +6259,60 @@ body.skin-caderno .grid2 .nc-rel{font-size:10px!important}
 @media(max-width:360px){
  body.skin-caderno .grid2 .note-card,
  body.skin-caderno .mixedgrid .view-grade{min-height:150px!important;padding:12px 10px 32px!important}}
+
+/* 2.71: Jean — "Mas é tudo deitado como tava assim no lado
+   direito" (captura): TODOS os mini cards do lado direito do
+   Caderno voltam a ser fichas estreitas com o nome DEITADO
+   (texto vertical, como as abas ÍNDICE/DIÁRIO da captura),
+   incluindo Buscar/Nova/Apoie/Noturno/Tema/Conta/Mais/Lista/
+   Modos e as fichas do fichário. Sem ícones, só nomes. */
+body.skin-caderno #side{padding-right:42px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra{gap:3px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.search.solo-lupa,.nova-main.so-caneta,.apoie,.accountbtn,.modefab.docked,.fabslot){
+ width:32px!important;height:46px!important;min-width:32px!important;max-width:32px!important;min-height:46px!important;flex:0 0 46px!important;
+ padding:3px 0!important;border-radius:9px 0 0 9px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .modefab.docked{
+ width:32px!important;height:46px!important;min-width:32px!important;max-width:32px!important;min-height:46px!important;flex:0 0 46px!important;
+ padding:3px 0!important;border-radius:9px 0 0 9px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .railname{
+ writing-mode:vertical-rl!important;transform:rotate(180deg)!important;
+ font-size:10px!important;letter-spacing:.14em!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .search.solo-lupa.aberta{
+ width:auto!important;max-width:none!important;height:42px!important;min-height:42px!important;flex:none!important;right:46px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .search.solo-lupa.aberta .railname{display:none!important}
+body.skin-caderno .bindertabs{top:calc(447px + var(--sat,0px))!important;gap:3px!important}
+body.skin-caderno .bindertab{
+ writing-mode:vertical-rl!important;transform:rotate(180deg)!important;
+ width:32px!important;min-height:46px!important;height:46px!important;
+ font-size:10px!important;letter-spacing:.14em!important;padding:3px 0!important;
+ border-radius:0 9px 9px 0!important}
+body.skin-caderno .bindertab:nth-child(even){transform:rotate(182deg)!important}
+body.skin-caderno .bindertab.on{width:36px!important}
+@media(max-height:760px){
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra{gap:2px!important}
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.search.solo-lupa,.nova-main.so-caneta,.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:30px!important;height:38px!important;min-width:30px!important;max-width:30px!important;min-height:38px!important;flex-basis:38px!important}
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra .modefab.docked{
+  width:30px!important;height:38px!important;min-width:30px!important;max-width:30px!important;min-height:38px!important;flex-basis:38px!important}
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra .railname{font-size:9px!important}
+ body.skin-caderno .bindertabs{top:calc(366px + var(--sat,0px))!important;gap:2px!important}
+ body.skin-caderno .bindertab{width:30px!important;min-height:38px!important;height:38px!important;font-size:9px!important}
+ body.skin-caderno .bindertab.on{width:34px!important}}
+/* 2.71: ícone do Tema muda ao passar os temas (outros modos):
+   ícone único por tema no app.js + cor própria aqui. */
+.minbtn[data-skin="caderno"]{color:#5b4632!important}
+.minbtn[data-skin="verde"]{color:#2f6b4f!important}
+.minbtn[data-skin="minimal"]{color:#333!important}
+.minbtn[data-skin="cottage"]{color:#8a5a3b!important}
+.minbtn[data-skin="cosmos"]{color:#3b4a9e!important}
+.minbtn[data-skin="mar"]{color:#0e6e8c!important}
+.minbtn[data-skin="reflexao"]{color:#55663f!important}
+.minbtn[data-skin="escuta"]{color:#c45a1e!important}
+.minbtn[data-skin="agenda"]{color:#b8860b!important}
+.minbtn[data-skin="arquivo"]{color:#5c6e2e!important}
+.minbtn[data-skin="fluxo"]{color:#5a5f8a!important}
+.minbtn[data-skin="campo"]{color:#6e4a2f!important}
+.minbtn[data-skin="papelaria"]{color:#3f6b3a!important}
+.minbtn[data-skin="pastas"]{color:#7a4fa3!important}
+.minbtn[data-skin="painel"]{color:#7a5c3e!important}
+[data-theme=dark] .minbtn[data-skin]{filter:brightness(1.55)}
