@@ -1,6 +1,6 @@
-const C="entrelinhas-novo-v180";
+const C="entrelinhas-novo-v181";
 const META="entrelinhas-novo-meta";
-const CORE=[".","index.html?v=180","styles.css?v=180","design-system.css?v=180","js/app.js?v=180","js/pix.js?v=180","js/config.js?v=180","assets/icon.svg?v=180","manifest.webmanifest?v=180"];
+const CORE=[".","index.html?v=181","styles.css?v=181","design-system.css?v=181","js/app.js?v=181","js/pix.js?v=181","js/config.js?v=181","assets/icon.svg?v=181","manifest.webmanifest?v=181"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>{
  const vers=ks.filter(k=>/^entrelinhas-novo-v\d+$/.test(k)).sort();
