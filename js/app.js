@@ -77,18 +77,19 @@ DB.prefs=Object.assign({theme:"light",format:"lista",sort:"manual",font:20,cardV
    notas, + primeiro. Quem tinha os chips depois das notas
    (arrasto/"Mover partes") volta ao topo uma vez. */
 if(!DB.prefs.maisBarra247){DB.prefs.chipsAfter=false;DB.prefs.maisBarra247=true;DB.prefs.chipOrder=["mais",...(DB.prefs.chipOrder||[]).filter(k=>k!=="mais")]}
-/* 2.05: só os 3 primeiros temas (Jean): Verde, Minimalista e
-   Cottagecore, cada um com o seu noturno. Quem estava num tema
-   removido volta para Verde; nenhuma nota é apagada.
-   skin é a fonte atual; minimal/cottage ficam sincronizados para
-   backups e versões antigas continuarem a entender a escolha. */
-const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["minimal","half","Minimalista","Branco e cinza"],["cottage","palette","Cottagecore","Papel creme, marrom e bento pastel"],["cosmos","star","Cosmos","Imagem de céu estrelado"],["mar","image","Mar","Imagem de ondas azuis"],["reflexao","book","Reflexão","Verde-oliva, papel creme e abas laterais"],["escuta","mic","Escuta","Creme, azul-marinho, laranja e azul"],["agenda","calendar","Agenda","Branco, preto e cartões coloridos"],["arquivo","archive","Arquivo","Verde-oliva e pastas claras"],["fluxo","layers","Fluxo","Cinza claro e pastas pastel"],["campo","camera","Campo","Espiral, quadriculado e polaroides"],["papelaria","edit","Papelaria","Creme, verde e cores de papelaria"],["pastas","folder","Pastas","Quadriculado e pastas coloridas"],["painel","grid","Painel","Bege, coluna lateral e cartões"]];
+/* 2.79 (Jean: "Só deixe 4 temas (verde, agenda, pastas e
+   minimalista)"): só estes 4, nesta ordem, cada um com o seu
+   noturno. Quem estava noutro tema volta para Verde; coleção
+   com tema removido guardado é ignorada. Nenhuma nota é apagada.
+   skin é a fonte atual; minimal fica sincronizado para backups
+   e versões antigas continuarem a entender a escolha. */
+const SKINS=[["verde","sparkles","Verde","Creme e verde-sálvia"],["agenda","calendar","Agenda","Branco, preto e cartões coloridos"],["pastas","folder","Pastas","Quadriculado e pastas coloridas"],["minimal","half","Minimalista","Branco e cinza"]];
 const skinMeta=k=>SKINS.find(x=>x[0]===k)||SKINS[0];
-function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:DB.prefs.cottage?"cottage":DB.prefs.minimal?"minimal":"verde"}
-function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=k==="cottage";DB.prefs.minimal=k==="minimal"}
-/* 2.73 (Jean: "Apague o modo caderno"): tema Caderno apagado.
-   Quem estava nele volta ao Verde; notas e dados intactos. */
-if(DB.prefs.skin==="caderno")setSkin("verde")
+function currentSkin(){return SKINS.some(x=>x[0]===DB.prefs.skin)?DB.prefs.skin:!DB.prefs.skin&&DB.prefs.minimal?"minimal":"verde"}
+function setSkin(k){DB.prefs.skin=skinMeta(k)[0];DB.prefs.cottage=false;DB.prefs.minimal=DB.prefs.skin==="minimal"}
+/* 2.79: tema guardado fora dos 4 volta ao Verde (Minimalista
+   antigo sem skin continua Minimalista); notas/dados intactos. */
+if(!SKINS.some(x=>x[0]===DB.prefs.skin))setSkin(!DB.prefs.skin&&DB.prefs.minimal?"minimal":"verde")
 DB.notes=Array.isArray(DB.notes)?DB.notes:[];DB.folders=Array.isArray(DB.folders)?DB.folders:[];DB.collections=Array.isArray(DB.collections)?DB.collections:[];DB.canvas=Array.isArray(DB.canvas)?DB.canvas:[];DB.templates=Array.isArray(DB.templates)?DB.templates:[];DB.stats=DB.stats&&typeof DB.stats==="object"?DB.stats:{};DB.prefs=DB.prefs&&typeof DB.prefs==="object"?DB.prefs:{};
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null,saveDirty=false,_perfEpoch=0;
@@ -816,7 +817,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.78</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.79</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -862,7 +863,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.78</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.79</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -936,7 +937,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.78</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.79</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1041,13 +1042,7 @@ function packGrid(){/* 2.62: encaixar sem espaço vazio (Jean) — masonry
    const span=Math.max(1,Math.ceil((h+gap)/(rowH+gap)));
    c.style.gridRowEnd="span "+span})})}
 let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(packGrid,120)});
-/* Abas laterais do tema Reflexão. */
-function binderActive(){if(panelOpen==="colecoes")return"colecoes";if(filter.smart==="checklist")return"tarefas";if(filter.smart==="diario")return"diario";if(!filter.col&&!filter.tag&&!filter.smart&&!filter.q)return"notas";return""}
-const REFLEX_TABS=[["inicio","Início","#e8e0cc","#3f4a3a"],["manha","Manhã","#96613c","#fff8ea"],["meiodia","Meio-dia","#66755a","#fff8ea"],["noite","Noite","#3f4a3a","#fff8ea"],["arquivo","Arquivo","#5f6b50","#fff8ea"],["apoio","Apoio","#96613c","#fff8ea"]];
-function binderTabsHTML(){const skin=currentSkin();if(skin!=="reflexao")return"";const act=binderActive();
- const tabs=REFLEX_TABS;
- return`<nav class="bindertabs${skin==="reflexao"?" rf-tabs":""}" aria-label="Fichas laterais">${tabs.map(([k,l,c,fg])=>{const on=act===k||(k==="inicio"&&act==="notas")||(k==="manha"&&act==="diario")||(k==="meiodia"&&act==="tarefas");return`<button class="bindertab ${on?"on":""}" data-bindertab="${k}" style="--tab:${c}${fg?`;color:${fg}`:""}" aria-pressed="${on}" title="${l}">${l}</button>`}).join("")}</nav>`}
-function categoryChipsHTML(){if(!["arquivo","fluxo","papelaria","pastas"].includes(currentSkin()))return"";
+function categoryChipsHTML(){if(currentSkin()!=="pastas")return"";
  const cols=DB.collections.slice(0,12);
  return`<div class="catchips" role="group" aria-label="Categorias"><button class="catchip ${!filter.col?"on":""}" data-pcol="">Todas</button>${cols.map((c,i)=>`<button class="catchip ${filter.col===c.id?"on":""}" data-pcol="${c.id}" style="--cat:${["#6d7f57","#c46a5e","#d99a2b","#42617a","#6b5570","#3f7d6b"][i%6]}">${esc(c.name)}</button>`).join("")}</div>`}
 function bindBinderTabs(){
@@ -1074,21 +1069,14 @@ function bindBinderTabs(){
  else{filter.q="";if(k==="indice"){DB.prefs.format="lista";save()}}
  renderSide()}})}
 
-/* 2.57: temas das 4 imagens do Jean (Escuta, Agenda, Arquivo,
-   Fluxo) — cabeçalho próprio de cada um, sem barra lateral a
-   comer largura: nada espremido. */
+/* Cabeçalho próprio da Agenda e das Pastas, sem barra lateral
+   a comer largura: nada espremido. */
 function themeHeadHTML(){const skin=currentSkin(),n=topLive().length,now=new Date();
- if(skin==="escuta")return`<div class="th-head es-head"><span class="es-disc" aria-hidden="true"><i></i></span><div class="th-grow"><div class="th-title">Escuta</div><div class="th-sub">notas para ouvir de novo · ${n} notas</div></div></div><div class="es-tabs" role="group" aria-label="Vistas"><button data-bindertab="notas" style="--tab:#f2c9a8">Biblioteca</button><button data-bindertab="diario" style="--tab:#ff9a66">Diário</button><button data-bindertab="tarefas" style="--tab:#2f4fb0;color:#fff">Tarefas</button></div>`;
  if(skin==="agenda"){const sel=agendaSel?new Date(agendaSel+"T12:00:00"):now;const dow=(sel.getDay()+6)%7,mon=new Date(sel);mon.setDate(sel.getDate()-dow+agendaWeekOff*7);
   const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const days=["S","T","Q","Q","S","S","D"].map((l,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const on=agendaSel?iso(d)===agendaSel:iso(d)===iso(now);return`<button type="button" class="ag-daybtn ${on?"on":""}" data-agday="${iso(d)}" aria-label="${d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}" aria-pressed="${on}"><small>${l}</small><b>${d.getDate()}</b></button>`}).join("");
   return`<div class="th-head ag-head"><div class="th-grow"><div class="th-title">Agenda</div><div class="th-sub">${sel.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${agendaSel?" · notas desse dia":""}</div><div class="ag-nav"><button type="button" class="chip minichip" data-agweek="-1" aria-label="Semana anterior">‹ Semana</button><button type="button" class="chip minichip" data-agtoday>Hoje</button><button type="button" class="chip minichip" data-agweek="1" aria-label="Semana seguinte">Semana ›</button><label class="chip minichip ag-pick">Data<input type="date" data-agdate value="${agendaSel||iso(now)}" aria-label="Escolher data da Agenda"></label>${agendaSel?`<button type="button" class="chip minichip" data-agall>Todas</button>`:""}</div></div><div class="ag-day">${sel.getDate()}</div></div><div class="ag-week" role="group" aria-label="Dias da semana">${days}</div>`}
- if(skin==="arquivo")return`<div class="th-head ar-head"><div class="th-grow"><div class="th-title">Arquivo</div><div class="th-sub">${n} notas · ${DB.collections.length} pastas</div></div><span class="ar-ring" aria-hidden="true">${n}</span></div><div class="th-lab">Pastas</div>`;
- if(skin==="fluxo")return`<div class="th-head fl-head"><div class="th-grow"><div class="th-title">Meus fluxos</div><div class="th-sub">${n} notas · ${DB.collections.length} pastas</div></div></div><div class="th-lab">Pastas</div>`;
- if(skin==="campo")return`<div class="th-head cp-head"><div class="th-grow"><div class="th-title">Notas de campo</div><div class="th-sub">${n} notas guardadas</div></div><div class="cp-month"><small>MÊS</small><b>${now.toLocaleDateString("pt-BR",{month:"long"})}</b></div></div>`;
- if(skin==="papelaria")return`<div class="pp-head"><div class="pp-kicker">PAPEL · IDEIAS · BONS DIAS</div><div class="th-title pp-title">Papelaria</div><div class="th-sub">As pequenas coisas deixam o dia melhor · ${n} notas</div><div class="pp-dots" aria-hidden="true">${["#a8b394","#5c6e3a","#5b84ae","#e07a3f","#e9b44c","#a9c6de","#a15c3b","#e8e0d0"].map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>`;
  if(skin==="pastas")return`<div class="th-head ps-head"><div class="th-grow"><div class="ps-kicker">COLEÇÕES · ${DB.collections.length}</div><div class="th-title ps-title">Minhas <mark>pastas</mark></div><div class="th-sub">${n} notas, cada uma no seu lugar</div></div><div class="ps-stack" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
- if(skin==="painel"){const done=topLive().filter(x=>{const ci=checkInfo(x);return ci&&ci.falta===0}).length;const pct=n?Math.round(done/n*100):0;return`<div class="pn-head"><div class="pn-rail" role="group" aria-label="Vistas"><span class="pn-ava" aria-hidden="true">E</span><button data-bindertab="notas" aria-label="Notas">${ic('grid')}</button><button data-bindertab="diario" aria-label="Diário">${ic('calendar')}</button><button data-bindertab="tarefas" aria-label="Tarefas">${ic('checkSq')}</button><button data-bindertab="colecoes" aria-label="Coleções">${ic('layers')}</button></div><div class="th-grow"><div class="th-sub pn-date">${now.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</div><div class="th-title pn-title">Linha de hoje</div><div class="pn-cards"><div class="pn-card"><b>Resumo de hoje</b><small>${n} notas · ${DB.collections.length} coleções</small></div><div class="pn-ring" style="--pct:${pct}"><b>${pct}%</b><small>feitas</small></div></div></div></div>`}
  return""}
 function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections.find(c=>c.id===filter.col):null);let ns=filtered();if(currentSkin()==="agenda"&&agendaSel){ns=ns.filter(n=>{const iso=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};return iso(n.updated)===agendaSel||iso(n.created)===agendaSel||(n.reminder&&iso(n.reminder)===agendaSel)})}const allTags=[...new Set(topLive().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
@@ -1120,11 +1108,10 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  else listHTML=`<div class="mixedgrid">${ns.map(cardFor).join("")}</div>`;
  listHTML=somaHTML+listHTML;
  const rems=live().filter(n=>n.reminder).sort((a,b)=>a.reminder-b.reminder).slice(0,5);
- const reflexao=currentSkin()==="reflexao",skin257=currentSkin();
- $("#side").innerHTML=`${binderTabsHTML()}
- <div class="topbox glass${reflexao?" rf-top":["escuta","agenda","arquivo","fluxo","campo","papelaria","pastas","painel"].includes(skin257)?" th-top th-"+skin257:""}">
+ const skin257=currentSkin();
+ $("#side").innerHTML=`
+ <div class="topbox glass${["agenda","pastas"].includes(skin257)?" th-top th-"+skin257:""}">
 
-  ${reflexao?`<div class="rf-week"><span>Semana de</span><b>${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"})}</b></div>`:""}
   ${themeHeadHTML()}
   <div class="row juntos-barra"><label class="search solo-lupa${searchOpen||filter.q?" aberta":""}" title="Buscar nota" aria-label="Buscar nota">${ic('search')}<span class="railname">Buscar</span><input id="q" placeholder="Buscar nota…" aria-label="Buscar nota" value="${esc(filter.q)}"></label><button class="nova-main so-caneta" data-menu id="novaBtn" aria-label="Nova nota" title="Nova nota"><span class="plus caneta">${ic('edit')}</span><span class="railname">Nova</span></button>${syncPillHTML()}<button class="apoie" id="apoieBtn" aria-label="Apoie o projeto" title="Apoie o projeto">${ic('heart')}<span class="railname">Apoie</span></button><button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}<span class="railname">${DB.prefs.theme==="dark"?"Claro":"Noturno"}</span></button><button class="accountbtn minbtn ${currentSkin()!=="verde"?"on":""}" id="minimalBtn" data-skin="${currentSkin()}" data-menu aria-haspopup="menu" aria-label="Tema: ${skinMeta(currentSkin())[2]} — tocar para trocar" title="Tema: ${skinMeta(currentSkin())[2]}">${ic(skinMeta(currentSkin())[1])}<span class="railname">Tema</span></button><button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}<span class="railname">Conta</span></button><button class="accountbtn maisbtn" data-menu id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span><span class="railname">Mais</span></button><button class="accountbtn groupbtn ${panelOpen||filter.tag||filter.col?"on":""}" data-menu id="groupBtn" title="Lista, ordenar, tags e coleções" aria-label="Lista, ordenar, tags e coleções" aria-haspopup="menu">${ic('sliders')}<span class="railname">Lista</span></button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
@@ -1136,8 +1123,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- ${reflexao?`<div class="rf-foot"><button data-rfback>‹ VOLTAR</button><span>NOTAS · ${topLive().length}</span><button data-rfnext>PRONTO&nbsp; SEGUINTE ›</button></div>`:""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.78</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.79</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1183,8 +1169,6 @@ function bindSide(){
  const agt=$("[data-agtoday]");if(agt)agt.onclick=()=>{const d=new Date();agendaSel=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");agendaWeekOff=0;renderSide()};
  const aga=$("[data-agall]");if(aga)aga.onclick=()=>{agendaSel=null;agendaWeekOff=0;renderSide()};
  const agd=$("[data-agdate]");if(agd)agd.onchange=()=>{if(agd.value){agendaSel=agd.value;agendaWeekOff=0;renderSide()}};
- const rfb=$("[data-rfback]");if(rfb)rfb.onclick=()=>{panelOpen=null;filter.col=null;filter.tag=null;filter.smart=null;filter.q="";renderSide()};
- const rfn=$("[data-rfnext]");if(rfn)rfn.onclick=()=>{const nb=$("#novaBtn");if(nb)nb.click()};
  const q=$("#q");const qlab=q?q.closest(".search.solo-lupa"):null;if(qlab&&q){qlab.onclick=()=>{if(!searchOpen){searchOpen=true;qlab.classList.add("aberta");setTimeout(()=>q.focus(),0)}};q.onfocus=()=>{searchOpen=true;qlab.classList.add("aberta")};q.onblur=()=>{if(!q.value){searchOpen=false;qlab.classList.remove("aberta")}}}
  const sp=$("#syncPill");if(sp)sp.onclick=showLogin;
  const rob=$("#remsOpenBtn");if(rob)rob.onclick=()=>{remsOpen=true;renderSide()};
@@ -4118,8 +4102,8 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(view==="note"&&mode
 if(window.visualViewport){visualViewport.addEventListener("resize",writeBarPos);visualViewport.addEventListener("scroll",writeBarPos)}
 addEventListener("resize",writeBarPos);
 /* ---------- início ---------- */
-function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.toggle("cottage",skin==="cottage");["reflexao","escuta","agenda","arquivo","fluxo","campo","papelaria","pastas","painel","carimbo","selo","coral","blocos","fichario","cosmos","mar"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
- const meta={reflexao:["#3f4a3a","#171f16"],verde:["#f8f5ee","#0b0f16"],minimal:["#ffffff","#09090b"],cottage:["#f1e7d3","#211710"],carimbo:["#e9ddca","#211710"],selo:["#f3e7d2","#211710"],coral:["#fbf6ee","#171310"],blocos:["#f4ead8","#17130f"],fichario:["#f1eadc","#211a14"],cosmos:["#141b3d","#070a1f"],mar:["#dff3f7","#06222e"],escuta:["#f3e9dc","#1d1f2e"],agenda:["#ffffff","#141414"],arquivo:["#eef3df","#232b18"],fluxo:["#f4f4f6","#191a1e"],campo:["#f7f1e3","#211c15"],papelaria:["#fbf6ea","#1e241a"],pastas:["#f6f1e3","#1c1a24"],painel:["#f1eadd","#211d18"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
+function applyTheme(){const skin=currentSkin();document.documentElement.dataset.theme=DB.prefs.theme;document.body.dataset.skin=skin;document.body.classList.toggle("minimal",skin==="minimal");document.body.classList.remove("cottage");["agenda","pastas"].forEach(k=>document.body.classList.toggle("skin-"+k,skin===k));
+ const meta={verde:["#f8f5ee","#0b0f16"],agenda:["#ffffff","#141414"],pastas:["#f6f1e3","#1c1a24"],minimal:["#ffffff","#09090b"]}[skin];document.querySelector('meta[name=theme-color]').content=DB.prefs.theme==="dark"?meta[1]:meta[0]}
 function fabClamp(x,y){const w=44;return{x:Math.max(6,Math.min(innerWidth-w-6,x)),y:Math.max(6,Math.min(innerHeight-w-16,y))}}
 const FAB_POS=[["topo","↑ Topo"],["sup-esq","↖ Cima esq."],["sup-dir","↗ Cima dir."],["meio-esq","← Meio esq."],["meio-dir","→ Meio dir."],["inf-esq","↙ Baixo esq."],["inf-dir","↘ Baixo dir."],["livre","✦ Livre (arrastar)"]];
 function fabTopY(){const el=document.querySelector(DB.prefs.chipsAfter?".topbox":"#chipsRow")||document.querySelector(".topbox");const r=el&&el.getBoundingClientRect();if(r&&r.height>0&&r.bottom>40&&r.bottom<340)return Math.round(r.bottom+8);const y=DB.prefs.fab&&DB.prefs.fab.y;return isFinite(y)&&y>40&&y<340?y:186}
@@ -4864,8 +4848,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.78",EL_CACHE="entrelinhas-novo-v184";
+const EL_VERSION="2.79",EL_CACHE="entrelinhas-novo-v185";
 const EL_CHANGELOG=[
+ ["2.79","Só 4 temas (Jean: \u201cSó deixe 4 temas (verde, agenda, pastas e minimalista)\u201d): o menu Tema, o tema da coleção e os Temas das 110 melhorias mostram só Verde, Agenda, Pastas e Minimalista, nesta ordem, cada um com claro e noturno. Quem estava noutro tema volta ao Verde e coleção com tema removido guardado é ignorada; nenhuma nota ou dado é apagado. No tema Pastas, a nota aberta fica sem linhas \u2014 o quadriculado fica só na lista, fora da nota. Modos, funções e dados intactos."],
  ["2.78","Kanban sem vazio embaixo (captura do Jean: \u201cPq esse vazio em baixo?\u201d): as colunas esticam at\u00e9 ao fim da tela, ocupando todo o espa\u00e7o que sobra depois da barra inicial, em qualquer tema. Cada coluna continua a descer por dentro at\u00e9 \u00e0s notas de baixo, o cabe\u00e7alho fica vis\u00edvel e, de lado, continua a passar de coluna. Temas, modos, fun\u00e7\u00f5es e dados intactos."],
  ["2.77","Kanban desce: cada coluna rola por dentro at\u00e9 ao fim para ver as notas de baixo, o cabe\u00e7alho da coluna fica vis\u00edvel e, no fim da coluna, o gesto continua para a lista; de lado continua a passar de coluna. Temas, modos, fun\u00e7\u00f5es e dados intactos."],
  ["2.76","Sem efeito ao abrir notas (Jean: \u201cTire\u201d): saiu o acorde\u00e3o ao tocar/passar nas notas, o zoom diagonal que rodava e endireitava ao abrir e o detalhe em camadas \u2014 a nota abre direto, sem transi\u00e7\u00e3o. As outras anima\u00e7\u00f5es leves (\u00edcones do topo, abas laterais, capa, subp\u00e1ginas, check, cora\u00e7\u00e3o) ficam. Temas, modos, fun\u00e7\u00f5es e dados intactos."],
@@ -5027,7 +5012,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.78"&&EL_CACHE.endsWith("v184"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.79"&&EL_CACHE.endsWith("v185"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","calendario","tempo"];

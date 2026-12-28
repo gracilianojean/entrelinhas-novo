@@ -2174,3 +2174,11 @@ body.skin-reflexao .task .ttin{font-size:calc(var(--note-font,20px)*1.25)!import
 #side:has(>#noteList>.kanban) .kanban{flex:1 1 auto;min-height:0;align-items:stretch;padding-bottom:0}
 #side:has(>#noteList>.kanban) .kanban .kcol{align-self:stretch;max-height:none}
 #side:has(>#noteList>.kanban)>.sidecount{margin-top:8px!important}
+
+/* ---------- 2.79 SÓ 4 TEMAS + PASTAS SEM LINHAS DENTRO ----------
+   Jean: "Só deixe 4 temas (verde, agenda, pastas e minimalista)"
+   e "Pastas notas dentro sem linhas". O quadriculado do Pastas
+   fica só na lista (#side); dentro da nota (#main, editor e
+   leitura) fundo liso, sem pauta nem quadriculado, claro/noturno. */
+body.skin-pastas #main{background-color:var(--ds-bg);background-image:none}
+body.skin-pastas :is(#editor,#reader){background-image:none!important}
