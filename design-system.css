@@ -6165,3 +6165,75 @@ body.paper-ruled70 :is(#editor,#reader){line-height:32px!important;padding-top:1
 .ag-week .ag-daybtn.on b{color:#2e1f04}
 .ag-week .ag-daybtn:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){body.skin-caderno .bindertab,body.skin-caderno .topbox.nb-top>.row.juntos-barra>*{transition:none!important}}
+
+/* 2.69: mini cards com nomes em todo o lado direito do Caderno
+   (Jean: "Não quero mais ícones. Quero mini cards com nomes").
+   Os nomes só aparecem nesta coluna; nos outros temas a barra
+   inicial fica como estava. */
+.railname{display:none}
+body.skin-caderno #side{padding-right:72px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra{gap:4px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.search.solo-lupa,.nova-main.so-caneta,.apoie,.accountbtn,.modefab.docked,.fabslot){
+ width:64px!important;height:28px!important;min-width:64px!important;max-width:64px!important;min-height:28px!important;flex:0 0 28px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;padding:0 4px!important;
+ border-radius:9px 0 0 9px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .fabslot{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .modefab.docked{
+ width:64px!important;height:28px!important;min-width:64px!important;max-width:64px!important;min-height:28px!important;flex:0 0 28px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;padding:0 4px!important;border-radius:9px 0 0 9px!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.icn,.maisplus,.plus.caneta){display:none!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .railname{
+ display:block!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.05em!important;
+ text-transform:uppercase!important;line-height:1!important;white-space:nowrap!important;text-align:center!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(1){background:#efe6d2!important;color:#3b332a!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(3){background:#f3d9d2!important;color:#6e2f26!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(4){background:#ddd6ea!important;color:#372a52!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(5){background:#d8e4cf!important;color:#31451f!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(6){background:#f6e3b8!important;color:#5c3d05!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(7){background:#f3d9d2!important;color:#6e2f26!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(8){background:#cfe0ea!important;color:#1d3a4d!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .modefab.docked{background:#d8e4cf!important;color:#31451f!important;border:1px solid var(--ds-border)!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .search.solo-lupa.aberta .railname{display:none!important}
+body.skin-caderno .topbox.nb-top>.row.juntos-barra .search.solo-lupa.aberta{right:76px!important}
+/* fichas do fichário no mesmo mini card com nome legível */
+body.skin-caderno .bindertabs{top:calc(298px + var(--sat,0px))!important;gap:4px!important}
+body.skin-caderno .bindertab{
+ writing-mode:horizontal-tb!important;width:64px!important;min-height:28px!important;height:28px!important;
+ font-size:10.5px!important;font-weight:800!important;letter-spacing:.05em!important;text-transform:uppercase!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;padding:0 4px!important;
+ border-radius:9px 0 0 9px!important;white-space:nowrap!important}
+body.skin-caderno .bindertab.on{width:68px!important}
+@media(max-height:760px){
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra{gap:2px!important}
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra :is(.search.solo-lupa,.nova-main.so-caneta,.apoie,.accountbtn,.modefab.docked,.fabslot){
+  width:60px!important;height:24px!important;min-width:60px!important;max-width:60px!important;min-height:24px!important;flex-basis:24px!important}
+ body.skin-caderno .topbox.nb-top>.row.juntos-barra .railname{font-size:9.5px!important}
+ body.skin-caderno .bindertabs{top:calc(244px + var(--sat,0px))!important;gap:2px!important}
+ body.skin-caderno .bindertab{width:60px!important;min-height:24px!important;height:24px!important;font-size:9.5px!important}
+ body.skin-caderno .bindertab.on{width:64px!important}}
+/* 2.69: Agenda — contraste das notas (captura do Jean): cartões
+   em cores claras com texto escuro; contraste calculado >=10,6:1
+   no título/preview e data/tag sem desvanecer. */
+body.skin-agenda #noteList .note-card:nth-child(4n+1){background:#bfe6ec!important;color:#0d2b31!important}
+body.skin-agenda #noteList .note-card:nth-child(4n+2){background:#fbd9b8!important;color:#3a1e05!important}
+body.skin-agenda #noteList .note-card:nth-child(4n+3){background:#ddd0f5!important;color:#2a1a4d!important}
+body.skin-agenda #noteList .note-card:nth-child(4n){background:#fbe3a1!important;color:#3a2a04!important}
+body.skin-agenda .note-card :is(.nc-title,.nc-prev,.nc-prev-full){color:inherit!important}
+body.skin-agenda .note-card :is(.nc-meta,.nc-tags,.nc-foot,.nc-rel){color:inherit!important;opacity:.88!important}
+body.skin-agenda .note-card .nc-pill{background:rgba(255,255,255,.55)!important;color:inherit!important}
+/* 2.69 noturno adaptado: mini cards escuros com nome claro e
+   cartões da Agenda em tons profundos com texto claro
+   (contraste calculado 5,9:1 a 9,6:1). */
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(1){background:#4a4033!important;color:#f6efdd!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(3){background:#5c342c!important;color:#fbe9e2!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(4){background:#3d3358!important;color:#ece7f7!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(5){background:#37452a!important;color:#e6efdb!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(6){background:#5c4718!important;color:#f9ecc8!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(7){background:#5c342c!important;color:#fbe9e2!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra>*:nth-child(8){background:#2c4657!important;color:#e2eff6!important}
+[data-theme=dark] body.skin-caderno .topbox.nb-top>.row.juntos-barra .modefab.docked{background:#37452a!important;color:#e6efdb!important}
+[data-theme=dark] body.skin-agenda #noteList .note-card:nth-child(4n+1){background:#155e6b!important;color:#eafcff!important}
+[data-theme=dark] body.skin-agenda #noteList .note-card:nth-child(4n+2){background:#8a4b12!important;color:#fff1e0!important}
+[data-theme=dark] body.skin-agenda #noteList .note-card:nth-child(4n+3){background:#4b367c!important;color:#f1eaff!important}
+[data-theme=dark] body.skin-agenda #noteList .note-card:nth-child(4n){background:#7a5a08!important;color:#fff6d8!important}
+[data-theme=dark] body.skin-agenda .note-card .nc-pill{background:rgba(0,0,0,.28)!important;color:inherit!important}

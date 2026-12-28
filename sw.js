@@ -1,6 +1,6 @@
-const C="entrelinhas-novo-v174";
+const C="entrelinhas-novo-v175";
 const META="entrelinhas-novo-meta";
-const CORE=[".","index.html?v=174","styles.css?v=174","design-system.css?v=174","js/app.js?v=174","js/pix.js?v=174","js/config.js?v=174","assets/icon.svg?v=174","manifest.webmanifest?v=174"];
+const CORE=[".","index.html?v=175","styles.css?v=175","design-system.css?v=175","js/app.js?v=175","js/pix.js?v=175","js/config.js?v=175","assets/icon.svg?v=175","manifest.webmanifest?v=175"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>{
  const vers=ks.filter(k=>/^entrelinhas-novo-v\d+$/.test(k)).sort();
@@ -14,7 +14,7 @@ self.addEventListener("message",e=>{const d=e.data||{};
  if(d.type==="CLEAR_CACHE")e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))});
 async function rollbackCache(){try{const m=await caches.open(META);const r=await m.match("/rollback");
  return r?await r.text():null}catch(e){return null}}
-/* 2.68: rede primeiro; cache anterior fica guardado para voltar, sem apagar dados. */
+/* 2.69: rede primeiro; cache anterior fica guardado para voltar, sem apagar dados. */
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
  const u=new URL(e.request.url);
  if(u.origin!==location.origin||u.pathname.endsWith(".apk")||u.pathname.endsWith(".apk.b64"))return;
@@ -27,7 +27,7 @@ self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(r=>{
    if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r})))});
 
-/* 2.68: tocar na notificação de nota rápida abre o compositor */
+/* 2.69: tocar na notificação de nota rápida abre o compositor */
 self.addEventListener("notificationclick",e=>{
  e.notification.close();
  const url=(e.notification.data&&e.notification.data.url)||"./?quick=1";
