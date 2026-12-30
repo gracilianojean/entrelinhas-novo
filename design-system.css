@@ -2227,3 +2227,11 @@ body.skin-vermelho .sheet,body.skin-vermelho .modal,body.skin-vermelho .menu{bac
 .ap-pin.on .icn{fill:currentColor}
 .apple-row .selcheck.inline{flex:none}
 @media(prefers-reduced-motion:reduce){#noteList .note-card.apple-row{animation:none!important}}
+
+/* 2.85 login obrigatório + assinatura: gate esconde o app atrás do modal */
+body.gated #app,body.gated #bottomnav{visibility:hidden}
+.gate-bg{cursor:default}
+.sub-row{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 0;border-bottom:1px solid var(--ds-border,#ddd)}
+.sub-row .sub-meta{flex:1;min-width:0}
+.sub-row .sub-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-row .sub-meta span{color:var(--muted,#666);font-size:12px}
