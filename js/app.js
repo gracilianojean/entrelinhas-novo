@@ -1,7 +1,7 @@
 "use strict";
 {const spName=document.querySelector(".sp-name");if(spName&&!matchMedia("(prefers-reduced-motion: reduce)").matches){spName.setAttribute("aria-label",spName.textContent);spName.innerHTML=[...spName.textContent].map((c,i)=>`<span class="sp-letter" style="animation-delay:${i*45}ms" aria-hidden="true">${c}</span>`).join("")}}
 setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},1250);
-/* Entrelinhas (novo) 2.86 — igual ao espaço de teste aprovado fora do
+/* Entrelinhas (novo) 2.87 — igual ao espaço de teste aprovado fora do
    login/assinatura. Login obrigatório, 7 dias grátis (1 por
    aparelho/conta, modelo Mevl/salve isso/Ozkari) e depois R$ 5/mês
    (Jean, 2026-12-30); conta do Jean sempre liberada. Notas locais
@@ -95,7 +95,7 @@ if(!SKINS.some(x=>x[0]===DB.prefs.skin))setSkin(!DB.prefs.skin&&DB.prefs.minimal
 DB.notes=Array.isArray(DB.notes)?DB.notes:[];DB.folders=Array.isArray(DB.folders)?DB.folders:[];DB.collections=Array.isArray(DB.collections)?DB.collections:[];DB.canvas=Array.isArray(DB.canvas)?DB.canvas:[];DB.templates=Array.isArray(DB.templates)?DB.templates:[];DB.stats=DB.stats&&typeof DB.stats==="object"?DB.stats:{};DB.prefs=DB.prefs&&typeof DB.prefs==="object"?DB.prefs:{};
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null,saveDirty=false,_perfEpoch=0;
-/* 2.86 assinatura+teste: accessGranted manda no gate e no sync */
+/* 2.87 assinatura+teste: accessGranted manda no gate e no sync */
 let accessGranted=false,subState=null,isJean=false,gateSynced=false;
 const JEAN_EMAIL="jeansacramentograciliano@gmail.com";
 function subCacheRead(){try{return JSON.parse(localStorage.getItem("entrelinhas-novo-sub")||"null")}catch(e){return null}}
@@ -861,7 +861,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.87</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -907,7 +907,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.87</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -981,7 +981,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.87</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1168,7 +1168,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.87</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -3206,7 +3206,7 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
  m.querySelector("#helpClose").onclick=closeModal;m.querySelector("#helpOk").onclick=closeModal;
  const gb=document.createElement("button");gb.className="btn ghost";gb.style.cssText="width:100%;margin-top:9px";gb.textContent="Ver guia rápido de novo";
  gb.onclick=()=>showGuide(0);m.appendChild(gb)}
-/* ---------- Assinatura: 7 dias grátis, depois R$ 5/mês (2.86) ---------- */
+/* ---------- Assinatura: 7 dias grátis, depois R$ 5/mês (2.87) ---------- */
 const accountCode=uid=>"EL-"+String(uid||"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase().slice(0,8).padEnd(8,"0");
 const fmtDaySub=ms=>new Date(ms).toLocaleDateString("pt-BR");
 function pixModalHtml(title,intro){const p=window.ENTRELINHAS_PIX;
@@ -3580,7 +3580,7 @@ async function subFetch(){const token=await fbToken();
  const g=k=>f[k]?(f[k].stringValue??(f[k].timestampValue?Date.parse(f[k].timestampValue):"")):"";
  return{email:g("email"),name:g("name"),code:g("code"),status:g("status"),
   paidUntil:g("paidUntil")||0,createdAt:g("createdAt")||0,deviceHash:g("deviceHash")||""}}
-/* 2.86 teste grátis de 7 dias, 1 por aparelho/conta (mesmo modelo de
+/* 2.87 teste grátis de 7 dias, 1 por aparelho/conta (mesmo modelo de
    Mevl/salve isso/Ozkari): o aparelho é registrado em
    trialClaims/{hash} — só o hash sai do aparelho (APK: SHA-256 do
    Android ID + pacote, ponte nativa; site: ID de instalação +
@@ -5142,8 +5142,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.86",EL_CACHE="entrelinhas-novo-v192";
+const EL_VERSION="2.87",EL_CACHE="entrelinhas-novo-v193";
 const EL_CHANGELOG=[
+ ["2.87","Ícone novo escolhido pelo Jean (opção 12): lilás com aspas amarelas e linhas creme, no site, no APK e na tela inicial do celular. Temas, modos, funções e dados intactos; nenhuma nota é apagada."],
  ["2.86","7 dias grátis antes da assinatura (Jean, 2026-12-30): conta nova — e conta pendente da 2.85 que nunca testou — entra direto e testa 7 dias, 1 teste por aparelho/conta (registro embaralhado do aparelho, mesmo modelo de Mevl/salve isso/Ozkari); outra conta no mesmo aparelho cai direto na tela do Pix. Depois do teste são R$ 5/mês no Pix, e pagar durante o teste soma 30 dias depois do fim dele. Conta do Jean sempre liberada. Temas Verde/Agenda/Pastas/Minimalista/Vermelho, modos (incl. Apple Notes), barra de ícones de uma linha e dados intactos."],
  ["2.85","Login obrigatório + assinatura de R$ 5/mês (Jean, 2026-12-30 — reverte grátis/Apoie/login opcional): sem conta ou sem assinatura ativa, o app abre na tela de entrar/ativar com QR Pix de R$ 5,00; a pessoa paga, envia o comprovante ao Jean com e-mail e código EL-XXXXXXXX, e o Jean ativa +30 dias no painel de assinaturas (coração na barra inicial). Conta do Jean sempre liberada. E-mail precisa estar confirmado. Notas deste aparelho mesclam na conta ao ativar, sem apagar nada; vencido, ficam guardadas até renovar. Temas Verde/Agenda/Pastas/Minimalista/Vermelho, modos (incl. Apple Notes) e barra de ícones de uma linha intactos."],
  ["2.84","Modo Apple Notes novo (Jean: \u201cFalta o modo Apple note no entrelinhas\u201d, aprovado no espaço de teste): lista limpa com título forte, data e prévia, Fixadas no topo, miniatura da capa e pin/\u2026 à direita, claro e noturno do tema. Entra junto de Lista, Grade, Galeria, Kanban, Notebooks, Aleatório, Obsidian, Calendário e Tempo — nenhum modo sai, tema Verde continua o padrão. No Aleatório cada nota também pode ficar em Apple Notes. Dados intactos; nenhuma nota é apagada."],
@@ -5310,7 +5311,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.86"&&EL_CACHE.endsWith("v192"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.87"&&EL_CACHE.endsWith("v193"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","apple","calendario","tempo"];
@@ -8196,4 +8197,4 @@ function init38(){p38();
 init38();
 
 elInit22();
-gateCheck(); /* 2.86 login obrigatório + 7 dias grátis + assinatura */
+gateCheck(); /* 2.87 login obrigatório + 7 dias grátis + assinatura */
