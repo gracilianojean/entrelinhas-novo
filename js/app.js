@@ -1,10 +1,11 @@
 "use strict";
 {const spName=document.querySelector(".sp-name");if(spName&&!matchMedia("(prefers-reduced-motion: reduce)").matches){spName.setAttribute("aria-label",spName.textContent);spName.innerHTML=[...spName.textContent].map((c,i)=>`<span class="sp-letter" style="animation-delay:${i*45}ms" aria-hidden="true">${c}</span>`).join("")}}
 setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},1250);
-/* Entrelinhas (novo) 2.85 — igual ao espaço de teste aprovado fora do
-   login/assinatura. Login obrigatório + R$ 5/mês (Jean, 2026-12-30);
-   conta do Jean sempre liberada. Notas locais intactas: ao ativar,
-   mesclam na conta sem perder nada. */
+/* Entrelinhas (novo) 2.86 — igual ao espaço de teste aprovado fora do
+   login/assinatura. Login obrigatório, 7 dias grátis (1 por
+   aparelho/conta, modelo Mevl/salve isso/Ozkari) e depois R$ 5/mês
+   (Jean, 2026-12-30); conta do Jean sempre liberada. Notas locais
+   intactas: ao entrar, mesclam na conta sem perder nada. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* ícones de linha (SVG, sem emoji) */
 const ICONS={menu3:'<path d="M4 7h16M4 12h16M4 17h16"/>',swap:'<path d="M4 7h13m0 0-3.5-3.5M17 7l-3.5 3.5M20 17H7m0 0 3.5 3.5M7 17l3.5-3.5"/>',bolt:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/>',half:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>',
@@ -94,7 +95,7 @@ if(!SKINS.some(x=>x[0]===DB.prefs.skin))setSkin(!DB.prefs.skin&&DB.prefs.minimal
 DB.notes=Array.isArray(DB.notes)?DB.notes:[];DB.folders=Array.isArray(DB.folders)?DB.folders:[];DB.collections=Array.isArray(DB.collections)?DB.collections:[];DB.canvas=Array.isArray(DB.canvas)?DB.canvas:[];DB.templates=Array.isArray(DB.templates)?DB.templates:[];DB.stats=DB.stats&&typeof DB.stats==="object"?DB.stats:{};DB.prefs=DB.prefs&&typeof DB.prefs==="object"?DB.prefs:{};
 DB.deletedCols=DB.deletedCols||[];DB.collections.forEach(c=>{if(!c.updated)c.updated=0});
 let saveT=null,saveDirty=false,_perfEpoch=0;
-/* 2.85 assinatura: accessGranted manda no gate e no sync */
+/* 2.86 assinatura+teste: accessGranted manda no gate e no sync */
 let accessGranted=false,subState=null,isJean=false,gateSynced=false;
 const JEAN_EMAIL="jeansacramentograciliano@gmail.com";
 function subCacheRead(){try{return JSON.parse(localStorage.getItem("entrelinhas-novo-sub")||"null")}catch(e){return null}}
@@ -860,7 +861,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.85</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -906,7 +907,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.85</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -980,7 +981,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.85</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1157,7 +1158,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  <div class="topbox glass${["agenda","pastas"].includes(skin257)?" th-top th-"+skin257:""}">
 
   ${themeHeadHTML()}
-  <div class="row juntos-barra"><label class="search solo-lupa${searchOpen||filter.q?" aberta":""}" title="Buscar nota" aria-label="Buscar nota">${ic('search')}<span class="railname">Buscar</span><input id="q" placeholder="Buscar nota…" aria-label="Buscar nota" value="${esc(filter.q)}"></label><button class="nova-main so-caneta" data-menu id="novaBtn" aria-label="Nova nota" title="Nova nota"><span class="plus caneta">${ic('edit')}</span><span class="railname">Nova</span></button>${syncPillHTML()}<button class="apoie" id="apoieBtn" aria-label="Assinatura R$ 5/mês" title="Assinatura · R$ 5/mês">${ic('heart')}<span class="railname">Assinatura</span></button><button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}<span class="railname">${DB.prefs.theme==="dark"?"Claro":"Noturno"}</span></button><button class="accountbtn minbtn ${currentSkin()!=="verde"?"on":""}" id="minimalBtn" data-skin="${currentSkin()}" data-menu aria-haspopup="menu" aria-label="Tema: ${skinMeta(currentSkin())[2]} — tocar para trocar" title="Tema: ${skinMeta(currentSkin())[2]}">${ic(skinMeta(currentSkin())[1])}<span class="railname">Tema</span></button><button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}<span class="railname">Conta</span></button><button class="accountbtn maisbtn" data-menu id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span><span class="railname">Mais</span></button><button class="accountbtn groupbtn ${panelOpen||filter.tag||filter.col?"on":""}" data-menu id="groupBtn" title="Lista, ordenar, tags e coleções" aria-label="Lista, ordenar, tags e coleções" aria-haspopup="menu">${ic('sliders')}<span class="railname">Lista</span></button><span class="fabslot" data-fabslot="side"></span></div>
+  <div class="row juntos-barra"><label class="search solo-lupa${searchOpen||filter.q?" aberta":""}" title="Buscar nota" aria-label="Buscar nota">${ic('search')}<span class="railname">Buscar</span><input id="q" placeholder="Buscar nota…" aria-label="Buscar nota" value="${esc(filter.q)}"></label><button class="nova-main so-caneta" data-menu id="novaBtn" aria-label="Nova nota" title="Nova nota"><span class="plus caneta">${ic('edit')}</span><span class="railname">Nova</span></button>${syncPillHTML()}<button class="apoie" id="apoieBtn" aria-label="Assinatura: 7 dias grátis, depois R$ 5/mês" title="Assinatura · 7 dias grátis, depois R$ 5/mês">${ic('heart')}<span class="railname">Assinatura</span></button><button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}<span class="railname">${DB.prefs.theme==="dark"?"Claro":"Noturno"}</span></button><button class="accountbtn minbtn ${currentSkin()!=="verde"?"on":""}" id="minimalBtn" data-skin="${currentSkin()}" data-menu aria-haspopup="menu" aria-label="Tema: ${skinMeta(currentSkin())[2]} — tocar para trocar" title="Tema: ${skinMeta(currentSkin())[2]}">${ic(skinMeta(currentSkin())[1])}<span class="railname">Tema</span></button><button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}<span class="railname">Conta</span></button><button class="accountbtn maisbtn" data-menu id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span><span class="railname">Mais</span></button><button class="accountbtn groupbtn ${panelOpen||filter.tag||filter.col?"on":""}" data-menu id="groupBtn" title="Lista, ordenar, tags e coleções" aria-label="Lista, ordenar, tags e coleções" aria-haspopup="menu">${ic('sliders')}<span class="railname">Lista</span></button><span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
  ${chipsHTML()+panelHTML()+categoryChipsHTML()}
@@ -1167,7 +1168,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.85</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.86</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -3199,13 +3200,13 @@ function showHelp(){const sec=(icon,title,items)=>`<section class="help-sec"><h4
   ['Mais leve (2.14/2.15)','Escrever, buscar e rolar a lista ficaram mais rápidos: o app reaproveita o que já calculou de cada nota e só atualiza o card da nota que estás a editar. Nada muda no visual nem nas tuas notas.'],
   ['Claro / Noturno','Lua e sol no topo da lista e no ícone de quadradinhos.'],
   ['Baixar app','No site, botão no começo baixa o APK Android.'],
-  ['Assinatura','R$ 5/mês no Pix. A conta do Jean é sempre liberada; quem assina renova pelo coração na barra inicial.']])}
+  ['Assinatura','7 dias grátis (1 por aparelho/conta), depois R$ 5/mês no Pix. A conta do Jean é sempre liberada; quem assina renova pelo coração na barra inicial.']])}
  </div><button class="btn" id="helpOk" style="width:100%">Entendi</button>`);
  m.classList.add("help-modal");
  m.querySelector("#helpClose").onclick=closeModal;m.querySelector("#helpOk").onclick=closeModal;
  const gb=document.createElement("button");gb.className="btn ghost";gb.style.cssText="width:100%;margin-top:9px";gb.textContent="Ver guia rápido de novo";
  gb.onclick=()=>showGuide(0);m.appendChild(gb)}
-/* ---------- Assinatura R$ 5/mês (2.85) ---------- */
+/* ---------- Assinatura: 7 dias grátis, depois R$ 5/mês (2.86) ---------- */
 const accountCode=uid=>"EL-"+String(uid||"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase().slice(0,8).padEnd(8,"0");
 const fmtDaySub=ms=>new Date(ms).toLocaleDateString("pt-BR");
 function pixModalHtml(title,intro){const p=window.ENTRELINHAS_PIX;
@@ -3226,14 +3227,14 @@ async function jeanPanelNovo(){
   const j=await r.json();
   subs=(j.documents||[]).map(d=>{const f=d.fields||{};const g=k=>f[k]?(f[k].stringValue??(f[k].timestampValue?Date.parse(f[k].timestampValue):"")):"";
    return{uid:decodeURIComponent(d.name.split("/").pop()),email:g("email"),name:g("name"),code:g("code"),
-    status:g("status"),paidUntil:g("paidUntil")||0,createdAt:g("createdAt")||0}});
+    status:g("status"),paidUntil:g("paidUntil")||0,createdAt:g("createdAt")||0,deviceHash:g("deviceHash")||""}});
  }catch(e){m.innerHTML=`<h3>Assinaturas</h3><p style="color:var(--muted)">Não consegui listar (${esc(e.message)}). Se as regras novas ainda não foram publicadas no Firebase (firestore.rules), publique e tente de novo.</p>
   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`;return}
  subs.sort((a,b)=>(a.paidUntil||0)-(b.paidUntil||0));
- m.innerHTML=`<h3>Assinaturas</h3><p style="color:var(--muted)">${subs.length} conta(s) registrada(s). Ativar soma 30 dias a partir de hoje ou do vencimento atual, o que for maior.</p>`+
+ m.innerHTML=`<h3>Assinaturas</h3><p style="color:var(--muted)">${subs.length} conta(s) registrada(s). Cada conta tem 7 dias grátis (1 por aparelho/conta); ativar soma 30 dias a partir de hoje ou do fim do teste/vencimento atual, o que for maior.</p>`+
   (subs.length?subs.map(s=>{const active=s.paidUntil>Date.now();
    return `<div class="sub-row"><div class="sub-meta"><strong>${esc(s.email||s.uid)}</strong>
-   <span>${esc(s.code||"")} · ${active?"ativa até "+fmtDaySub(s.paidUntil):(s.paidUntil?"vencida/pendente · "+fmtDaySub(s.paidUntil):"pendente")}</span></div>
+   <span>${esc(s.code||"")} · ${active?(s.status==="trial"?"teste grátis até ":"ativa até ")+fmtDaySub(s.paidUntil):(s.status==="trial"?"teste terminou · "+fmtDaySub(s.paidUntil):(s.paidUntil?"vencida/pendente · "+fmtDaySub(s.paidUntil):"pendente"))}</span></div>
    <button class="btn" data-sub-add="${esc(s.uid)}">+30 dias</button>
    ${active?`<button class="btn ghost" data-sub-pause="${esc(s.uid)}">Pausar</button>`:""}</div>`}).join("")
    :`<p style="color:var(--muted)">Nenhuma conta registrada ainda.</p>`)+
@@ -3242,7 +3243,8 @@ async function jeanPanelNovo(){
   const ts=ms=>({timestampValue:new Date(ms).toISOString()});
   const fields={email:{stringValue:s.email||""},name:{stringValue:s.name||""},
    code:{stringValue:s.code||accountCode(s.uid)},status:{stringValue:status},
-   paidUntil:ts(paidUntil),createdAt:ts(s.createdAt||now),updated_at:ts(now)};
+   paidUntil:ts(paidUntil),createdAt:ts(s.createdAt||now),updated_at:ts(now),
+   deviceHash:{stringValue:s.deviceHash||""}};
   const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/subscriptions/${encodeURIComponent(s.uid)}`,
    {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({fields})});
   if(!r.ok)throw new Error("firestore "+r.status)};
@@ -3255,14 +3257,16 @@ async function jeanPanelNovo(){
   catch(e){toast("Não deu: "+e.message);b.disabled=false}})}
 function showApoie(){
  if(isJean){const m=modal(`<h3>${ic('heart')} Assinatura</h3>
-  <p style="color:var(--muted)">Sua conta é a do Jean: liberada sempre, sem pagar. Quem assina paga R$ 5,00/mês no Pix e você ativa aqui.</p>
+  <p style="color:var(--muted)">Sua conta é a do Jean: liberada sempre, sem pagar. Quem entra tem 7 dias grátis (1 por aparelho/conta) e depois paga R$ 5,00/mês no Pix; você ativa aqui.</p>
   <button class="btn" id="subPanel" style="width:100%">Painel de assinaturas</button>
   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
   m.querySelector("#subPanel").onclick=jeanPanelNovo;return}
  const until=subState&&subState.paidUntil;
+ const trial=subState&&subState.status==="trial"&&until>Date.now();
  const m=modal(pixModalHtml("Assinatura · R$ 5/mês",
-  (until?`Ativa até <b>${fmtDaySub(until)}</b>. `:"")+
-  `Para renovar, pague R$ 5,00 no Pix e envie o comprovante para o Jean com seu e-mail e código <b>${esc((subState&&subState.code)||accountCode(DB.user&&DB.user.uid))}</b>. Ele soma 30 dias na sua conta.`)+
+  (trial?`Você está nos <b>7 dias grátis</b>: faltam <b>${trialDaysLeft(until)} dia(s)</b> (até <b>${fmtDaySub(until)}</b>). Depois são R$ 5,00/mês. Pode pagar já: `
+   :(until?`Ativa até <b>${fmtDaySub(until)}</b>. `:""))+
+  `Pague R$ 5,00 no Pix e envie o comprovante para o Jean com seu e-mail e código <b>${esc((subState&&subState.code)||accountCode(DB.user&&DB.user.uid))}</b>. Ele soma 30 dias na sua conta${trial?", contados depois do fim do teste":""}.`)+
   `<button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Fechar</button>`);
  bindPixModal(m)}
 /* ---------- painéis ---------- */
@@ -3379,7 +3383,7 @@ function quickSearch(){const m=modal(`<div class="qshead">${ic('search')}<input 
   ["Exportar tudo",backupMenu],["Importar tudo",importFile],
   ["Sincronizar agora",async()=>{if(!DB.user){showLogin();return}const a=await syncPull();const b=await syncPush(true);
    renderSide();toast(a&&b&&b.ok?"Sincronizado":"Sync falhou — nada foi apagado")}],
-  ["Assinatura · R$ 5/mês",showApoie],["Funções do app",showHelp],["Organizar e rever",showHub],["Links quebrados",showBrokenLinks],["Duplicatas",showDuplicates],["Nota por voz",voiceNote],["Salvar link limpo",saveLinkClean],["Arquivo por ano/mês",showArchive],["Acessibilidade",a11yMenu]];
+  ["Assinatura · 7 dias grátis, depois R$ 5/mês",showApoie],["Funções do app",showHelp],["Organizar e rever",showHub],["Links quebrados",showBrokenLinks],["Duplicatas",showDuplicates],["Nota por voz",voiceNote],["Salvar link limpo",saveLinkClean],["Arquivo por ano/mês",showArchive],["Acessibilidade",a11yMenu]];
  if(cur&&note(cur))cmds.splice(2,0,["Compartilhar imagem desta nota",()=>sharePoem(note(cur))]);
  let items=[],sel=0;
  const score=(n,q)=>{const nf=normFields(n),t=nf.t,body=nf.b,
@@ -3575,19 +3579,117 @@ async function subFetch(){const token=await fbToken();
  const j=await r.json(),f=j.fields||{};
  const g=k=>f[k]?(f[k].stringValue??(f[k].timestampValue?Date.parse(f[k].timestampValue):"")):"";
  return{email:g("email"),name:g("name"),code:g("code"),status:g("status"),
-  paidUntil:g("paidUntil")||0,createdAt:g("createdAt")||0}}
-async function subCreatePending(){const token=await fbToken();const now=Date.now();
- const ts=ms=>({timestampValue:new Date(ms).toISOString()});
- const sub={email:DB.user.email,name:"",code:accountCode(DB.user.uid),status:"pending",
-  paidUntil:now,createdAt:now};
- const fields={email:{stringValue:sub.email},name:{stringValue:""},code:{stringValue:sub.code},
-  status:{stringValue:"pending"},paidUntil:ts(now),createdAt:ts(now),updated_at:ts(now)};
- try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/subscriptions/${encodeURIComponent(DB.user.uid)}?currentDocument.exists=false`,
-   {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({fields})});
-  if(!r.ok)sub.backendPending=true}catch(e){sub.backendPending=true}
- return sub}
+  paidUntil:g("paidUntil")||0,createdAt:g("createdAt")||0,deviceHash:g("deviceHash")||""}}
+/* 2.86 teste grátis de 7 dias, 1 por aparelho/conta (mesmo modelo de
+   Mevl/salve isso/Ozkari): o aparelho é registrado em
+   trialClaims/{hash} — só o hash sai do aparelho (APK: SHA-256 do
+   Android ID + pacote, ponte nativa; site: ID de instalação +
+   impressão leve do navegador, mais fraco se limpar o navegador).
+   As regras só deixam criar status 'trial' com o registro do
+   aparelho na própria conta e paidUntil até +7 dias; outra conta no
+   mesmo aparelho cai direto na tela do Pix, sem teste novo. Conta
+   'pending' da 2.85 (nunca teve teste) ganha o teste agora; teste
+   vencido/assinatura vencida nunca recomeça. */
+const TRIAL_MS=7*86400000;
+const trialDaysLeft=until=>Math.max(1,Math.ceil((until-Date.now())/86400000));
+let deviceIdentityPromise=null;
+async function sha256Hex(text){
+ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return[...new Uint8Array(buf)].map(b=>("0"+b.toString(16)).slice(-2)).join("")}
+ let out="",seed=String(text);
+ while(out.length<64){let h1=0x811c9dc5,h2=0x01000193;
+  for(let i=0;i<seed.length;i++){h1=Math.imul(h1^seed.charCodeAt(i),0x01000193)>>>0;
+   h2=Math.imul(h2+seed.charCodeAt(i),31)>>>0}
+  out+=("0000000"+h1.toString(16)).slice(-8)+("0000000"+h2.toString(16)).slice(-8);
+  seed=seed+":"+out}
+ return out.slice(0,64)}
+function deviceIdentity(){
+ if(deviceIdentityPromise)return deviceIdentityPromise;
+ deviceIdentityPromise=(async()=>{
+  const b=window.AndroidBridge;
+  if(b&&typeof b.deviceHash==="function"){
+   let h="";try{h=String(b.deviceHash()||"")}catch(e){}
+   if(/^[a-f0-9]{64}$/.test(h))return{hash:h,source:"android"}}
+  let installId=null;
+  try{installId=localStorage.getItem("entrelinhas-novo-installation-id")}catch(e){}
+  if(!installId){
+   installId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+    :"inst-"+Date.now()+"-"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+   try{localStorage.setItem("entrelinhas-novo-installation-id",installId)}catch(e){}}
+  const nav=navigator||{},scr=screen||{};
+  let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+  const fp=[installId,nav.userAgent||"",nav.language||"",nav.platform||"",
+   scr.width||"",scr.height||"",tz,nav.hardwareConcurrency||""].join("|");
+  return{hash:await sha256Hex("entrelinhas-novo-trial-web-v1|"+fp),source:"web"}})();
+ return deviceIdentityPromise}
+async function fsPatch(path,fields,createOnly){
+ const token=await fbToken();
+ const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${path}${createOnly?"?currentDocument.exists=false":""}`,
+  {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+   body:JSON.stringify({fields})});
+ if(!r.ok)throw new Error("firestore "+r.status);return r}
+const tsField=ms=>({timestampValue:new Date(ms).toISOString()});
+function subFields(sub){return{email:{stringValue:sub.email||""},name:{stringValue:sub.name||""},
+ code:{stringValue:sub.code||accountCode(DB.user.uid)},status:{stringValue:sub.status},
+ paidUntil:tsField(sub.paidUntil),createdAt:tsField(sub.createdAt||Date.now()),
+ updated_at:tsField(Date.now()),deviceHash:{stringValue:sub.deviceHash||""}}}
+async function claimState(identity){const token=await fbToken();
+ const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/trialClaims/${identity.hash}`,
+  {headers:{Authorization:"Bearer "+token}});
+ if(r.status===404)return"absent";
+ if(r.status===403)return"other"; /* existe e é de outra conta */
+ if(!r.ok)throw new Error("firestore "+r.status);
+ const j=await r.json(),uid=j.fields&&j.fields.uid&&j.fields.uid.stringValue;
+ return uid===DB.user.uid?"mine":"other"}
+async function claimCreate(identity){const now=Date.now();
+ await fsPatch("trialClaims/"+identity.hash,
+  {uid:{stringValue:DB.user.uid},email:{stringValue:DB.user.email||""},
+   source:{stringValue:identity.source},createdAt:tsField(now)},true)}
+async function blockedSub(identity,sub){
+ if(sub){sub.trialBlocked=true;return sub}
+ const now=Date.now();
+ const blocked={email:DB.user.email,name:"",code:accountCode(DB.user.uid),
+  status:"paused",paidUntil:now,createdAt:now,deviceHash:identity.hash,trialBlocked:true};
+ try{await fsPatch("subscriptions/"+encodeURIComponent(DB.user.uid),subFields(blocked),true)}
+ catch(e){const again=await subFetch().catch(()=>null);
+  if(again)return again;blocked.backendPending=true}
+ return blocked}
+async function ensureSubscription(sub){
+ if(sub&&sub.paidUntil>Date.now()){
+  /* já tem acesso (teste ou pago): registra o aparelho sem cortar
+     nada, para outra conta não ganhar teste novo aqui */
+  try{const id=await deviceIdentity();
+   if(await claimState(id)==="absent")await claimCreate(id)}catch(e){}
+  return sub}
+ if(sub&&sub.status!=="pending"){
+  sub.trialBlocked=sub.status==="paused"&&!!sub.deviceHash&&
+   sub.paidUntil<=(sub.createdAt||0)+60000;
+  return sub}
+ /* conta nova ou 'pending' da 2.85: começa o teste se este aparelho
+    ainda não usou */
+ const identity=await deviceIdentity();
+ let claim=await claimState(identity);
+ if(claim==="other")return blockedSub(identity,sub);
+ if(claim==="absent"){
+  try{await claimCreate(identity)}
+  catch(e){claim=await claimState(identity).catch(()=>"absent");
+   if(claim==="other")return blockedSub(identity,sub);
+   if(claim!=="mine")throw e}}
+ const now=Date.now();
+ const trial={email:DB.user.email,name:(sub&&sub.name)||"",
+  code:(sub&&sub.code)||accountCode(DB.user.uid),status:"trial",
+  paidUntil:now+TRIAL_MS,createdAt:(sub&&sub.createdAt)||now,
+  deviceHash:identity.hash};
+ try{await fsPatch("subscriptions/"+encodeURIComponent(DB.user.uid),
+  subFields(trial),!sub)}
+ catch(e){const again=await subFetch().catch(()=>null);
+  if(again&&again.paidUntil>Date.now())return again;
+  trial.backendPending=true;trial.status=sub?sub.status:"pending";
+  trial.paidUntil=sub?sub.paidUntil||0:0}
+ return trial}
 function showGateLogin(err){lockGate();
- const m=gateModal(`<h3>Entrar</h3><p style="color:var(--muted)">Login obrigatório. Assinatura de <b>R$ 5/mês</b> no Pix — depois de entrar, a tela seguinte mostra o QR. Notas que já estão neste aparelho vão junto para a sua conta, sem apagar nada.</p>
+ const m=gateModal(`<h3>Entrar</h3><p style="color:var(--muted)">Login obrigatório. <b>7 dias grátis</b> para testar (1 por aparelho/conta); depois, assinatura de <b>R$ 5/mês</b> no Pix. Notas que já estão neste aparelho vão junto para a sua conta, sem apagar nada.</p>
  ${err?`<p style="color:var(--danger,#b3261e)">${esc(err)}</p>`:""}
  <input type="email" id="lgEmail" placeholder="E-mail" autocomplete="email"><input type="password" id="lgPw" placeholder="Senha" autocomplete="current-password">
  <button class="btn" id="lgIn" style="width:100%">Entrar</button>
@@ -3614,9 +3716,13 @@ function showGateVerify(){lockGate();
  m.querySelector("#vfResend").onclick=async()=>{try{await fbSendVerify();toast("E-mail de confirmação reenviado")}catch(e){toast(fbErr(e.message))}};
  m.querySelector("#vfOut").onclick=logoutGate}
 function showGatePay(sub,note){lockGate();subState=sub;
- const status=sub&&sub.paidUntil&&sub.paidUntil>0&&sub.status!=="pending"
+ const status=sub&&sub.trialBlocked
+  ?`Este aparelho já usou os <b>7 dias grátis</b>. Assine por <b>R$ 5,00/mês</b> no Pix para continuar — suas notas estão guardadas.`
+  :(sub&&sub.status==="trial"&&sub.paidUntil>0
+  ?`Seu <b>teste grátis de 7 dias</b> terminou em <b>${fmtDaySub(sub.paidUntil)}</b>. Continue por R$ 5,00/mês para seguir usando — suas notas estão guardadas.`
+  :(sub&&sub.paidUntil&&sub.paidUntil>0&&sub.status!=="pending"
   ?`Sua assinatura venceu em <b>${fmtDaySub(sub.paidUntil)}</b>. Renove por R$ 5,00 para continuar — suas notas estão guardadas.`
-  :`Sua conta ainda não tem assinatura ativa. Ative por <b>R$ 5,00/mês</b> no Pix.`;
+  :`Sua conta ainda não tem assinatura ativa. Ative por <b>R$ 5,00/mês</b> no Pix.`));
  const m=gateModal(pixModalHtml("Assinatura · R$ 5/mês",status)+
   `<p style="color:var(--muted)">Conta: <b>${esc(DB.user.email)}</b> · código <b>${esc((sub&&sub.code)||accountCode(DB.user.uid))}</b></p>
    <p style="color:var(--muted)">Pague R$ 5,00 e envie o comprovante para o Jean informando seu e-mail e o código acima. Ele ativa 30 dias na sua conta; depois toque em “Já paguei — conferir”. Suas notas não são apagadas enquanto aguarda.</p>
@@ -3644,7 +3750,7 @@ async function gateCheck(){
  isJean=(DB.user.email||info.email||"").toLowerCase()===JEAN_EMAIL;
  if(isJean){subState=null;grantAccess();return}
  let sub;
- try{sub=await subFetch();if(!sub)sub=await subCreatePending()}
+ try{sub=await ensureSubscription(await subFetch())}
  catch(e){const c=subCacheRead();
   if(c&&c.uid===DB.user.uid&&c.paidUntil>Date.now()){
    subState={paidUntil:c.paidUntil,status:c.status,code:""};grantAccess();return}
@@ -3653,11 +3759,11 @@ async function gateCheck(){
  subState=sub;
  if(sub.paidUntil&&sub.paidUntil>Date.now()){grantAccess();return}
  showGatePay(sub,sub.backendPending
-  ?"O registro da assinatura ainda está sendo ligado no servidor. Pague e envie o comprovante ao Jean com seu código; a ativação é feita por ele.":"")}
+  ?"O registro do teste/assinatura ainda está sendo ligado no servidor. Pague e envie o comprovante ao Jean com seu código; a ativação é feita por ele.":"")}
 function showLogin(){
  if(!accessGranted||!DB.user){gateCheck();return}
  const m=modal(`<h3>${ic('user')} ${esc(DB.user.email)}</h3>
- <p style="color:var(--muted)">${isJean?"Conta do Jean · liberada sempre.":"Assinatura ativa até <b>"+fmtDaySub(subState&&subState.paidUntil)+"</b> · código "+esc((subState&&subState.code)||accountCode(DB.user.uid))}</p>
+ <p style="color:var(--muted)">${isJean?"Conta do Jean · liberada sempre.":((subState&&subState.status==="trial"?"Teste grátis até <b>":"Assinatura ativa até <b>")+fmtDaySub(subState&&subState.paidUntil)+"</b> · código "+esc((subState&&subState.code)||accountCode(DB.user.uid)))}</p>
  ${syncStatusHTML()}${largeFilesNote()}
  <button class="btn" id="lgSync" style="width:100%">Sincronizar agora</button>
  <div class="row" style="margin-top:10px"><button class="btn ghost grow" id="lgBackup">${ic('download')} Exportar tudo</button><button class="btn ghost grow" id="lgImport">${ic('upload')} Importar tudo</button></div>
@@ -5036,8 +5142,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.85",EL_CACHE="entrelinhas-novo-v191";
+const EL_VERSION="2.86",EL_CACHE="entrelinhas-novo-v192";
 const EL_CHANGELOG=[
+ ["2.86","7 dias grátis antes da assinatura (Jean, 2026-12-30): conta nova — e conta pendente da 2.85 que nunca testou — entra direto e testa 7 dias, 1 teste por aparelho/conta (registro embaralhado do aparelho, mesmo modelo de Mevl/salve isso/Ozkari); outra conta no mesmo aparelho cai direto na tela do Pix. Depois do teste são R$ 5/mês no Pix, e pagar durante o teste soma 30 dias depois do fim dele. Conta do Jean sempre liberada. Temas Verde/Agenda/Pastas/Minimalista/Vermelho, modos (incl. Apple Notes), barra de ícones de uma linha e dados intactos."],
  ["2.85","Login obrigatório + assinatura de R$ 5/mês (Jean, 2026-12-30 — reverte grátis/Apoie/login opcional): sem conta ou sem assinatura ativa, o app abre na tela de entrar/ativar com QR Pix de R$ 5,00; a pessoa paga, envia o comprovante ao Jean com e-mail e código EL-XXXXXXXX, e o Jean ativa +30 dias no painel de assinaturas (coração na barra inicial). Conta do Jean sempre liberada. E-mail precisa estar confirmado. Notas deste aparelho mesclam na conta ao ativar, sem apagar nada; vencido, ficam guardadas até renovar. Temas Verde/Agenda/Pastas/Minimalista/Vermelho, modos (incl. Apple Notes) e barra de ícones de uma linha intactos."],
  ["2.84","Modo Apple Notes novo (Jean: \u201cFalta o modo Apple note no entrelinhas\u201d, aprovado no espaço de teste): lista limpa com título forte, data e prévia, Fixadas no topo, miniatura da capa e pin/\u2026 à direita, claro e noturno do tema. Entra junto de Lista, Grade, Galeria, Kanban, Notebooks, Aleatório, Obsidian, Calendário e Tempo — nenhum modo sai, tema Verde continua o padrão. No Aleatório cada nota também pode ficar em Apple Notes. Dados intactos; nenhuma nota é apagada."],
  ["2.83","Volta ao 2.79 + tema Vermelho (Jean: \u201cVolta pro 2.79 mas inclua o vermelho como tema\u201d): o layout editorial/laranja/mistura das 2.80\u20132.82 sai e volta exatamente a base 2.79 (só 4 temas viram 5): Verde, Agenda, Pastas, Minimalista e, no fim do menu Tema, o novo Vermelho \u2014 creme, preto e vermelho, claro e noturno, também no tema da coleção e nos Temas das 110 melhorias. Modos, funções e dados intactos; nenhuma nota é apagada."],
@@ -5203,7 +5310,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.85"&&EL_CACHE.endsWith("v191"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.86"&&EL_CACHE.endsWith("v192"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","apple","calendario","tempo"];
@@ -8089,4 +8196,4 @@ function init38(){p38();
 init38();
 
 elInit22();
-gateCheck(); /* 2.85 login obrigatório + assinatura */
+gateCheck(); /* 2.86 login obrigatório + 7 dias grátis + assinatura */
