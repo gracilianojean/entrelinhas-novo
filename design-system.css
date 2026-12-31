@@ -2458,3 +2458,13 @@ body.tape-off .washi,body.tape-off .sticker,body.tape-off .covertape{display:non
 @media(prefers-reduced-motion:reduce){.uniedit *{transition:none!important;animation:none!important}}
 .fitas-chip{flex:0 0 auto!important;width:auto!important;background:transparent!important;color:var(--ds-ink)!important;border:1px solid var(--ds-border)!important;border-radius:999px!important}
 .fitas-chip.on{border-bottom:2px solid var(--el-yellow)!important}
+
+/* 3.02 temas Jean */
+body[data-skin="creme"]{--ds-bg:#f7f7f5;--ds-panel:#efefec;--ds-card:#ffffff;--ds-ink:#2e3236;--ds-ink-2:#4a5056;--ds-muted:#73797f;--ds-accent:#3a3f43;--ds-accent-2:#2e3236;--ds-on-accent:#fff;--ds-border:#d8d8d2;--ds-soft:#e8e8e2;--ds-soft-2:#f0f0ea;--ds-glass:rgba(255,255,255,.88);--el-yellow:#b8860b;--el-graphite:#2e3236}
+body[data-skin="grafite"]{--ds-bg:#f6f1e3;--ds-panel:#efe7d3;--ds-card:#fffdf4;--ds-ink:#33383d;--ds-ink-2:#565d63;--ds-muted:#767c80;--ds-accent:#3a3f43;--ds-accent-2:#2e3236;--ds-on-accent:#f6f1e3;--ds-border:#ddd2b8;--ds-soft:#e9dfc6;--ds-soft-2:#f0e8d2;--ds-glass:rgba(255,253,244,.88);--el-yellow:#b8860b;--el-graphite:#33383d}
+[data-theme=dark] body[data-skin="creme"],[data-theme=dark] body[data-skin="grafite"]{--ds-bg:#2e3236;--ds-panel:#343a40;--ds-card:#3a4046;--ds-ink:#f7f3e8;--ds-ink-2:#e6dfca;--ds-muted:#bcb49c;--ds-accent:#c9a227;--ds-accent-2:#c9a227;--ds-on-accent:#2e3236;--ds-border:#4a5158;--ds-soft:#454c52;--ds-soft-2:#3f464d;--ds-glass:rgba(58,64,70,.92);--el-yellow:#c9a227;--el-graphite:#f7f3e8}
+.im-title{color:#2e3236!important}.im-linhas i,.im-quote{color:#b8860b!important}
+[data-theme=dark] .im-title{color:#c9a227!important}[data-theme=dark] .im-linhas i,[data-theme=dark] .im-quote{color:#fff!important}
+.im-under{opacity:.92}.fitas-chip,.apoie-mini{background:transparent!important;border-color:transparent!important;box-shadow:none!important;font-size:10px!important}
+.apoie-mini .icn{color:#b8860b!important;fill:#b8860b!important}
+.im-linhas{color:#b8860b!important}[data-theme=dark] .im-linhas{color:#fff!important}.fitas-chip.on{background:transparent!important;color:var(--ds-ink)!important}
