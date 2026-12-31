@@ -2481,3 +2481,6 @@ html:not([data-theme=dark]) body[data-skin="grafite"] :is(.nc-prev,.gprev,.apple
 /* 3.09 noturnos diferentes (Jean) */
 [data-theme=dark] body[data-skin="creme"]{--ds-bg:#2e3236;--ds-panel:#343a40;--ds-card:#3a4046;--ds-ink:#f7f3e8;--el-yellow:#c9a227}
 [data-theme=dark] body[data-skin="grafite"]{--ds-bg:#171512;--ds-panel:#211d17;--ds-card:#2a251d;--ds-ink:#f6ecd7;--ds-ink-2:#e8dcc0;--ds-muted:#c4b493;--ds-border:#453b2b;--ds-soft:#332c21;--ds-soft-2:#2c261e;--ds-accent:#d4af37;--el-yellow:#d4af37;--el-graphite:#f6ecd7}
+
+/* 3.10 creme só no fundo do tema, não nas notas (Jean) */
+html:not([data-theme=dark]) body[data-skin="grafite"]{--ds-bg:#f3ead6;--ds-panel:#f3ead6;--ds-card:#ffffff;--ds-soft:#f1f1ee;--ds-soft-2:#f7f7f4;--ds-glass:rgba(255,255,255,.9);--ds-border:#ddd2b8}
