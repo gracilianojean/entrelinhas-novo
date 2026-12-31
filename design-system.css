@@ -2231,3 +2231,11 @@ body.skin-vermelho .sheet,body.skin-vermelho .modal,body.skin-vermelho .menu{bac
 
 /* 2.93 sem fitas e adesivos (Jean): nunca mostrar, dados guardados ficam */
 .washi,.sticker,.covertape,.coversticker{display:none!important}
+
+/* 2.94 ícone grafite + abertura + modos no topo (Jean) */
+.sp-icon{width:112px;height:112px;margin:0 auto 16px;display:block;border-radius:26px;box-shadow:0 18px 42px rgba(20,22,26,.38);animation:spIcon .95s cubic-bezier(.2,.9,.25,1) both}
+@keyframes spIcon{0%{opacity:0;transform:translateY(18px) scale(.72) rotate(-4deg)}55%{opacity:1;transform:translateY(-4px) scale(1.05) rotate(1.5deg)}100%{opacity:1;transform:none}}
+body .topbox .row.juntos-barra .modefab.docked{background:#2b2e33!important;color:#fff!important;border-radius:50%!important;box-shadow:0 4px 14px rgba(20,22,26,.35)!important;opacity:1!important}
+body .topbox .row.juntos-barra .modefab.docked .icn{color:#fff!important}
+.fabmenu{transform-origin:top left!important}
+@media(prefers-reduced-motion:reduce){.sp-icon{animation:none!important}}
