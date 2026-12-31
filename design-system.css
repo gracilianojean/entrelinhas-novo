@@ -2468,3 +2468,5 @@ body[data-skin="grafite"]{--ds-bg:#f6f1e3;--ds-panel:#efe7d3;--ds-card:#fffdf4;-
 .im-under{opacity:.92}.fitas-chip,.apoie-mini{background:transparent!important;border-color:transparent!important;box-shadow:none!important;font-size:10px!important}
 .apoie-mini .icn{color:#b8860b!important;fill:#b8860b!important}
 .im-linhas{color:#b8860b!important}[data-theme=dark] .im-linhas{color:#fff!important}.fitas-chip.on{background:transparent!important;color:var(--ds-ink)!important}
+
+/* 3.05 Apoie discreto (Jean) */.apoie-mini{opacity:.5!important;font-size:9px!important;font-weight:600!important;letter-spacing:.02em!important;padding:2px!important}.apoie-mini .icn{width:12px!important;height:12px!important}.apoie-mini:hover,.apoie-mini:focus-visible{opacity:1!important}
