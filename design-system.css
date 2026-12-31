@@ -2239,3 +2239,42 @@ body .topbox .row.juntos-barra .modefab.docked{background:#2b2e33!important;colo
 body .topbox .row.juntos-barra .modefab.docked .icn{color:#fff!important}
 .fabmenu{transform-origin:top left!important}
 @media(prefers-reduced-motion:reduce){.sp-icon{animation:none!important}}
+
+/* 2.95 Índice grafite (Jean): masthead desencontrado, verbetes
+   numerados, amarelo #f2b705 só em detalhe pequeno, sem temas */
+body.minimal{--el-yellow:#f2b705;--el-graphite:#3a3f43;--el-cream:#f4f1de}
+.indice-mast{position:relative;padding:18px 18px 10px 22px;margin:2px 0 4px;overflow:hidden}
+.im-quote{position:absolute;left:10px;top:-14px;font-family:var(--serif);font-size:64px;line-height:1;color:var(--el-yellow);font-weight:700}
+.im-title{font-family:var(--serif);font-size:clamp(44px,13vw,72px);line-height:.88;letter-spacing:-.02em;color:var(--ds-ink);margin:10px 0 8px;font-weight:700}
+.im-title>span{display:block}
+.im-linhas{margin-left:16%;font-style:italic}
+.im-linhas i{color:var(--el-yellow);font-style:normal}
+.im-sub{margin:0 0 0 16%;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-muted)}
+body.minimal .topbox{border-bottom:2px solid var(--el-graphite)!important;border-radius:0}
+[data-theme=dark] body.minimal .topbox{border-bottom-color:#f4f1de!important}
+body.minimal .topbox .row.juntos-barra .modefab.docked{background:var(--el-graphite)!important}
+body.minimal .apoie .icn{color:var(--el-yellow)!important;fill:var(--el-yellow)!important}
+body.minimal #chipsRow .chip,body.minimal .chips .chip{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.06em}
+body.minimal #chipsRow .chip.on,body.minimal .chips .chip.on{border-bottom-color:var(--el-yellow)!important;color:var(--ds-ink)!important}
+body.minimal .bindertab{border-radius:0!important}
+body.minimal .bindertab.on{box-shadow:inset 3px 0 0 var(--el-yellow)!important}
+.verbete-num{display:none}
+#noteList .mixedgrid{display:block}
+#noteList .mixedgrid .note-card{position:relative;background:transparent!important;border:0!important;border-bottom:1px solid var(--ds-border)!important;border-radius:0!important;box-shadow:none!important;margin:0 6px;padding:16px 8px 16px 52px}
+#noteList .mixedgrid .note-card:nth-child(even){margin-left:30px}
+#noteList .mixedgrid .verbete-num{display:block;position:absolute;left:8px;top:18px;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ds-muted)}
+#noteList .mixedgrid .note-card:nth-child(odd) .verbete-num{color:#b8860b}
+[data-theme=dark] #noteList .mixedgrid .note-card:nth-child(odd) .verbete-num{color:var(--el-yellow)}
+#noteList .mixedgrid .note-card::before{content:"";position:absolute;left:38px;top:14px;bottom:14px;width:2px;background:var(--el-graphite);opacity:.55}
+[data-theme=dark] #noteList .mixedgrid .note-card::before{background:#f4f1de}
+#noteList .mixedgrid .nc-title{white-space:normal;font-size:21px}
+#noteList .mixedgrid .nc-prev{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:15px;line-height:1.45;letter-spacing:0;word-spacing:0}
+#noteList .mixedgrid .cardthumb{border-radius:4px}
+body.minimal :is(#editor,#reader){letter-spacing:0!important;word-spacing:0!important;line-height:1.55!important}
+body.minimal #reader :is(p,li,blockquote){letter-spacing:0!important;word-spacing:0!important;line-height:1.55!important}
+body.minimal #noteTitle{letter-spacing:-.01em!important;line-height:1.12!important}
+body.minimal .paper{border-left:3px solid var(--el-graphite)}
+[data-theme=dark] body.minimal .paper{border-left-color:#f4f1de}
+.sp-icon{border-radius:24px}
+.sp-name::after{content:".";color:var(--el-yellow,#f2b705)}
+@media(max-width:430px){.im-title{font-size:52px}.indice-mast{padding-left:18px}#noteList .mixedgrid .note-card:nth-child(even){margin-left:18px}}
