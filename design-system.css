@@ -2741,3 +2741,35 @@ body .topbox{background:transparent!important;background-color:transparent!impor
 .cov-colagem{background-image:radial-gradient(circle at 88% 12%,rgba(242,183,5,.55) 0 26px,transparent 28px),radial-gradient(ellipse 90px 60px at 4% 96%,rgba(246,241,227,.3) 58%,transparent 70%),linear-gradient(115deg,transparent 62%,rgba(246,241,227,.18) 63% 78%,transparent 79%);background-size:auto}
 .cov-botanica{background-image:linear-gradient(100deg,transparent 12.6%,rgba(246,241,227,.4) 13%,transparent 13.6%),radial-gradient(ellipse 34px 13px at 20% 30%,transparent 56%,rgba(246,241,227,.42) 58%,transparent 68%),radial-gradient(ellipse 40px 15px at 6% 52%,transparent 56%,rgba(246,241,227,.32) 58%,transparent 68%),linear-gradient(80deg,transparent 86.4%,rgba(246,241,227,.3) 87%,transparent 87.6%),radial-gradient(ellipse 36px 14px at 80% 62%,transparent 56%,rgba(246,241,227,.3) 58%,transparent 68%);background-size:auto}
 .covdrawprev{border:1px solid #ead9ae!important;border-radius:12px!important}
+
+/* 3.20 notas no mesmo tom do tema (Jean): fundo transparente mostra
+   exatamente o fundo+granulado da tela, claro e noturno; só a borda
+   creme lisa separa. Cor escolhida na nota continua preservada. */
+#noteList .note-card:not([style*="background:"]){background:transparent!important;background-color:transparent!important;border:1px solid #ead9ae!important;box-shadow:none!important}
+#noteList .note-card:not([style*="background:"]) :is(.gfoot,.nc-foot,.kfoot){background:transparent!important}
+[data-theme=dark] #noteList .note-card:not([style*="background:"]){border-color:color-mix(in srgb,#f6f1e3 38%,transparent)!important}
+
+/* 3.20 Marcadores menores com animações (Jean) */
+.inlinepanel.idxpanel.keeppanel{width:min(292px,84vw)}
+.keeppanel .mk-head{padding:2px 4px 8px 16px;margin-bottom:6px}
+.keeppanel .mk-quote{font-size:26px;margin-top:6px}
+.keeppanel .mk-title{font-size:21px!important}
+.keeppanel .mk-sub{font-size:11px}
+.keeppanel .mk-close{width:30px;height:30px}
+.keeppanel .mk-close .icn{width:14px;height:14px}
+.keeppanel .idxmain{gap:9px;padding:6px 4px 6px 16px}
+.keeppanel .idxicon{width:30px;height:30px}
+.keeppanel .idxicon .icn{width:15px;height:15px}
+.keeppanel .idxname{font-size:14px}
+.keeppanel .idxcount{min-width:22px;padding:2px 7px;font-size:11.5px}
+.keeppanel .idxmore{width:30px;height:30px}
+.keeppanel .idxmore .icn{width:15px;height:15px}
+.keeppanel .idxdetail{padding:2px 12px 10px 55px}
+.keeppanel .mk-iconbtn{width:33px;height:33px}
+.keeppanel .mk-iconbtn .icn{width:16px;height:16px}
+.keeppanel .idxrow,.keeppanel .idxblock{animation:mkRowIn2 .38s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i,0)*32ms)}
+@keyframes mkRowIn2{from{opacity:0;transform:translateX(-12px) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+.keeppanel .idxrow{transition:background .2s ease,transform .2s cubic-bezier(.34,1.4,.4,1)}
+.keeppanel .idxrow:active{transform:scale(.98)}
+.keeppanel .idxrow:active .idxicon{transform:scale(1.12) rotate(-5deg)}
+@media(prefers-reduced-motion:reduce){.keeppanel .idxrow,.keeppanel .idxblock{animation:none!important}}
