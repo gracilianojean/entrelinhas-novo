@@ -2606,3 +2606,10 @@ html:not([data-theme=dark]) body[data-skin="creme"] .topbox .row.juntos-barra .s
 .keeppanel .idxnew{margin-left:14px}
 .keeppanel .idxsmart{padding-left:14px}
 .keeppanel .idxsearch{margin-left:14px;width:calc(100% - 14px)}
+
+/* 3.16 gaveta lateral de Marcadores Keep (Jean) */
+.keepbackdrop{position:fixed;inset:0;background:rgba(24,26,28,.45);z-index:1180;animation:elFadeIn .2s ease both}
+.inlinepanel.idxpanel.keeppanel{position:fixed;left:0;top:0;bottom:0;width:min(324px,87vw);max-height:none;margin:0;padding:calc(14px + var(--sat,0px)) 12px calc(18px + var(--sab,0px)) 0;overflow-y:auto;z-index:1181;border-radius:0 24px 24px 0!important;box-shadow:18px 0 44px rgba(24,26,28,.22)!important;animation:elDrawerIn .26s cubic-bezier(.22,.9,.3,1) both}
+@keyframes elDrawerIn{from{transform:translateX(-102%)}to{transform:translateX(0)}}
+@keyframes elFadeIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.inlinepanel.idxpanel.keeppanel,.keepbackdrop{animation:none!important}}
