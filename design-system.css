@@ -2392,3 +2392,45 @@ body.minimal .apple-row .washi,body.minimal .apple-row .sticker{display:none!imp
 .cov-casa{background-image:linear-gradient(45deg,transparent 62%,rgba(0,0,0,.24) 63% 72%,transparent 73%),linear-gradient(-45deg,transparent 62%,rgba(0,0,0,.24) 63% 72%,transparent 73%),linear-gradient(0deg,rgba(255,255,255,.26) 0 30%,transparent 31%);background-size:auto}
 .cov-bicicleta{background-image:radial-gradient(circle at 26% 72%,transparent 20px,rgba(255,255,255,.5) 21px 24px,transparent 25px),radial-gradient(circle at 76% 72%,transparent 20px,rgba(255,255,255,.5) 21px 24px,transparent 25px),linear-gradient(0deg,rgba(0,0,0,.16) 0 6%,transparent 7%);background-size:auto}
 .cov-musica{background-image:radial-gradient(ellipse 12px 9px at 30% 72%,rgba(255,255,255,.5) 58%,transparent 68%),radial-gradient(ellipse 12px 9px at 68% 62%,rgba(255,255,255,.4) 58%,transparent 68%),repeating-linear-gradient(0deg,transparent 0 16px,rgba(255,255,255,.18) 16px 17px);background-size:auto}
+
+/* 2.99 (Jean): tags organizadas como coleções + sem subtítulo */
+.tagpanel .sec-lab{margin:10px 4px 2px}
+.tagthumb{font-weight:800;font-size:18px;background:var(--ds-soft)}
+.tagpanel input[type=text]{width:100%;box-sizing:border-box;margin-bottom:4px}
+.im-under{justify-content:flex-end!important;margin-top:2px}
+.im-sub{display:none!important}
+
+/* 2.99 motion coerente (skills better-motion/animation-principles):
+   uma linguagem só — ease-out cubic-bezier(.2,0,0,1), 150/250/350ms,
+   stagger 35ms com teto, press .96, sem bounce, reduced-motion desliga */
+:root{--el-ease:cubic-bezier(.2,0,0,1);--el-fast:150ms;--el-med:250ms;--el-slow:350ms}
+@keyframes elRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes elExpandIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes elPanelIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes elTapeSway{0%,100%{rotate:0deg}50%{rotate:1.6deg}}
+.inlinepanel{animation:elPanelIn var(--el-slow) var(--el-ease) both}
+.colpanel>.colrow,.colpanel>.colblock,.tagpanel>.colrow,.tagpanel>.tagblock{animation:elRowIn var(--el-med) var(--el-ease) both}
+.colpanel>:nth-child(2),.tagpanel>:nth-child(2){animation-delay:35ms}
+.colpanel>:nth-child(3),.tagpanel>:nth-child(3){animation-delay:70ms}
+.colpanel>:nth-child(4),.tagpanel>:nth-child(4){animation-delay:105ms}
+.colpanel>:nth-child(5),.tagpanel>:nth-child(5){animation-delay:140ms}
+.colpanel>:nth-child(6),.tagpanel>:nth-child(6){animation-delay:175ms}
+.colpanel>:nth-child(7),.tagpanel>:nth-child(7){animation-delay:210ms}
+.colpanel>:nth-child(n+8),.tagpanel>:nth-child(n+8){animation-delay:245ms}
+.colnotes{animation:elExpandIn var(--el-med) var(--el-ease) both}
+.colnote{transition:background var(--el-fast) var(--el-ease),transform var(--el-fast) var(--el-ease)}
+.colnote:active{transform:scale(.985)}
+.colrow{transition:border-color var(--el-fast) var(--el-ease),box-shadow var(--el-fast) var(--el-ease),transform var(--el-fast) var(--el-ease)}
+.coltoggle,.chip,.shtog,.shact{transition:transform var(--el-fast) var(--el-ease),background var(--el-fast) var(--el-ease),color var(--el-fast) var(--el-ease),border-color var(--el-fast) var(--el-ease)}
+.coltoggle:active,.chip:active,.shtog:active,.shact:active{transform:scale(.96)}
+.modal,.sheet{animation:elPanelIn var(--el-slow) var(--el-ease) both}
+.covtab-ind,.covwhere-ind{transition:transform var(--el-med) var(--el-ease)}
+#noteList .note-card{transition:transform var(--el-med) var(--el-ease),box-shadow var(--el-med) var(--el-ease),border-color var(--el-fast) var(--el-ease)}
+@media(hover:hover){#noteList .note-card:hover{transform:translateY(-2px)}#noteList .note-card:hover .washi{animation:elTapeSway 1.6s ease-in-out infinite}}
+#noteList .note-card:active{transform:scale(.99)}
+.tape-dot{transition:transform var(--el-fast) var(--el-ease),outline-color var(--el-fast) var(--el-ease)}
+.tape-dot:active{transform:scale(.92)}
+.apoie-mini{transition:transform var(--el-fast) var(--el-ease),color var(--el-fast) var(--el-ease)}
+.toast{animation:elPanelIn var(--el-med) var(--el-ease) both}
+:focus-visible{outline:2px solid var(--el-yellow,#f2b705);outline-offset:2px;transition:outline-offset var(--el-fast) var(--el-ease)}
+@media(prefers-reduced-motion:reduce){.inlinepanel,.colpanel>.colrow,.colpanel>.colblock,.tagpanel>.colrow,.tagpanel>.tagblock,.colnotes,.modal,.sheet,.toast{animation:none!important}#noteList .note-card:hover .washi{animation:none!important}.colnote,.colrow,.coltoggle,.chip,.shtog,.shact,.covtab-ind,.covwhere-ind,#noteList .note-card,.tape-dot,.apoie-mini{transition:none!important}}
