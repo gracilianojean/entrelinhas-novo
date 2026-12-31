@@ -2292,19 +2292,33 @@ body:is(.skin-creme,.skin-lilas){
   --danger:var(--ds-danger);--glass:var(--ds-glass);--shadow:var(--ds-shadow-pop);
   background:var(--ds-bg);color:var(--ds-ink)}
 body.skin-lilas{--ds-bg:#f3ecfa;--ds-panel:#faf4e8;--ds-card:#fffaf0;--ds-border:#e0d2f2;--ds-glass:rgba(243,236,250,.88)}
-[data-theme=dark] body:is(.skin-creme,.skin-lilas){
-  --ds-bg:#1d1626; --ds-panel:#261c33; --ds-card:#2b203c;
-  --ds-ink:#f6efe3; --ds-ink-2:#e3d5c8; --ds-muted:#c9b8d9;
+/* 2.92 noturno igual às capturas do espaço (Jean): Creme noturno
+   marrom-escuro quente granulado, texto creme, lilás nos detalhes */
+[data-theme=dark] body.skin-creme{
+  --ds-bg:#241a12; --ds-panel:#2e2118; --ds-card:#382a1f;
+  --ds-ink:#f6ecdc; --ds-ink-2:#e8d9c3; --ds-muted:#cbb694;
   --ds-accent:#c4a8f0; --ds-accent-2:#c4a8f0; --ds-on-accent:#2a1a44;
-  --ds-border:#3d2f52; --ds-soft:#34264a; --ds-soft-2:#2e2144;
-  --ds-danger:#ff8a76; --ds-glass:rgba(29,22,38,.9);
+  --ds-border:#4a3828; --ds-soft:#453322; --ds-soft-2:#3a2b1d;
+  --ds-danger:#ff9a84; --ds-glass:rgba(36,26,18,.9);
   --bg:var(--ds-bg);--panel:var(--ds-panel);--card:var(--ds-card);
   --ink:var(--ds-ink);--ink2:var(--ds-ink-2);--muted:var(--ds-muted);
   --accent:var(--ds-accent);--accent2:var(--ds-accent-2);
   --border:var(--ds-border);--soft:var(--ds-soft);--soft2:var(--ds-soft-2);
   --danger:var(--ds-danger);--glass:var(--ds-glass);
   background:var(--ds-bg);color:var(--ds-ink)}
-[data-theme=dark] body.skin-lilas{--ds-bg:#211631;--ds-panel:#2b1f42}
+/* Lilás noturno: roxo-escuro granulado */
+[data-theme=dark] body.skin-lilas{
+  --ds-bg:#241631; --ds-panel:#2e1f42; --ds-card:#38294f;
+  --ds-ink:#f3ecfa; --ds-ink-2:#e2d4f5; --ds-muted:#c9b3e6;
+  --ds-accent:#cdb4f2; --ds-accent-2:#cdb4f2; --ds-on-accent:#2a1a44;
+  --ds-border:#4a3568; --ds-soft:#453060; --ds-soft-2:#3a2852;
+  --ds-danger:#ff9a84; --ds-glass:rgba(36,22,49,.9);
+  --bg:var(--ds-bg);--panel:var(--ds-panel);--card:var(--ds-card);
+  --ink:var(--ds-ink);--ink2:var(--ds-ink-2);--muted:var(--ds-muted);
+  --accent:var(--ds-accent);--accent2:var(--ds-accent-2);
+  --border:var(--ds-border);--soft:var(--ds-soft);--soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger);--glass:var(--ds-glass);
+  background:var(--ds-bg);color:var(--ds-ink)}
 /* granulado reforçado: grão fino + grosso sobre tudo, legível */
 body:is(.skin-creme,.skin-lilas)::after{content:"";display:block!important;position:fixed;inset:0;z-index:44;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3'/%3E%3C/filter%3E%3Crect width='340' height='340' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
@@ -2333,11 +2347,19 @@ body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card:nth-child(even){margin-le
 body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card:hover{transform:none;box-shadow:none!important}
 body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card.sel{border-left:3px solid var(--ds-accent)!important}
 body:is(.skin-creme,.skin-lilas) .note-card .cardcover,body:is(.skin-creme,.skin-lilas) .note-card .cover{background-size:contain!important;background-repeat:no-repeat;background-position:center}
-/* Escrever: pílula solta no canto */
-body:is(.skin-creme,.skin-lilas) #novaBtn{box-sizing:border-box;max-width:calc(100vw - 32px);position:fixed;right:calc(16px + var(--sar,0px));bottom:calc(20px + var(--sab,0px));z-index:60;width:auto!important;height:52px;padding:0 20px;border-radius:999px;background:var(--ds-ink)!important;color:var(--ds-bg)!important;box-shadow:0 10px 26px rgba(51,40,63,.28);display:flex;align-items:center;gap:8px}
-body:is(.skin-creme,.skin-lilas) #novaBtn .railname{display:inline!important;font-size:15px;font-weight:700;color:inherit}
-body:is(.skin-creme,.skin-lilas) #novaBtn .icn{color:var(--ds-accent)}
-body:is(.skin-creme,.skin-lilas) #side{padding-bottom:calc(110px + var(--sab,0px))}
+/* 2.92 Escrever na primeira barra, junto com os outros ícones
+   (Jean) — pílula na fileira, sem pílula solta embaixo */
+body:is(.skin-creme,.skin-lilas) .juntos-barra{flex-wrap:nowrap;align-items:center}
+body:is(.skin-creme,.skin-lilas) #novaBtn{box-sizing:border-box;position:static!important;flex:0 0 auto!important;min-width:max-content;white-space:nowrap;width:auto!important;height:44px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ds-accent)!important;background:var(--ds-panel)!important;color:var(--ds-ink)!important;box-shadow:none;display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.06em}
+body:is(.skin-creme,.skin-lilas) #novaBtn .railname{display:inline!important;font-size:13px;font-weight:800;color:inherit}
+body:is(.skin-creme,.skin-lilas) #novaBtn .plus{background:transparent!important;width:auto;height:auto;flex:0 0 auto}
+body:is(.skin-creme,.skin-lilas) #novaBtn .icn{color:var(--ds-ink)}
+[data-theme=dark] body.skin-creme #novaBtn{background:#f3e3c2!important;color:#33241a!important;border-color:#8a6bd5!important}
+[data-theme=dark] body.skin-creme #novaBtn .icn{color:#33241a}
+[data-theme=dark] body.skin-lilas #novaBtn{background:#cdb4f2!important;color:#2a1a44!important;border-color:#8a6bd5!important}
+[data-theme=dark] body.skin-lilas #novaBtn .icn{color:#2a1a44}
+body:is(.skin-creme,.skin-lilas) .juntos-barra :is(.accountbtn,.apoie,.search.solo-lupa){flex:0 0 auto}
+@media(max-width:640px){body:is(.skin-creme,.skin-lilas) #novaBtn{padding:0 10px;height:42px;min-height:42px;gap:5px}body:is(.skin-creme,.skin-lilas) #novaBtn .railname{font-size:11.5px}body:is(.skin-creme,.skin-lilas) .juntos-barra{gap:0}body:is(.skin-creme,.skin-lilas) .juntos-barra :is(.accountbtn,.apoie,.search.solo-lupa){width:33px!important;height:38px;flex:0 0 33px!important;padding:0!important}}
 /* editor direto no creme, sem folha */
 body:is(.skin-creme,.skin-lilas) .paper{background:transparent!important;border:0!important;box-shadow:none!important}
 body:is(.skin-creme,.skin-lilas) :is(.chip.on,.tagchip.on,.shtog.on){background:var(--ds-accent)!important;border-color:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
@@ -2346,3 +2368,10 @@ body:is(.skin-creme,.skin-lilas) ::selection{background:var(--ds-soft);color:var
 @media(prefers-reduced-motion:reduce){body:is(.skin-creme,.skin-lilas) .note-card{animation:none!important}}
 body:is(.skin-creme,.skin-lilas) .toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);border-radius:999px;background:var(--ds-ink);color:var(--ds-bg);border:0}
 body:is(.skin-creme,.skin-lilas) .toast-tx{white-space:normal;text-align:left}
+/* 2.92 ajustes da captura 393: fita lilás visível (sem brilho que
+   apaga) e botão de modos solto embaixo à esquerda, como no espaço,
+   para a primeira barra não cortar no celular */
+body:is(.skin-creme,.skin-lilas) .washi{filter:saturate(1.25)!important;opacity:.95}
+body:is(.skin-creme,.skin-lilas) .fabslot{display:none}
+body:is(.skin-creme,.skin-lilas) .modefab{position:fixed!important;left:calc(14px + var(--sal,0px))!important;right:auto!important;top:auto!important;bottom:calc(18px + var(--sab,0px))!important;z-index:60}
+body:is(.skin-creme,.skin-lilas) .topbox .apoie .icn{color:var(--ds-accent)!important;fill:var(--ds-accent)!important}

@@ -1,7 +1,7 @@
 "use strict";
 {const spName=document.querySelector(".sp-name");if(spName&&!matchMedia("(prefers-reduced-motion: reduce)").matches){spName.setAttribute("aria-label",spName.textContent);spName.innerHTML=[...spName.textContent].map((c,i)=>`<span class="sp-letter" style="animation-delay:${i*45}ms" aria-hidden="true">${c}</span>`).join("")}}
 setTimeout(()=>{const sp=document.getElementById("splash");if(sp)sp.remove()},matchMedia("(prefers-reduced-motion: reduce)").matches?150:1250);
-/* Entrelinhas (novo) 2.91 — igual ao espaço de teste aprovado.
+/* Entrelinhas (novo) 2.92 — igual ao espaço de teste aprovado.
    Grátis, com Apoie o projeto (Pix de valor livre).
    Sem conta: tudo local (localStorage + IndexedDB p/ arquivos).
    Login opcional (preferência, não obrigação): sincroniza via
@@ -545,7 +545,12 @@ function filtered(){let ns=(filter.archYear?DB.notes.filter(n=>n.archived&&!n.tr
  const s=DB.prefs.sort;
  ns.sort((a,b)=>(b.pinned-a.pinned)||(s==="recentes"?b.updated-a.updated:s==="nome"?a.title.localeCompare(b.title):s==="data"?b.created-a.created:s==="tamanho"?(b.body||"").length-(a.body||"").length:s==="abertas"?(b.opens||0)-(a.opens||0):(a.order||0)-(b.order||0)));
  return ns}
-const TAPE_CORES=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#a8c3a0","#7fae8f","#c4d8b8","#5f8f6e","#93b89a","#b5cfae","#6d9c7f","#d3e2c6","#8fbc94","#527a5a","#cfe3bd","#3e7a5c","#e6f0da","#a9d18e","#7fb069","#588157","#3a5a40","#84a98c","#cad2c5","#52796f","#354f52","#95d5b2","#74c69d","#52b788","#40916c","#2d6a4f","#1b4332","#b7e4c7","#d8f3dc","#a3b18a","#588b6a"];
+const TAPE_CORES_OLD=["#d7e8c8","#b9d6a8","#93bd8b","#6fa37c","#4e8563","#2f6b4f","#a8c3a0","#7fae8f","#c4d8b8","#5f8f6e","#93b89a","#b5cfae","#6d9c7f","#d3e2c6","#8fbc94","#527a5a","#cfe3bd","#3e7a5c","#e6f0da","#a9d18e","#7fb069","#588157","#3a5a40","#84a98c","#cad2c5","#52796f","#354f52","#95d5b2","#74c69d","#52b788","#40916c","#2d6a4f","#1b4332","#b7e4c7","#d8f3dc","#a3b18a","#588b6a"];
+/* 2.92: fitas mais lilás (Jean) — mesma quantidade e mesmos índices,
+   nenhuma fita apagada nem movida; cor verde guardada da paleta
+   antiga é mostrada no lilás do mesmo índice, sem reescrever dados. */
+const TAPE_CORES=["#e6d9f7","#d9c6f2","#c9aee8","#b79ce0","#a37fd6","#8a6bd5","#cdb4db","#bfa3dd","#e0d0f0","#a98bd4","#c3a9e2","#d5c2ee","#9b7ed9","#e2d5f5","#b394de","#7c5cbf","#ddd0f2","#8f6fd0","#f0e6fa","#c7a6e8","#a583d9","#7a5aa8","#5d4486","#b8a0d9","#e8def5","#8c74b8","#4a3566","#dcccf5","#c9aef0","#b18fe3","#9778d1","#7c5cbf","#5a4390","#e9ddfa","#f3ecfc","#b7a6cc","#967fc0"];
+const tapeCor=c=>{const i=TAPE_CORES_OLD.indexOf(String(c||"").toLowerCase());return i>=0?TAPE_CORES[i]:(c||"#b79ce0")};
 /* 1.94: tons Cottagecore como OPÇÃO de cor da nota (Jean) — mesmos
    tons pastel/marrom do tema; as cores de sempre continuam. */
 /* 2.39: cores da imagem do Jean ("coming home from a rainy walk")
@@ -588,7 +593,7 @@ const COTTAGE_CORES=[["#fbf6ea","Creme"],["#f7e3cf","Pêssego"],["#f6dcd6","Rosa
    pílulas deslizável e animada, primeira opção nos menus. */
 function tonePillsHTML(n,attr){const cur=n.color||"";
  const pill=(c,l,i,grp)=>`<button class="tonepill ${cur===c?"on":""}" ${attr}="${c}" style="--i:${i};background:${c||"var(--ds-card)"};color:${c?contrastInk(c):"var(--ds-ink)"}" title="${grp||"Tons"} · ${l}${c?" · "+c.toUpperCase():""}" aria-label="Tom ${l}" aria-pressed="${cur===c}">${cur===c?"✓ ":""}${l}</button>`;
- return `<div class="tonepills" role="group" aria-label="Tons">${pill("","Sem cor",0)}${NOTEBOOK_CORES.map(([c,l],i)=>pill(c,l,i+1,"Notebooks")).join("")}${COTTAGE_CORES.map(([c,l],i)=>pill(c,l,i+NOTEBOOK_CORES.length+1)).join("")}</div>`}
+ return `<div class="tonepills" role="group" aria-label="Tons">${pill("","Sem cor",0)}${LILAS_TONES.map((c,i)=>pill(c,"Lilás",i+1,"Lilás")).join("")}${NOTEBOOK_CORES.map(([c,l],i)=>pill(c,l,i+1,"Notebooks")).join("")}${COTTAGE_CORES.map(([c,l],i)=>pill(c,l,i+NOTEBOOK_CORES.length+1)).join("")}</div>`}
 const TAPE_PAT=["lisa","listras","pontos","zigzag","losangos","brilho","quadros","folhas","ondas","xadrez","coracoes","estrelas","circulos","diagonal","confete","listrasv","gradefina","meialua","flores","arcos",...Array.from({length:22},(_,i)=>"f"+(i+3))];
 const TAPE_LABEL_EXTRA=Object.fromEntries(Array.from({length:22},(_,i)=>["f"+(i+3),"Fita "+(i+3)]));
 /* 1.96: fitas/ícones das imagens do Jean (recortados, fundo transparente)
@@ -634,7 +639,7 @@ function washi(n,i,mode){if(!tapeOn(n,mode))return"";const pos=tapePos(n),st=`le
  const rot=tapeRot(n);const rotDeg=rot===null?(h%2?2.5:-2.5):rot;
  const drag=`data-tape="${n.id}" role="button" tabindex="0" title="Toca e arrasta a fita para qualquer lugar" aria-label="Fita — toca e arrasta para qualquer lugar"`;
  if(n.sticker)return`<span class="sticker ${String(n.sticker).startsWith("img:")||String(n.sticker).startsWith("data:")?"imgsticker":""}" ${drag} style="${st};--tape-rot:${rotDeg}deg">${stickerHTML(n.sticker)}</span>`;
- const cor=n.tapeColor||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
+ const cor=tapeCor(n.tapeColor)||TAPE_CORES[h%TAPE_CORES.length];const pat=n.tapePattern||TAPE_PAT[h%TAPE_PAT.length];
  return`<span class="washi tape-${pat}" ${drag} style="background-color:${cor};${st};--tape-rot:${rotDeg}deg"></span>`}
 function effCardView(n){return n.cardView||DB.prefs.cardView}
 function effHideDate(n){return n.hideDate!==undefined?n.hideDate:DB.prefs.hideDate}
@@ -849,7 +854,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.91</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.92</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -895,7 +900,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.91</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.92</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -969,7 +974,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.91</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.92</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1141,7 +1146,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  <div class="topbox glass${["agenda","pastas"].includes(skin257)?" th-top th-"+skin257:""}">
 
   ${themeHeadHTML()}
-  <div class="row juntos-barra"><label class="search solo-lupa${searchOpen||filter.q?" aberta":""}" title="Buscar nota" aria-label="Buscar nota">${ic('search')}<span class="railname">Buscar</span><input id="q" placeholder="Buscar nota…" aria-label="Buscar nota" value="${esc(filter.q)}"></label><button class="nova-main so-caneta" data-menu id="novaBtn" aria-label="Nova nota" title="Nova nota"><span class="plus caneta">${ic('edit')}</span><span class="railname">Escrever</span></button>${syncPillHTML()}<button class="apoie" id="apoieBtn" aria-label="Apoie o projeto" title="Apoie o projeto">${ic('heart')}<span class="railname">Apoie</span></button><button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}<span class="railname">${DB.prefs.theme==="dark"?"Claro":"Noturno"}</span></button><button class="accountbtn minbtn ${currentSkin()!=="creme"?"on":""}" id="minimalBtn" data-skin="${currentSkin()}" data-menu aria-haspopup="menu" aria-label="Tema: ${skinMeta(currentSkin())[2]} — tocar para trocar" title="Tema: ${skinMeta(currentSkin())[2]}">${ic(skinMeta(currentSkin())[1])}<span class="railname">Tema</span></button><button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}<span class="railname">Conta</span></button><button class="accountbtn maisbtn" data-menu id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span><span class="railname">Mais</span></button><button class="accountbtn groupbtn ${panelOpen||filter.tag||filter.col?"on":""}" data-menu id="groupBtn" title="Lista, ordenar, tags e coleções" aria-label="Lista, ordenar, tags e coleções" aria-haspopup="menu">${ic('sliders')}<span class="railname">Lista</span></button><span class="fabslot" data-fabslot="side"></span></div>
+  <div class="row juntos-barra"><label class="search solo-lupa${searchOpen||filter.q?" aberta":""}" title="Buscar nota" aria-label="Buscar nota">${ic('search')}<span class="railname">Buscar</span><input id="q" placeholder="Buscar nota…" aria-label="Buscar nota" value="${esc(filter.q)}"></label><button class="nova-main so-caneta" data-menu id="novaBtn" aria-label="Nova nota" title="Nova nota"><span class="plus caneta">${ic('edit')}</span><span class="railname">Escrever</span></button><button class="accountbtn maisbtn" data-menu id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span><span class="railname">Mais</span></button><button class="apoie" id="apoieBtn" aria-label="Apoie o projeto" title="Apoie o projeto">${ic('heart')}<span class="railname">Apoie</span></button><button class="accountbtn minbtn ${currentSkin()!=="creme"?"on":""}" id="minimalBtn" data-skin="${currentSkin()}" data-menu aria-haspopup="menu" aria-label="Tema: ${skinMeta(currentSkin())[2]} — tocar para trocar" title="Tema: ${skinMeta(currentSkin())[2]}">${ic(skinMeta(currentSkin())[1])}<span class="railname">Tema</span></button><button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}<span class="railname">${DB.prefs.theme==="dark"?"Claro":"Noturno"}</span></button><button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}<span class="railname">Conta</span></button><button class="accountbtn groupbtn ${panelOpen||filter.tag||filter.col?"on":""}" data-menu id="groupBtn" title="Lista, ordenar, tags e coleções" aria-label="Lista, ordenar, tags e coleções" aria-haspopup="menu">${ic('sliders')}<span class="railname">Lista</span></button>${syncPillHTML()}<span class="fabslot" data-fabslot="side"></span></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
  ${chipsHTML()+panelHTML()+categoryChipsHTML()}
@@ -1151,7 +1156,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.91</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.92</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1315,7 +1320,7 @@ function moveNoteTo(n,to){const ns=filtered();const i=ns.findIndex(x=>x.id===n.i
  ns.splice(i,1);ns.splice(j,0,n);ns.forEach((x,k)=>x.order=k);DB.prefs.sort="manual";save();return true}
 function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","capa"].includes(tab)?tab:"nota";
  const PAT_LABEL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos",...TAPE_LABEL_EXTRA};
- const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
+ const cor=tapeCor(n.tapeColor),pat=n.tapePattern||"lisa";
  const shMode=DB.prefs.format==="aleatorio"?(CARD_MODES.includes(n.viewMode)?n.viewMode:"lista"):CARD_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista";const shList=DB.prefs.format==="grade"?filtered():[];const shIdx=shList.findIndex(x=>x.id===n.id);const tog=(k,label)=>`<button class="shtog ${effShow(n,k,shMode)?"on":""}" data-oshow="${k}">${effShow(n,k,shMode)?ic('check'):""}${label}</button>`;
  const act=(k,icon,label,cls)=>`<button class="shact ${cls||""}" data-o="${k}">${ic(icon)}<span>${label}</span></button>`;
  const o=$("#overlay");
@@ -1358,7 +1363,7 @@ function noteOptions(n,keepScroll,instant,tab){tab=["nota","fita","colecoes","ca
   </section>
   <section class="covpane shpane ${tab==="fita"?"on":""}" data-shpane="fita">
   <div class="sh-lab" id="shFita">Cor da fita</div>
-  <div class="sh-stripes">${["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8",...TAPE_CORES.filter(c=>!["#7fae8f","#2f6b4f","#b9d6a8","#4e8563","#d7e8c8"].includes(c))].map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-otapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" title="Tom de verde" aria-label="Cor da fita"></button>`).join("")}</div>
+  <div class="sh-stripes">${["#e6d9f7","#cdb4db","#b79ce0","#9b7ed9","#7c5cbf","#5d4486",...TAPE_CORES.filter(c=>!["#e6d9f7","#cdb4db","#b79ce0","#9b7ed9","#7c5cbf","#5d4486"].includes(c))].map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-otapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" title="Tom lilás" aria-label="Cor da fita"></button>`).join("")}</div>
   <details class="sh-fold"><summary>Padrão, adesivos e posição</summary>
   <div class="sh-lab">Padrão da fita</div>
   <div class="sh-stripes pats">${TAPE_PAT.map(pa=>`<button class="sh-pat ${pat===pa?"on":""}" data-otapep="${pa}"><span class="sh-stripe tape-${pa}" style="background-color:${cor}"></span><small>${PAT_LABEL[pa]||pa}</small></button>`).join("")}</div>
@@ -2117,7 +2122,8 @@ async function attachFile(n,file){if(file.size>8*1048576){toast("Arquivo maior q
  insertText(n,`\n[[arquivo:${id}]]\n`);mode="ler";renderNote();
  if(DB.user)syncPush(true);else toast("Guardado neste aparelho — entra na conta para sincronizar")}
 
-const COVER_TONES=[...new Set(["#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES,"#8c1717","#cc1919","#ef3939","#ea8686","#eec4c4","#8c2e17","#cc3d19","#ef5d39","#ea9a86","#eeccc4","#8c4617","#cc6119","#ef8239","#eaae86","#eed5c4","#8c5d17","#cc8519","#efa639","#eac286","#eeddc4","#8c7517","#cca819","#efcb39","#ead686","#eee5c4","#8c8c17","#cccc19","#efef39","#eaea86","#eeeec4","#658c17","#91cc19","#b2ef39","#c8ea86","#e0eec4","#3e8c17","#55cc19","#76ef39","#a7ea86","#d2eec4","#178c17","#19cc19","#39ef39","#86ea86","#c4eec4","#178c48","#19cc64","#39ef85","#86eaaf","#c4eed5","#178c6f","#19cca0","#39efc1","#86ead1","#c4eee3","#17838c","#19bdcc","#39e0ef","#86e1ea","#c4eaee","#175b8c","#1982cc","#39a3ef","#86c0ea","#c4dcee","#17348c","#1946cc","#3966ef","#869fea","#c4ceee","#21178c","#2819cc","#4839ef","#8e86ea","#c7c4ee","#48178c","#6419cc","#8539ef","#af86ea","#d5c4ee","#6f178c","#a019cc","#c139ef","#d186ea","#e3c4ee","#8c1783","#cc19bd","#ef39e0","#ea86e1","#eec4ea","#8c175b","#cc1982","#ef39a3","#ea86c0","#eec4dc","#8c1734","#cc1946","#ef3966","#ea869f","#eec4ce","#000000","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#d1d5db","#f3f4f6","#ffffff","#f8f5ee","#78350f","#92400e","#b45309","#d97706","#f59e0b"])]; /* 1.51: todas as cores, fila rolável */
+const LILAS_TONES=["#f0e6fa","#e2d0f5","#cdb4db","#b79ce0","#9b7ed9","#7c5cbf"];
+const COVER_TONES=[...new Set([...LILAS_TONES,"#2f6b4f","#1d3d2c","#a8cba0","#123524","#c9d8c2","#6d9c7f","#77894f","#0d2419",...TAPE_CORES,"#8c1717","#cc1919","#ef3939","#ea8686","#eec4c4","#8c2e17","#cc3d19","#ef5d39","#ea9a86","#eeccc4","#8c4617","#cc6119","#ef8239","#eaae86","#eed5c4","#8c5d17","#cc8519","#efa639","#eac286","#eeddc4","#8c7517","#cca819","#efcb39","#ead686","#eee5c4","#8c8c17","#cccc19","#efef39","#eaea86","#eeeec4","#658c17","#91cc19","#b2ef39","#c8ea86","#e0eec4","#3e8c17","#55cc19","#76ef39","#a7ea86","#d2eec4","#178c17","#19cc19","#39ef39","#86ea86","#c4eec4","#178c48","#19cc64","#39ef85","#86eaaf","#c4eed5","#178c6f","#19cca0","#39efc1","#86ead1","#c4eee3","#17838c","#19bdcc","#39e0ef","#86e1ea","#c4eaee","#175b8c","#1982cc","#39a3ef","#86c0ea","#c4dcee","#17348c","#1946cc","#3966ef","#869fea","#c4ceee","#21178c","#2819cc","#4839ef","#8e86ea","#c7c4ee","#48178c","#6419cc","#8539ef","#af86ea","#d5c4ee","#6f178c","#a019cc","#c139ef","#d186ea","#e3c4ee","#8c1783","#cc19bd","#ef39e0","#ea86e1","#eec4ea","#8c175b","#cc1982","#ef39a3","#ea86c0","#eec4dc","#8c1734","#cc1946","#ef3966","#ea869f","#eec4ce","#000000","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#d1d5db","#f3f4f6","#ffffff","#f8f5ee","#78350f","#92400e","#b45309","#d97706","#f59e0b"])]; /* 1.51: todas as cores, fila rolável */
 const COVER_PAT=[["folhas","Folhas"],["ondas","Ondas"],["pontos","Pontos"],["listras","Listras"],["grade","Grade"],["circulos","Círculos"],["lisa","Lisa"],["zigzag","Zigzag"],["losangos","Losangos"],["brilho","Brilho"],["quadros","Quadros"],["xadrez","Xadrez"],["estrelas","Estrelas"],["diagonal","Diagonal"],["confete","Confete"],["listrasv","Listras V"],["gradefina","Grade fina"],["meialua","Meia-lua"],["flores","Flores"],["arcos","Arcos"],["nuvens","Nuvens"],["montanhas","Montanhas"],["rio","Rio"],["sol","Sol"],["lua","Lua"],["coracoes","Corações"]];
 /* Capa dentro/fora INDEPENDENTES (1.91): os campos planos
    (cover, coverTone, ...) são a capa de DENTRO da nota;
@@ -2139,7 +2145,7 @@ function syncCoverSides(n){ensureCoverOut(n);const fromIn=!!n.cover;
  for(const k of COVER_KEYS){const v=fromIn?n[k]:n.coverOut[k];
   const c=k==="coverImg"&&v?{...v}:v;n[k]=c;n.coverOut[k]=k==="coverImg"&&c?{...c}:c}}
 function coverOf(n,where){return coverVal(n,where,"cover")||""}
-function coverTone(n,where){const t=coverVal(n,where,"coverTone");return /^#[0-9a-f]{6}$/i.test(t||"")?t:"#a8cba0"}
+function coverTone(n,where){const t=coverVal(n,where,"coverTone");return /^#[0-9a-f]{6}$/i.test(t||"")?t:"#cdb4db"}
 function coverPat(n,where){const v=coverVal(n,where,"coverPattern");return COVER_PAT.some(x=>x[0]===v)?v:"folhas"}
 function coverCls(n,where){return coverOf(n,where)==="gen"?` cov-${coverPat(n,where)}`:""}
 /* Nome na capa: fonte/texto/cor/fita/desenho por lado. */
@@ -2153,7 +2159,7 @@ function coverTapeHTML(n,where){if(!coverVal(n,where,"coverTape"))return"";
  const sticker=coverVal(n,where,"sticker");
  if(sticker)return `<span class="covertape coversticker ${String(sticker).startsWith("img:")||String(sticker).startsWith("data:")?"imgsticker":""}" ${drag} style="${st}">${stickerHTML(sticker)}</span>`;
  const h=[...String(n.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
- const cor=coverVal(n,where,"tapeColor")||TAPE_CORES[h%TAPE_CORES.length],pat=coverVal(n,where,"tapePattern")||TAPE_PAT[h%TAPE_PAT.length];
+ const cor=tapeCor(coverVal(n,where,"tapeColor"))||TAPE_CORES[h%TAPE_CORES.length],pat=coverVal(n,where,"tapePattern")||TAPE_PAT[h%TAPE_PAT.length];
  return `<span class="covertape washi tape-${pat}" ${drag} style="background-color:${cor};${st}"></span>`}
 function coverDrawingHTML(n,where){const c=coverOf(n,where);return c&&c!=="gen"&&coverVal(n,where,"coverDrawing")&&coverPat(n,where)!=="lisa"?`<span class="coverdrawing cov-${coverPat(n,where)}" aria-hidden="true"></span>`:""}
 function coverOverlayHTML(n,cls,where){return coverDrawingHTML(n,where)+coverTapeHTML(n,where)+coverTitleHTML(n,cls,where)}
@@ -2178,7 +2184,7 @@ function coverPos(n){const q=n.coverPos||{};const cl=(v,a,b)=>isFinite(v)?Math.m
    hora — sem Guardar/Cancelar. Arrastar/pinça enquadra a foto. */
 function coverModal(n,where){closeMenus();where=where==="out"?"out":"in";let tone=coverTone(n,where),pat=coverPat(n,where);
  const foto=coverOf(n,where)&&coverOf(n,where)!=="gen"?coverOf(n,where):"";
- const tapeCor=()=>coverVal(n,where,"tapeColor")||"#7fae8f",tapePat=()=>coverVal(n,where,"tapePattern")||"lisa";
+ const tapeCorSel=()=>tapeCor(coverVal(n,where,"tapeColor")),tapePat=()=>coverVal(n,where,"tapePattern")||"lisa";
  const curCover=()=>coverOf(n,where);
  const m=modal(`<div class="covermodal cov2 cov3 cov4">
  <div class="row covhead"><h3 style="flex:1;margin:0">Capa</h3><button class="accountbtn" id="covX" aria-label="Fechar">✕</button></div>
@@ -2208,7 +2214,7 @@ function coverModal(n,where){closeMenus();where=where==="out"?"out":"in";let ton
   <div class="sh-lab">Cor da fita</div>
   <div class="sh-stripes covstripes">${TAPE_CORES.map((c,i)=>`<button class="sh-stripe tape-${tapePat()}" data-covtapec="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" aria-label="Cor da fita"></button>`).join("")}</div>
   <div class="sh-lab">Padrão da fita</div>
-  <div class="sh-stripes pats covstripes">${TAPE_PAT.map(pa=>`<button class="sh-pat" data-covtapep="${pa}"><span class="sh-stripe tape-${pa}" style="background-color:${tapeCor()}"></span><small>${pa}</small></button>`).join("")}</div>
+  <div class="sh-stripes pats covstripes">${TAPE_PAT.map(pa=>`<button class="sh-pat" data-covtapep="${pa}"><span class="sh-stripe tape-${pa}" style="background-color:${tapeCorSel()}"></span><small>${pa}</small></button>`).join("")}</div>
   <div class="sh-lab">Fita e adesivo na capa</div>
   <div class="sh-stickers covstickers">${stickerPicker("data-covstick",coverVal(n,where,"sticker")||"")}</div>
   <p class="tapehint">Segura a fita na prévia e arrasta para qualquer lugar da capa.</p>
@@ -2233,7 +2239,7 @@ function coverModal(n,where){closeMenus();where=where==="out"?"out":"in";let ton
   m.querySelectorAll("[data-covletter]").forEach(b=>b.classList.toggle("on",(coverVal(n,where,"coverText")||"auto")===b.dataset.covletter));
   m.querySelectorAll("[data-covtape]").forEach(b=>b.classList.toggle("on",(b.dataset.covtape==="on")===!!coverVal(n,where,"coverTape")));
   m.querySelectorAll("[data-covtrot]").forEach(b=>b.classList.toggle("on",(coverVal(n,where,"tapeRot")||0)===+b.dataset.covtrot));
-  m.querySelectorAll("[data-covtapec]").forEach(b=>b.classList.toggle("on",tapeCor()===b.dataset.covtapec));
+  m.querySelectorAll("[data-covtapec]").forEach(b=>b.classList.toggle("on",tapeCorSel()===b.dataset.covtapec));
   m.querySelectorAll("[data-covtapep]").forEach(b=>b.classList.toggle("on",tapePat()===b.dataset.covtapep));
   m.querySelectorAll("[data-covstick]").forEach(b=>b.classList.toggle("on",(coverVal(n,where,"sticker")||"")===b.dataset.covstick));
   m.querySelectorAll("[data-covdraw]").forEach(b=>{const k=b.dataset.covdraw;
@@ -2274,7 +2280,7 @@ function coverModal(n,where){closeMenus();where=where==="out"?"out":"in";let ton
   m.querySelector(".covtab-ind").style.transform=`translateX(${i*100}%)`;
   if(navigator.vibrate)navigator.vibrate(4)});
  m.querySelectorAll("[data-covtape]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"coverTape",b.dataset.covtape==="on");
-  if(coverVal(n,where,"coverTape")&&!coverVal(n,where,"tapeColor"))setCoverVal(n,where,"tapeColor","#7fae8f");
+  if(coverVal(n,where,"coverTape")&&!coverVal(n,where,"tapeColor"))setCoverVal(n,where,"tapeColor","#b79ce0");
   if(navigator.vibrate)navigator.vibrate(4);upd();applyLater()});
  m.querySelectorAll("[data-covtrot]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"tapeRot",+b.dataset.covtrot);setCoverVal(n,where,"coverTape",true);upd();applyLater()});
  m.querySelectorAll("[data-covtapec]").forEach(b=>b.onclick=()=>{setCoverVal(n,where,"tapeColor",b.dataset.covtapec);setCoverVal(n,where,"coverTape",true);setCoverVal(n,where,"sticker","");upd();applyLater()});
@@ -2350,7 +2356,7 @@ function coverModal(n,where){closeMenus();where=where==="out"?"out":"in";let ton
  const fonts=m.querySelector("#covFonts"),fon=fonts&&fonts.querySelector(".on");
  if(fonts&&fon)fonts.scrollLeft=Math.max(0,fon.offsetLeft-fonts.clientWidth/2);
  upd()}
-function tapeModal(n){closeMenus();const cor=n.tapeColor||"#7fae8f",pat=n.tapePattern||"lisa";
+function tapeModal(n){closeMenus();const cor=tapeCor(n.tapeColor),pat=n.tapePattern||"lisa";
  const PL={lisa:"Lisa",listras:"Listras",pontos:"Pontos",zigzag:"Zigzag",losangos:"Losangos",brilho:"Brilho",quadros:"Grade",folhas:"Folhas",ondas:"Ondas",xadrez:"Xadrez",coracoes:"Corações",estrelas:"Estrelas",circulos:"Círculos",diagonal:"Diagonal",confete:"Confete",listrasv:"Listras V",gradefina:"Grade fina",meialua:"Meia-lua",flores:"Flores",arcos:"Arcos",...TAPE_LABEL_EXTRA};
  const m=modal(`<div class="covermodal tapemodal"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Fita e adesivos</h3><button class="accountbtn" id="tpX" aria-label="Fechar">✕</button></div>
  <div class="sh-lab">Cor da fita</div><div class="sh-stripes">${TAPE_CORES.map((c,i)=>`<button class="sh-stripe tape-${pat} ${cor===c?"on":""}" data-tc="${c}" style="background-color:${c};transform:rotate(${i%2?1.6:-1.6}deg)" aria-label="Cor da fita"></button>`).join("")}</div>
@@ -4357,7 +4363,7 @@ function tagsBatch40(ns){promptBox("Tag para adicionar (sem #) — começa com -
   x.updated=Date.now()});save();renderSide();
  undoToast((remove?"Tag removida de ":"Tag adicionada a ")+ns.length+" nota(s)",()=>{
   prev.forEach(o=>{o.x.body=o.b;o.x.updated=Date.now()});save();renderSide();toast("De volta")})})}
-function coverBatch40(ns){const tones=["#a8cba0","#7fae8f","#2f6b4f","#e8dcc3","#d9a05b","#b3543f","#5b7a99","#8a6fae","#3c3c3c","#f2efe6"];
+function coverBatch40(ns){const tones=["#a8cba0","#b79ce0","#2f6b4f","#e8dcc3","#d9a05b","#b3543f","#5b7a99","#8a6fae","#3c3c3c","#f2efe6"];
  const m=modal(`<h3>${ic('palette')} Capa para ${ns.length} nota(s)</h3>
  <p class="syncnote">Mesma cor de capa dentro e fora. Fotos das notas não são apagadas dos ficheiros.</p>
  <div class="hlcolors">${tones.map(t=>`<button data-cb="${t}" style="background:${t}" aria-label="Capa ${t}"></button>`).join("")}</div>
@@ -4877,8 +4883,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.91",EL_CACHE="entrelinhas-novo-v197";
+const EL_VERSION="2.92",EL_CACHE="entrelinhas-novo-v198";
 const EL_CHANGELOG=[
+ ["2.92","Fitas mais lilás, capa e Tons começando pelos tons lilás, Escrever na primeira barra junto com os outros ícones e noturno igual ao espaço aprovado (Jean, 2026-12-31): Creme noturno marrom-escuro quente granulado com texto creme e lilás nos detalhes; Lilás noturno roxo-escuro granulado. Nenhuma fita apagada nem movida, modos, funções, login opcional, Apoie, ícone e dados intactos."],
  ["2.91","Respiro aprovado no espaço (Jean: \u201cGostei. Tire os temas e só deixe creme e lilás e mais granulado\u201d): layout novo — creme principal limpo com granulado reforçado e legível, lilás bem fraquinho só nos detalhes, lista-rio sem cartões com recuo alternado, navegação em palavras sublinhadas, Escrever em pílula no canto e editor direto no creme. Temas só Creme (padrão) e Lilás, cada um com noturno; Verde, Agenda, Pastas, Minimalista e Vermelho saíram e quem estava neles cai no Creme. Modos, funções, login opcional, Apoie, ícone e dados intactos; nenhuma nota é apagada."],
  ["2.90","Primeiro tema lilás fraquinho e creme (Jean, 2026-12-31): o tema Verde vira Lilás — fundo creme, superfícies lilás bem clarinho, texto roxo escuro legível e acentos lilás, claro e noturno. Agenda, Pastas, Minimalista e Vermelho intactos; modos, funções e dados intactos; nenhuma nota é apagada."],
  ["2.89","Ícone final novo (Jean, 2026-12-31): livro aberto branco em roxo suave no site, no APK, na tela inicial do celular, no favicon, no PWA e no preview de compartilhamento. Abertura nova curta (cerca de 1,2s) com o ícone, respeitando movimento reduzido, no site e no APK. Grátis com Apoie o projeto, login opcional, temas Verde/Agenda/Pastas/Minimalista/Vermelho, modos e dados intactos; nenhuma nota é apagada."],
@@ -5050,7 +5057,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Fitas 3–24 + arrastar",probe.className.includes("tape-f24")&&TAPE_PAT.includes("f3")&&TAPE_PAT.includes("f24"),TAPE_PAT.length+" padrões, antigos preservados");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.91"&&EL_CACHE.endsWith("v197"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.92"&&EL_CACHE.endsWith("v198"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","apple","calendario","tempo"];
@@ -5242,7 +5249,7 @@ function beep110(f){try{const C=window.AudioContext||window.webkitAudioContext;i
  g.gain.setValueAtTime(.04,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.12);
  o.start();o.stop(a.currentTime+.13)}catch(e){}}
 /* 51–57: capas/fitas/adesivos/fontes/temas/animações/ícones novos */
-const COVERS110=[["#2f6b4f","Verde mata"],["#122e3e","Azul noite"],["#b3543f","Terracota"],
+const COVERS110=[["#f0e6fa","Lilás clarinho"],["#e2d0f5","Lilás suave"],["#cdb4db","Lilás"],["#b79ce0","Lilás médio"],["#9b7ed9","Lilás forte"],["#7c5cbf","Ameixa"],["#2f6b4f","Verde mata"],["#122e3e","Azul noite"],["#b3543f","Terracota"],
  ["#8c5a7d","Ameixa"],["#f4b845","Amarelo capa"],["#27736e","Turquesa"],
  ["#606c38","Oliva"],["#e8b4b8","Rosa pó"],["#3a2e2a","Café escuro"],["#e9e2d0","Papel"]];
 function covers110(){curNote110("Capas novas",n=>{
