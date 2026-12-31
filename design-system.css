@@ -2815,3 +2815,8 @@ body .topbox{background:transparent!important;background-color:transparent!impor
 /* 3.29 borda fina cinza nas notas, nao creme (Jean) */
 #noteList .note-card{border:1px solid #9aa0a3!important}
 [data-theme=dark] #noteList .note-card{border:1px solid #8a9096!important}
+
+/* 3.30 abas Nota/Colecoes/Capa sem sobrepor (Jean): indicador em tercos,
+   nao em quartos — sao 3 abas. Marcadores so no cartao (app.js). */
+.sheet2 .shtabs .covtab-ind{width:calc((100% - 6px)/3);top:3px;left:3px;height:calc(100% - 6px)}
+.sheet2 .shtabs button{min-width:0}

@@ -1,4 +1,4 @@
-const C="entrelinhas-novo-v237";
+const C="entrelinhas-novo-v238";
 const META="entrelinhas-novo-meta";
 const CORE=[".","index.html?v=226","styles.css?v=226","design-system.css?v=226","js/app.js?v=226","js/pix.js?v=226","js/config.js?v=226","assets/icon.svg?v=226","assets/icon-maskable.svg?v=226","manifest.webmanifest?v=226"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)))});
