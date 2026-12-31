@@ -2811,3 +2811,7 @@ body .topbox{background:transparent!important;background-color:transparent!impor
 .gcover,.cover,.cardthumb,.covpreview,.paper .cover{border-radius:18px!important;overflow:hidden}
 .gcover::after{border-radius:13px!important}
 .gcover img,.cover img,.cardthumb img{border-radius:18px}
+
+/* 3.29 borda fina cinza nas notas, nao creme (Jean) */
+#noteList .note-card{border:1px solid #9aa0a3!important}
+[data-theme=dark] #noteList .note-card{border:1px solid #8a9096!important}
