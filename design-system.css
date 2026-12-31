@@ -2791,3 +2791,11 @@ body .topbox{background:transparent!important;background-color:transparent!impor
 /* 3.22 mais cores dos marcadores (Jean) */
 .tagcustom{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:13px;font-weight:650;cursor:pointer}
 .tagcustom input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--ds-border);border-radius:8px;background:none;cursor:pointer}
+
+/* 3.23 Fontes/Fitas discretas + busca nos Marcadores (Jean) */
+.keeppanel .mk-search{margin:2px 14px 6px;width:calc(100% - 28px)}
+.keeppanel .mk-tools{margin-top:10px;opacity:.82}
+.keeppanel .mk-tools .idxlab{font-size:10px;margin:6px 16px 2px}
+.keeppanel .mk-toolrow{padding:5px 4px 5px 16px;font-size:12.5px;font-weight:550;color:var(--ds-muted)}
+.keeppanel .mk-toolrow .icn{width:14px;height:14px}
+.keeppanel .mk-toolrow .uiswitch{transform:scale(.82);transform-origin:right center}
