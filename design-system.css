@@ -2434,3 +2434,27 @@ body.minimal .apple-row .washi,body.minimal .apple-row .sticker{display:none!imp
 .toast{animation:elPanelIn var(--el-med) var(--el-ease) both}
 :focus-visible{outline:2px solid var(--el-yellow,#f2b705);outline-offset:2px;transition:outline-offset var(--el-fast) var(--el-ease)}
 @media(prefers-reduced-motion:reduce){.inlinepanel,.colpanel>.colrow,.colpanel>.colblock,.tagpanel>.colrow,.tagpanel>.tagblock,.colnotes,.modal,.sheet,.toast{animation:none!important}#noteList .note-card:hover .washi{animation:none!important}.colnote,.colrow,.coltoggle,.chip,.shtog,.shact,.covtab-ind,.covwhere-ind,#noteList .note-card,.tape-dot,.apoie-mini{transition:none!important}}
+
+/* 3.00 (Jean): Creme/grafite padrão + Grafite/amarelo; ícones menores */
+body[data-skin="creme"]{--ds-bg:#f6f1e3;--ds-panel:#efe7d3;--ds-card:#fffdf4;--ds-ink:#33383d;--ds-ink-2:#565d63;--ds-muted:#767c80;--ds-accent:#3a3f43;--ds-accent-2:#2e3236;--ds-on-accent:#f6f1e3;--ds-border:#ddd2b8;--ds-soft:#e9dfc6;--ds-soft-2:#f0e8d2;--ds-glass:rgba(255,253,244,.86);--el-yellow:#d99a00;--el-graphite:#3a3f43}
+[data-theme=dark] body[data-skin="creme"]{--ds-bg:#24282c;--ds-panel:#2b3035;--ds-card:#30363c;--ds-ink:#f4f1de;--ds-ink-2:#d8d2bd;--ds-muted:#aaa58f;--ds-accent:#f2b705;--ds-accent-2:#f2b705;--ds-on-accent:#2e3236;--ds-border:#454c52;--ds-soft:#3a4046;--ds-soft-2:#343a40;--ds-glass:rgba(48,54,60,.9)}
+body[data-skin="grafite"]{--ds-bg:#2e3236;--ds-panel:#343a40;--ds-card:#3a4046;--ds-ink:#f4f1de;--ds-ink-2:#e3ddc8;--ds-muted:#b9b29a;--ds-accent:#f2b705;--ds-accent-2:#f2b705;--ds-on-accent:#2e3236;--ds-border:#4a5158;--ds-soft:#454c52;--ds-soft-2:#3f464d;--ds-glass:rgba(58,64,70,.9);--el-yellow:#f2b705;--el-graphite:#f4f1de}
+body[data-skin="grafite"] .im-title,body[data-skin="grafite"] .nc-title{color:#f4f1de}
+body[data-skin="grafite"] .im-linhas i,body[data-skin="grafite"] .im-quote{color:#f2b705}
+.icn{width:15px!important;height:15px!important}
+.chip .icn,.menu .icn,.iconbtn .icn,.accountbtn .icn,.bottomnav .icn{width:13px!important;height:13px!important}
+.im-modos .modefab.docked{width:38px!important;height:38px!important}
+.im-modos .modefab.docked .icn{width:17px!important;height:17px!important}
+.apoie-mini{flex-direction:column!important;gap:1px!important;font-size:10px!important;line-height:1.1}
+.apoie-mini .icn{width:15px!important;height:15px!important}
+.im-under{justify-content:space-between!important;align-items:flex-end}
+.fitas-chip{height:28px!important;min-height:28px!important;font-size:11px!important}
+body.tape-off .washi,body.tape-off .sticker,body.tape-off .covertape{display:none!important}
+.uniedit{display:grid;gap:10px}
+.uniedit #editor{min-height:180px}
+.liveprev{border-top:1px dashed var(--ds-border);padding-top:10px;white-space:normal}
+.liveprev:empty{display:none}
+.nc-prev b,.gprev b,.apple-row b,.submini-prev b{font-weight:800}
+@media(prefers-reduced-motion:reduce){.uniedit *{transition:none!important;animation:none!important}}
+.fitas-chip{flex:0 0 auto!important;width:auto!important;background:transparent!important;color:var(--ds-ink)!important;border:1px solid var(--ds-border)!important;border-radius:999px!important}
+.fitas-chip.on{border-bottom:2px solid var(--el-yellow)!important}
