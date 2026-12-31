@@ -2477,3 +2477,7 @@ body[data-skin="grafite"]{--ds-bg:#f6f1e3;--ds-panel:#efe7d3;--ds-card:#fffdf4;-
 body[data-skin="grafite"]{--ds-bg:#f3ead6;--ds-panel:#eadfc6;--ds-card:#fffaf0;--ds-ink:#23272b;--ds-ink-2:#3d4349;--ds-muted:#5d646a}
 html:not([data-theme=dark]) body[data-skin="grafite"] :is(.nc-title,.gtitle,.kcard h3,.apple-row h3,.obsrow h3,.card h3,.note h1,#noteTitle,.im-title){color:#23272b!important;opacity:1!important}
 html:not([data-theme=dark]) body[data-skin="grafite"] :is(.nc-prev,.gprev,.apple-prev){color:#3d4349!important}
+
+/* 3.09 noturnos diferentes (Jean) */
+[data-theme=dark] body[data-skin="creme"]{--ds-bg:#2e3236;--ds-panel:#343a40;--ds-card:#3a4046;--ds-ink:#f7f3e8;--el-yellow:#c9a227}
+[data-theme=dark] body[data-skin="grafite"]{--ds-bg:#171512;--ds-panel:#211d17;--ds-card:#2a251d;--ds-ink:#f6ecd7;--ds-ink-2:#e8dcc0;--ds-muted:#c4b493;--ds-border:#453b2b;--ds-soft:#332c21;--ds-soft-2:#2c261e;--ds-accent:#d4af37;--el-yellow:#d4af37;--el-graphite:#f6ecd7}
