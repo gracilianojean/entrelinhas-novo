@@ -700,7 +700,7 @@ function gradePreviewHTML(n){const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N}
  return esc(out.join(" "))}
 function cardHTML(n,i){const ci=checkInfo(n);const tags=tagsOf(n);const fmt=effFmt(n);
  return`<article class="note-card view-${fmt}${cardToneCls(n)} ${adjCls(n)} ${cur===n.id?"sel":""}${selMode&&selected.has(n.id)?" picked":""}" data-id="${n.id}" style="animation-delay:${Math.min(i*45,360)}ms;${dimStyle(n)}${n.color?`background:${n.color};color:${contrastInk(n.color)}`:""}">
- <span class="verbete-num" aria-hidden="true">${String((i||0)+1).padStart(2,"0")}</span> ${washi(n,i,fmt)}${pinMini(n,fmt)}
+ ${washi(n,i,fmt)}${pinMini(n,fmt)}
  ${fmt==="kanban"?kanbanHead(n):""}${selMode?`<span class="selcheck ${selected.has(n.id)?"on":""}" aria-hidden="true">${selected.has(n.id)?ic('check'):""}</span>`:""}${coverOf(n,"out")&&effShow(n,"cover",fmt)?`<span class="cardthumb ${coverOf(n,"out")==="gen"?"gen"+coverCls(n,"out"):""}" data-coverdel="${n.id}" title="Mudar capa de fora" style="${coverStyle(n,"out")}">${coverOverlayHTML(n,null,"out")}</span>`:""}
  <div class="grow" data-open="${n.id}" style="cursor:pointer;min-width:0">
   <div class="nc-title">${n.locked?ic('lock')+" ":""}${esc(n.title||"Sem título")}${n.hidden?` <span class="hiddenpill">escondida</span>`:""}</div>
@@ -849,7 +849,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.95</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v2.96</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -895,7 +895,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.95</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.96</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -968,7 +968,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.95</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v2.96</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1156,7 +1156,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.95</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v2.96</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -4847,8 +4847,9 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="2.95",EL_CACHE="entrelinhas-novo-v202";
+const EL_VERSION="2.96",EL_CACHE="entrelinhas-novo-v203";
 const EL_CHANGELOG=[
+ ["2.96","Sem numeração nas notas (Jean, 2026-12-31: \u201cTire esse coisa enumerado\u201d): os números 01, 02… saem dos verbetes; fica o Índice grafite sem números, com fio grafite, recuo alternado, amarelo só em detalhe, perfil por último, sem ícone de temas (só Minimalista), ícone de aspas na abertura e no app. Sem fitas/adesivos, login opcional, Apoie, modos, funções e dados preservados."],
  ["2.95","Índice grafite e ícone de aspas (Jean, 2026-12-31): layout novo aprovado no espaço — masthead Entre/linhas desencontrado, notas como verbetes numerados com fio grafite e recuo alternado, categorias sublinhadas, sem ícone nem menu de temas (só Minimalista), perfil por último na barra, modos no topo e letra da nota com espaçamento natural. O ícone enviado pelo Jean (aspas amarelas e linhas creme em grafite) vira favicon, manifest, ícone do APK e abertura animada, com um pouquinho desse amarelo como detalhe no site. Sem fitas/adesivos, login opcional, Apoie, modos, funções e dados preservados."],
  ["2.94","Ícone grafite e modos no topo (Jean, 2026-12-31: aprovou o ícone grafite estiloso de livro aberto, \u201cColoque ele como animações na abertura do app e site\u201d e \u201cPublica ícone e modos no topo\u201d): o ícone grafite vira o ícone do app e do site (favicon, manifest e APK) e aparece animado na abertura; o ícone de modos, grafite, fica fixo na barra do topo, primeiro à esquerda, sem flutuante embaixo. Base de ontem, tema só Minimalista e sem fitas/adesivos intactos; login opcional, Apoie, modos e funções preservados."],
  ["2.93","Volta pra ontem e só Minimalista (Jean, 2026-12-31: \u201cDesfaz tudo que fez hj. Só deixe o minimalista de Tema\u201d e \u201cSem fitas e adesivos\u201d): sai tudo o que entrou hoje (ícone/abertura novos, tema Lilás e layout Respiro creme/lilás) e volta a base 2.88 de 2026-12-30, com o ícone lilás de aspas amarelas. Tema é só o Minimalista, claro e noturno dele; quem estava noutro tema cai no Minimalista e coleção com tema retirado é ignorada. Fitas e adesivos saem da interface — não aparecem nem são oferecidos — sem apagar notas nem dados guardados. Login opcional, Apoie, modos e funções intactos."],
@@ -5020,7 +5021,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Sem fitas/adesivos",washi({tapeColor:"#000",sticker:"★"},0,"lista")===""&&coverTapeHTML({coverTape:true,sticker:"★"},"in")==="","não renderiza; dados guardados ficam");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="2.95"&&EL_CACHE.endsWith("v202"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="2.96"&&EL_CACHE.endsWith("v203"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","apple","calendario","tempo"];

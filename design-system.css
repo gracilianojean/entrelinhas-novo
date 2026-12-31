@@ -2241,7 +2241,7 @@ body .topbox .row.juntos-barra .modefab.docked .icn{color:#fff!important}
 @media(prefers-reduced-motion:reduce){.sp-icon{animation:none!important}}
 
 /* 2.95 Índice grafite (Jean): masthead desencontrado, verbetes
-   numerados, amarelo #f2b705 só em detalhe pequeno, sem temas */
+   sem numeração desde a 2.96, amarelo #f2b705 só em detalhe, sem temas */
 body.minimal{--el-yellow:#f2b705;--el-graphite:#3a3f43;--el-cream:#f4f1de}
 .indice-mast{position:relative;padding:18px 18px 10px 22px;margin:2px 0 4px;overflow:hidden}
 .im-quote{position:absolute;left:10px;top:-14px;font-family:var(--serif);font-size:64px;line-height:1;color:var(--el-yellow);font-weight:700}
@@ -2258,14 +2258,10 @@ body.minimal #chipsRow .chip,body.minimal .chips .chip{border:0!important;border
 body.minimal #chipsRow .chip.on,body.minimal .chips .chip.on{border-bottom-color:var(--el-yellow)!important;color:var(--ds-ink)!important}
 body.minimal .bindertab{border-radius:0!important}
 body.minimal .bindertab.on{box-shadow:inset 3px 0 0 var(--el-yellow)!important}
-.verbete-num{display:none}
 #noteList .mixedgrid{display:block}
-#noteList .mixedgrid .note-card{position:relative;background:transparent!important;border:0!important;border-bottom:1px solid var(--ds-border)!important;border-radius:0!important;box-shadow:none!important;margin:0 6px;padding:16px 8px 16px 52px}
+#noteList .mixedgrid .note-card{position:relative;background:transparent!important;border:0!important;border-bottom:1px solid var(--ds-border)!important;border-radius:0!important;box-shadow:none!important;margin:0 6px;padding:16px 8px 16px 24px}
 #noteList .mixedgrid .note-card:nth-child(even){margin-left:30px}
-#noteList .mixedgrid .verbete-num{display:block;position:absolute;left:8px;top:18px;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ds-muted)}
-#noteList .mixedgrid .note-card:nth-child(odd) .verbete-num{color:#b8860b}
-[data-theme=dark] #noteList .mixedgrid .note-card:nth-child(odd) .verbete-num{color:var(--el-yellow)}
-#noteList .mixedgrid .note-card::before{content:"";position:absolute;left:38px;top:14px;bottom:14px;width:2px;background:var(--el-graphite);opacity:.55}
+#noteList .mixedgrid .note-card::before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:2px;background:var(--el-graphite);opacity:.55}
 [data-theme=dark] #noteList .mixedgrid .note-card::before{background:#f4f1de}
 #noteList .mixedgrid .nc-title{white-space:normal;font-size:21px}
 #noteList .mixedgrid .nc-prev{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:15px;line-height:1.45;letter-spacing:0;word-spacing:0}
