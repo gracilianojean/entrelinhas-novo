@@ -2274,3 +2274,28 @@ body.minimal .paper{border-left:3px solid var(--el-graphite)}
 .sp-icon{border-radius:24px}
 .sp-name::after{content:".";color:var(--el-yellow,#f2b705)}
 @media(max-width:430px){.im-title{font-size:52px}.indice-mast{padding-left:18px}#noteList .mixedgrid .note-card:nth-child(even){margin-left:18px}}
+
+/* 2.96b (Jean): barra inicial sem buraco + mais efeitos leves */
+body .topbox>.row.juntos-barra{justify-content:space-between!important;width:100%!important}
+body .topbox>.row.juntos-barra>*{margin-left:0!important;margin-right:0!important}
+@keyframes elCardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes elMastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes elQuoteFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes elHeartBeat{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}55%{transform:scale(.96)}}
+@keyframes elPinPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes elFioGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.indice-mast{animation:elMastIn .5s ease both}
+.im-quote{animation:elQuoteFloat 4.5s ease-in-out infinite}
+.im-linhas i{display:inline-block;animation:elPinPop .6s .35s cubic-bezier(.2,1.6,.4,1) both}
+#noteList .mixedgrid .note-card{animation:elCardIn .45s ease both;transition:transform .18s ease,background .18s ease}
+#noteList .mixedgrid .note-card::before{transform-origin:top;animation:elFioGrow .5s ease both}
+#noteList .mixedgrid .note-card:active{transform:scale(.992)}
+@media(hover:hover){#noteList .mixedgrid .note-card:hover{transform:translateX(3px)}}
+body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.search.solo-lupa,.nova-main.so-caneta){transition:transform .15s ease,background .15s ease!important}
+body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.search.solo-lupa,.nova-main.so-caneta):active{transform:scale(.88)!important}
+body.minimal .apoie .icn{animation:elHeartBeat 2.8s ease-in-out infinite}
+body.minimal #chipsRow .chip,body.minimal .chips .chip{transition:color .18s ease,border-bottom-color .18s ease!important}
+body.minimal .bindertab{transition:transform .18s ease,box-shadow .18s ease!important}
+body.minimal .bindertab:active{transform:translateX(2px)}
+.pinmini,.nc-pin{animation:elPinPop .4s cubic-bezier(.2,1.6,.4,1) both}
+@media(prefers-reduced-motion:reduce){.indice-mast,.im-quote,.im-linhas i,#noteList .mixedgrid .note-card,#noteList .mixedgrid .note-card::before,body.minimal .apoie .icn,.pinmini,.nc-pin{animation:none!important}#noteList .mixedgrid .note-card,body .topbox .row.juntos-barra :is(.apoie,.accountbtn,.modefab.docked,.search.solo-lupa,.nova-main.so-caneta){transition:none!important}}
