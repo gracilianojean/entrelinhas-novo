@@ -2472,3 +2472,8 @@ body[data-skin="grafite"]{--ds-bg:#f6f1e3;--ds-panel:#efe7d3;--ds-card:#fffdf4;-
 /* 3.05 Apoie discreto (Jean) */.apoie-mini{opacity:.5!important;font-size:9px!important;font-weight:600!important;letter-spacing:.02em!important;padding:2px!important}.apoie-mini .icn{width:12px!important;height:12px!important}.apoie-mini:hover,.apoie-mini:focus-visible{opacity:1!important}
 
 /* 3.06 Apoie ao lado do nome */.im-row .apoie-mini{margin-left:4px;align-self:center}.im-row .fabslot{display:none!important}
+
+/* 3.08 Creme fundo + títulos legíveis (Jean) */
+body[data-skin="grafite"]{--ds-bg:#f3ead6;--ds-panel:#eadfc6;--ds-card:#fffaf0;--ds-ink:#23272b;--ds-ink-2:#3d4349;--ds-muted:#5d646a}
+html:not([data-theme=dark]) body[data-skin="grafite"] :is(.nc-title,.gtitle,.kcard h3,.apple-row h3,.obsrow h3,.card h3,.note h1,#noteTitle,.im-title){color:#23272b!important;opacity:1!important}
+html:not([data-theme=dark]) body[data-skin="grafite"] :is(.nc-prev,.gprev,.apple-prev){color:#3d4349!important}
