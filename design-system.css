@@ -2773,3 +2773,21 @@ body .topbox{background:transparent!important;background-color:transparent!impor
 .keeppanel .idxrow:active{transform:scale(.98)}
 .keeppanel .idxrow:active .idxicon{transform:scale(1.12) rotate(-5deg)}
 @media(prefers-reduced-motion:reduce){.keeppanel .idxrow,.keeppanel .idxblock{animation:none!important}}
+
+/* 3.22 borda das notas (Jean): grafite no claro, creme no noturno
+   — sem amarelo/dourado na borda. Fundo da nota segue o tema e
+   cor escolhida manualmente numa nota continua preservada. */
+#noteList .note-card{border:1px solid #3a3f43!important}
+[data-theme=dark] #noteList .note-card{border-color:#f6f1e3!important}
+
+/* 3.22 Fontes e Fitas na aba Marcadores (Jean) */
+.keeppanel .mk-tools{margin-top:14px;padding-top:4px;border-top:1px solid var(--ds-border)}
+.keeppanel .mk-toolrow{display:flex;align-items:center;gap:9px;width:100%;padding:8px 4px 8px 16px;background:none;border:0;color:var(--ds-ink);font-size:14px;font-weight:600;text-align:left;cursor:pointer;border-radius:10px;transition:background .2s ease,transform .2s ease}
+.keeppanel .mk-toolrow .icn{width:16px;height:16px;flex:none}
+.keeppanel .mk-toolrow:active{transform:scale(.98);background:var(--ds-soft)}
+.keeppanel .mk-toolchev{margin-left:auto;display:inline-flex;transform:rotate(-90deg);opacity:.55}
+.keeppanel .mk-toolchev .icn{width:14px;height:14px}
+
+/* 3.22 mais cores dos marcadores (Jean) */
+.tagcustom{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:13px;font-weight:650;cursor:pointer}
+.tagcustom input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--ds-border);border-radius:8px;background:none;cursor:pointer}
