@@ -2228,3 +2228,47 @@ body.skin-vermelho .sheet,body.skin-vermelho .modal,body.skin-vermelho .menu{bac
 .apple-row .selcheck.inline{flex:none}
 @media(prefers-reduced-motion:reduce){#noteList .note-card.apple-row{animation:none!important}}
 
+/* ---------- 2.90 PRIMEIRO TEMA: LILÁS FRAQUINHO E CREME ----------
+   Jean (2026-12-31): "Lilás fraquinho e creme no entrelinhas no
+   primeiro tema". O tema Verde (chave interna "verde", para não
+   mexer nas preferências guardadas) vira Lilás: fundo creme,
+   superfícies lilás bem clarinho, tinta roxa escura legível.
+   Só tokens deste tema; Agenda/Pastas/Minimalista/Vermelho e
+   todos os modos/layout intactos. */
+body.skin-verde{
+  --ds-bg:#faf6ec; --ds-panel:#f3ecfa; --ds-card:#fffdf7;
+  --ds-ink:#3d2c4e; --ds-ink-2:#5d4a72; --ds-muted:#6f5a88;
+  --ds-accent:#7c5cbf; --ds-accent-2:#6d4fa8; --ds-on-accent:#fffdf7;
+  --ds-border:#e3d6f0; --ds-soft:#eadff7; --ds-soft-2:#f4edfb;
+  --ds-danger:#b3402e; --ds-glass:rgba(255,253,247,.86);
+  --ds-shadow-card:0 6px 18px rgba(61,44,78,.08);
+  --ds-shadow-pop:0 14px 34px rgba(61,44,78,.16);
+  --ds-shadow-hard:2px 2px 0 var(--ds-ink);
+  --bg:var(--ds-bg);--panel:var(--ds-panel);--card:var(--ds-card);
+  --ink:var(--ds-ink);--ink2:var(--ds-ink-2);--muted:var(--ds-muted);
+  --accent:var(--ds-accent);--accent2:var(--ds-accent-2);
+  --border:var(--ds-border);--soft:var(--ds-soft);--soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger);--glass:var(--ds-glass);--shadow:var(--ds-shadow-pop);
+  background:var(--ds-bg);color:var(--ds-ink)}
+[data-theme=dark] body.skin-verde{
+  --ds-bg:#17121f; --ds-panel:#201830; --ds-card:#261c38;
+  --ds-ink:#f3edfa; --ds-ink-2:#ddd0f0; --ds-muted:#c3b2d9;
+  --ds-accent:#c4a8f0; --ds-accent-2:#c4a8f0; --ds-on-accent:#2a1a44;
+  --ds-border:#3a2c52; --ds-soft:#32234a; --ds-soft-2:#2b1f42;
+  --ds-danger:#ff8a76; --ds-glass:rgba(38,28,56,.9);
+  --ds-shadow-card:0 6px 18px rgba(0,0,0,.35);
+  --ds-shadow-pop:0 14px 34px rgba(0,0,0,.5);
+  --ds-shadow-hard:2px 2px 0 var(--ds-accent);
+  --bg:var(--ds-bg);--panel:var(--ds-panel);--card:var(--ds-card);
+  --ink:var(--ds-ink);--ink2:var(--ds-ink-2);--muted:var(--ds-muted);
+  --accent:var(--ds-accent);--accent2:var(--ds-accent-2);
+  --border:var(--ds-border);--soft:var(--ds-soft);--soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger);--glass:var(--ds-glass);--shadow:var(--ds-shadow-pop);
+  background:var(--ds-bg);color:var(--ds-ink)}
+body.skin-verde #side,body.skin-verde #main{background:var(--ds-bg)}
+body.skin-verde .apoie .icn{color:var(--ds-accent);fill:var(--ds-accent)}
+body.skin-verde .topbox .apoie .icn{color:var(--ds-accent);fill:var(--ds-accent)}
+[data-theme=dark] body.skin-verde .topbox .apoie .icn{color:var(--ds-accent);fill:var(--ds-accent)}
+body.skin-verde :is(.chip.on,.tagchip.on,.tagmini.on,.colchip.on,.notechips .chip.on,#chipsRow .chip.on,.panelchips .chip.on,.shtog.on,.sh-col.on){
+  background:var(--ds-accent)!important;border-color:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
+body.skin-verde .apoie .icn,body.skin-verde .topbox .apoie .icn{color:var(--ds-accent)!important;fill:var(--ds-accent)!important}
