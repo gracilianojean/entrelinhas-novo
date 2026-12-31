@@ -2272,3 +2272,77 @@ body.skin-verde .topbox .apoie .icn{color:var(--ds-accent);fill:var(--ds-accent)
 body.skin-verde :is(.chip.on,.tagchip.on,.tagmini.on,.colchip.on,.notechips .chip.on,#chipsRow .chip.on,.panelchips .chip.on,.shtog.on,.sh-col.on){
   background:var(--ds-accent)!important;border-color:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
 body.skin-verde .apoie .icn,body.skin-verde .topbox .apoie .icn{color:var(--ds-accent)!important;fill:var(--ds-accent)!important}
+
+/* ---------- 2.91 RESPIRO (aprovado no espaço) ----------
+   Jean: "Gostei. Tire os temas e só deixe creme e lilás e mais
+   granulado". Creme principal limpo, granulado reforçado legível,
+   lilás bem fraquinho só nos detalhes. Temas só Creme/Lilás. */
+body:is(.skin-creme,.skin-lilas){
+  --ds-bg:#faf4e8; --ds-panel:#fffaf0; --ds-card:#fffdf7;
+  --ds-ink:#33283f; --ds-ink-2:#514463; --ds-muted:#6a5b7d;
+  --ds-accent:#8a6bd5; --ds-accent-2:#7356bd; --ds-on-accent:#fffdf7;
+  --ds-border:#e7dcc8; --ds-soft:#efe6f7; --ds-soft-2:#f6effc;
+  --ds-danger:#b3402e; --ds-glass:rgba(250,244,232,.88);
+  --ds-shadow-card:none; --ds-shadow-pop:0 14px 34px rgba(51,40,63,.16);
+  --ds-shadow-hard:2px 2px 0 var(--ds-accent);
+  --bg:var(--ds-bg);--panel:var(--ds-panel);--card:var(--ds-card);
+  --ink:var(--ds-ink);--ink2:var(--ds-ink-2);--muted:var(--ds-muted);
+  --accent:var(--ds-accent);--accent2:var(--ds-accent-2);
+  --border:var(--ds-border);--soft:var(--ds-soft);--soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger);--glass:var(--ds-glass);--shadow:var(--ds-shadow-pop);
+  background:var(--ds-bg);color:var(--ds-ink)}
+body.skin-lilas{--ds-bg:#f3ecfa;--ds-panel:#faf4e8;--ds-card:#fffaf0;--ds-border:#e0d2f2;--ds-glass:rgba(243,236,250,.88)}
+[data-theme=dark] body:is(.skin-creme,.skin-lilas){
+  --ds-bg:#1d1626; --ds-panel:#261c33; --ds-card:#2b203c;
+  --ds-ink:#f6efe3; --ds-ink-2:#e3d5c8; --ds-muted:#c9b8d9;
+  --ds-accent:#c4a8f0; --ds-accent-2:#c4a8f0; --ds-on-accent:#2a1a44;
+  --ds-border:#3d2f52; --ds-soft:#34264a; --ds-soft-2:#2e2144;
+  --ds-danger:#ff8a76; --ds-glass:rgba(29,22,38,.9);
+  --bg:var(--ds-bg);--panel:var(--ds-panel);--card:var(--ds-card);
+  --ink:var(--ds-ink);--ink2:var(--ds-ink-2);--muted:var(--ds-muted);
+  --accent:var(--ds-accent);--accent2:var(--ds-accent-2);
+  --border:var(--ds-border);--soft:var(--ds-soft);--soft2:var(--ds-soft-2);
+  --danger:var(--ds-danger);--glass:var(--ds-glass);
+  background:var(--ds-bg);color:var(--ds-ink)}
+[data-theme=dark] body.skin-lilas{--ds-bg:#211631;--ds-panel:#2b1f42}
+/* granulado reforçado: grão fino + grosso sobre tudo, legível */
+body:is(.skin-creme,.skin-lilas)::after{content:"";display:block!important;position:fixed;inset:0;z-index:44;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3'/%3E%3C/filter%3E%3Crect width='340' height='340' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  opacity:.34;mix-blend-mode:multiply}
+[data-theme=dark] body:is(.skin-creme,.skin-lilas)::after{opacity:.22;mix-blend-mode:screen}
+body:is(.skin-creme,.skin-lilas) :is(#side,#main){background:transparent}
+/* topo sem cartão: título Respiro + ícones discretos */
+body:is(.skin-creme,.skin-lilas) .topbox{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px 2px}
+.respiro-head{position:relative;padding:14px 4px 10px}
+.respiro-quote{position:absolute;left:2px;top:-8px;font-family:var(--serif,serif);font-size:64px;line-height:1;color:var(--ds-accent);opacity:.55}
+.respiro-title{font-family:var(--serif,serif);font-size:40px;font-weight:600;letter-spacing:-.01em;line-height:1.02;color:var(--ds-ink)}
+.respiro-title span{color:var(--ds-accent);font-weight:400}
+.respiro-title i{color:var(--ds-accent);font-style:normal}
+.respiro-sub{margin-top:6px;font-size:13px;color:var(--ds-muted)}
+body:is(.skin-creme,.skin-lilas) .juntos-barra{gap:2px}
+body:is(.skin-creme,.skin-lilas) .juntos-barra :is(.accountbtn,.apoie,.search.solo-lupa){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--ds-ink-2)}
+body:is(.skin-creme,.skin-lilas) .apoie .icn{color:var(--ds-accent)!important;fill:var(--ds-accent)!important}
+body:is(.skin-creme,.skin-lilas) .minbtn[data-skin]{color:var(--ds-accent-2)!important}
+/* navegação em palavras sublinhadas */
+body:is(.skin-creme,.skin-lilas) :is(#chipsRow .chip,.panelchips .chip,.catrow .chip){background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;color:var(--ds-ink-2);padding:6px 4px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;text-decoration-thickness:2px}
+body:is(.skin-creme,.skin-lilas) :is(#chipsRow .chip.on,.panelchips .chip.on,.catrow .chip.on){color:var(--ds-ink)!important;text-decoration-color:var(--ds-accent)}
+/* lista-rio sem cartões, recuo alternado (só modo Lista) */
+body:is(.skin-creme,.skin-lilas) .mixedgrid{display:block}
+body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--ds-border)!important;border-radius:0!important;box-shadow:none!important;margin:0;padding:16px 4px 14px}
+body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card:nth-child(even){margin-left:30px!important;width:calc(100% - 30px)}
+body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card:hover{transform:none;box-shadow:none!important}
+body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card.sel{border-left:3px solid var(--ds-accent)!important}
+body:is(.skin-creme,.skin-lilas) .note-card .cardcover,body:is(.skin-creme,.skin-lilas) .note-card .cover{background-size:contain!important;background-repeat:no-repeat;background-position:center}
+/* Escrever: pílula solta no canto */
+body:is(.skin-creme,.skin-lilas) #novaBtn{box-sizing:border-box;max-width:calc(100vw - 32px);position:fixed;right:calc(16px + var(--sar,0px));bottom:calc(20px + var(--sab,0px));z-index:60;width:auto!important;height:52px;padding:0 20px;border-radius:999px;background:var(--ds-ink)!important;color:var(--ds-bg)!important;box-shadow:0 10px 26px rgba(51,40,63,.28);display:flex;align-items:center;gap:8px}
+body:is(.skin-creme,.skin-lilas) #novaBtn .railname{display:inline!important;font-size:15px;font-weight:700;color:inherit}
+body:is(.skin-creme,.skin-lilas) #novaBtn .icn{color:var(--ds-accent)}
+body:is(.skin-creme,.skin-lilas) #side{padding-bottom:calc(110px + var(--sab,0px))}
+/* editor direto no creme, sem folha */
+body:is(.skin-creme,.skin-lilas) .paper{background:transparent!important;border:0!important;box-shadow:none!important}
+body:is(.skin-creme,.skin-lilas) :is(.chip.on,.tagchip.on,.shtog.on){background:var(--ds-accent)!important;border-color:var(--ds-accent)!important;color:var(--ds-on-accent)!important}
+body:is(.skin-creme,.skin-lilas) ::selection{background:var(--ds-soft);color:var(--ds-ink)}
+@media(max-width:640px){.respiro-title{font-size:36px}body:is(.skin-creme,.skin-lilas) .mixedgrid .note-card:nth-child(even){margin-left:22px!important;width:calc(100% - 22px)}}
+@media(prefers-reduced-motion:reduce){body:is(.skin-creme,.skin-lilas) .note-card{animation:none!important}}
+body:is(.skin-creme,.skin-lilas) .toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);border-radius:999px;background:var(--ds-ink);color:var(--ds-bg);border:0}
+body:is(.skin-creme,.skin-lilas) .toast-tx{white-space:normal;text-align:left}
