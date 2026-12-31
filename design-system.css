@@ -2799,3 +2799,8 @@ body .topbox{background:transparent!important;background-color:transparent!impor
 .keeppanel .mk-toolrow{padding:5px 4px 5px 16px;font-size:12.5px;font-weight:550;color:var(--ds-muted)}
 .keeppanel .mk-toolrow .icn{width:14px;height:14px}
 .keeppanel .mk-toolrow .uiswitch{transform:scale(.82);transform-origin:right center}
+
+/* 3.24 borda das notas no claro (Jean): grafite visível,
+   1.5px grafite escuro; noturno continua creme. */
+#noteList .note-card{border:1.5px solid #2b2f33!important}
+[data-theme=dark] #noteList .note-card{border-color:#f6f1e3!important}
