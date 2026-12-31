@@ -2593,3 +2593,16 @@ html:not([data-theme=dark]) body[data-skin="creme"] .topbox .row.juntos-barra .s
 [data-theme=dark] .keeppanel .idxsmart button.on{background:var(--ds-soft);color:var(--ds-ink)}
 .keeppanel .idxsearch{border-radius:999px!important;background:var(--ds-soft-2)!important;border-color:transparent!important}
 @media(prefers-reduced-motion:reduce){.keeppanel .idxrow{transition:none}}
+
+/* 3.15 Tags gaveta de marcadores Keep (Jean) */
+.inlinepanel.idxpanel.keeppanel{margin:8px 12px 14px 0;padding:12px 10px 14px 0;border-left:0!important;border-radius:0 24px 24px 0!important}
+.keeppanel .paneltabs{padding-left:14px}
+.keeppanel .idxrow{border-radius:0 999px 999px 0;margin:2px 0}
+.keeppanel .idxmain{padding-left:18px}
+.keeppanel .idxname::before{content:"";width:22px;height:22px;border:0;border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a3f43' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 3h8l10 10-8 8L3 11z'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='%233a3f43' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-theme=dark] .keeppanel .idxname::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6f1e3' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 3h8l10 10-8 8L3 11z'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='%23f6f1e3' stroke='none'/%3E%3C/svg%3E")}
+.keeppanel .idxlab{margin-left:18px}
+.keeppanel .idxdetail{padding-left:50px}
+.keeppanel .idxnew{margin-left:14px}
+.keeppanel .idxsmart{padding-left:14px}
+.keeppanel .idxsearch{margin-left:14px;width:calc(100% - 14px)}
