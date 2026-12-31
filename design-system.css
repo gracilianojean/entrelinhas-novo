@@ -2507,3 +2507,49 @@ html:not([data-theme=dark]) body[data-skin="creme"] .topbox .row.juntos-barra .m
 .im-under{display:block!important}.im-under .modos-chip{width:100%;justify-content:center}
 .notechips{display:flex!important;flex-wrap:wrap!important;gap:6px!important}.notechips .modeseg{flex:0 0 auto!important;display:inline-flex!important}.notechips .chip{white-space:nowrap!important}
 .notechips .modeseg .chip{padding-left:9px!important;padding-right:9px!important}
+
+/* 3.13 tags/colecoes simples e elegantes (Jean: "ta horrivel") + botoes pequenos */
+.quickorg{display:flex;gap:18px;margin:6px 2px 0;justify-content:flex-start}
+.quickorg-btn{flex:0 0 auto!important;width:auto!important;min-height:0!important;padding:4px 2px!important;font-size:12.5px!important;font-weight:700!important;letter-spacing:.02em;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--ds-ink-2)!important;justify-content:flex-start!important;gap:5px}
+.quickorg-btn .icn{width:12px!important;height:12px!important;opacity:.7}
+.quickorg-btn small{opacity:.55;font-weight:600;font-size:11px}
+.quickorg-btn.on{color:var(--ds-ink)!important;border-bottom-color:var(--el-yellow,#b8860b)!important}
+.inlinepanel.idxpanel{margin:4px 14px 12px;padding:2px 2px 10px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:elPanelIn var(--el-med,250ms) var(--el-ease,ease) both}
+.idxpanel .paneltabs{display:flex;align-items:baseline;gap:16px;margin:0 0 4px;padding:0 2px 7px;border-bottom:1px solid var(--ds-ink)}
+.idxpanel .paneltabs button{flex:0 0 auto;padding:2px 0;border:0;border-radius:0;background:transparent;color:var(--ds-muted);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.idxpanel .paneltabs button.on{background:transparent;color:var(--ds-ink);box-shadow:inset 0 -2px 0 var(--el-yellow,#b8860b)}
+.idxpanel .paneltabs .panelclose{margin-left:auto;font-size:18px;line-height:1;font-weight:400;text-transform:none;letter-spacing:0;padding:2px 4px}
+.idxrow{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--ds-border) 65%,transparent)}
+.idxmain{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;padding:11px 2px;background:transparent;border:0;color:var(--ds-ink);font-size:15.5px;text-align:left;cursor:pointer}
+.idxstatic{cursor:default}
+.idxname{font-weight:600;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:7px}
+.idxleader{flex:1;border-bottom:1px dotted color-mix(in srgb,var(--ds-muted) 55%,transparent);transform:translateY(-3px);min-width:14px}
+.idxcount{flex:none;color:var(--ds-muted);font-size:13px;font-variant-numeric:tabular-nums}
+.idxrow.on .idxname,.idxblock.on .idxname{color:var(--el-yellow,#b8860b)}
+.idxrow.on .idxcount,.idxblock.on .idxcount{color:var(--el-yellow,#b8860b);font-weight:800}
+.idxdim{opacity:.55}
+.idxpin{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ds-muted)}
+.idxdot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.idxcover{width:22px;height:22px;border-radius:6px;flex:none;display:inline-block;background-size:cover;background-position:center}
+.idxmore{flex:none;width:36px;height:36px;border:0;background:transparent;color:var(--ds-muted);font-size:16px;letter-spacing:1px;cursor:pointer;border-radius:50%}
+.idxmore:active{background:var(--ds-soft)}
+.idxlab{margin:14px 2px 2px;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-muted)}
+.idxdetail{padding:2px 2px 10px 14px;animation:elExpandIn var(--el-med,250ms) var(--el-ease,ease) both}
+.idxnote{display:flex;justify-content:space-between;gap:12px;align-items:baseline;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--ds-border) 45%,transparent);padding:8px 2px;color:var(--ds-ink-2);font-size:14px;cursor:pointer}
+.idxnote span{overflow-wrap:anywhere}
+.idxnote small{flex:none;color:var(--ds-muted);font-size:12px}
+.idxempty{color:var(--ds-muted);font-size:13.5px;margin:10px 2px}
+.idxactions{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:10px}
+.idxactions button{background:transparent;border:0;padding:4px 0;color:var(--ds-ink-2);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--ds-muted) 60%,transparent);cursor:pointer}
+.idxactions button.idxdanger{color:#b3261e}
+.idxnew{display:block;margin:12px 2px 0;padding:4px 0;background:transparent;border:0;color:var(--el-yellow,#b8860b);font-size:14px;font-weight:800;cursor:pointer}
+.idxsmart{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 2px 0}
+.idxsmart button{background:transparent;border:0;padding:4px 0;color:var(--ds-ink-2);font-size:13px;font-weight:600;cursor:pointer}
+.idxsmart button small{color:var(--ds-muted)}
+.idxsmart button.on{color:var(--el-yellow,#b8860b);font-weight:800}
+.idxpanel .idxsearch{width:100%;box-sizing:border-box;margin:10px 0 2px;padding:9px 12px;border:1px solid var(--ds-border);border-radius:999px;background:var(--ds-card);color:var(--ds-ink);font-size:14px}
+@media(prefers-reduced-motion:reduce){.inlinepanel.idxpanel,.idxdetail{animation:none!important}}
+
+/* 3.13 notas cor creme no segundo tema (Jean) */
+html:not([data-theme=dark]) body[data-skin="grafite"] #noteList .note-card:not(.apple-row):not([style*="background:"]){background:#fff6df!important}
+html:not([data-theme=dark]) body[data-skin="grafite"] :is(.gfoot,.nc-foot,.kfoot){background:#fff6df!important}

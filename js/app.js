@@ -850,7 +850,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v3.12</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v3.13</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -896,7 +896,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?"#"+filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.12</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.13</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -969,7 +969,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.12</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.13</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1042,62 +1042,58 @@ function chipsHTML(){/* 2.62: Lista/Ordenar/Tags/Coleções saíram da fileira d
    e vivem no ícone agrupado ao lado do + na barra inicial; aqui
    ficam só atalhos favoritos, se houver. */
  const fav=favShortcutsHTML40();return fav?`<div class="chips" id="chipsRow">${fav}</div>`:""}
-function panelTabsHTML(active){return`<div class="paneltabs" role="tablist" aria-label="Coleções ou tags"><button role="tab" data-paneltab="colecoes" class="${active==="colecoes"?"on":""}" aria-selected="${active==="colecoes"}">${ic('layers')} Coleções</button><button role="tab" data-paneltab="tags" class="${active==="tags"?"on":""}" aria-selected="${active==="tags"}">${ic('tag')} Tags</button><button class="panelclose" data-panelclose aria-label="Fechar">Fechar</button></div>`}
+function panelTabsHTML(active){return`<div class="paneltabs" role="tablist" aria-label="Coleções ou tags"><button role="tab" data-paneltab="colecoes" class="${active==="colecoes"?"on":""}" aria-selected="${active==="colecoes"}">Coleções</button><button role="tab" data-paneltab="tags" class="${active==="tags"?"on":""}" aria-selected="${active==="tags"}">Tags</button><button class="panelclose" data-panelclose aria-label="Fechar">×</button></div>`}
 function panelHTML(){if(!panelOpen)return"";
+ const rowNotes=items=>items.length?items.map(n=>`<button class="idxnote" data-open="${n.id}"><span>${esc(n.title||"Sem título")}</span><small>${fmtDate(n.updated)}</small></button>`).join(""):`<p class="idxempty">Nenhuma nota aqui ainda.</p>`;
  if(panelOpen==="tags"){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
   const tags=tagSort([...tc.m.keys()],cnt);
   const semTag=topLive().filter(n=>!n.hidden&&!tagsOf(n).length).length;
   const notesWith=t=>topLive().filter(x=>!x.hidden&&tagsOf(x).includes(t));
   const tagBlock=t=>{const open=panelTagOpen===t,items=notesWith(t),cor=tagColor(t);
-   return`<div class="colblock tagblock ${filter.tag===t?"on":""}" data-tagblock="${esc(t.toLowerCase())}">
-   <div class="colrow">
-    <span class="colthumb tagthumb" ${cor?`style="background:${cor};color:#fff"`:""}>#</span>
-    <span class="colrow-tx"><b>#${esc(t)}${pinnedTags().includes(t)?" · fixada":""}</b><small>${cnt(t)} ${cnt(t)===1?"nota":"notas"}</small></span>
-    <button class="chip coltoggle" data-tagtoggle="${esc(t)}" aria-expanded="${open}">${open?"Fechar":"Detalhes"}</button></div>
-   ${open?`<div class="colnotes">${items.length?items.map(n=>`<button class="colnote" data-open="${n.id}"><span>${esc(n.title||"Sem título")}</span><small>${fmtDate(n.updated)}</small></button>`).join(""):`<p class="colempty">Nenhuma nota com esta tag.</p>`}
-    <div class="colactions">
-     <button class="chip minichip on" data-ptag="${esc(t)}">Ver notas com #${esc(t)}</button>
-     <button class="chip minichip" data-pintag="${esc(t)}">${ic('pin')} ${pinnedTags().includes(t)?"Desafixar":"Fixar no topo"}</button>
-     <button class="chip minichip" data-tagcolor="${esc(t)}">${ic('palette')} Cor da tag</button>
+   return`<div class="idxblock ${filter.tag===t?"on":""}" data-tagblock="${esc(t.toLowerCase())}">
+   <div class="idxrow">
+    <button class="idxmain" data-ptag="${esc(t)}" aria-pressed="${filter.tag===t}"><span class="idxname">${cor?`<i class="idxdot" style="background:${cor}"></i>`:""}#${esc(t)}${pinnedTags().includes(t)?` <small class="idxpin">fixada</small>`:""}</span><span class="idxleader"></span><span class="idxcount">${cnt(t)}</span></button>
+    <button class="idxmore" data-tagtoggle="${esc(t)}" aria-expanded="${open}" aria-label="Opções de #${esc(t)}">${open?"×":"···"}</button></div>
+   ${open?`<div class="idxdetail">${rowNotes(items)}
+    <div class="idxactions">
+     <button data-pintag="${esc(t)}">${pinnedTags().includes(t)?"Desafixar":"Fixar no topo"}</button>
+     <button data-tagcolor="${esc(t)}">Cor da tag</button>
     </div></div>`:""}
   </div>`};
   const fixadas=tags.filter(t=>pinnedTags().includes(t)),outras=tags.filter(t=>!pinnedTags().includes(t));
-  return`<div class="inlinepanel colpanel tagpanel">${panelTabsHTML("tags")}<p class="panel-explain"><b>Tags</b> são #palavras escritas dentro das notas. Toca numa tag para ver só as notas com ela.</p><input type="text" id="tagQ2" placeholder="Buscar tag…">
-  <div class="colrow ${!filter.tag?"on":""}"><span class="colthumb gen">#</span><span class="colrow-tx"><b>Todas as notas</b><small>${topLive().filter(n=>!n.hidden).length} notas</small></span><button class="chip coltoggle" data-ptag="">${!filter.tag?"Aberta":"Abrir"}</button></div>
-  <div class="colrow"><span class="colthumb gen">–</span><span class="colrow-tx"><b>Sem tag</b><small>${semTag} ${semTag===1?"nota":"notas"} sem nenhuma #tag</small></span></div>
-  ${fixadas.length?`<div class="sec-lab">Fixadas</div>${fixadas.map(tagBlock).join("")}`:""}
-  ${outras.length?`<div class="sec-lab">${fixadas.length?"Outras tags":"Tags"}</div>${outras.map(tagBlock).join("")}`:`<p class="colempty">Nenhuma tag ainda — escreve #tag numa nota.</p>`}
+  return`<div class="inlinepanel colpanel tagpanel idxpanel">${panelTabsHTML("tags")}
+  ${tags.length>8?`<input type="text" id="tagQ2" class="idxsearch" placeholder="Buscar tag…" aria-label="Buscar tag">`:""}
+  <div class="idxrow ${!filter.tag?"on":""}"><button class="idxmain" data-ptag=""><span class="idxname">Todas as notas</span><span class="idxleader"></span><span class="idxcount">${topLive().filter(n=>!n.hidden).length}</span></button></div>
+  ${semTag?`<div class="idxrow idxdim"><span class="idxmain idxstatic"><span class="idxname">Sem tag</span><span class="idxleader"></span><span class="idxcount">${semTag}</span></span></div>`:""}
+  ${fixadas.length?`<div class="idxlab">Fixadas</div>${fixadas.map(tagBlock).join("")}`:""}
+  ${outras.length?`${fixadas.length?`<div class="idxlab">Outras</div>`:""}${outras.map(tagBlock).join("")}`:fixadas.length?"":`<p class="idxempty">Nenhuma tag ainda — escreve #tag numa nota.</p>`}
   </div>`}
  const cc=colCounts(),cnt=c=>cc.m.get(c.id)||0;
- const sem=cc.sem;
- const colRow=(id,name,n,cover,extra)=>`<div class="colrow ${filter.col===id?"on":""}">
-   ${cover?`<span class="colthumb" style="background-image:url(${cover})"></span>`:`<span class="colthumb gen">${esc((name||"?")[0].toUpperCase())}</span>`}
-   <span class="colrow-tx"><b>${esc(name)}</b><small>${n} ${n===1?"nota dentro":"notas dentro"}</small></span>${extra}</div>`;
  const notesIn=c=>topLive().filter(x=>!x.hidden&&(x.collections||[]).includes(c.id));
- return`<div class="inlinepanel colpanel">${panelTabsHTML("colecoes")}<p class="panel-explain"><b>Coleções</b> são pastas onde as notas moram. Uma nota pode estar em várias.</p>
-  ${colRow("","Todas as notas",topLive().filter(x=>!x.hidden).length,"",`<button class="chip coltoggle" data-pcol="">${!filter.col?"Aberta":"Abrir"}</button>`)}
-  ${colRow("sem","Sem coleção",sem,"",`<button class="chip coltoggle" data-pcol="sem">${filter.col==="sem"?"Aberta":"Abrir"}</button>`)}
-  <button class="colrow colnew" id="panelNewCol"><span class="colthumb gen">+</span><span class="colrow-tx"><b>Nova coleção</b><small>Criar uma pasta de notas</small></span></button>
-  <div class="sec-lab smartlab">Filtros rápidos — não são coleções</div>
-  <div class="chips panelchips smartchips">${SMART_COLS.map(([k,l])=>`<button class="chip ${filter.smart===k?"on":""}" data-smart="${k}">${l} ${smartCount(k)}</button>`).join("")}</div>
-  ${DB.collections.map(c=>{const open=panelColOpen===c.id,items=notesIn(c);return`<div class="colblock ${filter.col===c.id?"on":""}">
-   <div class="colrow">
-    ${c.cover?`<span class="colthumb" style="background-image:url(${c.cover})"></span>`:`<span class="colthumb gen">${esc((c.name||"?")[0].toUpperCase())}</span>`}
-    <span class="colrow-tx"><b>${esc(c.name)}</b><small>${cnt(c)} ${cnt(c)===1?"nota dentro":"notas dentro"}</small></span>
-    <button class="chip coltoggle" data-coltoggle="${c.id}" aria-expanded="${open}">${open?"Fechar":"Detalhes"}</button></div>
-   ${open?`<div class="colnotes">${items.length?items.map(n=>`<button class="colnote" data-open="${n.id}"><span>${esc(n.title||"Sem título")}</span><small>${fmtDate(n.updated)}</small></button>`).join(""):`<p class="colempty">Nenhuma nota dentro ainda.</p>`}
-    <div class="colactions">
-     <button class="chip minichip on" data-pcol="${c.id}">Ver notas desta coleção</button><div class="sec-lab">Opções da coleção</div>
-     <button class="chip minichip" data-colcover="${c.id}">${ic('image')} Capa</button>
-     ${c.cover?`<button class="chip minichip" data-colcoverdel="${c.id}">${ic('trash')} Apagar capa</button>`:""}
-     <button class="chip minichip" data-coltheme="${c.id}">${ic('palette')} Tema</button>
-     <button class="chip minichip" data-colbook="${c.id}">${ic('book')} Livro</button>
-     <button class="chip minichip" data-colexport="${c.id}">${ic('download')} Exportar</button>
-     <button class="chip minichip" data-colgraph="${c.id}">${ic('graph')} Mapa</button>
-     <button class="chip minichip" data-collock="${c.id}">${ic('lock')} Senha</button>
-     <button class="chip minichip" data-coldel="${c.id}">${ic('trash')} Apagar coleção</button>
+ const simpleRow=(id,name,n)=>`<div class="idxrow ${(filter.col||"")===id?"on":""}"><button class="idxmain" data-pcol="${id}" aria-pressed="${(filter.col||"")===id}"><span class="idxname">${esc(name)}</span><span class="idxleader"></span><span class="idxcount">${n}</span></button></div>`;
+ return`<div class="inlinepanel colpanel idxpanel">${panelTabsHTML("colecoes")}
+  ${simpleRow("","Todas as notas",topLive().filter(x=>!x.hidden).length)}
+  ${cc.sem?simpleRow("sem","Sem coleção",cc.sem):""}
+  ${DB.collections.map(c=>{const open=panelColOpen===c.id,items=notesIn(c);return`<div class="idxblock ${filter.col===c.id?"on":""}">
+   <div class="idxrow">
+    <button class="idxmain" data-pcol="${c.id}" aria-pressed="${filter.col===c.id}"><span class="idxname">${c.cover?`<i class="idxcover" style="background-image:url(${c.cover})"></i>`:""}${esc(c.name)}</span><span class="idxleader"></span><span class="idxcount">${cnt(c)}</span></button>
+    <button class="idxmore" data-coltoggle="${c.id}" aria-expanded="${open}" aria-label="Opções de ${esc(c.name)}">${open?"×":"···"}</button></div>
+   ${open?`<div class="idxdetail">${rowNotes(items)}
+    <div class="idxactions">
+     <button data-colcover="${c.id}">Capa</button>
+     ${c.cover?`<button data-colcoverdel="${c.id}">Apagar capa</button>`:""}
+     <button data-coltheme="${c.id}">Tema</button>
+     <button data-colbook="${c.id}">Livro</button>
+     <button data-colexport="${c.id}">Exportar</button>
+     <button data-colgraph="${c.id}">Mapa</button>
+     <button data-collock="${c.id}">Senha</button>
+     <button class="idxdanger" data-coldel="${c.id}">Apagar coleção</button>
     </div></div>`:""}
-  </div>`}).join("")}</div>`}
+  </div>`}).join("")}
+  <button class="idxnew" id="panelNewCol">+ Nova coleção</button>
+  <div class="idxlab">Filtros rápidos</div>
+  <div class="idxsmart">${SMART_COLS.map(([k,l])=>`<button class="${filter.smart===k?"on":""}" data-smart="${k}">${l} <small>${smartCount(k)}</small></button>`).join("")}</div>
+ </div>`}
 let sideOnce=false,lastFmt=null,calOffset=0,calSel=null,remsOpen=false;
 function packGrid(){/* 2.62: encaixar sem espaço vazio (Jean) — masonry
    por spans de linha: cada nota ocupa só a própria altura e a
@@ -1198,7 +1194,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v3.12</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v3.13</div>
 </div>`;
  $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
@@ -1274,7 +1270,7 @@ function bindSide(){
  $$("[data-tagtoggle]").forEach(b=>b.onclick=()=>{panelTagOpen=panelTagOpen===b.dataset.tagtoggle?null:b.dataset.tagtoggle;renderSide()});
  $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=!b.dataset.ptag||filter.tag===b.dataset.ptag?null:b.dataset.ptag;if(filter.tag)filter.col=null;panelOpen=null;renderSide()});
  const pnc=$("#panelNewCol");if(pnc)pnc.onclick=newCollection;
- const tq2=$("#tagQ2");if(tq2)tq2.oninput=()=>{const q=tq2.value.toLowerCase();$$(".tagpanel .tagblock").forEach(b=>b.style.display=b.dataset.tagblock.includes(q)?"":"none")};
+ const tq2=$("#tagQ2");if(tq2)tq2.oninput=()=>{const q=tq2.value.toLowerCase();$$(".tagpanel [data-tagblock]").forEach(b=>b.style.display=b.dataset.tagblock.includes(q)?"":"none")};
  $$(".inlinepanel [data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>deleteCollectionUndo(b.dataset.coldel)));
  $$(".inlinepanel [data-colcover]").forEach(b=>b.onclick=()=>{const c=DB.collections.find(x=>x.id===b.dataset.colcover);const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=640;cv.height=374;const x=cv.getContext("2d");const sc=Math.max(640/img.width,374/img.height);x.drawImage(img,(640-img.width*sc)/2,(374-img.height*sc)/2,img.width*sc,img.height*sc);c.cover=cv.toDataURL("image/jpeg",.72);c.updated=Date.now();save();renderSide();if(DB.user)syncPush(true);toast("Capa guardada")};img.src=URL.createObjectURL(f)};i.click()});
  $$(".inlinepanel [data-colcoverdel]").forEach(el=>el.onclick=()=>{const c=DB.collections.find(x=>x.id===el.dataset.colcoverdel);confirmBox("Apagar capa?","Apagar capa",()=>{c.cover="";c.updated=Date.now();save();renderSide();toast("Capa apagada")})});
@@ -4919,8 +4915,8 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="3.12",EL_CACHE="entrelinhas-novo-v220";
-const EL_CHANGELOG=[["3.12","Ler e editar separados e tags/coleções desemboladas com acesso fácil (Jean): botões Coleções e Tags visíveis abaixo do nome; abas Coleções/Tags com explicação, um filtro de cada vez e faixa Mostrando só com Ver todas. Ler e editar separados: Ler mostra só a nota formatada, Editar mostra só o texto para escrever, com botões Ler/Editar na nota. Creme no fundo inteiro do segundo tema, notas brancas e ícones creme no primeiro tema continuam. Dados preservados."],["3.11","Creme no fundo inteiro do tema Creme e grafite, onde estava cinza, com notas brancas; ícones creme sobre grafite no tema Branco e grafite (Jean). Dados preservados."],["3.10","Creme só no fundo do tema, não nas notas (Jean): notas brancas sobre fundo creme no tema Creme e grafite. Dados preservados."],["3.09","Noturnos diferentes (Jean): Branco e grafite noturno grafite/dourado; Creme e grafite noturno preto quente/creme/dourado. Dados preservados."],["3.08","Tema Creme e grafite com fundo creme e títulos escuros legíveis (Jean). Dados preservados."],["3.07","Modos no lugar do botão Temas embaixo do nome Entrelinhas (Jean): Lista, Grade, Galeria e os outros modos ali. Temas continuam no botão noturno. Dados preservados."],["3.06","Ir para dentro do botão Organizar (Jean) e Apoie discreto do lado do nome Entrelinhas. Temas no botão noturno e fitas no Organizar continuam. Dados preservados."],["3.05","Apoie discreto (Jean): nome e coração menores e suaves no topo, sem sair do lugar. Fitas no Organizar e temas no botão noturno continuam. Dados preservados."],["3.04","Fitas dentro do botão Organizar (Jean): ligar/desligar as fitas no menu Organizar, sem apagar nada guardado; chip do topo sai. Temas dentro do botão noturno continuam. Dados preservados."],["3.03","Botão de temas corrigido (Jean): as opções de tema aparecem dentro do botão noturno (lua/sol) e no chip Temas — Branco e grafite e Creme e grafite, com o modo noturno no mesmo menu. Dados preservados."],["3.02","Temas (Jean): Branco e grafite (noturno grafite e dourado) e Creme e grafite (noturno grafite e dourado); nome Entrelinhas acompanha tema/noturno. Busca sem travar o teclado. Fitas e Apoie no topo, discretos. Dados preservados."],
+const EL_VERSION="3.13",EL_CACHE="entrelinhas-novo-v221";
+const EL_CHANGELOG=[["3.13","Tags e coleções refeitas, simples e elegantes (Jean): índice limpo, tocar numa linha já filtra, opções no ···, sem cartões gigantes nem texto explicando; botões Coleções e Tags pequenos; notas cor creme no segundo tema. Dados preservados."],["3.12","Ler e editar separados e tags/coleções desemboladas com acesso fácil (Jean): botões Coleções e Tags visíveis abaixo do nome; abas Coleções/Tags com explicação, um filtro de cada vez e faixa Mostrando só com Ver todas. Ler e editar separados: Ler mostra só a nota formatada, Editar mostra só o texto para escrever, com botões Ler/Editar na nota. Creme no fundo inteiro do segundo tema, notas brancas e ícones creme no primeiro tema continuam. Dados preservados."],["3.11","Creme no fundo inteiro do tema Creme e grafite, onde estava cinza, com notas brancas; ícones creme sobre grafite no tema Branco e grafite (Jean). Dados preservados."],["3.10","Creme só no fundo do tema, não nas notas (Jean): notas brancas sobre fundo creme no tema Creme e grafite. Dados preservados."],["3.09","Noturnos diferentes (Jean): Branco e grafite noturno grafite/dourado; Creme e grafite noturno preto quente/creme/dourado. Dados preservados."],["3.08","Tema Creme e grafite com fundo creme e títulos escuros legíveis (Jean). Dados preservados."],["3.07","Modos no lugar do botão Temas embaixo do nome Entrelinhas (Jean): Lista, Grade, Galeria e os outros modos ali. Temas continuam no botão noturno. Dados preservados."],["3.06","Ir para dentro do botão Organizar (Jean) e Apoie discreto do lado do nome Entrelinhas. Temas no botão noturno e fitas no Organizar continuam. Dados preservados."],["3.05","Apoie discreto (Jean): nome e coração menores e suaves no topo, sem sair do lugar. Fitas no Organizar e temas no botão noturno continuam. Dados preservados."],["3.04","Fitas dentro do botão Organizar (Jean): ligar/desligar as fitas no menu Organizar, sem apagar nada guardado; chip do topo sai. Temas dentro do botão noturno continuam. Dados preservados."],["3.03","Botão de temas corrigido (Jean): as opções de tema aparecem dentro do botão noturno (lua/sol) e no chip Temas — Branco e grafite e Creme e grafite, com o modo noturno no mesmo menu. Dados preservados."],["3.02","Temas (Jean): Branco e grafite (noturno grafite e dourado) e Creme e grafite (noturno grafite e dourado); nome Entrelinhas acompanha tema/noturno. Busca sem travar o teclado. Fitas e Apoie no topo, discretos. Dados preservados."],
  ["3.00","Sem modo caderno/Notebooks e Galeria é o primeiro modo (Jean). Desfazer/refazer com histórico próprio (botões e Ctrl+Z). Chip Fitas liga/desliga sem apagar. Busca sem acento, várias palavras, frase entre aspas e #tag/tag:. Apoie com nome acima do coração e ícones menores. Temas: Creme e grafite (padrão, moderno e suave) e Grafite e amarelo. Ler e editar num só lugar, com negrito e outros formatos visíveis na nota e nos cartões de qualquer modo. Dados preservados."],["2.99","Tags organizadas (Jean): uma tag por linha larga como as coleções, nome inteiro, contagem por extenso, Abrir/Fechar com as notas dentro e ações separadas — Ver só estas notas, Fixar no topo e Cor da tag; fixadas primeiro, com Todas as notas e Sem tag no topo e busca. Subtítulo de notas/coleções/grátis/login tirado debaixo do nome. Mais animações coerentes numa linguagem só: linhas de tags/coleções entrando em cascata curta, abrir/fechar suave, painéis e modais com escala leve, toque com encolhimento discreto e fita balançando de leve ao passar — tudo desligado com movimento reduzido. Resto da 2.98 igual; dados preservados."],["2.98","Fitas de todas as cores (Jean): tons da fita com a cor real nas opções e na nota (estavam brancos), paleta completa de todas as cores mais Qualquer cor, todos os desenhos da fita e mais desenhos na capa — borboletas, pássaros, árvores, jardim, arco-íris, chuva, neve, outono, praia, campo, cidade, livros, lápis, café, gato, peixes, balão, casa, bicicleta e música. Resto da 2.97 igual; dados preservados."],["2.97","Coleções claras (Jean): uma por linha larga, nome inteiro, contagem por extenso e Abrir/Fechar escrito, com as notas dentro em linhas legíveis e ações separadas. Notas com borda como a Grade em todos os modos, menos Apple Notes igualzinho por fora e por dentro. Fitas e desenhos de volta nas opções de cada nota, baixar qualquer ícone em PNG/SVG em Mais, melhorias 38/110/70 fora do menu, fixar com alfinete antigo sem coração, Entrelinhas numa linha só com Apoie pequenino ao lado fora da barra e ícone de modos novo junto do título. Barra sem vazio, animações leves e ícone menor mantidos; login opcional, dados preservados."],
  ["2.96","Sem numeração nas notas (Jean, 2026-12-31: \u201cTire esse coisa enumerado\u201d): os números 01, 02… saem dos verbetes; fica o Índice grafite sem números, com fio grafite, recuo alternado, amarelo só em detalhe, perfil por último, sem ícone de temas (só Minimalista), ícone de aspas na abertura e no app. Ícone menor aprovado pelo Jean no site, no app e na abertura, barra inicial sem buraco (ícones redistribuídos, perfil por último) e mais efeitos/animações leves respeitando reduzir movimento. Sem fitas/adesivos, login opcional, Apoie, modos, funções e dados preservados."],
  ["2.95","Índice grafite e ícone de aspas (Jean, 2026-12-31): layout novo aprovado no espaço — masthead Entre/linhas desencontrado, notas como verbetes numerados com fio grafite e recuo alternado, categorias sublinhadas, sem ícone nem menu de temas (só Minimalista), perfil por último na barra, modos no topo e letra da nota com espaçamento natural. O ícone enviado pelo Jean (aspas amarelas e linhas creme em grafite) vira favicon, manifest, ícone do APK e abertura animada, com um pouquinho desse amarelo como detalhe no site. Sem fitas/adesivos, login opcional, Apoie, modos, funções e dados preservados."],
@@ -5094,7 +5090,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Sem fitas/adesivos",washi({tapeColor:"#000",sticker:"★"},0,"lista")===""&&coverTapeHTML({coverTape:true,sticker:"★"},"in")==="","não renderiza; dados guardados ficam");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="3.12"&&EL_CACHE.endsWith("v220"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="3.13"&&EL_CACHE.endsWith("v221"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","kanban","chuva","aleatorio","notas","apple","calendario","tempo"];
