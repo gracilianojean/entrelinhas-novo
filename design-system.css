@@ -2551,5 +2551,5 @@ html:not([data-theme=dark]) body[data-skin="creme"] .topbox .row.juntos-barra .m
 @media(prefers-reduced-motion:reduce){.inlinepanel.idxpanel,.idxdetail{animation:none!important}}
 
 /* 3.13 notas cor creme no segundo tema (Jean) */
-html:not([data-theme=dark]) body[data-skin="grafite"] #noteList .note-card:not(.apple-row):not([style*="background:"]){background:#fff6df!important}
-html:not([data-theme=dark]) body[data-skin="grafite"] :is(.gfoot,.nc-foot,.kfoot){background:#fff6df!important}
+html:not([data-theme=dark]) body[data-skin="grafite"] #noteList .note-card:not(.apple-row):not([style*="background:"]){background:#fffaf0!important}
+html:not([data-theme=dark]) body[data-skin="grafite"] :is(.gfoot,.nc-foot,.kfoot){background:#fffaf0!important}
