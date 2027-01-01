@@ -170,8 +170,12 @@ function l14OpenSheet() {
 }
 
 l14Apply(l14Current, false);
-const l14Obs = new MutationObserver(() => l14EnsureButton());
-l14Obs.observe(document.body, { childList: true, subtree: true });
+let l14EnsureRaf = 0;
+const l14Obs = new MutationObserver(() => {
+  if (document.getElementById("l14Btn") || l14EnsureRaf) return;
+  l14EnsureRaf = requestAnimationFrame(() => { l14EnsureRaf = 0; l14EnsureButton(); });
+});
+l14Obs.observe(document.getElementById("side") || document.body, { childList: true, subtree: true });
 l14EnsureButton();
 new MutationObserver(() => l14Apply(l14Current, false))
   .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

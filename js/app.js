@@ -61,7 +61,7 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
  document.addEventListener("pointerdown",e=>{
   const el=e.target.closest&&e.target.closest("button,a,[role='button']");
   if(!el||!el.querySelector(".icn"))return;
-  el.classList.remove("icon-play");void el.offsetWidth;el.classList.add("icon-play");
+  el.classList.remove("icon-play");requestAnimationFrame(()=>el.classList.add("icon-play"));
   clearTimeout(el._iconT);el._iconT=setTimeout(()=>el.classList.remove("icon-play"),950);
  },{passive:true});
 }
@@ -257,7 +257,7 @@ const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function vt(fn){if(document.startViewTransition&&!reducedMotion()){try{document.startViewTransition(fn);return}catch(e){}}fn()}
 /* 2.76 (Jean: "Tire"): sem efeito ao abrir notas — fora o acordeão, o zoom diagonal e o detalhe em camadas; a nota abre direto. */
 /* toque espetacular e leve: ondulação só transform/opacity, removida logo */
-document.addEventListener("pointerdown",e=>{if(reducedMotion())return;const b=e.target.closest("button");if(b&&!b.disabled){b.classList.remove("tap-pop");void b.offsetWidth;b.classList.add("tap-pop");setTimeout(()=>b.classList.remove("tap-pop"),380)}if(!b||b.disabled||b.classList.contains("modefab")||b.classList.contains("handle"))return;const r=b.getBoundingClientRect();if(r.width<24||r.height<24)return;const d=Math.max(r.width,r.height)*2.1,rip=document.createElement("span");rip.className="ripple";rip.style.width=rip.style.height=d+"px";rip.style.left=(e.clientX-r.left-d/2)+"px";rip.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(rip);setTimeout(()=>rip.remove(),560)},{passive:true});
+document.addEventListener("pointerdown",e=>{if(reducedMotion())return;const b=e.target.closest&&e.target.closest("button");if(!b||b.disabled)return;requestAnimationFrame(()=>{b.classList.add("tap-pop");setTimeout(()=>b.classList.remove("tap-pop"),380)});if(e.pointerType==="touch"||b.classList.contains("modefab")||b.classList.contains("handle")||b.classList.contains("idxmain"))return;const r=b.getBoundingClientRect();if(r.width<24||r.height<24)return;const d=Math.max(r.width,r.height)*2.1,rip=document.createElement("span");rip.className="ripple";rip.style.width=rip.style.height=d+"px";rip.style.left=(e.clientX-r.left-d/2)+"px";rip.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(rip);setTimeout(()=>rip.remove(),650)},{passive:true});
 
 /* 2.06 — 10 itens do Jean */
 function lum(hex){const c=parseInt(String(hex).slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c>>16&255)+.7152*f(c>>8&255)+.0722*f(c&255)}
@@ -289,6 +289,49 @@ function setMarker(n,t,on){t=cleanMarker(t);if(!t)return;
    clara e Desfazer — as notas ficam. Colocar: botão discreto
    "+ marcador" no cartão abre a lista para tocar (põe/tira) e
    criar novo já aplicando, sem caçar em menus. */
+function renameMarkerEverywhere(t,raw){
+ const nw=cleanMarker(String(raw||"").trim().replace(/^#+/,"").replace(/\s+/g,"_"));
+ if(!nw){toast("Escreve um nome para o marcador");return false}
+ if(nw===t)return true;
+ let c=0;
+ DB.notes.forEach(n=>{if(tagsOf(n).includes(t)){snapshot(n);setMarker(n,t,false);setMarker(n,nw,true);touch(n);c++}});
+ const movePref=(obj)=>{if(obj&&obj[t]!==undefined){if(obj[nw]===undefined)obj[nw]=obj[t];delete obj[t]}};
+ movePref(DB.prefs.tagColors);movePref(DB.prefs.tagIcons);
+ DB.prefs.pinnedTags=[...new Set(pinnedTags().map(x=>x===t?nw:x))];
+ if(filter.tag===t)filter.tag=nw;
+ panelTagOpen=nw;
+ save();renderSide();if(cur)renderNote();
+ toast("Marcador "+t+" agora é "+nw+" — "+c+" nota(s)");
+ return true}
+let markerPressSuppressUntil=0;
+function bindMarkerLongPress(){
+ $$(".mk2 [data-ptag]").forEach(b=>{
+  const t=b.dataset.ptag;if(!t)return;
+  b.title="Tocar filtra · segurar edita";
+  let timer=0,sx=0,sy=0,pid=null;
+  const cancel=()=>{if(timer)clearTimeout(timer);timer=0;b.classList.remove("mk-pressing")};
+  b.addEventListener("pointerdown",e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   cancel();sx=e.clientX;sy=e.clientY;pid=e.pointerId;
+   timer=setTimeout(()=>{timer=0;markerPressSuppressUntil=Date.now()+900;
+    b.classList.remove("mk-pressing");panelTagOpen=t;renderSide();
+    if(navigator.vibrate)navigator.vibrate(8);
+    const detail=document.querySelector(".mk2-detail");
+    if(detail)detail.scrollIntoView({block:"nearest",behavior:"auto"});
+    toast("Editar marcador "+t)},520);
+   b.classList.add("mk-pressing")},{passive:true});
+  b.addEventListener("pointermove",e=>{
+   if(pid!==null&&e.pointerId===pid&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)cancel()},{passive:true});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,cancel,{passive:true}));
+  b.addEventListener("contextmenu",e=>{e.preventDefault();cancel();
+   markerPressSuppressUntil=Date.now()+900;panelTagOpen=t;renderSide()});
+ });
+ $$("[data-renametag]").forEach(btn=>{
+  const go=()=>{const inp=document.querySelector(`[data-renameinput="${CSS.escape(btn.dataset.renametag)}"]`);
+   if(inp)renameMarkerEverywhere(btn.dataset.renametag,inp.value)};
+  btn.onclick=e=>{e.stopPropagation();go()};
+  const inp=document.querySelector(`[data-renameinput="${CSS.escape(btn.dataset.renametag)}"]`);
+  if(inp)inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}})}
 function deleteMarkerEverywhere(t){
  const affected=live().filter(n=>tagsOf(n).includes(t));
  const prefsBefore=JSON.stringify({pinnedTags:DB.prefs.pinnedTags||[],tagColors:DB.prefs.tagColors||{},tagIcons:DB.prefs.tagIcons||{}});
@@ -934,7 +977,7 @@ function bundledHTML(ns,colObj){const title=bundledTitle(colObj);
   <label class="bd-search" ${DB.prefs.bundledSearch||filter.q?"":"hidden"}>${ic('search')}<input id="qBundled" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"></label>
   ${selBarHTML()}
   <div id="noteList" class="bd-list">${list}</div>
-  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v3.44</div>
+  <div class="sec-lab sidecount bd-countline">${topLive().length} notas · ${DB.collections.length} coleções · v3.45</div>
   <div class="bd-strip" role="group" aria-label="Cor do Bundled">${["#63d9bd","#b7a6e8","#e8d98a","#2e6f79","#8f7fe0","#35b26f","#35a7e8","#f0a04b"].map(c=>`<button data-bdaccent="${c}" class="${accent===c?"on":""}" style="background:${c}" title="Cor ${c}" aria-label="Cor do Bundled ${c}"></button>`).join("")}</div>
   <div class="bd-bottom">
    <button data-bdmenu aria-haspopup="menu" title="Mais" aria-label="Mais">${ic('menu3')}</button>
@@ -980,7 +1023,7 @@ function keepHTML(ns,colObj){const fix=ns.filter(n=>n.pinned),out=ns.filter(n=>!
   ${colObj||filter.tag||filter.col==="sem"?`<div class="kp-coltitle">${esc(colObj?colObj.name:filter.tag?filter.tag:"Sem coleção")}<button class="chip minichip" data-kpclear>Limpar filtro</button></div>`:""}
   ${selBarHTML()}
   <div id="noteList" class="kp-list">${list}</div>
-  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.44</div>
+  <div class="sec-lab sidecount kp-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.45</div>
   <button class="kp-fab" data-kpnew title="Nova nota" aria-label="Nova nota">+</button>
  </div>`}
 function layoutSortMenu(anchor){const m=menu(anchor,`<div class="lab">Ordenar por</div>`+[["recentes","Newest · recentes"],["nome","Nome"],["data","Data"],["manual","Manual (arrastar)"],["tamanho","Tamanho"],["abertas","Mais abertas"]].map(([k,l])=>`<button data-k="${k}" class="${DB.prefs.sort===k?"on":""}">${l}</button>`).join(""));
@@ -1053,7 +1096,7 @@ function drawerHTML(ns,colObj){const title=drawerTitle(colObj);
   <label class="dr-search">${ic('search')}<input id="qDrawer" placeholder="Pesquisar…" value="${esc(filter.q)}" autocomplete="off"><button type="button" class="dr-info" data-drhelp aria-label="Funções do app" title="Funções do app">${ic('help')}</button></label>
   ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
   <div id="noteList" class="dr-list">${list}</div>
-  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.44</div>
+  <div class="sec-lab sidecount dr-count">${topLive().length} notas · ${DB.collections.length} coleções · v3.45</div>
   <div class="dr-bottom">
    <button class="dr-notebook" data-drcols aria-haspopup="menu">${ic('notebookPen')}<span>${esc(colObj?colObj.name:"Notebook")}</span><span class="dr-switch" aria-hidden="true">⇅</span></button>
    <button class="dr-more" data-drmore aria-haspopup="menu" aria-label="Mais opções" title="Mais opções">${ic('more')}</button>
@@ -1127,14 +1170,13 @@ function panelHTML(){if(!panelOpen)return"";
  const rowNotes=items=>items.length?items.map(n=>`<button class="idxnote" data-open="${n.id}"><span>${esc(n.title||"Sem título")}</span><small>${fmtDate(n.updated)}</small></button>`).join(""):`<p class="idxempty">Nenhuma nota aqui ainda.</p>`;
  if(panelOpen==="tags"||panelOpen==="colecoes"){const tc=tagCounts(),cnt=t=>tc.m.get(t)||0;
   const tags=tagSort([...tc.m.keys()],cnt);
-  const semTag=topLive().filter(n=>!n.hidden&&!tagsOf(n).length).length;
   const notesWith=t=>topLive().filter(x=>!x.hidden&&tagsOf(x).includes(t));
   const tagBlock=(t,i)=>{const open=panelTagOpen===t,items=notesWith(t);
    return`<div class="idxblock mk2-block ${filter.tag===t?"on":""} ${open?"open":""}" data-tagblock="${esc(t.toLowerCase())}" style="--i:${i+2}">
    <div class="idxrow">
-    <button class="idxmain" data-ptag="${esc(t)}" aria-pressed="${filter.tag===t}"><span class="mk2-num" aria-hidden="true">${String(i+1).padStart(2,"0")}</span>${tagIconDisc(t)}<span class="idxname">${esc(t)}${pinnedTags().includes(t)?` <small class="idxpin">fixada</small>`:""}</span><span class="mk2-leader" aria-hidden="true"></span><span class="idxcount">${cnt(t)}</span></button>
-    <button class="idxdel" data-deltag="${esc(t)}" aria-label="Apagar marcador ${esc(t)}" title="Apagar marcador">${ic('trash')}</button><button class="idxmore" data-tagtoggle="${esc(t)}" aria-expanded="${open}" aria-label="Opções do marcador ${esc(t)}">${open?ic('x'):ic('more')}</button></div>
-   ${open?`<div class="idxdetail mk2-detail">${rowNotes(items)}
+    <button class="idxmain" data-ptag="${esc(t)}" aria-pressed="${filter.tag===t}" aria-haspopup="true" title="Tocar filtra · segurar edita"><span class="mk2-num" aria-hidden="true">${String(i+1).padStart(2,"0")}</span>${tagIconDisc(t)}<span class="idxname">${esc(t)}${pinnedTags().includes(t)?` <small class="idxpin">fixada</small>`:""}</span><span class="mk2-leader" aria-hidden="true"></span><span class="idxcount">${cnt(t)}</span></button>
+    <button class="idxdel" data-deltag="${esc(t)}" aria-label="Apagar marcador ${esc(t)}" title="Apagar marcador">${ic('trash')}</button></div>
+   ${open?`<div class="idxdetail mk2-detail"><div class="mk-edithead"><span>Editar marcador</span><button type="button" class="mk-editclose" data-closeedit aria-label="Fechar edição">${ic('x')}</button></div><label class="mk-rename"><span>Nome</span><span class="mk-rename-row"><input type="text" data-renameinput="${esc(t)}" value="${esc(t)}" aria-label="Nome do marcador"><button type="button" data-renametag="${esc(t)}">Guardar</button></span></label>${rowNotes(items)}
     <div class="idxlab2">Ícone do marcador</div>
     <div class="mk-icons" role="group" aria-label="Escolher ícone de ${esc(t)}">${TAG_ICON_CHOICES.map(([k,l])=>`<button class="mk-iconbtn ${tagIcon(t)===k?"on":""}" data-tagicon="${esc(t)}:${k}" title="${l}" aria-label="${l}" aria-pressed="${tagIcon(t)===k}">${ic(k)}</button>`).join("")}</div>
     <div class="idxactions">
@@ -1145,9 +1187,8 @@ function panelHTML(){if(!panelOpen)return"";
   const fixadas=tags.filter(t=>pinnedTags().includes(t)),outras=tags.filter(t=>!pinnedTags().includes(t));
   return`<div class="keepbackdrop" data-panelclose aria-hidden="true"></div><div class="inlinepanel colpanel tagpanel idxpanel keeppanel mk2" role="dialog" aria-label="Marcadores"><div class="mk-tools mk2-tools"><span class="idxlab">Ajustes</span><button class="mk2-tool" data-mkfontes>${ic('type')}<span>Fontes</span></button><span class="mk2-dot" aria-hidden="true">·</span><button class="mk2-tool ${DB.prefs.tape===false?"":"on"}" data-mkfitas role="switch" aria-checked="${DB.prefs.tape!==false}">${ic('palette')}<span>Fitas</span><span class="uiswitch" aria-hidden="true"><i></i></span></button></div>
   ${panelTabsHTML("tags")}
-  <label class="mk2-searchwrap">${ic('search')}<input type="text" id="tagQ2" class="idxsearch mk-search" placeholder="Procurar no índice…" aria-label="Buscar marcador"></label>
+  <label class="mk2-searchwrap">${ic('search')}<input type="text" id="tagQ2" class="idxsearch mk-search" placeholder="Procurar no índice…" aria-label="Buscar marcador"></label><p class="mk-hint">Toca para filtrar · segura um marcador para editar</p>
   <div class="idxrow mk-row mk2-all ${!filter.tag?"on":""}" style="--i:0"><button class="idxmain" data-ptag=""><span class="idxicon idxicon-all" aria-hidden="true">${ic('layers')}</span><span class="idxname">Todas as notas</span><span class="mk2-leader" aria-hidden="true"></span><span class="idxcount">${topLive().filter(n=>!n.hidden).length}</span></button></div>
-  ${semTag?`<div class="idxrow idxdim mk-row mk2-none" style="--i:1"><span class="idxmain idxstatic"><span class="mk2-num" aria-hidden="true">—</span><span class="idxicon idxicon-dim" aria-hidden="true">${ic('tag')}</span><span class="idxname">Sem marcador</span><span class="mk2-leader" aria-hidden="true"></span><span class="idxcount">${semTag}</span></span></div>`:""}
   ${fixadas.length?`<div class="idxlab mk2-lab">Fixadas</div>${fixadas.map((t,i)=>tagBlock(t,i)).join("")}`:""}
   ${outras.length?`${fixadas.length?`<div class="idxlab mk2-lab">Outras</div>`:""}${outras.map((t,i)=>tagBlock(t,i+fixadas.length)).join("")}`:fixadas.length?"":`<p class="idxempty">Nenhum marcador ainda — escreve #marcador numa nota.</p>`}
   </div>`}
@@ -1178,21 +1219,21 @@ function panelHTML(){if(!panelOpen)return"";
   <div class="idxsmart">${SMART_COLS.map(([k,l])=>`<button class="${filter.smart===k?"on":""}" data-smart="${k}">${l} <small>${smartCount(k)}</small></button>`).join("")}</div>
  </div>`}
 let sideOnce=false,lastFmt=null,calOffset=0,calSel=null,remsOpen=false;
-function packGrid(){/* 2.62: encaixar sem espaço vazio (Jean) — masonry
-   por spans de linha: cada nota ocupa só a própria altura e a
-   seguinte sobe para o buraco, sem ficar em cima de outra.
-   grid-auto-flow:dense preenche; altura medida depois de limpar
-   o span, por isso nunca sobrepõe. */
+function packGrid(){/* 3.45: masonry sem reflow forcado cartao a cartao —
+   limpar todos, medir todos, escrever todos. */
  document.querySelectorAll(".grid2,.mixedgrid").forEach(g=>{
   const kids=[...g.children].filter(c=>c.classList&&c.classList.contains("note-card"));
-  if(kids.length<2){g.classList.remove("packed");kids.forEach(c=>{c.style.gridRowEnd=""});return}
+  if(kids.length<2){g.classList.remove("packed");kids.forEach(c=>{if(c.style.gridRowEnd)c.style.gridRowEnd=""});return}
   g.classList.add("packed");
-  kids.forEach(c=>{c.style.gridRowEnd="auto"});
+  kids.forEach(c=>{if(c.style.gridRowEnd!=="auto")c.style.gridRowEnd="auto"});
+  const heights=kids.map(c=>c.getBoundingClientRect().height);
   const rowH=2,gap=10;
-  kids.forEach(c=>{const h=c.getBoundingClientRect().height;
-   const span=Math.max(1,Math.ceil((h+gap)/(rowH+gap)));
-   c.style.gridRowEnd="span "+span})})}
-let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(packGrid,120)});
+  kids.forEach((c,i)=>{const span=Math.max(1,Math.ceil((heights[i]+gap)/(rowH+gap)));
+   const v="span "+span;if(c.style.gridRowEnd!==v)c.style.gridRowEnd=v})})}
+let packRaf=0;
+function schedulePackGrid(){if(packRaf)return;
+ packRaf=requestAnimationFrame(()=>{packRaf=0;packGrid()})}
+let packT;addEventListener("resize",()=>{clearTimeout(packT);packT=setTimeout(schedulePackGrid,120)},{passive:true});
 function categoryChipsHTML(){if(currentSkin()!=="pastas")return"";
  const cols=DB.collections.slice(0,12);
  return`<div class="catchips" role="group" aria-label="Categorias"><button class="catchip ${!filter.col?"on":""}" data-pcol="">Todas</button>${cols.map((c,i)=>`<button class="catchip ${filter.col===c.id?"on":""}" data-pcol="${c.id}" style="--cat:${["#6d7f57","#c46a5e","#d99a2b","#42617a","#6b5570","#3f7d6b"][i%6]}">${esc(c.name)}</button>`).join("")}</div>`}
@@ -1230,7 +1271,7 @@ function themeHeadHTML(){const skin=currentSkin(),n=topLive().length,now=new Dat
  if(skin==="pastas")return`<div class="th-head ps-head"><div class="th-grow"><div class="ps-kicker">COLEÇÕES · ${DB.collections.length}</div><div class="th-title ps-title">Minhas <mark>pastas</mark></div><div class="th-sub">${n} notas, cada uma no seu lugar</div></div><div class="ps-stack" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
  return""}
 function filterBannerHTML(colObj){const parts=[];if(colObj)parts.push("coleção <b>"+esc(colObj.name)+"</b>");else if(filter.col==="sem")parts.push("<b>notas sem coleção</b>");if(filter.tag)parts.push("marcador <b>"+esc(filter.tag)+"</b>");if(filter.smart&&typeof SMART_COLS!=="undefined"){const s=SMART_COLS.find(x=>x[0]===filter.smart);if(s)parts.push("filtro <b>"+esc(s[1])+"</b>")}if(!parts.length)return"";return`<div class="filterbanner"><span>Mostrando só: ${parts.join(" + ")}</span><button class="chip on" data-clearfilters>Ver todas as notas</button></div>`}
-function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections.find(c=>c.id===filter.col):null);let ns=filtered();if(currentSkin()==="agenda"&&agendaSel){ns=ns.filter(n=>{const iso=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};return iso(n.updated)===agendaSel||iso(n.created)===agendaSel||(n.reminder&&iso(n.reminder)===agendaSel)})}const allTags=[...new Set(topLive().flatMap(tagsOf))];
+function renderSide(){if(filter.smart==="semtag")filter.smart=null;_perfEpoch++;applyCollectionSkin(filter.col?DB.collections.find(c=>c.id===filter.col):null);let ns=filtered();if(currentSkin()==="agenda"&&agendaSel){ns=ns.filter(n=>{const iso=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};return iso(n.updated)===agendaSel||iso(n.created)===agendaSel||(n.reminder&&iso(n.reminder)===agendaSel)})}const allTags=[...new Set(topLive().flatMap(tagsOf))];
  const colObj=filter.col?DB.collections.find(c=>c.id===filter.col):null;
  const fmt=ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"lista";curFmt=fmt;const noenter=sideOnce&&fmt===lastFmt;let listHTML="";
  if(fmt==="gaveta"){$("#side").innerHTML=drawerHTML(ns,colObj);$("#side").classList.toggle("noenter",noenter);$("#side").classList.add("drawer-side");$("#side").classList.remove("bundled-side","keep-side");sideOnce=true;lastFmt=fmt;bindDrawer();renderNav();return}
@@ -1267,7 +1308,7 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
   <div class="row juntos-barra"><button class="accountbtn hambtn" id="drawerBtn" aria-label="Abrir marcadores" title="Marcadores">${ic('menu3')}<span class="railname">Marcadores</span></button><label class="search solo-lupa${searchOpen||filter.q?" aberta":""}" title="Buscar nota" aria-label="Buscar nota">${ic('search')}<span class="railname">Buscar</span><input id="q" placeholder="Buscar nota ou marcador…" aria-label="Buscar nota" value="${esc(filter.q)}"></label><button class="nova-main so-caneta" data-menu id="novaBtn" aria-label="Nova nota" title="Nova nota"><span class="plus caneta">${ic('edit')}</span><span class="railname">Nova</span></button>${syncPillHTML()}<button class="accountbtn" id="themeBtn" aria-label="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}" title="${DB.prefs.theme==="dark"?"Modo claro":"Modo noturno"}">${ic(DB.prefs.theme==="dark"?"sun":"moon")}<span class="railname">${DB.prefs.theme==="dark"?"Claro":"Noturno"}</span></button><button class="accountbtn maisbtn" data-menu id="maisBtn" title="Mais" aria-label="Mais"><span class="maisplus">+</span><span class="railname">Mais</span></button><button class="accountbtn" id="loginBtn" aria-label="Minha conta" title="${DB.user?esc(DB.user.email):"Minha conta"}">${ic('circleUser')}<span class="railname">Conta</span></button></div>
   ${window.AndroidBridge?"":`<div class="dlappwrap"><button class="dlapp" id="dlAppBtn">${ic('download')} Baixar app (Android)</button></div>`}
  </div>
- <header class="diario-mast home37"><div class="d37-date"><span class="d37-wd">${new Date().toLocaleDateString("pt-BR",{weekday:"long"})}, <span class="d37-day">${new Date().getDate()}</span> de ${new Date().toLocaleDateString("pt-BR",{month:"long"})} de ${new Date().getFullYear()}</span><span class="d37-clock" id="homeClock" aria-label="Hora atual">${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span></div><div class="d37-main"><h1 class="d37-title"><span class="d37-quote" aria-hidden="true">“</span>Entre<span class="d37-linhas">/linhas<i>.</i></span></h1><div class="d37-under"><button class="chip temas-chip modos-chip" data-menu id="modosBtn" aria-haspopup="menu" title="Modos das notas">${ic('modos')} Modos · ${esc(modeLabel(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"galeria"))}</button><button class="apoie-mini" id="apoieBtn" aria-label="Apoie o projeto" title="Apoie o projeto"><span>Apoie o projeto</span>${ic('heart')}</button></div></div></header>
+ <header class="diario-mast home37"><div class="d37-date"><span class="d37-wd"><span class="d37-weekday" id="homeWeekday">${new Date().toLocaleDateString("pt-BR",{weekday:"long"})}</span><span class="d37-sep" aria-hidden="true">·</span><span class="d37-fulldate"><b class="d37-day" id="homeDay">${new Date().getDate()}</b> de <span id="homeMonth">${new Date().toLocaleDateString("pt-BR",{month:"long"})}</span> de <span id="homeYear">${new Date().getFullYear()}</span></span></span><span class="d37-clock" id="homeClock" role="timer" aria-label="Hora atual"><i class="d37-live" aria-hidden="true"></i><span id="homeHour">${String(new Date().getHours()).padStart(2,"0")}</span><span class="d37-colon" aria-hidden="true">:</span><span id="homeMinute">${String(new Date().getMinutes()).padStart(2,"0")}</span></span></div><div class="d37-main"><h1 class="d37-title"><span class="d37-quote" aria-hidden="true">“</span>Entre<span class="d37-linhas">/linhas<i>.</i></span></h1><div class="d37-under"><button class="chip temas-chip modos-chip" data-menu id="modosBtn" aria-haspopup="menu" title="Modos das notas">${ic('modos')} Modos · ${esc(modeLabel(ALL_MODES.includes(DB.prefs.format)?DB.prefs.format:"galeria"))}</button><button class="apoie-mini" id="apoieBtn" aria-label="Apoie o projeto" title="Apoie o projeto"><span>Apoie o projeto</span>${ic('heart')}</button></div></div></header>
  ${chipsHTML()+panelHTML()+categoryChipsHTML()}
  ${selMode?`<div class="selbar" role="toolbar" aria-label="Selecionar várias notas"><span class="selcount">${selected.size} selecionada${selected.size===1?"":"s"}</span><div class="selacts"><button class="chip" id="selAll">${selected.size&&selected.size>=ns.length?"Nenhuma":"Todas"}</button><button class="chip" id="selMove">Coleção</button><button class="chip" id="selPin">Fixar</button><button class="chip" id="selArch">Arquivar</button><button class="chip" id="selExport">Exportar</button><button class="chip" id="selBook">Livro</button><button class="chip" id="selBatch40">Lote</button><button class="chip sel-danger" id="selTrash">Lixeira</button><button class="chip on" id="selDone">Pronto</button></div><p class="selhint">Toca nas notas para selecionar ou tirar da seleção.</p></div>`:""}
  ${filterBannerHTML(colObj)}${reviewHTML()}<div id="noteList">${listHTML}</div>
@@ -1275,9 +1316,9 @@ function renderSide(){_perfEpoch++;applyCollectionSkin(filter.col?DB.collections
  ${rems.length?(DB.prefs.cleanHome!==false&&!remsOpen
   ?`<button class="folderrow remsummary" id="remsOpenBtn">${ic('bell')} Lembretes · ${rems.length}<span class="cnt">próximo ${new Date(rems[0].reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`
   :`<div class="sec-lab">${ic('bell')} Lembretes${DB.prefs.cleanHome!==false?` <button class="chip minichip" id="remsCloseBtn">Recolher</button>`:""}</div>${rems.map(n=>`<button class="folderrow" data-open="${n.id}">${ic('bell')} ${esc(n.title)}<span class="cnt">${new Date(n.reminder).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></button>`).join("")}`):""}
- <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v3.44</div>
+ <div class="sec-lab sidecount" style="margin-top:22px">${topLive().length} notas · ${DB.collections.length} coleções · v3.45</div>
 </div>`;
- $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();requestAnimationFrame(packGrid);setTimeout(packGrid,380);setTimeout(packGrid,1000)}
+ $("#side").classList.toggle("noenter",noenter);$("#side").classList.toggle("cleanhome",DB.prefs.cleanHome!==false);sideOnce=true;lastFmt=fmt;bindSide();renderNav();renderFab();schedulePackGrid();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedulePackGrid)}
 function renderNav(){const n=$("#bottomnav");if(n){n.innerHTML="";n.style.display="none"}}
 function dragChips(row,sel,onDrop){if(!row)return;
  row.querySelectorAll(sel).forEach(ch=>{let sx=0,sy=0,drag=false,pid=null;
@@ -1313,7 +1354,22 @@ function bindNoteChipDrag(){const row=$(".notechips");if(!row)return;
   DB.prefs.noteChipOrder=[...new Set([...row.querySelectorAll("[data-nchip]")].map(x=>x.dataset.nchip))];
   save();renderNote();toast("Chips movidos")})}
 let _homeClockTimer=null;
-function tickHomeClock(){const el=document.getElementById("homeClock");if(el)el.textContent=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});if(!_homeClockTimer)_homeClockTimer=setInterval(tickHomeClock,20000)}
+function tickHomeClock(){
+ const now=new Date(),set=(id,v)=>{const el=document.getElementById(id);
+  if(el&&el.textContent!==String(v)){el.textContent=String(v);return true}return false};
+ const changedMinute=set("homeMinute",String(now.getMinutes()).padStart(2,"0"));
+ set("homeHour",String(now.getHours()).padStart(2,"0"));
+ set("homeWeekday",now.toLocaleDateString("pt-BR",{weekday:"long"}));
+ set("homeDay",now.getDate());
+ set("homeMonth",now.toLocaleDateString("pt-BR",{month:"long"}));
+ set("homeYear",now.getFullYear());
+ const clock=document.getElementById("homeClock");
+ if(clock){clock.setAttribute("aria-label","Hora atual "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"));
+  if(changedMinute&&!reducedMotion()){clock.classList.remove("tick");void clock.offsetWidth;
+   clock.classList.add("tick");setTimeout(()=>clock.classList.remove("tick"),650)}}
+ clearTimeout(_homeClockTimer);
+ _homeClockTimer=setTimeout(tickHomeClock,Math.max(250,60050-(now.getSeconds()*1000+now.getMilliseconds())))}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickHomeClock()});
 function bindSide(){
  tickHomeClock();
  /* 2.20: cards primeiro — se algum ícone/chip falhar a ligar,
@@ -1352,8 +1408,9 @@ function bindSide(){
  $$(".inlinepanel [data-colgraph]").forEach(b=>b.onclick=()=>showGraph(b.dataset.colgraph));
  bindReview();
  $$("[data-obscol]").forEach(b=>b.onclick=()=>{DB.prefs.notasClosed=DB.prefs.notasClosed||{};DB.prefs.notasClosed[b.dataset.obscol]=!DB.prefs.notasClosed[b.dataset.obscol];save();renderSide()});
- $$("[data-tagtoggle]").forEach(b=>b.onclick=()=>{panelTagOpen=panelTagOpen===b.dataset.tagtoggle?null:b.dataset.tagtoggle;renderSide()});
- $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=!b.dataset.ptag||filter.tag===b.dataset.ptag?null:b.dataset.ptag;if(filter.tag)filter.col=null;panelOpen=null;renderSide()});
+ $$("[data-closeedit]").forEach(b=>b.onclick=e=>{e.stopPropagation();panelTagOpen=null;renderSide()});
+ $$("[data-ptag]").forEach(b=>b.onclick=()=>{if(Date.now()<markerPressSuppressUntil)return;filter.tag=!b.dataset.ptag||filter.tag===b.dataset.ptag?null:b.dataset.ptag;if(filter.tag)filter.col=null;panelOpen=null;renderSide()});
+ bindMarkerLongPress();
  const pnc=$("#panelNewCol");if(pnc)pnc.onclick=newCollection;
  const tq2=$("#tagQ2");if(tq2)tq2.oninput=()=>{const q=tq2.value.toLowerCase();$$(".tagpanel [data-tagblock]").forEach(b=>b.style.display=b.dataset.tagblock.includes(q)?"":"none")};
  $$(".inlinepanel [data-coldel]").forEach(b=>b.onclick=()=>confirmBox("Apagar esta coleção? As notas ficam.","Apagar",()=>deleteCollectionUndo(b.dataset.coldel)));
@@ -1415,7 +1472,7 @@ function bindSide(){
   const _ft=m.querySelector("[data-fitas]");if(_ft)_ft.onclick=()=>{DB.prefs.tape=DB.prefs.tape===false?true:false;applyTheme();save();closeMenus();renderSide();toast(DB.prefs.tape===false?"Fitas desligadas — guardadas, nada apagado":"Fitas ligadas")};m.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{const k=b.dataset.ir;closeMenus();if(k==="escrever")newNote();else if(k==="notas")goList();else if(k==="grafo")showGraph();else if(k==="fontes")fontPicker();else{DB.prefs.format=k;save();goList()}})};
  $$("[data-tag]").forEach(b=>b.onclick=()=>{filter.tag=filter.tag===b.dataset.tag?null:b.dataset.tag;renderSide()});
  $$("[data-pintag]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.pintag;DB.prefs.pinnedTags=pinnedTags().includes(t)?pinnedTags().filter(x=>x!==t):[t,...pinnedTags()];save();renderSide();toast(pinnedTags().includes(t)?"Marcador "+t+" fixado no topo":"Marcador "+t+" desafixado")});
- $$("[data-ptag]").forEach(b=>b.onclick=()=>{filter.tag=b.dataset.ptag?(filter.tag===b.dataset.ptag?null:b.dataset.ptag):null;renderSide()});
+ $$("[data-ptag]").forEach(b=>b.onclick=()=>{if(Date.now()<markerPressSuppressUntil)return;filter.tag=b.dataset.ptag?(filter.tag===b.dataset.ptag?null:b.dataset.ptag):null;renderSide()});
  const atb=$("#allTagsBtn");if(atb)atb.onclick=allTagsModal;
  const ct=$("#clearTag");if(ct)ct.onclick=()=>{filter.tag=null;renderSide()};
  const cc=$("#clearCol");if(cc)cc.onclick=()=>{filter.col=null;renderSide()};
@@ -2064,13 +2121,16 @@ function refreshCard(n){if(selMode||filter.q||filter.tag||filter.col||filter.fol
  const tpl=document.createElement("template");tpl.innerHTML=cardFor(n,idx).trim();
  const el=tpl.content.firstElementChild;if(!el){renderSide();return}
  el.style.animation="none";old.replaceWith(el);bindCards(el);
- if(el.closest(".grid2,.mixedgrid"))requestAnimationFrame(packGrid)}
+ if(el.closest(".grid2,.mixedgrid"))schedulePackGrid()}
 function bindEditor(n){const ed=$("#editor");let growRaf=0,lastGrowLen=-1,lastGrowLines=-1;
- const growNow=()=>{lastGrowLen=ed.value.length;lastGrowLines=ed.value.split("\n").length;
+ const nativeGrow=window.CSS&&CSS.supports&&CSS.supports("field-sizing: content");
+ const countLines=()=>{let c=1,i=-1;while((i=ed.value.indexOf("\n",i+1))>=0)c++;return c};
+ const growNow=()=>{lastGrowLen=ed.value.length;lastGrowLines=countLines();
+  if(nativeGrow){if(ed.style.height)ed.style.height="";return}
   ed.style.height="auto";ed.style.height=Math.max(ed.scrollHeight,innerHeight*.5)+"px"};
  /* ler scrollHeight força layout: só quando as linhas mudam ou o
     texto cresce/encolhe o bastante para mudar a altura */
- const grow=()=>{const lines=ed.value.split("\n").length;
+ const grow=()=>{if(nativeGrow)return;const lines=countLines();
   if(lines===lastGrowLines&&Math.abs(ed.value.length-lastGrowLen)<48)return;
   if(!growRaf)growRaf=requestAnimationFrame(()=>{growRaf=0;growNow()})};growNow();
  let statBase=(n.body.match(/\S+/g)||[]).length,statT=0;
@@ -4221,9 +4281,13 @@ function wrapEditor(n,before,after,ph){const ed=$("#editor");
   snapshot(n);touch(n);return}
  insertText(n,before+(ph||"texto")+after)}
 let writeBar=null;
-function writeBarPos(){if(!writeBar)return;const vv=window.visualViewport;
- const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
- writeBar.style.bottom=(kb+8)+"px"}
+let writeBarRaf=0,writeBarBottom="";
+function writeBarPos(){if(!writeBar||writeBarRaf)return;
+ writeBarRaf=requestAnimationFrame(()=>{writeBarRaf=0;if(!writeBar)return;
+  const vv=window.visualViewport;
+  const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+  const v=(kb+8)+"px";
+  if(v!==writeBarBottom){writeBarBottom=v;writeBar.style.bottom=v}})}
 function hideWriteBar(){if(writeBar){writeBar.classList.remove("show");const wn=writeBar.querySelector(".wb-name");if(wn)wn.classList.remove("on");writeBar.querySelectorAll(".wb-hot").forEach(b=>b.classList.remove("wb-hot"))}}
 function showWriteBar(){const n=cur&&note(cur);if(!n||view!=="note"||mode!=="editar"){hideWriteBar();return}
  if(!writeBar){writeBar=document.createElement("div");writeBar.className="writebar";writeBar.setAttribute("role","toolbar");writeBar.setAttribute("aria-label","Ferramentas de escrita");
@@ -5044,8 +5108,8 @@ function init40(){prefs40();
 init40();
 
 /* ===== 2.22: diagnóstico, atualização, modo seguro e mais 17–72 ===== */
-const EL_VERSION="3.44",EL_CACHE="entrelinhas-novo-v252";
-const EL_CHANGELOG=[["3.44","Marcadores fáceis (Jean): na gaveta Marcadores cada marcador tem lixeira visível para apagar direto, com confirmação e Desfazer, sem apagar notas. Nos cartões, botão discreto + marcador abre a lista para tocar e colocar ou tirar, e criar novo já aplicando. Dados preservados."],["3.43","Só Principal e Vermelho estrela (Jean): o layout principal original voltou como primeira opção do seletor e ficam só esses dois — os outros layouts saíram; quem estava num removido passa para o Principal e quem está no Vermelho estrela continua nele. Noturno do Vermelho estrela só vermelho, preto e branco, sem marrom nem outras cores na interface — inclusive na gaveta Marcadores — legível. Dados preservados."],["3.42","Último tema (Jean): Amora e pistache — amora profunda #50153D com pistache vivo #D5E96B, contraste forte no claro e no noturno. Agora são três layouts; dados preservados."],["3.41","Seletor de layouts organizado (Jean): os dois layouts em lista limpa, prévia ao lado do nome, atual marcado e coração para favoritar — sem busca nem filtros a poluir. Dados preservados."],["3.40","Título e checklist menores neste tema (Jean): no Vermelho estrela os títulos dos cartões ficam menores e a checklist do cartão fica discreta — caixinha pequena, texto menor e progresso compacto, sem mudar os outros temas nem apagar dados."],["3.39","Só dois layouts (Jean): Vermelho estrela e Blueprint de processo — os outros layouts e o Original saíram; quem estava num removido passa para o Vermelho estrela, sem apagar notas nem dados. Noturno do Vermelho estrela corrigido e legível: título em vermelho vivo/claro sobre o fundo escuro, data no selo oval, Modos, Layouts e Apoie, cartões e marcadores legíveis no escuro; claro também legível. Blueprint limpo, sem poluição visual: sem régua chamativa, sem número gigante e com a grade quadriculada suave, mantendo o azul e creme. Sem números nos cartões nem nos nomes do seletor. Dados preservados."],["3.38","15 layouts novos (Jean): botão Layouts pequeno e discreto embaixo do nome, ao lado de Modos, com seletor organizado — busca, favoritos com coração, ordem numérica, prévia fiel de cada layout e marca Atual. Layouts: 1 Pôster quebrado, 2 Sépia rasgado, 3 Colagem recortada, 4 Preto e branco, 5 Painel numerado, 6 Neon ingresso, 7 Respiro arredondado, 8 Bordô editorial, 9 Vermelho estrela, 10 Revista em faixa, 11 Diário de campo, 12 Natureza orgânica, 13 Blueprint de processo, 14 Aqua e vermelho, 15 Verde floresta, mais o Original 3.37. Seção Relacionadas removida das notas (Mencionada em e Liga para continuam). Contraste corrigido: tags e marcadores dentro dos cartões seguem a cor do cartão. Dados preservados."],["3.37","Home com layout totalmente diferente, cores mantidas (Jean): layout único ultramoderno e elegante — dia da semana, data e horário bem discretos numa linha fina no topo, nome Entrelinhas como estava e Modos/Apoie na mesma linha. Sem os títulos Afixadas/Outras: as notas afixadas continuam primeiro, sem cabeçalho de seção. Branco e cinza no claro, cinzas no noturno, nome dourado e capas coloridas como estavam. Dados preservados."],["3.36","Home totalmente nova (Jean): masthead empilhado com data e contagens, barra fina sem discos, primeira nota em destaque e seções editoriais — branco e cinza, nome dourado e capas coloridas como estavam. Símbolo dos marcadores nas notas: cada marcador aparece no cartão com o ícone escolhido para ele, ao lado do nome — na Grade, Galeria, Lista, Chuva, Keep e nas linhas. Trocar o ícone do marcador na gaveta muda o símbolo em todas as notas dele. Gerir marcadores sobe para o topo do menu da nota. Dados preservados."],["3.35","Gaveta de Marcadores refeita (Jean): layout totalmente novo, índice editorial — ajustes como linha discreta acima do título, Marcadores em serifada com contagem de notas e marcadores, busca sublinhada, Todas as notas em faixa grafite e marcadores numerados com fio pontilhado até a contagem, ícone sem disco colorido. App só em branco e cinza (Jean), com o nome Entrelinhas mantendo o dourado; cores escolhidas nas notas e capas ficam guardadas. Busca, ícone e cor de cada marcador, fixar, Fontes e Fitas continuam. Dados preservados."],["3.34","Marca-texto corrigido (Jean): a seleção não se perde ao abrir as cores, trecho de várias linhas marca linha a linha e aparece no Ler, tocar noutra cor troca a marca em vez de aninhar, e o ✕ tira a marca. Sem trecho selecionado, avisa em vez de inserir texto. Dados preservados."],["3.33","Marcadores no menu da nota aberta (Jean): no ⋯ da nota, tocar num marcador põe ou tira a nota dele sem sair do menu, e Gerir marcadores abre a aba de marcadores. Sugerir coleção/tag e a parte de Coleções saem desse menu. Ouvir nota corrigido: no APK a leitura usa a voz nativa do Android em português; no navegador vai em pedaços curtos sem cortar. Tocar de novo para a leitura. Dados preservados."],["3.32","Todas as tags convertidas para marcadores (Jean): cada #tag que estava dentro do texto das notas vira marcador da nota e sai do texto — na abertura do app, na sincronização e na importação, sem apagar nota nenhuma e sem mexer nas datas. Mover, renomear, apagar e sugerir marcador mexem só nos marcadores, sem escrever # no texto. Buscar por #nome ou tag:nome continua funcionando. Dados preservados."],["3.31","Coleções fora do menu da nota (Jean): as abas ficam Nota, Marcadores e Capa, sem a parte de coleções. Mover a nota para um marcador continua tocando no marcador. Coleções guardadas não são apagadas. Novo layout do menu da nota: ficha editorial branco quente, grafite e dourado, ações em discos e abas com régua dourada. Granulado mais leve na tela toda. Dados preservados."],["3.30","Abas do menu da nota corrigidas (Jean): Nota, Coleções e Capa sem sobrepor — o indicador branco agora tem a largura de uma aba e fica embaixo da aba escolhida. Marcadores só no cartão: a tag não repete no texto da prévia nem na pílula de baixo, aparece uma vez só como marcador. Mover nota para marcador fácil: no menu da nota, aba Marcadores, toca num marcador para a nota ir para ele (toca de novo para sair) ou cria um novo. Dados preservados."],["3.29","Borda fina cinza nas notas (Jean), não creme. Ajustes acima do nome Marcadores e capas arredondadas continuam. Dados preservados."],["3.28","Ajustes acima do nome Marcadores (Jean): Fontes e Fitas ficam no topo da gaveta, antes do título Marcadores, não abaixo. Capas quadradas arredondadas. Dados preservados."],["3.27","Botão claro/noturno muda direto (Jean): tocar na lua/sol troca na hora, sem abrir menu nem liga/desliga. Ajustes no topo dos Marcadores e Kanban só no Aleatório continuam. Dados preservados."],["3.26","Ajustes no topo da gaveta de Marcadores (Jean): Fontes e Fitas sobem para cima, logo abaixo do título Marcadores, discretos como estavam. Kanban só no Aleatório continua. Dados preservados."],["3.25","Kanban só no modo Aleatório (Jean): volta como formato individual de cada nota — no ⋯ da nota, Formato no modo Aleatório, Kanban — com o cabeçalho da coleção. Não volta como modo global e Apple Notes continua fora. Nota que já estava individualizada em Kanban volta a valer. Dados preservados."],["3.24","Modo Kanban e modo Apple Notes fora (Jean): saem dos menus de modos e das opções de cada nota. Quem estava num deles volta para Galeria e nota individualizada neles volta ao automático, sem apagar nada. Individualizar continua no modo Aleatório: cada nota com formato e tamanho próprios. Menu do noturno só com o liga/desliga, sem a parte de tema. Borda das notas no claro grafite visível. Dados preservados."],["3.23","Buscar marcador sempre visível na aba Marcadores e Fontes/Fitas discretas no fim da aba (Jean). Dados preservados."],["3.22","Borda das notas grafite no claro e creme no noturno, sem amarelo/dourado, e ícone de ajustes/modos duplicado fora da barra — os modos ficam no botão Modos embaixo do nome; Fontes e Fitas ficam na aba Marcadores e os marcadores ganham mais cores, com qualquer cor à escolha (Jean). Dados preservados."],["3.21","Sem Ir para (Jean): Fontes e Fitas agora ficam no botão +."],["3.20","Notas no mesmo tom do tema (Jean): fundo da nota transparente, igual ao fundo da tela no claro e no noturno, só com a borda creme lisa. Marcadores menores, com animações. Cor escolhida numa nota continua preservada."],["3.19","Bug de alternar desenho e foto corrigido (Jean): a foto fica guardada ao trocar para cor/desenho e volta ao tocar na aba Foto, sem enviar de novo; indicador das abas Cores/Foto/Desenho alinhado. Desenhos de capa refeitos em estilo editorial inspirado no Pinterest (só o estilo): linha fina creme/dourado, arcos, sol, botânica, margem e colagem novos. Dados preservados."],["3.18","Marcadores mais bonitos e elegantes (Jean): gaveta com cabeçalho serifado, linhas que entram em cascata, transições suaves e ícone escolhível para cada marcador (··· do marcador). Botão Marcadores sai da home — fica nas barrinhas do topo. Topo igual ao fundo, sem faixa cinza. Notas na cor do tema com bordas creme lisas e capa refeita elegante: creme liso, moldura fina e título serifado. Dados preservados."],["3.17","Barras hambúrguer no topo abrem a gaveta lateral de Marcadores (Jean), estilo Keep. Dados preservados."],["3.16","Marcadores abrem em gaveta lateral estilo Keep (Jean): tocar em Marcadores desliza a gaveta da esquerda, com fundo escurecido para fechar. Dados preservados."],["3.15","Tags viram Marcadores, como gaveta de marcadores do Keep (Jean): lista com ícone de etiqueta, nome sem #, selecionado em pílula creme encostada na esquerda. Dados preservados."],["3.14","Tema Creme e grafite removido (Jean): fica só o Branco e grafite, com ícones creme na barra do topo e noturno grafite e dourado. Quem estava no tema removido volta para o Branco e grafite. Organizar sai do menu Ir para (Fitas continua no menu). Tags em estilo Keep: etiquetas arredondadas, selecionada preenchida em creme suave e contagem em pílula. Coleções saem da tela, sem apagar nada guardado. Dados preservados."],["3.13","Tags e coleções refeitas, simples e elegantes (Jean): índice limpo, tocar numa linha já filtra, opções no ···, sem cartões gigantes nem texto explicando; botões Coleções e Tags pequenos; notas cor creme no segundo tema. Dados preservados."],["3.12","Ler e editar separados e tags/coleções desemboladas com acesso fácil (Jean): botões Coleções e Tags visíveis abaixo do nome; abas Coleções/Tags com explicação, um filtro de cada vez e faixa Mostrando só com Ver todas. Ler e editar separados: Ler mostra só a nota formatada, Editar mostra só o texto para escrever, com botões Ler/Editar na nota. Creme no fundo inteiro do segundo tema, notas brancas e ícones creme no primeiro tema continuam. Dados preservados."],["3.11","Creme no fundo inteiro do tema Creme e grafite, onde estava cinza, com notas brancas; ícones creme sobre grafite no tema Branco e grafite (Jean). Dados preservados."],["3.10","Creme só no fundo do tema, não nas notas (Jean): notas brancas sobre fundo creme no tema Creme e grafite. Dados preservados."],["3.09","Noturnos diferentes (Jean): Branco e grafite noturno grafite/dourado; Creme e grafite noturno preto quente/creme/dourado. Dados preservados."],["3.08","Tema Creme e grafite com fundo creme e títulos escuros legíveis (Jean). Dados preservados."],["3.07","Modos no lugar do botão Temas embaixo do nome Entrelinhas (Jean): Lista, Grade, Galeria e os outros modos ali. Temas continuam no botão noturno. Dados preservados."],["3.06","Ir para dentro do botão Organizar (Jean) e Apoie discreto do lado do nome Entrelinhas. Temas no botão noturno e fitas no Organizar continuam. Dados preservados."],["3.05","Apoie discreto (Jean): nome e coração menores e suaves no topo, sem sair do lugar. Fitas no Organizar e temas no botão noturno continuam. Dados preservados."],["3.04","Fitas dentro do botão Organizar (Jean): ligar/desligar as fitas no menu Organizar, sem apagar nada guardado; chip do topo sai. Temas dentro do botão noturno continuam. Dados preservados."],["3.03","Botão de temas corrigido (Jean): as opções de tema aparecem dentro do botão noturno (lua/sol) e no chip Temas — Branco e grafite e Creme e grafite, com o modo noturno no mesmo menu. Dados preservados."],["3.02","Temas (Jean): Branco e grafite (noturno grafite e dourado) e Creme e grafite (noturno grafite e dourado); nome Entrelinhas acompanha tema/noturno. Busca sem travar o teclado. Fitas e Apoie no topo, discretos. Dados preservados."],
+const EL_VERSION="3.45",EL_CACHE="entrelinhas-novo-v253";
+const EL_CHANGELOG=[["3.45","Fluindo em toda parte (Jean): corrigido o engasgo ao descer na nota — granulado sem mistura cara sobre a rolagem, sem blur nas barras, sombras e animações mais leves, masonry sem reflow cartão a cartão e intervalos sem tocar no DOM à toa. Vermelho estrela com muito granulado no claro e no noturno, em textura cacheada que rola com o conteúdo. Gaveta Marcadores mais suave e elegante, lixeira menor e discreta com toque fácil, confirmação e Desfazer; editar marcador é pressionando e segurando ele, sem botões ... nas linhas — nome, ícone, cor e fixar ali. Dia, data e horário mais bonitinhos e com animações suaves, relógio ao vivo sem rerender pesado. Dados preservados."],["3.44","Marcadores fáceis (Jean): na gaveta Marcadores cada marcador tem lixeira visível para apagar direto, com confirmação e Desfazer, sem apagar notas. Nos cartões, botão discreto + marcador abre a lista para tocar e colocar ou tirar, e criar novo já aplicando. Dados preservados."],["3.43","Só Principal e Vermelho estrela (Jean): o layout principal original voltou como primeira opção do seletor e ficam só esses dois — os outros layouts saíram; quem estava num removido passa para o Principal e quem está no Vermelho estrela continua nele. Noturno do Vermelho estrela só vermelho, preto e branco, sem marrom nem outras cores na interface — inclusive na gaveta Marcadores — legível. Dados preservados."],["3.42","Último tema (Jean): Amora e pistache — amora profunda #50153D com pistache vivo #D5E96B, contraste forte no claro e no noturno. Agora são três layouts; dados preservados."],["3.41","Seletor de layouts organizado (Jean): os dois layouts em lista limpa, prévia ao lado do nome, atual marcado e coração para favoritar — sem busca nem filtros a poluir. Dados preservados."],["3.40","Título e checklist menores neste tema (Jean): no Vermelho estrela os títulos dos cartões ficam menores e a checklist do cartão fica discreta — caixinha pequena, texto menor e progresso compacto, sem mudar os outros temas nem apagar dados."],["3.39","Só dois layouts (Jean): Vermelho estrela e Blueprint de processo — os outros layouts e o Original saíram; quem estava num removido passa para o Vermelho estrela, sem apagar notas nem dados. Noturno do Vermelho estrela corrigido e legível: título em vermelho vivo/claro sobre o fundo escuro, data no selo oval, Modos, Layouts e Apoie, cartões e marcadores legíveis no escuro; claro também legível. Blueprint limpo, sem poluição visual: sem régua chamativa, sem número gigante e com a grade quadriculada suave, mantendo o azul e creme. Sem números nos cartões nem nos nomes do seletor. Dados preservados."],["3.38","15 layouts novos (Jean): botão Layouts pequeno e discreto embaixo do nome, ao lado de Modos, com seletor organizado — busca, favoritos com coração, ordem numérica, prévia fiel de cada layout e marca Atual. Layouts: 1 Pôster quebrado, 2 Sépia rasgado, 3 Colagem recortada, 4 Preto e branco, 5 Painel numerado, 6 Neon ingresso, 7 Respiro arredondado, 8 Bordô editorial, 9 Vermelho estrela, 10 Revista em faixa, 11 Diário de campo, 12 Natureza orgânica, 13 Blueprint de processo, 14 Aqua e vermelho, 15 Verde floresta, mais o Original 3.37. Seção Relacionadas removida das notas (Mencionada em e Liga para continuam). Contraste corrigido: tags e marcadores dentro dos cartões seguem a cor do cartão. Dados preservados."],["3.37","Home com layout totalmente diferente, cores mantidas (Jean): layout único ultramoderno e elegante — dia da semana, data e horário bem discretos numa linha fina no topo, nome Entrelinhas como estava e Modos/Apoie na mesma linha. Sem os títulos Afixadas/Outras: as notas afixadas continuam primeiro, sem cabeçalho de seção. Branco e cinza no claro, cinzas no noturno, nome dourado e capas coloridas como estavam. Dados preservados."],["3.36","Home totalmente nova (Jean): masthead empilhado com data e contagens, barra fina sem discos, primeira nota em destaque e seções editoriais — branco e cinza, nome dourado e capas coloridas como estavam. Símbolo dos marcadores nas notas: cada marcador aparece no cartão com o ícone escolhido para ele, ao lado do nome — na Grade, Galeria, Lista, Chuva, Keep e nas linhas. Trocar o ícone do marcador na gaveta muda o símbolo em todas as notas dele. Gerir marcadores sobe para o topo do menu da nota. Dados preservados."],["3.35","Gaveta de Marcadores refeita (Jean): layout totalmente novo, índice editorial — ajustes como linha discreta acima do título, Marcadores em serifada com contagem de notas e marcadores, busca sublinhada, Todas as notas em faixa grafite e marcadores numerados com fio pontilhado até a contagem, ícone sem disco colorido. App só em branco e cinza (Jean), com o nome Entrelinhas mantendo o dourado; cores escolhidas nas notas e capas ficam guardadas. Busca, ícone e cor de cada marcador, fixar, Fontes e Fitas continuam. Dados preservados."],["3.34","Marca-texto corrigido (Jean): a seleção não se perde ao abrir as cores, trecho de várias linhas marca linha a linha e aparece no Ler, tocar noutra cor troca a marca em vez de aninhar, e o ✕ tira a marca. Sem trecho selecionado, avisa em vez de inserir texto. Dados preservados."],["3.33","Marcadores no menu da nota aberta (Jean): no ⋯ da nota, tocar num marcador põe ou tira a nota dele sem sair do menu, e Gerir marcadores abre a aba de marcadores. Sugerir coleção/tag e a parte de Coleções saem desse menu. Ouvir nota corrigido: no APK a leitura usa a voz nativa do Android em português; no navegador vai em pedaços curtos sem cortar. Tocar de novo para a leitura. Dados preservados."],["3.32","Todas as tags convertidas para marcadores (Jean): cada #tag que estava dentro do texto das notas vira marcador da nota e sai do texto — na abertura do app, na sincronização e na importação, sem apagar nota nenhuma e sem mexer nas datas. Mover, renomear, apagar e sugerir marcador mexem só nos marcadores, sem escrever # no texto. Buscar por #nome ou tag:nome continua funcionando. Dados preservados."],["3.31","Coleções fora do menu da nota (Jean): as abas ficam Nota, Marcadores e Capa, sem a parte de coleções. Mover a nota para um marcador continua tocando no marcador. Coleções guardadas não são apagadas. Novo layout do menu da nota: ficha editorial branco quente, grafite e dourado, ações em discos e abas com régua dourada. Granulado mais leve na tela toda. Dados preservados."],["3.30","Abas do menu da nota corrigidas (Jean): Nota, Coleções e Capa sem sobrepor — o indicador branco agora tem a largura de uma aba e fica embaixo da aba escolhida. Marcadores só no cartão: a tag não repete no texto da prévia nem na pílula de baixo, aparece uma vez só como marcador. Mover nota para marcador fácil: no menu da nota, aba Marcadores, toca num marcador para a nota ir para ele (toca de novo para sair) ou cria um novo. Dados preservados."],["3.29","Borda fina cinza nas notas (Jean), não creme. Ajustes acima do nome Marcadores e capas arredondadas continuam. Dados preservados."],["3.28","Ajustes acima do nome Marcadores (Jean): Fontes e Fitas ficam no topo da gaveta, antes do título Marcadores, não abaixo. Capas quadradas arredondadas. Dados preservados."],["3.27","Botão claro/noturno muda direto (Jean): tocar na lua/sol troca na hora, sem abrir menu nem liga/desliga. Ajustes no topo dos Marcadores e Kanban só no Aleatório continuam. Dados preservados."],["3.26","Ajustes no topo da gaveta de Marcadores (Jean): Fontes e Fitas sobem para cima, logo abaixo do título Marcadores, discretos como estavam. Kanban só no Aleatório continua. Dados preservados."],["3.25","Kanban só no modo Aleatório (Jean): volta como formato individual de cada nota — no ⋯ da nota, Formato no modo Aleatório, Kanban — com o cabeçalho da coleção. Não volta como modo global e Apple Notes continua fora. Nota que já estava individualizada em Kanban volta a valer. Dados preservados."],["3.24","Modo Kanban e modo Apple Notes fora (Jean): saem dos menus de modos e das opções de cada nota. Quem estava num deles volta para Galeria e nota individualizada neles volta ao automático, sem apagar nada. Individualizar continua no modo Aleatório: cada nota com formato e tamanho próprios. Menu do noturno só com o liga/desliga, sem a parte de tema. Borda das notas no claro grafite visível. Dados preservados."],["3.23","Buscar marcador sempre visível na aba Marcadores e Fontes/Fitas discretas no fim da aba (Jean). Dados preservados."],["3.22","Borda das notas grafite no claro e creme no noturno, sem amarelo/dourado, e ícone de ajustes/modos duplicado fora da barra — os modos ficam no botão Modos embaixo do nome; Fontes e Fitas ficam na aba Marcadores e os marcadores ganham mais cores, com qualquer cor à escolha (Jean). Dados preservados."],["3.21","Sem Ir para (Jean): Fontes e Fitas agora ficam no botão +."],["3.20","Notas no mesmo tom do tema (Jean): fundo da nota transparente, igual ao fundo da tela no claro e no noturno, só com a borda creme lisa. Marcadores menores, com animações. Cor escolhida numa nota continua preservada."],["3.19","Bug de alternar desenho e foto corrigido (Jean): a foto fica guardada ao trocar para cor/desenho e volta ao tocar na aba Foto, sem enviar de novo; indicador das abas Cores/Foto/Desenho alinhado. Desenhos de capa refeitos em estilo editorial inspirado no Pinterest (só o estilo): linha fina creme/dourado, arcos, sol, botânica, margem e colagem novos. Dados preservados."],["3.18","Marcadores mais bonitos e elegantes (Jean): gaveta com cabeçalho serifado, linhas que entram em cascata, transições suaves e ícone escolhível para cada marcador (··· do marcador). Botão Marcadores sai da home — fica nas barrinhas do topo. Topo igual ao fundo, sem faixa cinza. Notas na cor do tema com bordas creme lisas e capa refeita elegante: creme liso, moldura fina e título serifado. Dados preservados."],["3.17","Barras hambúrguer no topo abrem a gaveta lateral de Marcadores (Jean), estilo Keep. Dados preservados."],["3.16","Marcadores abrem em gaveta lateral estilo Keep (Jean): tocar em Marcadores desliza a gaveta da esquerda, com fundo escurecido para fechar. Dados preservados."],["3.15","Tags viram Marcadores, como gaveta de marcadores do Keep (Jean): lista com ícone de etiqueta, nome sem #, selecionado em pílula creme encostada na esquerda. Dados preservados."],["3.14","Tema Creme e grafite removido (Jean): fica só o Branco e grafite, com ícones creme na barra do topo e noturno grafite e dourado. Quem estava no tema removido volta para o Branco e grafite. Organizar sai do menu Ir para (Fitas continua no menu). Tags em estilo Keep: etiquetas arredondadas, selecionada preenchida em creme suave e contagem em pílula. Coleções saem da tela, sem apagar nada guardado. Dados preservados."],["3.13","Tags e coleções refeitas, simples e elegantes (Jean): índice limpo, tocar numa linha já filtra, opções no ···, sem cartões gigantes nem texto explicando; botões Coleções e Tags pequenos; notas cor creme no segundo tema. Dados preservados."],["3.12","Ler e editar separados e tags/coleções desemboladas com acesso fácil (Jean): botões Coleções e Tags visíveis abaixo do nome; abas Coleções/Tags com explicação, um filtro de cada vez e faixa Mostrando só com Ver todas. Ler e editar separados: Ler mostra só a nota formatada, Editar mostra só o texto para escrever, com botões Ler/Editar na nota. Creme no fundo inteiro do segundo tema, notas brancas e ícones creme no primeiro tema continuam. Dados preservados."],["3.11","Creme no fundo inteiro do tema Creme e grafite, onde estava cinza, com notas brancas; ícones creme sobre grafite no tema Branco e grafite (Jean). Dados preservados."],["3.10","Creme só no fundo do tema, não nas notas (Jean): notas brancas sobre fundo creme no tema Creme e grafite. Dados preservados."],["3.09","Noturnos diferentes (Jean): Branco e grafite noturno grafite/dourado; Creme e grafite noturno preto quente/creme/dourado. Dados preservados."],["3.08","Tema Creme e grafite com fundo creme e títulos escuros legíveis (Jean). Dados preservados."],["3.07","Modos no lugar do botão Temas embaixo do nome Entrelinhas (Jean): Lista, Grade, Galeria e os outros modos ali. Temas continuam no botão noturno. Dados preservados."],["3.06","Ir para dentro do botão Organizar (Jean) e Apoie discreto do lado do nome Entrelinhas. Temas no botão noturno e fitas no Organizar continuam. Dados preservados."],["3.05","Apoie discreto (Jean): nome e coração menores e suaves no topo, sem sair do lugar. Fitas no Organizar e temas no botão noturno continuam. Dados preservados."],["3.04","Fitas dentro do botão Organizar (Jean): ligar/desligar as fitas no menu Organizar, sem apagar nada guardado; chip do topo sai. Temas dentro do botão noturno continuam. Dados preservados."],["3.03","Botão de temas corrigido (Jean): as opções de tema aparecem dentro do botão noturno (lua/sol) e no chip Temas — Branco e grafite e Creme e grafite, com o modo noturno no mesmo menu. Dados preservados."],["3.02","Temas (Jean): Branco e grafite (noturno grafite e dourado) e Creme e grafite (noturno grafite e dourado); nome Entrelinhas acompanha tema/noturno. Busca sem travar o teclado. Fitas e Apoie no topo, discretos. Dados preservados."],
  ["3.00","Sem modo caderno/Notebooks e Galeria é o primeiro modo (Jean). Desfazer/refazer com histórico próprio (botões e Ctrl+Z). Chip Fitas liga/desliga sem apagar. Busca sem acento, várias palavras, frase entre aspas e #tag/tag:. Apoie com nome acima do coração e ícones menores. Temas: Creme e grafite (padrão, moderno e suave) e Grafite e amarelo. Ler e editar num só lugar, com negrito e outros formatos visíveis na nota e nos cartões de qualquer modo. Dados preservados."],["2.99","Tags organizadas (Jean): uma tag por linha larga como as coleções, nome inteiro, contagem por extenso, Abrir/Fechar com as notas dentro e ações separadas — Ver só estas notas, Fixar no topo e Cor da tag; fixadas primeiro, com Todas as notas e Sem tag no topo e busca. Subtítulo de notas/coleções/grátis/login tirado debaixo do nome. Mais animações coerentes numa linguagem só: linhas de tags/coleções entrando em cascata curta, abrir/fechar suave, painéis e modais com escala leve, toque com encolhimento discreto e fita balançando de leve ao passar — tudo desligado com movimento reduzido. Resto da 2.98 igual; dados preservados."],["2.98","Fitas de todas as cores (Jean): tons da fita com a cor real nas opções e na nota (estavam brancos), paleta completa de todas as cores mais Qualquer cor, todos os desenhos da fita e mais desenhos na capa — borboletas, pássaros, árvores, jardim, arco-íris, chuva, neve, outono, praia, campo, cidade, livros, lápis, café, gato, peixes, balão, casa, bicicleta e música. Resto da 2.97 igual; dados preservados."],["2.97","Coleções claras (Jean): uma por linha larga, nome inteiro, contagem por extenso e Abrir/Fechar escrito, com as notas dentro em linhas legíveis e ações separadas. Notas com borda como a Grade em todos os modos, menos Apple Notes igualzinho por fora e por dentro. Fitas e desenhos de volta nas opções de cada nota, baixar qualquer ícone em PNG/SVG em Mais, melhorias 38/110/70 fora do menu, fixar com alfinete antigo sem coração, Entrelinhas numa linha só com Apoie pequenino ao lado fora da barra e ícone de modos novo junto do título. Barra sem vazio, animações leves e ícone menor mantidos; login opcional, dados preservados."],
  ["2.96","Sem numeração nas notas (Jean, 2026-12-31: \u201cTire esse coisa enumerado\u201d): os números 01, 02… saem dos verbetes; fica o Índice grafite sem números, com fio grafite, recuo alternado, amarelo só em detalhe, perfil por último, sem ícone de temas (só Minimalista), ícone de aspas na abertura e no app. Ícone menor aprovado pelo Jean no site, no app e na abertura, barra inicial sem buraco (ícones redistribuídos, perfil por último) e mais efeitos/animações leves respeitando reduzir movimento. Sem fitas/adesivos, login opcional, Apoie, modos, funções e dados preservados."],
  ["2.95","Índice grafite e ícone de aspas (Jean, 2026-12-31): layout novo aprovado no espaço — masthead Entre/linhas desencontrado, notas como verbetes numerados com fio grafite e recuo alternado, categorias sublinhadas, sem ícone nem menu de temas (só Minimalista), perfil por último na barra, modos no topo e letra da nota com espaçamento natural. O ícone enviado pelo Jean (aspas amarelas e linhas creme em grafite) vira favicon, manifest, ícone do APK e abertura animada, com um pouquinho desse amarelo como detalhe no site. Sem fitas/adesivos, login opcional, Apoie, modos, funções e dados preservados."],
@@ -5219,7 +5283,7 @@ async function elSelfTest(){const out=[];const add=(name,ok,detail)=>out.push({n
  add("Sem fitas/adesivos",washi({tapeColor:"#000",sticker:"★"},0,"lista")===""&&coverTapeHTML({coverTape:true,sticker:"★"},"in")==="","não renderiza; dados guardados ficam");
  add("Sem ícone de sync na tela",!document.querySelector("#syncPill"),"detalhe fica na conta/diagnóstico");
  try{localStorage.setItem("entrelinhas-novo-test","1");localStorage.removeItem("entrelinhas-novo-test");add("Armazenamento",true,"leitura/escrita OK")}catch(e){add("Armazenamento",false,String(e.message||e))}
- add("Versão/cache",EL_VERSION==="3.44"&&EL_CACHE.endsWith("v252"),"v"+EL_VERSION+" · "+EL_CACHE);
+ add("Versão/cache",EL_VERSION==="3.45"&&EL_CACHE.endsWith("v253"),"v"+EL_VERSION+" · "+EL_CACHE);
  const b=await testBackup22();add("Backup",b.ok,b.notes+" notas, "+b.files+" anexos"+(b.missing?", "+b.missing+" em falta":""));
  const s=await testSync22();add("Sync (só leitura)",s.ok,s.msg);
  const modes=["lista","grade","galeria","chuva","aleatorio","notas","calendario","tempo"];
@@ -5401,10 +5465,10 @@ function shareText110(title,text){if(window.AndroidBridge&&AndroidBridge.shareTe
 function plain110(n){return (n.title||"Sem título")+"\n\n"+(n.body||"")}
 function toggle110(key,label,after){const x=p110();x[key]=!x[key];save();
  toast(label+(x[key]?" ligado":" desligado"));if(after)after(x[key]);hub110()}
-function apply110(){const x=p110();
- document.body.classList.toggle("compact110",!!x.compact);
- document.body.classList.toggle("anim110",!!x.animExtra);
- document.body.classList.toggle("hideprev110",!!(filter.col&&x.hidePreviewCols[filter.col]))}
+function apply110(){const x=p110(),b=document.body;
+ const set=(cls,on)=>{if(b.classList.contains(cls)!==!!on)b.classList.toggle(cls,!!on)};
+ set("compact110",x.compact);set("anim110",x.animExtra);
+ set("hideprev110",filter.col&&x.hidePreviewCols[filter.col])}
 function beep110(f){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  const a=beep110._a||(beep110._a=new C()),o=a.createOscillator(),g=a.createGain();
  o.connect(g);g.connect(a.destination);o.frequency.value=f||660;
@@ -6263,7 +6327,8 @@ function init110(){p110();apply110();
   lastTrash=now;apply110();
   /* contador de palavras + ícone no card, sem reconstruir a lista */
   if(x.wordCount||live().some(n=>n.icon110)){
-   document.querySelectorAll(".note-card[data-id]").forEach(card=>{
+   document.querySelectorAll(".note-card[data-id]:not([data-el110])").forEach(card=>{
+    card.dataset.el110="1";
     const n=note(card.dataset.id);if(!n)return;
     const title=card.querySelector(".nc-title,.rain-title,.gtitle,.obsname");
     if(title&&n.icon110&&!title.querySelector(".ic110"))
@@ -7003,13 +7068,13 @@ function init70(){p70();apply70();
   let wm=paper.querySelector(".watermark70");
   if(x.watermark&&!wm){wm=document.createElement("div");
    wm.className="watermark70";paper.appendChild(wm)}
-  if(wm)wm.textContent=x.watermark||"";
+  if(wm&&wm.textContent!==(x.watermark||""))wm.textContent=x.watermark||"";
   let ft=paper.querySelector(".paperfoot70");
   if(x.footer&&!ft){ft=document.createElement("div");
    ft.className="paperfoot70";ft.style.cssText=
    "text-align:center;font-size:12.5px;color:var(--ds-muted);padding:14px 0 4px";
    paper.appendChild(ft)}
-  if(ft)ft.textContent=x.footer||""},900)}
+  if(ft&&ft.textContent!==(x.footer||""))ft.textContent=x.footer||""},900)}
 init70();
 
 
@@ -7904,7 +7969,7 @@ function applySpaces38(){const x=p38();
   if(x.space&&n.space38&&n.space38!==x.space)hide=true;
   if(x.space&&!n.space38&&x.space!=="Pessoal")hide=true;
   if(x.guest&&(n.locked||n.hidden))hide=true;
-  card.style.display=hide?"none":""})}
+  const v=hide?"none":"";if(card.style.display!==v)card.style.display=v})}
 /* 34: privacidade na tela de recentes */
 function privacy38(){const x=p38();x.privacy=!x.privacy;save();
  applyPrivacy38();toast(x.privacy?
@@ -7970,8 +8035,8 @@ function toolbar38(){const x=p38();
   save();applyToolbar38();toolbar38()})}
 function applyToolbar38(){const x=p38();
  ["apoieBtn","themeBtn","loginBtn","maisBtn"].forEach(id=>{
-  const el=document.getElementById(id);
-  if(el)el.style.display=x.hiddenIcons.includes(id)?"none":""})}
+  const el=document.getElementById(id),v=x.hiddenIcons.includes(id)?"none":"";
+  if(el&&el.style.display!==v)el.style.display=v})}
 /* 38: leitura para dislexia */
 function dyslexia38(){const x=p38();x.dyslexia=!x.dyslexia;save();
  applyDyslexia38();toast(x.dyslexia?
