@@ -2980,3 +2980,41 @@ body.cottage::after{opacity:.32!important}
 [data-theme=dark] .keeppanel.mk2 .mk2-all .idxname,[data-theme=dark] .keeppanel.mk2 .mk2-all .idxcount{color:#22262a}
 .keeppanel.mk2 .mk2-all .idxicon .icn{color:#ffffff;stroke:#ffffff}
 [data-theme=dark] .keeppanel.mk2 .mk2-all .idxicon .icn{color:#22262a;stroke:#22262a}
+
+/* 3.36 (Jean): símbolo do marcador no cartão da nota */
+.mkcard{display:inline-flex;align-items:center;gap:4px;vertical-align:-2px;white-space:nowrap}
+.mkcard .icn{width:13px;height:13px;flex:none}
+.grade-tags .mkcard .icn,.kp-tags .mkcard .icn{width:14px;height:14px}
+.mkcard.tagcolored{color:var(--tagc)}
+
+/* 3.36 (Jean): home totalmente nova — fólio editorial, cores mantidas */
+.topbox{border-bottom:1px solid #d7d9db!important;box-shadow:none!important}
+[data-theme=dark] .topbox{border-bottom-color:#33383d!important}
+html body .topbox .row.juntos-barra :is(.accountbtn,.nova-main.so-caneta,.search.solo-lupa){background:transparent!important;border-color:transparent!important;color:#2b2f33!important;box-shadow:none!important}
+html body .topbox .row.juntos-barra :is(.accountbtn,.nova-main.so-caneta,.search.solo-lupa) .icn{color:#2b2f33!important;stroke:#2b2f33!important}
+html body .topbox .row.juntos-barra .maisplus{color:#2b2f33!important}
+[data-theme=dark] body .topbox .row.juntos-barra :is(.accountbtn,.nova-main.so-caneta,.search.solo-lupa){color:#f5f5f5!important}
+[data-theme=dark] body .topbox .row.juntos-barra :is(.accountbtn,.nova-main.so-caneta,.search.solo-lupa) .icn{color:#f5f5f5!important;stroke:#f5f5f5!important}
+[data-theme=dark] body .topbox .row.juntos-barra .maisplus{color:#f5f5f5!important}
+.indice-mast.home36{position:relative;padding:18px 2px 14px;overflow:hidden}
+.h36-meta{display:flex;justify-content:space-between;gap:12px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7c8287;border-bottom:3px solid #2b2f33;padding-bottom:8px}
+[data-theme=dark] .h36-meta{border-bottom-color:#e8e8e8;color:#a3a9ae}
+.home36 .im-row{position:relative;align-items:flex-start;padding-top:6px}
+.home36 .im-quote{font-size:110px;line-height:.55;opacity:.16;position:absolute;left:-8px;top:2px;pointer-events:none}
+.home36 .im-title{font-size:clamp(54px,16vw,76px)!important;line-height:.92!important;letter-spacing:-.02em;margin-left:34px}
+.home36 .im-linhas{display:block;margin-left:52px;font-style:italic}
+.home36 .im-under{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;border-top:1px solid #d7d9db;padding-top:10px}
+[data-theme=dark] .home36 .im-under{border-top-color:#33383d}
+.home36 .im-under .modos-chip{width:auto!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 2px!important;font-size:12px!important;font-weight:800!important;letter-spacing:.12em;text-transform:uppercase;color:#2b2f33!important;border-bottom:2px solid #2b2f33!important;border-radius:0!important}
+[data-theme=dark] .home36 .im-under .modos-chip{color:#f5f5f5!important;border-bottom-color:#e8e8e8!important}
+.home36 .apoie-mini{opacity:.75!important}
+#noteList .grade-sec{display:flex;align-items:baseline;gap:10px;font-family:var(--serif,serif);font-style:italic;font-size:24px;font-weight:650;color:#2b2f33;margin:22px 2px 12px}
+#noteList .grade-sec small{font-family:var(--ds-font-sans);font-style:normal;font-size:11px;font-weight:800;color:#7c8287}
+#noteList .grade-sec::after{content:"";flex:1;border-top:1px solid #d7d9db}
+[data-theme=dark] #noteList .grade-sec{color:#f5f5f5}[data-theme=dark] #noteList .grade-sec::after{border-top-color:#33383d}
+#noteList .grid2{gap:14px}
+#noteList .grid2.feat>.note-card:first-child{grid-column:1/-1}
+#noteList .grid2.feat>.note-card:first-child .cardthumb{min-height:150px}
+#noteList .note-card{border-radius:8px!important;border-top:3px solid #2b2f33!important;box-shadow:none!important}
+[data-theme=dark] #noteList .note-card{border-top-color:#e8e8e8!important}
+@media(prefers-reduced-motion:reduce){.home36 *{animation:none!important;transition:none!important}}
