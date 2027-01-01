@@ -326,3 +326,87 @@ body[data-l14="9"] .note-card .nc-prev,body[data-l14="9"] .note-card .gprev{font
 .l14-sublabel{margin-top:4px;font-size:12px;flex-wrap:wrap}
 .l14-tools{display:none!important}
 @media(max-width:360px){.l14-cardwrap{grid-template-columns:104px 1fr;gap:11px}.l14-prev{height:76px}}
+
+/* ============================================================
+   3.42 · AMORA E PISTACHE — último tema (Jean)
+   Amora #50153d + pistache #d5e96b, contraste forte (10,36:1
+   entre as duas cores). Claro: fundo pistache, cabeçalho amora
+   com título pistache, cartões marfim de borda amora e sombra
+   dura. Noturno inverte: fundo amora profundo, cabeçalho
+   pistache com título amora, cartões amora de borda pistache.
+   ============================================================ */
+body[data-l14="16"]{background:#d5e96b!important}
+body[data-l14="16"] #side{background:transparent}
+body[data-l14="16"] .diario-mast.home37{background:#50153d;border:2px solid #50153d;
+  border-radius:26px;padding:20px 18px 16px;margin-top:10px;overflow:hidden;
+  box-shadow:6px 6px 0 rgba(80,21,61,.28)}
+body[data-l14="16"] .d37-title{font-family:"Playfair Display",Georgia,serif;font-weight:800;
+  text-transform:none;letter-spacing:-.02em;font-size:clamp(36px,11vw,52px);line-height:.98;
+  color:#d5e96b!important}
+body[data-l14="16"] .d37-linhas,body[data-l14="16"] .d37-quote,
+body[data-l14="16"] .d37-linhas i{color:#d5e96b!important}
+body[data-l14="16"] .d37-date{color:#eaf5b8}
+body[data-l14="16"] .d37-date .d37-wd{background:#d5e96b;color:#50153d;font-weight:800;
+  border:0;border-radius:999px;padding:3px 12px}
+body[data-l14="16"] .d37-clock{color:#eaf5b8;font-weight:700}
+body[data-l14="16"] .d37-under .modos-chip,body[data-l14="16"] .d37-under .l14-open{
+  color:#d5e96b!important;border:1.5px solid #d5e96b!important;background:transparent!important;opacity:1}
+body[data-l14="16"] .apoie-mini{color:#d5e96b!important;opacity:1;font-weight:700}
+body[data-l14="16"] .gallery{gap:14px}
+body[data-l14="16"] #noteList .note-card:not([style*="background:"]){
+  background:#fffef5!important;color:#50153d;border:2px solid #50153d!important;
+  border-radius:20px!important;box-shadow:5px 5px 0 #50153d!important}
+body[data-l14="16"] .note-card .nc-title,body[data-l14="16"] .note-card .gtitle{
+  font-family:"Playfair Display",Georgia,serif;font-weight:800;letter-spacing:-.01em;
+  font-size:16px;line-height:1.2;color:#50153d}
+body[data-l14="16"] .note-card .nc-prev,body[data-l14="16"] .note-card .gprev{
+  font-size:13.5px;line-height:1.42;color:#50153d}
+body[data-l14="16"] .note-card .nc-meta,body[data-l14="16"] .note-card .gdate,
+body[data-l14="16"] .note-card .nc-rel,body[data-l14="16"] .note-card .nc-tags{
+  color:#5e2349;font-weight:700}
+body[data-l14="16"] .note-card .ckprev{gap:5px}
+body[data-l14="16"] .note-card .ckprev-item{gap:7px;font-size:13px;line-height:1.32;align-items:flex-start}
+body[data-l14="16"] .note-card .ckprev-box{flex:0 0 14px!important;width:14px!important;height:14px!important;
+  min-width:14px!important;min-height:14px!important;margin-top:2px;border:1.4px solid #50153d;
+  border-radius:4px;font-size:10px;padding:0!important}
+body[data-l14="16"] .note-card .prog{font-size:11px;margin-top:7px;color:#5e2349;font-weight:700}
+body[data-l14="16"] .gcover{border-radius:16px 16px 0 0}
+body[data-l14="16"] #noteList .empty,body[data-l14="16"] #noteList .empty :not(button){color:#50153d!important}
+/* noturno: inverte o duo, contraste continua forte */
+[data-theme="dark"] body[data-l14="16"]{background:#26081d!important}
+[data-theme="dark"] body[data-l14="16"] .diario-mast.home37{background:#d5e96b;border-color:#d5e96b;
+  box-shadow:6px 6px 0 rgba(213,233,107,.25)}
+[data-theme="dark"] body[data-l14="16"] .d37-title,
+[data-theme="dark"] body[data-l14="16"] .d37-linhas,
+[data-theme="dark"] body[data-l14="16"] .d37-quote,
+[data-theme="dark"] body[data-l14="16"] .d37-linhas i{color:#50153d!important}
+[data-theme="dark"] body[data-l14="16"] .d37-date,
+[data-theme="dark"] body[data-l14="16"] .d37-clock{color:#50153d}
+[data-theme="dark"] body[data-l14="16"] .d37-date .d37-wd{background:#50153d;color:#d5e96b}
+[data-theme="dark"] body[data-l14="16"] .d37-under .modos-chip,
+[data-theme="dark"] body[data-l14="16"] .d37-under .l14-open{
+  color:#50153d!important;border-color:#50153d!important}
+[data-theme="dark"] body[data-l14="16"] .apoie-mini{color:#50153d!important}
+[data-theme="dark"] body[data-l14="16"] #noteList .note-card:not([style*="background:"]){
+  background:#3b0f2e!important;color:#fbffe8;border:1.5px solid #d5e96b!important;
+  box-shadow:5px 5px 0 #d5e96b!important}
+[data-theme="dark"] body[data-l14="16"] .note-card .nc-title,
+[data-theme="dark"] body[data-l14="16"] .note-card .gtitle{color:#fbffe8}
+[data-theme="dark"] body[data-l14="16"] .note-card .nc-prev,
+[data-theme="dark"] body[data-l14="16"] .note-card .gprev{color:#eef7c2}
+[data-theme="dark"] body[data-l14="16"] .note-card .nc-meta,
+[data-theme="dark"] body[data-l14="16"] .note-card .gdate,
+[data-theme="dark"] body[data-l14="16"] .note-card .nc-rel,
+[data-theme="dark"] body[data-l14="16"] .note-card .nc-tags{color:#d5e96b}
+[data-theme="dark"] body[data-l14="16"] .note-card .ckprev-box{border-color:#d5e96b}
+[data-theme="dark"] body[data-l14="16"] .note-card .prog{color:#d5e96b}
+[data-theme="dark"] body[data-l14="16"] #noteList .empty,
+[data-theme="dark"] body[data-l14="16"] #noteList .empty :not(button){color:#eef7c2!important}
+/* prévia no seletor: duo amora/pistache */
+.l14-p-duo{display:flex;border-radius:10px;overflow:hidden;border:1.5px solid #50153d}
+.l14-p-duo-a{flex:1;background:#50153d;color:#d5e96b;font-family:"Playfair Display",Georgia,serif;
+  font-weight:800;font-size:12.5px;padding:7px 6px;letter-spacing:-.02em;white-space:nowrap}
+.l14-p-duo-b{flex:1;background:#d5e96b;color:#50153d;font-family:"Playfair Display",Georgia,serif;
+  font-weight:800;font-size:12.5px;padding:7px 6px;letter-spacing:-.02em;white-space:nowrap;text-align:right}
+
+body[data-l14="16"] .apoie-mini :is(svg,span,i){color:inherit!important;opacity:1}

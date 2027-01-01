@@ -1,10 +1,10 @@
-/* Entrelinhas — só dois layouts (Jean, 2026-12-31): Vermelho
-   estrela (noturno corrigido e legível) e Blueprint de processo
-   (limpo, sem poluição visual). Todos os outros e o Original
-   saíram; quem estava num removido cai para o Vermelho estrela,
-   quem está num dos dois continua. Favoritos podados para os
-   dois, sem apagar notas/dados/marcadores/capas. Sem números
-   nos cartões nem nos nomes do seletor. */
+/* Entrelinhas — três layouts (Jean, 2026-12-31): Vermelho
+   estrela, Blueprint de processo (limpo) e, por último, Amora
+   e pistache (#50153D + #D5E96B, contraste forte). Todos os
+   outros e o Original saíram; quem estava num removido cai
+   para o Vermelho estrela, quem está num dos três continua.
+   Favoritos podados para os três, sem apagar notas/dados/
+   marcadores/capas. Sem números nos cartões nem no seletor. */
 const L14_KEY = "entrelinhas-layout15-v1";
 const L14_FAV_KEY = "entrelinhas-layout15-favs-v1";
 try {
@@ -19,6 +19,9 @@ const L14 = [
   { id: "l15", n: 13, name: "Blueprint de processo", ref: "azul com papel quadriculado",
     light: { bg: "#1463ab", panel: "#0f5da6", card: "#0f5da6", ink: "#fdf6e0", ink2: "#e8eef2", muted: "#f4f9ff", accent: "#fdf6e0", onaccent: "#0f5da6", border: "#8fc0e8", soft: "#0f5da6", soft2: "#e9dcbc" },
     dark: { bg: "#0b3f73", panel: "#082f57", card: "#082f57", ink: "#fdf6e0", ink2: "#e8eef2", muted: "#b9cfe2", accent: "#ffd98a", onaccent: "#082f57", border: "#3f74a8", soft: "#082f57", soft2: "#e0d0a4" } },
+  { id: "l18", n: 16, name: "Amora e pistache", ref: "amora profunda com pistache vivo",
+    light: { bg: "#d5e96b", panel: "#eaf5b8", card: "#fffef5", ink: "#50153d", ink2: "#50153d", muted: "#5e2349", accent: "#50153d", onaccent: "#d5e96b", border: "#50153d", soft: "#eaf5b8", soft2: "#d5e96b" },
+    dark: { bg: "#26081d", panel: "#50153d", card: "#3b0f2e", ink: "#fbffe8", ink2: "#eef7c2", muted: "#d5e96b", accent: "#d5e96b", onaccent: "#26081d", border: "#a8c256", soft: "#50153d", soft2: "#5e2349" } },
 ];
 const l14ById = id => L14.find(x => x.id === id) || null;
 let l14Current = null;
@@ -74,8 +77,8 @@ function l14EnsureButton() {
   const btn = document.createElement("button");
   btn.id = "l14Btn"; btn.className = "l14-open"; btn.type = "button";
   btn.setAttribute("aria-haspopup", "dialog");
-  btn.setAttribute("aria-label", "Escolher layout — 2 layouts");
-  btn.title = "2 layouts";
+  btn.setAttribute("aria-label", "Escolher layout — 3 layouts");
+  btn.title = "3 layouts";
   btn.onclick = e => { e.stopPropagation(); l14OpenSheet(); };
   const apoie = under.querySelector("#apoieBtn");
   if (apoie) under.insertBefore(btn, apoie); else under.appendChild(btn);
@@ -97,6 +100,9 @@ function l14PrevHTML(L) {
       <div class="l14-p-title" style="font-family:Inter,sans-serif;font-weight:900;text-transform:uppercase;color:${p.accent};letter-spacing:-.02em;font-size:15px">Entre/linhas.</div>
       <span class="l14-p-oval" style="border-color:${p.ink2};color:${p.ink2}">hoje</span>
       <div class="l14-p-row">${box(p.card, "border-radius:10px")}${box(p.accent, "border-radius:10px")}</div>`;
+  } else if (L.id === "l18") {
+    inner = `<div class="l14-p-duo"><span class="l14-p-duo-a">Entre</span><span class="l14-p-duo-b">linhas.</span></div>
+      <div class="l14-p-row">${box("#50153d", "border-radius:10px")}${box("#fffef5", "border-radius:10px;border:1.5px solid #50153d")}</div>`;
   } else {
     inner = `<div class="l14-p-blue" style="background:${dark ? "#0b3f73" : "#1673c8"}"><span class="l14-p-bluet">ENTRE<br>LINHAS</span></div>
       <div class="l14-p-graph" style="background:${dark ? "#efe3c2" : "#f3ead2"}"><span class="l14-p-hand">rascunho…</span></div>`;
@@ -126,7 +132,7 @@ function l14RefreshSheet() {
   const grid = l14Sheet.sheet.querySelector(".l14-grid");
   if (grid) { const top = grid.scrollTop; grid.innerHTML = l14GridHTML(); grid.scrollTop = top; }
   const sub = l14Sheet.sheet.querySelector(".l14-sub");
-  if (sub) sub.textContent = `2 layouts · atual: ${l14ById(l14Current).name}`;
+  if (sub) sub.textContent = `3 layouts · atual: ${l14ById(l14Current).name}`;
 }
 function l14CloseSheet() {
   if (!l14Sheet) return;
