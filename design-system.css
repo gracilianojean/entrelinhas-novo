@@ -3040,3 +3040,24 @@ html body .topbox .row.juntos-barra .maisplus{color:#2b2f33!important}
 @keyframes pomoBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.6px) rotate(2deg)}}
 @keyframes pomoLeaf{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.pomo-tomato,.pomo-leaf{animation:none}}
+
+/* 3.51 translucido nos widgets (Jean): folha de escolha + previa */
+.mk2 .mk2-tools{flex-wrap:wrap;row-gap:4px}
+.walpha-prev{display:grid;gap:10px;padding:16px;border-radius:18px;margin:10px 0 14px;background:linear-gradient(140deg,#7d9b76,#3f5d63 55%,#232a33)}
+.walpha-mock{position:relative;display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:22px;color:#2b2f33}
+.walpha-mock::before{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(135deg,#fff,#f1efe8);border:1px solid rgba(217,213,201,.9);opacity:var(--wa,1);transition:opacity .3s ease}
+.walpha-mock.dark{color:#f6f1e3}
+.walpha-mock.dark::before{background:linear-gradient(135deg,#33383d,#22262a);border-color:rgba(74,80,87,.9)}
+.walpha-mock>*{position:relative}
+.walpha-badge{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2b2f33;color:#e8d9bd;font-family:Georgia,serif;font-weight:700;font-size:20px;flex:none}
+.walpha-txt{display:flex;flex-direction:column;flex:1;min-width:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.walpha-txt b{font-family:Georgia,serif;font-size:18px}
+.walpha-txt small{opacity:.85;font-size:12px}
+.walpha-plus{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2b2f33;color:#fbfaf7;font-size:22px;font-weight:700;flex:none}
+.walpha-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.walpha-opt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:14px;border:1px solid var(--ds-border,#d9d5c9);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:border-color .2s ease,transform .15s ease}
+.walpha-opt small{opacity:.65;font-weight:600}
+.walpha-opt:active{transform:scale(.96)}
+.walpha-opt.on{border-color:#a67c2e;box-shadow:0 0 0 1px #a67c2e inset}
+.walpha-chip{width:34px;height:24px;border-radius:8px;border:1px solid rgba(166,124,46,.55);background:linear-gradient(135deg,rgba(255,255,255,var(--wa,1)),rgba(241,239,232,var(--wa,1))),linear-gradient(140deg,#7d9b76,#232a33)}
+@media(prefers-reduced-motion:reduce){.walpha-mock::before,.walpha-opt{transition:none}}

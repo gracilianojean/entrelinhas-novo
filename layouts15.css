@@ -586,3 +586,20 @@ body[data-lay="ultra"] .rem-save{box-shadow:none}
 @media (prefers-reduced-motion:reduce){
   .cal-day,.cal-item,.cal-day.cal-today{animation:none!important}
   .cal-nav,.cal-close,.rem-cancel,.rem-save{transition:none}}
+
+/* 3.51 amend (Jean, captura 05:37): so o "+ marcador" menor e
+   discreto — nao estica a largura do cartao, toque facil pelo
+   respiro invisivel (::after). Fixadores sem mexer. Todos os
+   modos, Principal e Ultra, claro e noturno. */
+.qtagbtn{width:auto!important;align-self:flex-start!important;flex:none!important;
+  position:relative;min-height:23px!important;margin-top:6px;padding:3px 8px!important;
+  gap:3px;font-size:10.5px!important;font-weight:600;letter-spacing:.01em;
+  opacity:.72;border-radius:999px}
+.qtagbtn .icn{width:11px!important;height:11px!important}
+.qtagbtn::after{content:"";position:absolute;inset:-7px -3px}
+.qtagbtn:active{opacity:1}
+body[data-lay="ultra"] .qtagbtn{color:var(--u-muted);border-color:var(--u-border)}
+/* marcadores ja nas notas: menores e discretos (Jean) */
+.note-card .nc-tags{font-size:11px!important;line-height:1.35;opacity:.82}
+.note-card .nc-tags .icn{width:10.5px!important;height:10.5px!important;vertical-align:-1.5px}
+body[data-lay="ultra"] .note-card .nc-tags{color:var(--u-muted)}
