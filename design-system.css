@@ -2183,24 +2183,6 @@ body.skin-reflexao .task .ttin{font-size:calc(var(--note-font,20px)*1.25)!import
 body.skin-pastas #main{background-color:var(--ds-bg);background-image:none}
 body.skin-pastas :is(#editor,#reader){background-image:none!important}
 
-/* ---------- 2.83 VOLTA AO 2.79 + TEMA VERMELHO ----------
-   Jean: "Volta pro 2.79 mas inclua o vermelho como tema".
-   Base exatamente 2.79; Vermelho entra no fim do menu Tema,
-   creme/preto/vermelho (paleta da mistura 2.82), claro e
-   noturno. Contraste: tinta/creme 16,36, branco/vermelho
-   7,15, vermelho/creme 6,35; noturno tinta/fundo 16,53,
-   acento/fundo 6,31. */
-body.skin-vermelho{--ds-bg:#f6f1e7;--ds-panel:#efe7d8;--ds-card:#fffdf8;--ds-ink:#1a1214;--ds-ink-2:#45343a;--ds-muted:#6d565e;--ds-accent:#b3001f;--ds-accent-2:#8f0019;--ds-on-accent:#ffffff;--ds-border:#e3d5c8;--ds-soft:#f6dfe0;--ds-soft-2:#fbeeee;--ds-danger:#b3402e;--ds-glass:rgba(255,253,248,.94);--ds-shadow-card:0 3px 10px rgba(179,0,31,.10);--ds-shadow-pop:0 14px 34px rgba(179,0,31,.24);--ds-shadow-hard:2px 2px 0 var(--ds-ink)}
-[data-theme=dark] body.skin-vermelho{--ds-bg:#160d10;--ds-panel:#201318;--ds-card:#28181e;--ds-ink:#f7ecec;--ds-ink-2:#e8d5d8;--ds-muted:#c4a7ae;--ds-accent:#ff5a6e;--ds-accent-2:#ff7a89;--ds-on-accent:#2a050c;--ds-border:#45303a;--ds-soft:#38222a;--ds-soft-2:#2f1d24;--ds-danger:#ff8a76;--ds-glass:rgba(40,24,30,.95);--ds-shadow-card:0 6px 18px rgba(0,0,0,.35);--ds-shadow-pop:0 14px 34px rgba(0,0,0,.5);--ds-shadow-hard:2px 2px 0 var(--ds-accent)}
-body.skin-vermelho #side,body.skin-vermelho #main{background:var(--ds-bg)}
-body.skin-vermelho .note-card{background:var(--ds-card);border:1px solid var(--ds-border);border-top:4px solid #d90429;box-shadow:var(--ds-shadow-card)}
-[data-theme=dark] body.skin-vermelho .note-card{border-top-color:#ff5a6e}
-body.skin-vermelho .nova-main{background:#b3001f;color:#fff}
-[data-theme=dark] body.skin-vermelho .nova-main{background:#ff5a6e;color:#2a050c}
-body.skin-vermelho .sheet,body.skin-vermelho .modal,body.skin-vermelho .menu{background:var(--ds-card)}
-.minbtn[data-skin="vermelho"]{color:#b3001f!important}
-[data-theme=dark] .minbtn[data-skin="vermelho"]{color:#ff5a6e!important;filter:none}
-
 /* 2.84: modo Apple Notes (Jean, aprovado no teste) — lista limpa
    agrupada, título forte, data+prévia, divisórias finas, cores do
    tema claro/noturno ativo. Sem marca/logo. */
