@@ -310,3 +310,19 @@ body[data-l14="9"] .note-card .ckprev-item{gap:7px;font-size:13px;line-height:1.
 body[data-l14="9"] .note-card .ckprev-box{flex:0 0 14px!important;width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;margin-top:2px;border-width:1.4px;border-radius:4px;font-size:10px;padding:0!important}
 body[data-l14="9"] .note-card .prog{font-size:11px;margin-top:7px}
 body[data-l14="9"] .note-card .nc-prev,body[data-l14="9"] .note-card .gprev{font-size:13.5px;line-height:1.4}
+
+/* 3.41 (Jean): seletor de layouts organizado — lista limpa, 2 temas */
+.l14-sheet{max-height:82dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.l14-head h2{font-size:20px}
+.l14-sub{font-size:12px;margin-top:2px}
+.l14-grid{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding:2px;overflow-y:auto}
+.l14-cardwrap{position:relative;display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:18px}
+.l14-cardwrap.on{border-color:#b8860b;box-shadow:0 0 0 1px #b8860b inset}
+.l14-card{border:0}
+.l14-prev{height:82px;border-radius:12px;padding:8px}
+.l14-namerow{margin:0;padding-right:38px}
+.l14-name{font-size:15px}
+.l14-fav{position:absolute;right:10px;top:10px;width:30px;height:30px}
+.l14-sublabel{margin-top:4px;font-size:12px;flex-wrap:wrap}
+.l14-tools{display:none!important}
+@media(max-width:360px){.l14-cardwrap{grid-template-columns:104px 1fr;gap:11px}.l14-prev{height:76px}}

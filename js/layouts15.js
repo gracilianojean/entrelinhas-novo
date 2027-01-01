@@ -117,18 +117,14 @@ function l14GridHTML() {
     (l14Scope !== "favoritos" || l14Favs.has(L.id)) &&
     (!q || l14Norm(L.name).includes(q) || l14Norm(L.ref).includes(q)));
   if (!items.length) return `<div class="l14-empty">${l14Scope === "favoritos" && !l14Favs.size && !q
-    ? "Ainda não tens favoritos.<br>Toca no coração de um layout para guardar aqui."
-    : "Nenhum layout com essa busca.<br>Limpa a busca para ver os 2."}</div>`;
+    ? "Sem layouts."
+    : "Sem layouts."}</div>`;
   return items.map(l14CardHTML).join("");
 }
 function l14RefreshSheet() {
   if (!l14Sheet) return;
   const grid = l14Sheet.sheet.querySelector(".l14-grid");
   if (grid) { const top = grid.scrollTop; grid.innerHTML = l14GridHTML(); grid.scrollTop = top; }
-  l14Sheet.sheet.querySelectorAll("[data-scope]").forEach(f => {
-    const on = f.dataset.scope === l14Scope;
-    f.classList.toggle("on", on); f.setAttribute("aria-pressed", on);
-  });
   const sub = l14Sheet.sheet.querySelector(".l14-sub");
   if (sub) sub.textContent = `2 layouts · atual: ${l14ById(l14Current).name}`;
 }
@@ -152,24 +148,10 @@ function l14OpenSheet() {
   sheet.innerHTML = `
     <div class="l14-head"><div><h2>Layouts</h2><p class="l14-sub"></p></div>
       <button type="button" class="l14-close" aria-label="Fechar layouts">✕</button></div>
-    <div class="l14-tools">
-      <label class="l14-search"><span aria-hidden="true">⌕</span>
-        <input type="search" placeholder="Buscar layout…" aria-label="Buscar layout" value=""></label>
-      <div class="l14-seg" role="group" aria-label="Todos ou favoritos">
-        <button type="button" class="l14-fam" data-scope="todas" aria-label="Mostrar todos os layouts">Todas</button>
-        <button type="button" class="l14-fam" data-scope="favoritos" aria-label="Mostrar só favoritos">${L14_HEART}<span>Favoritos</span></button>
-      </div>
-    </div>
     <div class="l14-grid"></div>`;
   document.body.append(backdrop, sheet);
   l14Sheet = { backdrop, sheet };
   sheet.querySelector(".l14-close").onclick = l14CloseSheet;
-  const input = sheet.querySelector("input");
-  input.oninput = () => { l14Query = input.value; l14RefreshSheet(); };
-  sheet.querySelector(".l14-seg").onclick = e => {
-    const f = e.target.closest("[data-scope]"); if (!f) return;
-    l14Scope = f.dataset.scope; l14RefreshSheet();
-  };
   sheet.querySelector(".l14-grid").onclick = e => {
     const f = e.target.closest("[data-l14-fav]");
     if (f) {
@@ -185,7 +167,6 @@ function l14OpenSheet() {
   };
   document.addEventListener("keydown", l14Esc);
   l14RefreshSheet();
-  if (matchMedia("(hover:hover) and (min-width:760px)").matches) input.focus({ preventScroll: true });
 }
 
 l14Apply(l14Current, false);
