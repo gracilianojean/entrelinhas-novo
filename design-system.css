@@ -3018,3 +3018,30 @@ html body .topbox .row.juntos-barra .maisplus{color:#2b2f33!important}
 #noteList .note-card{border-radius:8px!important;border-top:3px solid #2b2f33!important;box-shadow:none!important}
 [data-theme=dark] #noteList .note-card{border-top-color:#e8e8e8!important}
 @media(prefers-reduced-motion:reduce){.home36 *{animation:none!important;transition:none!important}}
+
+/* 3.37 (Jean): layout único ultramoderno elegante, cores mantidas — data/dia/horário discretos, sem Afixadas/Outras */
+.diario-mast.home37{padding:10px 4px 14px;margin:2px 0 6px;border-bottom:1px solid #d7d9db}
+[data-theme=dark] .diario-mast.home37{border-bottom-color:#33383d}
+.d37-date{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#7c8287;text-transform:capitalize}
+.d37-day{font-variant-numeric:tabular-nums}
+.d37-clock{font-size:11px;font-weight:600;letter-spacing:.08em;color:#9aa0a3;font-variant-numeric:tabular-nums}
+.d37-main{margin-top:6px}
+.d37-title{font-family:var(--serif,serif);font-size:clamp(34px,9.5vw,46px);line-height:1.02;letter-spacing:-.02em;font-weight:700;color:#2b2f33!important;margin:0;white-space:nowrap}
+[data-theme=dark] .d37-title{color:#c9a227!important}
+.d37-quote{color:#b8860b;margin-right:2px}
+[data-theme=dark] .d37-quote{color:#fff}
+.d37-linhas{color:#b8860b;font-style:italic}
+[data-theme=dark] .d37-linhas{color:#fff}
+.d37-linhas i{font-style:normal;color:#b8860b}
+[data-theme=dark] .d37-linhas i{color:#fff}
+.d37-counts{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7c8287;white-space:nowrap}
+.d37-under{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.d37-under .modos-chip{width:auto!important;border:1px solid #c9ccce!important;background:transparent!important;box-shadow:none!important;padding:6px 12px!important;font-size:12px!important;font-weight:800!important;letter-spacing:.08em;text-transform:uppercase;color:#2b2f33!important;border-radius:999px!important}
+[data-theme=dark] .d37-under .modos-chip{color:#f5f5f5!important;border-color:#454b51!important}
+.d37-under .apoie-mini{opacity:.75!important}
+#noteList .grid2{gap:12px;margin-top:12px}
+#noteList .grid2>.note-card{grid-column:auto}
+#noteList .note-card{border-radius:18px!important;border:1px solid #c9ccce!important;border-top:1px solid #c9ccce!important;box-shadow:none!important}
+[data-theme=dark] #noteList .note-card{border-color:#454b51!important;border-top-color:#454b51!important}
+@media(max-width:360px){.d37-counts{display:none}}
+@media(prefers-reduced-motion:reduce){.home37 *{animation:none!important;transition:none!important}}
