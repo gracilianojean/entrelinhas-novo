@@ -497,3 +497,6 @@ body[data-lay="ultra"] .rem-save{background:var(--u-ink);color:var(--u-bg)}
 /* Ultra: sem fita washi nem capa vazia gigante; capa de verdade fica */
 body[data-lay="ultra"] .washi,body[data-lay="ultra"] .sticker{display:none!important}
 body[data-lay="ultra"] .cardthumb.gen,body[data-lay="ultra"] .gcover.nocover{display:none!important}
+
+/* Marcadores sem enumerar (Jean, 3.47) */
+.mk2 .mk2-num{display:none!important}
