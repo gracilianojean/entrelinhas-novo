@@ -640,3 +640,59 @@ body[data-lay="ultra"] .cal-sheet::before{background:linear-gradient(90deg,var(-
 .rem-hint{margin:7px 2px 0;font-size:11px;line-height:1.35}
 .rem-actions{gap:7px;margin-top:10px}
 .rem-cancel,.rem-save{padding:9px 6px;font-size:12.5px;min-height:38px}
+
+/* 3.53 (Jean): gaveta Marcadores mais bonitinha e pequena */
+.inlinepanel.idxpanel.keeppanel.mk2{width:min(274px,84vw);border-radius:0 24px 24px 0!important;padding:calc(10px + var(--sat,0px)) 14px calc(16px + var(--sab,0px)) 16px}
+.mk2 .mk2-tools{gap:6px;padding:0 0 7px}
+.mk2 .mk2-tool{font-size:11.5px;padding:3px 2px}
+.mk2 .mk2-tool .icn{width:13px;height:13px}
+.mk2 .pomo-mini{padding:1px 8px 1px 2px}
+.mk2 .pomo-tomato,.mk2 .pomo-tomato svg{width:21px;height:21px}
+.mk2 .pomo-time{font-size:11px}
+.mk2 .mk2-head{padding:10px 0 8px;gap:9px}
+.mk2 .mk2-kicker{font-size:8.5px;letter-spacing:.22em;margin-bottom:1px}
+.mk2 .mk-title{font-size:22px!important;line-height:1.05}
+.mk2 .mk-sub{font-size:10.5px;margin-top:2px}
+.mk2 .mk-close{width:27px;height:27px}
+.mk2 .mk-close .icn{width:13px;height:13px}
+.mk2 .mk2-searchwrap{gap:6px;margin:0 0 3px;padding:0 2px 6px}
+.mk2 .mk2-searchwrap .icn{width:14px;height:14px}
+.mk2 .mk-search{font-size:14px}
+.mk2 .mk-hint{margin:0 2px 7px;font-size:10px}
+.mk2 .idxmain{padding:5px 6px;gap:7px;align-items:center;border-radius:12px;min-height:38px}
+.mk2 .idxicon{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:rgba(201,162,39,.13);color:#8a6d2f}
+.mk2 .idxicon .icn{width:14px;height:14px;stroke-width:1.6}
+.mk2 .idxname{font-size:15.5px;font-weight:600;line-height:1.15}
+.mk2 .idxcount{font-family:var(--sans,sans-serif);font-size:11px;font-weight:700;color:#8a9096;background:rgba(43,47,51,.06);border-radius:999px;padding:2px 7px;min-width:24px;text-align:center}
+.mk2 .mk2-leader{border-bottom:1px dotted rgba(43,47,51,.14);transform:none}
+.mk2 .mk2-block{border-bottom:1px solid rgba(43,47,51,.05)}
+.mk2 .mk2-all{margin:0 0 6px;padding:0 6px;border-radius:14px}
+.mk2 .mk2-all .idxmain{padding:6px 4px;min-height:40px}
+.mk2 .mk2-all .idxname{font-size:16px}
+.mk2 .mk2-all .idxicon{background:rgba(201,162,39,.18)}
+.mk2 .mk2-all .idxcount{background:rgba(43,47,51,.08)}
+.mk2 .mk2-lab{margin:11px 0 1px;font-size:8.5px}
+.mk2 .mk2-detail{padding:3px 0 10px 24px;margin-left:12px}
+.mk2 .mk-iconbtn{width:30px;height:30px;border-radius:10px}
+.mk2 .mk-rename input{padding:7px 10px;font-size:14px}
+.mk2 .idxactions button{padding:5px 10px;font-size:12px}
+[data-theme="dark"] .mk2 .idxicon{background:rgba(216,184,74,.16);color:#d8b84a}
+[data-theme="dark"] .mk2 .idxcount{background:rgba(255,255,255,.08);color:#a3a9ae}
+[data-theme="dark"] .mk2 .mk2-all .idxcount{background:rgba(255,255,255,.1)}
+body[data-lay="ultra"] .inlinepanel.idxpanel.keeppanel.mk2{width:min(274px,84vw)}
+body[data-lay="ultra"] .mk2 .mk2-tools{padding-bottom:7px}
+body[data-lay="ultra"] .mk2 .mk2-head{padding:10px 0 8px;gap:9px}
+body[data-lay="ultra"] .mk2 .mk2-kicker{font-size:8.5px}
+body[data-lay="ultra"] .mk2 .mk-title{font-size:23px!important}
+body[data-lay="ultra"] .mk2 .idxmain{padding:5px 6px;gap:7px}
+body[data-lay="ultra"] .mk2 .idxicon{background:color-mix(in srgb,var(--u-accent) 14%,transparent);color:var(--u-accent)}
+body[data-lay="ultra"] .mk2 .idxicon .icn{width:14px;height:14px}
+body[data-lay="ultra"] .mk2 .idxname{font-size:15.5px}
+body[data-lay="ultra"] .mk2 .idxcount{font-size:11px;color:var(--u-muted);background:var(--u-soft)}
+body[data-lay="ultra"] .mk2 .mk2-all .idxmain{padding:6px 4px}
+body[data-lay="ultra"] .mk2 .mk2-all .idxname{font-size:16px}
+.mk2 .mk2-tools{flex-wrap:nowrap;gap:5px}
+.mk2 .mk2-tool{gap:4px;white-space:nowrap}
+.mk2 .mk2-tool .uiswitch{width:30px;height:18px;flex:0 0 30px;transform:none;margin-left:0}
+.mk2 .mk2-tool .uiswitch i{width:14px;height:14px;top:2px;left:2px}
+.mk2 .mk2-tool.on .uiswitch i{transform:translateX(12px)}
