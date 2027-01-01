@@ -746,3 +746,102 @@ body .note-card .covertitle{padding-inline:36px}
 body[data-lay="ultra"] .qtagbtn{color:var(--u-muted);
   border-color:color-mix(in srgb,var(--u-accent) 32%,transparent);
   background:color-mix(in srgb,var(--u-accent) 6%,transparent)}
+
+/* 3.55 (Jean): sem tempo relativo nos cartoes; na edicao do
+   marcador, acoes numa linha so — Fixar, Excluir, Cor — pequena,
+   discreta e elegante. Excluir mantem confirmacao (JS). */
+.mk2 .mk-actions{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;
+  margin:9px 0 2px;padding-top:8px;
+  border-top:1px solid color-mix(in srgb,currentColor 9%,transparent)}
+.mk2 .mk-actions button{position:relative;display:inline-flex;align-items:center;gap:4px;
+  min-height:25px;padding:3px 8px;border-radius:999px;
+  border:1px solid color-mix(in srgb,currentColor 14%,transparent);
+  background:color-mix(in srgb,currentColor 3%,transparent);
+  color:inherit;font:inherit;font-size:11px;font-weight:650;line-height:1;
+  letter-spacing:.01em;opacity:.78;cursor:pointer;white-space:nowrap;
+  transition:opacity .18s ease,transform .18s ease,background-color .18s ease}
+.mk2 .mk-actions button .icn{width:11px;height:11px;opacity:.85}
+.mk2 .mk-actions button::after{content:"";position:absolute;inset:-7px -3px;border-radius:999px}
+.mk2 .mk-actions button:active{opacity:1;transform:scale(.96)}
+.mk2 .mk-actions .mk-excluir{color:#a85a52;border-color:rgba(168,90,82,.22);
+  background:rgba(168,90,82,.045)}
+[data-theme="dark"] .mk2 .mk-actions .mk-excluir{color:#d99a92;
+  border-color:rgba(217,154,146,.24);background:rgba(217,154,146,.06)}
+body[data-lay="ultra"] .mk2 .mk-actions{border-top-color:var(--u-border)}
+body[data-lay="ultra"] .mk2 .mk-actions button{color:var(--u-muted);
+  border-color:var(--u-border);background:var(--u-soft)}
+body[data-lay="ultra"] .mk2 .mk-actions .mk-excluir{color:#a85a52}
+body[data-lay="ultra"][data-theme="dark"] .mk2 .mk-actions .mk-excluir,
+[data-theme="dark"] body[data-lay="ultra"] .mk2 .mk-actions .mk-excluir{color:#d99a92}
+@media (prefers-reduced-motion:reduce){.mk2 .mk-actions button{transition:none}}
+
+/* 3.55 (Jean): editar marcador redesenhado inteiro — compacto,
+   elegante e sofisticado. Animacoes so opacity/transform
+   (compositor), sem blur/filtro nem animar layout: nao trava a
+   rolagem. Movimento reduzido desliga tudo. */
+.mk2 .mk2-detail{margin:2px 0 9px 12px;padding:10px 10px 9px;
+  border:1px solid color-mix(in srgb,currentColor 11%,transparent);
+  border-left:2px solid color-mix(in srgb,#b8860b 62%,transparent);
+  border-radius:16px;
+  background:linear-gradient(180deg,color-mix(in srgb,currentColor 3.5%,transparent),transparent 72%);
+  box-shadow:0 8px 22px rgba(20,22,24,.055);
+  transform-origin:14px 0;animation:mkEditIn .36s cubic-bezier(.22,.9,.3,1) both}
+@keyframes mkEditIn{from{opacity:0;transform:translateY(-4px) scale(.986)}to{opacity:1;transform:none}}
+.mk2 .mk2-detail>*{animation:mkEditItem .34s cubic-bezier(.22,.9,.3,1) both}
+.mk2 .mk2-detail>*:nth-child(2){animation-delay:.035s}
+.mk2 .mk2-detail>*:nth-child(3){animation-delay:.07s}
+.mk2 .mk2-detail>*:nth-child(4){animation-delay:.105s}
+.mk2 .mk2-detail>*:nth-child(5){animation-delay:.14s}
+.mk2 .mk2-detail>*:nth-child(6){animation-delay:.175s}
+@keyframes mkEditItem{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.mk2 .mk-edithead{margin:0 0 8px;font-size:9.5px;letter-spacing:.18em}
+.mk2 .mk-edit-title{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.mk2 .mk-edit-title .idxicon{width:22px;height:22px}
+.mk2 .mk-edit-title .idxicon .icn{width:12px;height:12px}
+.mk2 .mk-editclose{width:24px;height:24px;flex:none;
+  transition:transform .24s cubic-bezier(.34,1.4,.4,1),background-color .18s ease,opacity .18s ease}
+.mk2 .mk-editclose .icn{width:12px;height:12px}
+.mk2 .mk-editclose:active{transform:rotate(90deg) scale(.9);opacity:1}
+.mk2 .mk-rename{margin-bottom:8px}
+.mk2 .mk-rename>span:first-child{font-size:9px;font-weight:750;letter-spacing:.15em;
+  text-transform:uppercase;opacity:.72;margin-bottom:4px}
+.mk2 .mk-rename-row{gap:6px}
+.mk2 .mk-rename input{height:34px;padding:6px 10px;border-radius:11px;font-size:14px;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.mk2 .mk-rename input:focus{box-shadow:0 0 0 3px rgba(184,134,11,.16)}
+.mk2 .mk-rename button{height:34px;padding:0 11px;border-radius:11px;font-size:12px;
+  transition:transform .18s ease,opacity .18s ease}
+.mk2 .mk-rename button:active{transform:scale(.96)}
+.mk2 .mk-notes{border-top:1px solid color-mix(in srgb,currentColor 8%,transparent)}
+.mk2 .mk-notes .idxnote{align-items:center;gap:8px;padding:5px 2px;font-size:12.5px;
+  border-bottom:1px solid color-mix(in srgb,currentColor 7%,transparent);
+  transition:color .16s ease,transform .16s ease}
+.mk2 .mk-notes .idxnote span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk2 .mk-notes .idxnote small{font-size:10px;opacity:.78;white-space:nowrap}
+.mk2 .mk-notes .idxnote:active{transform:translateX(2px)}
+.mk2 .mk-notes .idxempty{margin:6px 2px;font-size:12px;opacity:.72}
+.mk2 .idxlab2{margin:9px 0 6px;font-size:9px;font-weight:750;letter-spacing:.16em;
+  text-transform:uppercase;opacity:.72}
+.mk2 .mk-icons{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.mk2 .mk-iconbtn{width:auto;height:29px;border-radius:9px;
+  animation:mkIconIn .3s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i,0)*16ms);
+  transition:transform .18s cubic-bezier(.34,1.4,.4,1),background-color .16s ease,
+    color .16s ease,border-color .16s ease,box-shadow .16s ease}
+@keyframes mkIconIn{from{opacity:0;transform:translateY(4px) scale(.92)}to{opacity:1;transform:none}}
+.mk2 .mk-iconbtn .icn{width:14px;height:14px}
+.mk2 .mk-iconbtn:active{transform:scale(.9)}
+.mk2 .mk-iconbtn.on{transform:scale(1.045);box-shadow:0 3px 9px rgba(20,22,24,.14)}
+.mk2 .mk-actions{margin-top:9px}
+.mk2 .mk-actions button{flex:1;justify-content:center;margin:0!important;min-height:26px}
+.mk2 .mk-actions .mk-excluir{flex:1.18}
+.mk2 .mk2-detail :focus-visible{outline:2px solid color-mix(in srgb,#b8860b 72%,transparent);
+  outline-offset:2px}
+body[data-lay="ultra"] .mk2 .mk2-detail{border-color:var(--u-border);
+  border-left:2px solid var(--u-accent);border-radius:14px;background:var(--u-soft);
+  box-shadow:none}
+body[data-lay="ultra"] .mk2 .mk-rename input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--u-accent) 20%,transparent)}
+body[data-lay="ultra"] .mk2 .mk-iconbtn.on{box-shadow:none}
+@media (prefers-reduced-motion:reduce){
+  .mk2 .mk2-detail,.mk2 .mk2-detail>*,.mk2 .mk-iconbtn{animation:none!important}
+  .mk2 .mk-editclose,.mk2 .mk-rename input,.mk2 .mk-rename button,
+  .mk2 .mk-notes .idxnote,.mk2 .mk-iconbtn,.mk2 .mk-actions button{transition:none!important}}
