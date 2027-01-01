@@ -1,4 +1,4 @@
-/* Entrelinhas — só dois layouts (Jean, 3.46): o Principal
+/* Entrelinhas — Principal, Ultra e Menta ameixa (Jean, 3.56): o Principal
    (branco/cinza no claro, cinzas no noturno, nome dourado)
    e o Ultra minimalista sofisticado. O layout anterior saiu
    por completo; quem estava nele ou em qualquer removido cai
@@ -18,6 +18,9 @@ const LAY = [
   { id: "ultra", name: "Ultra minimalista", ref: "respiro, linhas finas, serifada contida",
     light: { bg: "#f7f6f2", panel: "#fbfaf7", card: "#fbfaf7", ink: "#232422", muted: "#6a6c64", accent: "#9a8a5f", border: "#e2dfd5" },
     dark: { bg: "#111211", panel: "#171817", card: "#171817", ink: "#ecebe6", muted: "#a3a49d", accent: "#c2b28a", border: "#2b2c2a" } },
+  { id: "menta", name: "Menta ameixa", ref: "menta clara de dia, ameixa funda à noite",
+    light: { bg: "#C6F0E4", panel: "#A7E8D7", card: "#C6F0E4", ink: "#171317", muted: "#64165D", accent: "#64165D", border: "#8A176E" },
+    dark: { bg: "#171317", panel: "#64165D", card: "#64165D", ink: "#C6F0E4", muted: "#A7E8D7", accent: "#A7E8D7", border: "#8A176E" } },
 ];
 const layById = id => LAY.find(x => x.id === id) || null;
 let layCurrent = null;
@@ -71,8 +74,8 @@ function layEnsureButton() {
   const btn = document.createElement("button");
   btn.id = "layBtn"; btn.className = "lay-open"; btn.type = "button";
   btn.setAttribute("aria-haspopup", "dialog");
-  btn.setAttribute("aria-label", "Escolher layout — 2 layouts");
-  btn.title = "2 layouts";
+  btn.setAttribute("aria-label", `Escolher layout — ${LAY.length} layouts`);
+  btn.title = `${LAY.length} layouts`;
   btn.onclick = e => { e.stopPropagation(); layOpenSheet(); };
   const apoie = under.querySelector("#apoieBtn");
   if (apoie) under.insertBefore(btn, apoie); else under.appendChild(btn);
@@ -113,7 +116,7 @@ function layRefreshSheet() {
   const grid = laySheet.sheet.querySelector(".lay-grid");
   if (grid) { const top = grid.scrollTop; grid.innerHTML = LAY.map(layCardHTML).join(""); grid.scrollTop = top; }
   const sub = laySheet.sheet.querySelector(".lay-sub");
-  if (sub) sub.textContent = `2 layouts · atual: ${layById(layCurrent).name}`;
+  if (sub) sub.textContent = `${LAY.length} layouts · atual: ${layById(layCurrent).name}`;
 }
 function layCloseSheet() {
   if (!laySheet) return;
