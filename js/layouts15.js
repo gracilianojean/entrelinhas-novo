@@ -1,9 +1,10 @@
-/* Entrelinhas — três layouts (Jean, 2026-12-31): Vermelho
-   estrela, Blueprint de processo (limpo) e, por último, Amora
-   e pistache (#50153D + #D5E96B, contraste forte). Todos os
-   outros e o Original saíram; quem estava num removido cai
-   para o Vermelho estrela, quem está num dos três continua.
-   Favoritos podados para os três, sem apagar notas/dados/
+/* Entrelinhas — só dois layouts (Jean, 2026-12-31): o
+   Principal (o Original 3.37 restaurado, branco e cinza no
+   claro e cinzas no noturno, nome dourado) e o Vermelho
+   estrela. Todos os outros layouts
+   saíram sem resíduo; quem estava num removido cai para o
+   Principal, quem está no Vermelho estrela continua nele.
+   Favoritos podados só para os dois, sem apagar notas/dados/
    marcadores/capas. Sem números nos cartões nem no seletor. */
 const L14_KEY = "entrelinhas-layout15-v1";
 const L14_FAV_KEY = "entrelinhas-layout15-favs-v1";
@@ -13,20 +14,17 @@ try {
 } catch (e) { /* sem armazenamento local */ }
 
 const L14 = [
+  { id: "original", name: "Principal", ref: "o original, branco e cinza",
+    light: { bg: "#f4f4f4", panel: "#ffffff", card: "#ffffff", ink: "#2b2f33", ink2: "#3c4248", muted: "#5a6066", accent: "#b8860b", onaccent: "#ffffff", border: "#d7d9db", soft: "#ececec", soft2: "#f0e6cc" },
+    dark: { bg: "#26282c", panel: "#2e3136", card: "#33363c", ink: "#f5f5f5", ink2: "#e8e8e8", muted: "#b9bfc5", accent: "#c9a227", onaccent: "#26282c", border: "#3a4046", soft: "#33363c", soft2: "#3d3620" } },
   { id: "l11", n: 9, name: "Vermelho estrela", ref: "apresentação vermelha com selos",
     light: { bg: "#f4f1ea", panel: "#ece6da", card: "#ffffff", ink: "#1c1a18", ink2: "#403c38", muted: "#5f574f", accent: "#c2150c", onaccent: "#ffffff", border: "#ddd2c2", soft: "#fbe3df", soft2: "#f6e8d8" },
-    dark: { bg: "#1a1210", panel: "#251916", card: "#2e1e19", ink: "#fff3ec", ink2: "#f0d8cc", muted: "#dcb7a6", accent: "#ff7a6b", onaccent: "#2a0a06", border: "#6b4438", soft: "#4d241c", soft2: "#42301a" } },
-  { id: "l15", n: 13, name: "Blueprint de processo", ref: "azul com papel quadriculado",
-    light: { bg: "#1463ab", panel: "#0f5da6", card: "#0f5da6", ink: "#fdf6e0", ink2: "#e8eef2", muted: "#f4f9ff", accent: "#fdf6e0", onaccent: "#0f5da6", border: "#8fc0e8", soft: "#0f5da6", soft2: "#e9dcbc" },
-    dark: { bg: "#0b3f73", panel: "#082f57", card: "#082f57", ink: "#fdf6e0", ink2: "#e8eef2", muted: "#b9cfe2", accent: "#ffd98a", onaccent: "#082f57", border: "#3f74a8", soft: "#082f57", soft2: "#e0d0a4" } },
-  { id: "l18", n: 16, name: "Amora e pistache", ref: "amora profunda com pistache vivo",
-    light: { bg: "#d5e96b", panel: "#eaf5b8", card: "#fffef5", ink: "#50153d", ink2: "#50153d", muted: "#5e2349", accent: "#50153d", onaccent: "#d5e96b", border: "#50153d", soft: "#eaf5b8", soft2: "#d5e96b" },
-    dark: { bg: "#26081d", panel: "#50153d", card: "#3b0f2e", ink: "#fbffe8", ink2: "#eef7c2", muted: "#d5e96b", accent: "#d5e96b", onaccent: "#26081d", border: "#a8c256", soft: "#50153d", soft2: "#5e2349" } },
+    dark: { bg: "#000000", panel: "#0a0a0a", card: "#111111", ink: "#ffffff", ink2: "#f2f2f2", muted: "#d9d9d9", accent: "#ff3b30", onaccent: "#000000", border: "#ffffff", soft: "#2a0505", soft2: "#1a1a1a" } },
 ];
 const l14ById = id => L14.find(x => x.id === id) || null;
 let l14Current = null;
 try { l14Current = localStorage.getItem(L14_KEY) || null; } catch (e) {}
-if (!l14ById(l14Current)) l14Current = "l11";
+if (!l14ById(l14Current)) l14Current = "original";
 let l14Favs = new Set();
 try {
   const f = JSON.parse(localStorage.getItem(L14_FAV_KEY) || "[]");
@@ -46,15 +44,22 @@ function l14Apply(id, announce) {
   const dark = document.documentElement.dataset.theme === "dark";
   const p = dark ? L.dark : L.light;
   const b = document.body;
-  const vars = {
-    "--l14-bg": p.bg, "--l14-panel": p.panel, "--l14-card": p.card,
-    "--l14-ink": p.ink, "--l14-ink2": p.ink2, "--l14-muted": p.muted,
-    "--l14-accent": p.accent, "--l14-onaccent": p.onaccent,
-    "--l14-border": p.border, "--l14-soft": p.soft, "--l14-soft2": p.soft2,
-    "--l14-glass": `color-mix(in srgb, ${p.card} 88%, transparent)`,
-  };
-  Object.entries(vars).forEach(([k, v]) => b.style.setProperty(k, v));
-  b.dataset.l14 = String(L.n);
+  if (L.id === "original") {
+    /* Principal: sem camada — volta ao layout 3.37 como era */
+    b.removeAttribute("data-l14");
+    [...b.style].filter(prop => prop.startsWith("--l14-"))
+      .forEach(prop => b.style.removeProperty(prop));
+  } else {
+    const vars = {
+      "--l14-bg": p.bg, "--l14-panel": p.panel, "--l14-card": p.card,
+      "--l14-ink": p.ink, "--l14-ink2": p.ink2, "--l14-muted": p.muted,
+      "--l14-accent": p.accent, "--l14-onaccent": p.onaccent,
+      "--l14-border": p.border, "--l14-soft": p.soft, "--l14-soft2": p.soft2,
+      "--l14-glass": `color-mix(in srgb, ${p.card} 88%, transparent)`,
+    };
+    Object.entries(vars).forEach(([k, v]) => b.style.setProperty(k, v));
+    b.dataset.l14 = String(L.n);
+  }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = p.bg;
   if (announce) {
@@ -77,37 +82,34 @@ function l14EnsureButton() {
   const btn = document.createElement("button");
   btn.id = "l14Btn"; btn.className = "l14-open"; btn.type = "button";
   btn.setAttribute("aria-haspopup", "dialog");
-  btn.setAttribute("aria-label", "Escolher layout — 3 layouts");
-  btn.title = "3 layouts";
+  btn.setAttribute("aria-label", "Escolher layout — 2 layouts");
+  btn.title = "2 layouts";
   btn.onclick = e => { e.stopPropagation(); l14OpenSheet(); };
   const apoie = under.querySelector("#apoieBtn");
   if (apoie) under.insertBefore(btn, apoie); else under.appendChild(btn);
   l14RefreshButton();
 }
 
-let l14Sheet = null, l14Query = "", l14Scope = "todas";
+let l14Sheet = null;
 const L14_HEART = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.5 3 13.2 3 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 9 3.6c0 3.6-3 6.9-9 10.9z"/></svg>';
-const l14Norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function l14PrevHTML(L) {
   const dark = document.documentElement.dataset.theme === "dark";
   const p = dark ? L.dark : L.light;
   const box = (bg, extra = "") => `<div class="l14-p-box" style="background:${bg};${extra}"></div>`;
-  const bar = (w, c = p.ink2) => `<div class="l14-p-bar" style="background:${c};width:${w}%"></div>`;
   let inner = "";
-  if (L.id === "l11") {
+  if (L.id === "original") {
+    inner = `<div class="l14-p-date">sexta-feira · 01:09</div>
+      <div class="l14-p-title" style="font-family:'EB Garamond',serif;color:${p.ink}">“Entre<span style="color:${p.accent}">/linhas.</span></div>
+      <div class="l14-p-row"><span class="l14-p-pill">MODOS</span><span class="l14-p-pill">LAYOUTS</span></div>
+      ${box(p.card, "border-radius:10px;border:1px solid " + p.border)}`;
+  } else {
     inner = `<div class="l14-p-star" style="color:${p.accent}">✦</div>
       <div class="l14-p-title" style="font-family:Inter,sans-serif;font-weight:900;text-transform:uppercase;color:${p.accent};letter-spacing:-.02em;font-size:15px">Entre/linhas.</div>
       <span class="l14-p-oval" style="border-color:${p.ink2};color:${p.ink2}">hoje</span>
       <div class="l14-p-row">${box(p.card, "border-radius:10px")}${box(p.accent, "border-radius:10px")}</div>`;
-  } else if (L.id === "l18") {
-    inner = `<div class="l14-p-duo"><span class="l14-p-duo-a">Entre</span><span class="l14-p-duo-b">linhas.</span></div>
-      <div class="l14-p-row">${box("#50153d", "border-radius:10px")}${box("#fffef5", "border-radius:10px;border:1.5px solid #50153d")}</div>`;
-  } else {
-    inner = `<div class="l14-p-blue" style="background:${dark ? "#0b3f73" : "#1673c8"}"><span class="l14-p-bluet">ENTRE<br>LINHAS</span></div>
-      <div class="l14-p-graph" style="background:${dark ? "#efe3c2" : "#f3ead2"}"><span class="l14-p-hand">rascunho…</span></div>`;
   }
-  return `<div class="l14-prev" style="background:${p.bg}">${inner}</div>`;
+  return `<div class="l14-prev" style="background:${p.bg};color:${p.ink}">${inner}</div>`;
 }
 function l14CardHTML(L) {
   const on = l14Current === L.id, fav = l14Favs.has(L.id);
@@ -118,21 +120,14 @@ function l14CardHTML(L) {
     <div class="l14-sublabel"><span>${L.ref}</span>${on ? '<span class="l14-now">Atual</span>' : ""}</div></div>`;
 }
 function l14GridHTML() {
-  const q = l14Norm(l14Query.trim());
-  const items = L14.filter(L =>
-    (l14Scope !== "favoritos" || l14Favs.has(L.id)) &&
-    (!q || l14Norm(L.name).includes(q) || l14Norm(L.ref).includes(q)));
-  if (!items.length) return `<div class="l14-empty">${l14Scope === "favoritos" && !l14Favs.size && !q
-    ? "Sem layouts."
-    : "Sem layouts."}</div>`;
-  return items.map(l14CardHTML).join("");
+  return L14.map(l14CardHTML).join("");
 }
 function l14RefreshSheet() {
   if (!l14Sheet) return;
   const grid = l14Sheet.sheet.querySelector(".l14-grid");
   if (grid) { const top = grid.scrollTop; grid.innerHTML = l14GridHTML(); grid.scrollTop = top; }
   const sub = l14Sheet.sheet.querySelector(".l14-sub");
-  if (sub) sub.textContent = `3 layouts · atual: ${l14ById(l14Current).name}`;
+  if (sub) sub.textContent = `2 layouts · atual: ${l14ById(l14Current).name}`;
 }
 function l14CloseSheet() {
   if (!l14Sheet) return;
@@ -145,7 +140,6 @@ function l14CloseSheet() {
 function l14Esc(e) { if (e.key === "Escape") l14CloseSheet(); }
 function l14OpenSheet() {
   if (l14Sheet) return;
-  l14Query = ""; l14Scope = "todas";
   const backdrop = document.createElement("div"); backdrop.className = "l14-backdrop";
   backdrop.setAttribute("aria-hidden", "true"); backdrop.onclick = l14CloseSheet;
   const sheet = document.createElement("div"); sheet.className = "l14-sheet";
