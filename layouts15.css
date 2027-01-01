@@ -500,3 +500,16 @@ body[data-lay="ultra"] .cardthumb.gen,body[data-lay="ultra"] .gcover.nocover{dis
 
 /* Marcadores sem enumerar (Jean, 3.47) */
 .mk2 .mk2-num{display:none!important}
+
+/* Excluir marcador dentro da edicao (Jean, 3.48) */
+.mk2 .idxactions .mk-excluir{color:#b3261e}
+[data-theme="dark"] .mk2 .idxactions .mk-excluir{color:#f2b8b5}
+body[data-lay="ultra"] .mk2 .idxactions .mk-excluir{color:#a33b32}
+body[data-lay="ultra"][data-theme="dark"] .mk2 .idxactions .mk-excluir,
+[data-theme="dark"] body[data-lay="ultra"] .mk2 .idxactions .mk-excluir{color:#e8a49c}
+
+.mk2 .mk-excluir{display:flex;align-items:center;gap:7px;margin:2px 0 12px;padding:9px 13px;
+  border-radius:999px;border:1px solid color-mix(in srgb,currentColor 26%,transparent);
+  background:transparent;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.mk2 .mk-excluir .icn{width:15px;height:15px}
+.mk2 .mk-excluir:active{transform:scale(.97)}
