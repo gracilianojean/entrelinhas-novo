@@ -55,6 +55,9 @@ function layApply(id, announce) {
     setTimeout(() => b.classList.remove("lay-switching"), 420);
   }
   layRefreshButton(); layRefreshSheet();
+  /* 3.54: altura dos cartoes muda com o layout/tema — reencaixa
+     o masonry (senao ficam sobrepostos/agarrados). */
+  if (window.__elPackGrid) window.__elPackGrid();
 }
 function layRefreshButton() {
   const btn = document.getElementById("layBtn");

@@ -696,3 +696,53 @@ body[data-lay="ultra"] .mk2 .mk2-all .idxname{font-size:16px}
 .mk2 .mk2-tool .uiswitch{width:30px;height:18px;flex:0 0 30px;transform:none;margin-left:0}
 .mk2 .mk2-tool .uiswitch i{width:14px;height:14px;top:2px;left:2px}
 .mk2 .mk2-tool.on .uiswitch i{transform:translateX(12px)}
+
+/* 3.54 (Jean, captura 06:53): pin sobre o titulo no Ultra.
+   Causa: regra antiga (styles.css) punha o pin a right:35px
+   (grade/kanban) e 46px (galeria) para deixar lugar a uma
+   lixeira que saiu na 1.68 — o selo caia no meio do titulo
+   ("Indicações PH santos"), e a reserva do titulo era so
+   28px. Agora: pin pequeno e discreto no cantinho (7px),
+   toque facil invisivel (::after, ~40px), titulo com reserva
+   so quando nao ha capa acima dele. Todos os modos, com capa
+   e sem capa, Principal e Ultra, claro e noturno. */
+body .note-card .pinmini,body .tk-row .pinmini{
+  top:7px!important;right:7px!important;left:auto!important;
+  width:22px;height:22px;min-height:22px;
+  box-shadow:0 2px 7px rgba(20,22,24,.16)}
+body .note-card .pinmini .icn,body .tk-row .pinmini .icn{width:11px;height:11px}
+body .note-card .pinmini::after,body .tk-row .pinmini::after{
+  content:"";position:absolute;inset:-9px;border-radius:50%}
+body .note-card .pinmini:not(.on){opacity:.5}
+body[data-lay="ultra"] .note-card .pinmini.on{
+  background:var(--u-accent);color:#ffffff;box-shadow:0 2px 8px rgba(20,22,24,.18)}
+[data-theme="dark"] body[data-lay="ultra"] .note-card .pinmini.on{color:#171817}
+body[data-lay="ultra"] .note-card .pinmini:not(.on){
+  color:var(--u-muted);background:color-mix(in srgb,var(--u-panel) 78%,transparent);
+  border-color:color-mix(in srgb,var(--u-border) 70%,transparent)}
+/* reserva do titulo: so sem capa acima (com capa o pin fica
+   sobre a capa, no canto, e o titulo usa a largura toda) */
+body .note-card:not(:has(.cardthumb,.gcover,.kp-cover)) .nc-title,
+body .bundlecard .nc-title{padding-right:30px}
+body[data-lay="ultra"] .note-card:has(.cardthumb.gen) .nc-title{padding-right:30px}
+body .note-card.gcard:has(.gcover.nocover) .gtitle{padding-right:30px}
+body .note-card .kcard-head{padding-right:30px}
+body .rain-card .rain-prev{padding-right:30px}
+body .tk-row .grow{padding-right:30px}
+/* nome sobre a capa: respiro lateral, pin do canto nao cobre */
+body .note-card .covertitle{padding-inline:36px}
+
+/* 3.54 (Jean): "+ marcador" ainda menor, mais discreto e
+   bonito; toque facil pela area invisivel maior (::after
+   -11px/-6px = ~42px de altura de toque). */
+.qtagbtn{min-height:20px!important;margin-top:5px;padding:2px 7px!important;
+  gap:3px;font-size:10px!important;font-weight:600;letter-spacing:.02em;
+  opacity:.78;border-radius:999px;
+  border:1px solid color-mix(in srgb,currentColor 20%,transparent);
+  background:color-mix(in srgb,currentColor 4%,transparent)}
+.qtagbtn .icn{width:10px!important;height:10px!important;opacity:.8}
+.qtagbtn::after{content:"";position:absolute;inset:-11px -6px}
+.qtagbtn:active{opacity:1}
+body[data-lay="ultra"] .qtagbtn{color:var(--u-muted);
+  border-color:color-mix(in srgb,var(--u-accent) 32%,transparent);
+  background:color-mix(in srgb,var(--u-accent) 6%,transparent)}
