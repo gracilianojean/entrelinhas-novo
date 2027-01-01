@@ -59,9 +59,8 @@ function layApply(id, announce) {
 function layRefreshButton() {
   const btn = document.getElementById("layBtn");
   if (!btn) return;
-  const L = layById(layCurrent);
-  btn.innerHTML = `<span class="lay-dot" aria-hidden="true"></span><span>Layouts · ${L.name}</span>`;
-  btn.title = `Layout ${L.name} — tocar para trocar`;
+  btn.innerHTML = `<span class="lay-dot" aria-hidden="true"></span><span>Layouts</span>`;
+  btn.title = "Layouts — tocar para trocar";
 }
 function layEnsureButton() {
   const under = document.querySelector(".d37-under");
@@ -202,7 +201,7 @@ function calHTML() {
     const label = `${d} de ${CAL_MONTHS[m]} de ${y}${isToday ? " (hoje)" : ""}`
       + (rems.length ? `, ${rems.length} lembrete${rems.length > 1 ? "s" : ""}` : "")
       + (notes.length ? `, ${notes.length} nota${notes.length > 1 ? "s" : ""}` : "");
-    cells += `<button type="button" class="cal-day${isToday ? " cal-today" : ""}${isPicked ? " cal-picked" : ""}" data-cal-day="${d}" aria-label="${label}"><span>${d}</span>${dots ? `<span class="cal-dots">${dots}</span>` : ""}</button>`;
+    cells += `<button type="button" style="--i:${d}" class="cal-day${isToday ? " cal-today" : ""}${isPicked ? " cal-picked" : ""}" data-cal-day="${d}" aria-label="${label}"><span>${d}</span>${dots ? `<span class="cal-dots">${dots}</span>` : ""}</button>`;
   }
   const dayRems = items.filter(n => n.reminder && calSameDay(n.reminder, y, m, sel))
     .sort((a, b) => a.reminder - b.reminder);
@@ -211,8 +210,8 @@ function calHTML() {
   const time = t => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const list = (dayRems.length || dayNotes.length)
     ? `<div class="cal-list">
-        ${dayRems.map(n => `<button type="button" class="cal-item cal-item-rem" data-cal-open="${calEscHtml(n.id)}"><span class="cal-item-dot" aria-hidden="true"></span><span class="cal-item-tx"><b>${calEscHtml(n.title)}</b><small>${n.kind === "tarefa" ? "tarefa · " + calEscHtml(n.noteTitle || "") : "lembrete · " + time(n.reminder) + (n.repeat ? " · repete" : "")}</small></span></button>`).join("")}
-        ${dayNotes.slice(0, 6).map(n => `<button type="button" class="cal-item" data-cal-open="${calEscHtml(n.id)}"><span class="cal-item-dot cal-item-dot-note" aria-hidden="true"></span><span class="cal-item-tx"><b>${calEscHtml(n.title)}</b><small>editada · ${time(n.updated)}</small></span></button>`).join("")}
+        ${dayRems.map((n,ix) => `<button type="button" style="--i:${ix}" class="cal-item cal-item-rem" data-cal-open="${calEscHtml(n.id)}"><span class="cal-item-dot" aria-hidden="true"></span><span class="cal-item-tx"><b>${calEscHtml(n.title)}</b><small>${n.kind === "tarefa" ? "tarefa · " + calEscHtml(n.noteTitle || "") : "lembrete · " + time(n.reminder) + (n.repeat ? " · repete" : "")}</small></span></button>`).join("")}
+        ${dayNotes.slice(0, 6).map((n,ix) => `<button type="button" style="--i:${dayRems.length + ix}" class="cal-item" data-cal-open="${calEscHtml(n.id)}"><span class="cal-item-dot cal-item-dot-note" aria-hidden="true"></span><span class="cal-item-tx"><b>${calEscHtml(n.title)}</b><small>editada · ${time(n.updated)}</small></span></button>`).join("")}
         ${dayNotes.length > 6 ? `<p class="cal-none">+ ${dayNotes.length - 6} notas editadas neste dia</p>` : ""}
       </div>`
     : `<p class="cal-none">Nada marcado neste dia.</p>`;
