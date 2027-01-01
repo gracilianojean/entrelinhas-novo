@@ -2820,3 +2820,47 @@ body .topbox{background:transparent!important;background-color:transparent!impor
    nao em quartos — sao 3 abas. Marcadores so no cartao (app.js). */
 .sheet2 .shtabs .covtab-ind{width:calc((100% - 6px)/3);top:3px;left:3px;height:calc(100% - 6px)}
 .sheet2 .shtabs button{min-width:0}
+
+/* 3.31 novo layout do menu da nota (Jean): ficha editorial branco quente,
+   grafite + dourado, aspas no titulo, acoes em discos grafite, abas com
+   regua dourada embaixo (sem pilula cinza), chips grafite/creme. */
+.sheet2{background:#fffdf8!important;border:1px solid #d8d2c2;border-radius:28px;padding:20px 18px 18px;box-shadow:0 28px 70px rgba(58,63,67,.28)}
+.sheet2 .sh-head{gap:13px;align-items:center;padding-bottom:14px;border-bottom:1px solid #e7e0cd}
+.sheet2 .sh-thumb{flex-basis:58px;width:58px;height:58px;border-radius:18px;border:1px solid #d8d2c2}
+.sheet2 .sh-title{font-family:var(--ds-font-serif,serif);font-size:22px;font-weight:750;line-height:1.12;color:#2b2f33}
+.sheet2 .sh-title::before{content:"“";color:#b8860b;margin-right:2px}
+.sheet2 .sh-date{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-top:4px}
+.sheet2 .sh-x{width:30px;height:30px;flex-basis:30px;border-radius:50%;background:#f3edda!important;color:#3a3f43}
+.sheet2 .sh-acts{gap:0;margin:6px -4px 2px}
+.sheet2 .shact{height:auto;padding:10px 2px 8px;border-radius:18px;gap:7px;font-size:10.5px;font-weight:650;color:#3a3f43}
+.sheet2 .shact .icn{width:17px;height:17px;padding:9px;border-radius:50%;background:#3a3f43;color:#f6f1e3;box-sizing:content-box}
+.sheet2 .shact.danger{color:#b3402f}
+.sheet2 .shact.danger .icn{background:#f6e3de;color:#b3402f}
+.sheet2 .sh-more summary,.sheet2 .sh-fold summary{font-size:10.5px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#8a7a4a;padding:8px 2px}
+.sheet2 .shtabs{margin:10px 0 4px;padding:0;border-radius:0;background:transparent!important;border-bottom:1px solid #e7e0cd}
+.sheet2 .shtabs button{height:38px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9aa0a3;border-radius:0}
+.sheet2 .shtabs button.on{color:#2b2f33}
+.sheet2 .shtabs .covtab-ind{width:calc(100%/3);top:auto;bottom:-1px;left:0;height:3px;border-radius:3px;background:#b8860b;box-shadow:none}
+.sheet2 .sh-lab{color:#8a7a4a;opacity:1}
+.sheet2 .shtog,.sheet2 .sh-col{border:1px solid #ddd6c2!important;background:#fff!important;color:#3a3f43;border-radius:999px}
+.sheet2 .shtog.on,.sheet2 .sh-col.on{background:#3a3f43!important;color:#f6f1e3!important;border-color:#3a3f43!important}
+.sheet2 .sh-syncrow{border:1px solid #e7e0cd;border-radius:18px;background:#fff}
+[data-theme=dark] .sheet2{background:#24282c!important;border-color:rgba(246,241,227,.22)}
+[data-theme=dark] .sheet2 .sh-head{border-bottom-color:rgba(246,241,227,.16)}
+[data-theme=dark] .sheet2 .sh-title{color:#f6f1e3}
+[data-theme=dark] .sheet2 .sh-x{background:rgba(246,241,227,.12)!important;color:#f6f1e3}
+[data-theme=dark] .sheet2 .shact{color:#f6f1e3}
+[data-theme=dark] .sheet2 .shact .icn{background:#f6f1e3;color:#2b2f33}
+[data-theme=dark] .sheet2 .shact.danger .icn{background:rgba(179,64,47,.25);color:#f0a294}
+[data-theme=dark] .sheet2 .shtabs{border-bottom-color:rgba(246,241,227,.16)}
+[data-theme=dark] .sheet2 .shtabs button{color:rgba(246,241,227,.5)}
+[data-theme=dark] .sheet2 .shtabs button.on{color:#f6f1e3}
+[data-theme=dark] .sheet2 .shtog,[data-theme=dark] .sheet2 .sh-col{background:transparent!important;border-color:rgba(246,241,227,.25)!important;color:#f6f1e3}
+[data-theme=dark] .sheet2 .shtog.on,[data-theme=dark] .sheet2 .sh-col.on{background:#f6f1e3!important;color:#2b2f33!important;border-color:#f6f1e3!important}
+[data-theme=dark] .sheet2 .sh-syncrow{background:transparent;border-color:rgba(246,241,227,.16)}
+
+/* 3.31 granulado mais leve (Jean) */
+body::after,body.minimal::after,body:not(.minimal)::after{opacity:.38!important}
+[data-theme=dark] body::after,[data-theme=dark] body.minimal::after,[data-theme=dark] body:not(.minimal)::after{opacity:.3!important}
+body.cottage::after{opacity:.32!important}
+[data-theme=dark] body.cottage::after{opacity:.26!important}
