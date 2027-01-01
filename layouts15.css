@@ -84,7 +84,7 @@ body[data-l14="9"] .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 body[data-l14="9"] .note-card{background:var(--l14-card);border:1.5px solid var(--l14-border);
   border-radius:16px;box-shadow:none;animation:l14Scale .45s ease both}
 body[data-l14="9"] .nc-title,body[data-l14="9"] .gtitle{font-family:Inter,system-ui,sans-serif;
-  font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:16px}
+  font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:13.5px!important;line-height:1.22}
 body[data-l14="9"] .gcover{border-radius:14px 14px 0 0;height:clamp(110px,34vw,160px)}
 
 
@@ -303,3 +303,10 @@ body[data-l14="13"] #noteList .empty,body[data-l14="13"] #noteList .empty :not(b
   color:#8a6200;border:1px solid #b8860b;border-radius:999px;padding:2px 7px;opacity:1}
 .l14-empty{grid-column:1/-1;text-align:center;padding:34px 16px;font-size:14px;opacity:.75;line-height:1.6}
 
+
+/* 3.40 (Jean): neste tema título e checklist menores */
+body[data-l14="9"] .note-card .ckprev{gap:5px}
+body[data-l14="9"] .note-card .ckprev-item{gap:7px;font-size:13px;line-height:1.32;align-items:flex-start}
+body[data-l14="9"] .note-card .ckprev-box{flex:0 0 14px!important;width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;margin-top:2px;border-width:1.4px;border-radius:4px;font-size:10px;padding:0!important}
+body[data-l14="9"] .note-card .prog{font-size:11px;margin-top:7px}
+body[data-l14="9"] .note-card .nc-prev,body[data-l14="9"] .note-card .gprev{font-size:13.5px;line-height:1.4}
