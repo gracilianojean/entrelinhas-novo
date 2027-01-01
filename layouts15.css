@@ -495,7 +495,7 @@ body[data-lay="ultra"] .rem-save{background:var(--u-ink);color:var(--u-bg)}
 .rem-cancel:active,.rem-save:active{transform:scale(.97)}
 
 /* Ultra: sem fita washi nem capa vazia gigante; capa de verdade fica */
-body[data-lay="ultra"] .washi,body[data-lay="ultra"] .sticker{display:none!important}
+body[data-lay="ultra"] .washi,body[data-lay="ultra"] .sticker{opacity:.42;filter:saturate(.65)}
 body[data-lay="ultra"] .cardthumb.gen,body[data-lay="ultra"] .gcover.nocover{display:none!important}
 
 /* Marcadores sem enumerar (Jean, 3.47) */
@@ -513,3 +513,22 @@ body[data-lay="ultra"][data-theme="dark"] .mk2 .idxactions .mk-excluir,
   background:transparent;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .mk2 .mk-excluir .icn{width:15px;height:15px}
 .mk2 .mk-excluir:active{transform:scale(.97)}
+
+/* Interruptor Fitas animado (Jean, 3.49) */
+.mk2 .mk2-tool .uiswitch{transition:background-color .34s ease,box-shadow .34s ease}
+.mk2 .mk2-tool .uiswitch i{transition:transform .44s cubic-bezier(.34,1.45,.4,1),background-color .3s ease}
+.mk2 .mk2-tool.on .uiswitch{background:#b8860b;box-shadow:0 2px 9px rgba(184,134,11,.38)}
+.mk2 .mk2-tool.on .uiswitch i{transform:translateX(16px);background:#ffffff}
+.mk2 .mk2-tool:active .uiswitch i{scale:1.22 .86}
+.mk2 .mk2-tool .icn{transition:transform .44s cubic-bezier(.34,1.45,.4,1)}
+.mk2 .mk2-tool.on .icn{transform:rotate(-14deg) scale(1.12)}
+body[data-lay="ultra"] .mk2 .mk2-tool.on .uiswitch{background:var(--u-accent);
+  box-shadow:0 2px 9px color-mix(in srgb,var(--u-accent) 42%,transparent)}
+/* fitas somem/voltam suaves, sem engasgar */
+.washi,.sticker,.covertape{transition:opacity .38s ease,scale .38s cubic-bezier(.34,1.3,.4,1)}
+body.tape-off .washi,body.tape-off .sticker,body.tape-off .covertape{
+  display:block!important;opacity:0!important;scale:.72;pointer-events:none!important}
+@keyframes fitaEntra{from{opacity:0;scale:.6}to{scale:1}}
+.washi,.sticker{animation:fitaEntra .42s cubic-bezier(.34,1.35,.4,1) both}
+@media (prefers-reduced-motion:reduce){
+  .mk2 .mk2-tool .uiswitch i,.washi,.sticker{transition:none;animation:none}}
