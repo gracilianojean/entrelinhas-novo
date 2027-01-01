@@ -1,0 +1,665 @@
+/* ============================================================
+   ENTRELINHAS — 15 LAYOUTS NOVOS (espaço de teste)
+   Um por referência enviada pelo Jean: estilo/estrutura apenas,
+   sem copiar marca, texto nem arte. Camada de apresentação por
+   cima do site 3.37 — nenhuma nota/dado é tocado. "Original"
+   remove a camada e volta ao layout do site publicado.
+   Os 50 layouts antigos foram removidos por completo.
+   Botões Modos/Layouts: embaixo do nome, pequenos e discretos,
+   em todos os layouts e no Original (pedido do Jean).
+   ============================================================ */
+
+/* ---------- botões embaixo do nome: pequenos e discretos ---------- */
+.d37-under{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;flex-wrap:wrap;margin-top:8px}
+.d37-under .modos-chip,.d37-under .l14-open{
+  width:auto!important;flex:none!important;min-height:24px!important;height:auto!important;padding:2px 8px!important;
+  font-size:11px!important;font-weight:500!important;letter-spacing:0;
+  text-transform:none!important;border-radius:999px!important;box-shadow:none!important;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;line-height:1.2;opacity:.82}
+.d37-under .modos-chip .icn{width:11px;height:11px;opacity:.7}
+.d37-under .apoie-mini{margin-left:auto}
+.l14-open{border:1px solid #d8dbdd;background:transparent;color:#5a6066;font-family:inherit}
+[data-theme="dark"] .l14-open{border-color:#3a4046;color:#b9bfc5}
+.l14-open .l14-dot{width:5px;height:5px;border-radius:50%;background:#b8860b;flex:none;opacity:.75}
+.l14-open:active{transform:scale(.97)}
+
+/* ---------- base: tokens do layout ativo ---------- */
+body[data-l14]{
+  --ds-bg:var(--l14-bg);--ds-panel:var(--l14-panel);--ds-card:var(--l14-card);
+  --ds-ink:var(--l14-ink);--ds-ink-2:var(--l14-ink2);--ds-muted:var(--l14-muted);
+  --ds-accent:var(--l14-accent);--ds-accent-2:var(--l14-accent);
+  --ds-on-accent:var(--l14-onaccent);--ds-border:var(--l14-border);
+  --ds-soft:var(--l14-soft);--ds-soft-2:var(--l14-soft2);--ds-glass:var(--l14-glass);
+  --bg:var(--l14-bg);--panel:var(--l14-panel);--card:var(--l14-card);
+  --ink:var(--l14-ink);--ink2:var(--l14-ink2);--muted:var(--l14-muted);
+  --accent:var(--l14-accent);--accent2:var(--l14-accent);--border:var(--l14-border);
+  --soft:var(--l14-soft);--soft2:var(--l14-soft2);--glass:var(--l14-glass);
+  background:var(--l14-bg);color:var(--l14-ink);
+  transition:background-color .45s ease,color .45s ease;
+  overflow-x:hidden}
+body[data-l14] #side{background:transparent;overflow-x:hidden}
+body[data-l14] .d37-title{color:var(--l14-ink)!important}
+body[data-l14] .d37-quote,body[data-l14] .d37-linhas i{color:var(--l14-accent)!important}
+body[data-l14] .d37-linhas{color:var(--l14-accent)}
+body[data-l14] .d37-date{color:var(--l14-muted)}
+body[data-l14] .diario-mast.home37{border-bottom-color:var(--l14-border);position:relative}
+body[data-l14] .d37-under .modos-chip,body[data-l14] .d37-under .l14-open{
+  border:1px solid color-mix(in srgb,var(--l14-ink) 22%,transparent)!important;
+  background:transparent!important;color:var(--l14-ink2)!important}
+body[data-l14] .l14-open .l14-dot{background:var(--l14-accent)}
+body[data-l14] .apoie-mini{color:var(--l14-muted)!important}
+body[data-l14] .nc-prev,body[data-l14] .gprev{color:var(--l14-ink2)}
+body[data-l14] .nc-meta,body[data-l14] .gdate,body[data-l14] .nc-rel{color:var(--l14-muted)}
+body[data-l14] .note-card{transition:transform .28s cubic-bezier(.2,.9,.25,1),box-shadow .28s ease,background-color .4s ease}
+body[data-l14] .note-card:active{transform:scale(.985)}
+body[data-l14] ::selection{background:var(--l14-accent);color:var(--l14-onaccent)}
+body[data-l14] .sidecount{color:var(--l14-muted)}
+/* nota com cor própria mantém texto legível */
+body[data-l14] .note-card.card-dark .nc-title,body[data-l14] .note-card.card-dark .gtitle,
+body[data-l14] .note-card.card-dark .nc-prev,body[data-l14] .note-card.card-dark .gprev{color:#f7f7f2}
+body[data-l14] .note-card.card-dark .nc-meta,body[data-l14] .note-card.card-dark .gdate,
+body[data-l14] .note-card.card-dark .nc-rel{color:rgba(247,247,242,.85)}
+body[data-l14] .note-card.card-light .nc-title,body[data-l14] .note-card.card-light .gtitle,
+body[data-l14] .note-card.card-light .nc-prev,body[data-l14] .note-card.card-light .gprev{color:#1d2126}
+body[data-l14] .note-card.card-light .nc-meta,body[data-l14] .note-card.card-light .gdate,
+body[data-l14] .note-card.card-light .nc-rel{color:rgba(29,33,38,.78)}
+@keyframes l14Up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes l14Left{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes l14Scale{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes l14Tilt{from{opacity:0;transform:rotate(-2deg) translateY(12px)}to{opacity:1;transform:none}}
+@keyframes l14Flip{from{opacity:0;transform:perspective(700px) rotateX(12deg);transform-origin:top}to{opacity:1;transform:none}}
+body.l14-switching #side{animation:l14Scale .38s ease both}
+
+/* ============================================================
+   1 · PÔSTER QUEBRADO — título gigante empilhado, spray lima,
+   palavra itálica, microtexto nas margens
+   ============================================================ */
+body[data-l14="1"]{background-image:
+  radial-gradient(circle at 0 0,color-mix(in srgb,#b7e62e 55%,transparent) 0,transparent 180px),
+  radial-gradient(circle at 100% 100%,color-mix(in srgb,#b7e62e 45%,transparent) 0,transparent 200px)}
+body[data-l14="1"] .diario-mast.home37{border-bottom:0;padding-top:16px}
+body[data-l14="1"] .d37-date{text-transform:uppercase;letter-spacing:.16em;font-size:9.5px}
+body[data-l14="1"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:900;
+  font-size:clamp(44px,13.5vw,64px);line-height:.88;letter-spacing:-.045em;text-transform:uppercase;transform:scaleY(1.12);transform-origin:left center}
+body[data-l14="1"] .d37-linhas{font-family:"EB Garamond",Georgia,serif;font-style:italic;
+  text-transform:lowercase;letter-spacing:-.02em}
+body[data-l14="1"] .diario-mast.home37::after{content:"ENTRELINHAS · NOTAS · POESIA · ENTRELINHAS · NOTAS · POESIA";
+  display:block;margin-top:12px;font-size:8.5px;letter-spacing:.22em;color:var(--l14-muted);
+  white-space:nowrap;overflow:hidden}
+body[data-l14="1"] .note-card{background:var(--l14-card);border:0;border-top:3px solid var(--l14-ink);
+  border-radius:2px;box-shadow:none;animation:l14Up .5s cubic-bezier(.2,.9,.25,1) both}
+body[data-l14="1"] .nc-title,body[data-l14="1"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:800;font-size:21px;letter-spacing:-.02em;line-height:1.1}
+body[data-l14="1"] .gcover{border-radius:2px}
+body[data-l14="1"] .topbox{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+
+/* ============================================================
+   2 · SÉPIA RASGADO — papel vintage, serifada em caixa-alta,
+   citações itálicas, filete ornamental, bordas rasgadas
+   ============================================================ */
+body[data-l14="2"] .diario-mast.home37{text-align:center;border-bottom:0;
+  background:var(--l14-card);padding:22px 16px 18px;margin-top:10px;
+  clip-path:polygon(0 3%,4% 0,18% 2%,34% 0,52% 2%,70% 0,86% 2%,100% 0,100% 97%,88% 100%,70% 98%,50% 100%,30% 98%,14% 100%,0 98%)}
+body[data-l14="2"] .d37-date{justify-content:center}
+body[data-l14="2"] .d37-title{font-family:"Playfair Display",Georgia,serif;text-transform:uppercase;
+  letter-spacing:.04em;font-size:clamp(30px,9vw,42px)}
+body[data-l14="2"] .d37-under{justify-content:center!important}
+body[data-l14="2"] .d37-under .apoie-mini{margin-left:0}
+body[data-l14="2"] .diario-mast.home37::after{content:"— ∞ —";display:block;margin-top:10px;
+  color:var(--l14-accent);font-family:"EB Garamond",serif;font-size:17px}
+body[data-l14="2"] .note-card{background:var(--l14-card);border:1px solid var(--l14-border);
+  border-radius:2px;box-shadow:0 8px 20px color-mix(in srgb,var(--l14-ink) 14%,transparent);
+  clip-path:polygon(0 1.5%,6% 0,30% 1%,55% 0,80% 1%,100% 0,100% 98.5%,82% 100%,55% 99%,28% 100%,8% 99%,0 100%);
+  animation:l14Tilt .55s ease both}
+body[data-l14="2"] .nc-title,body[data-l14="2"] .gtitle{font-family:"Playfair Display",Georgia,serif;
+  text-transform:uppercase;letter-spacing:.03em;font-size:18px}
+body[data-l14="2"] .nc-prev,body[data-l14="2"] .gprev{font-family:"EB Garamond",Georgia,serif;
+  font-style:italic;font-size:16.5px;line-height:1.45}
+body[data-l14="2"] .gcover{transform:rotate(-.6deg);border-radius:2px}
+
+/* ============================================================
+   3 · COLAGEM RECORTADA — sans pesado à esquerda, formas
+   rasgadas coloridas, círculo, seta desenhada, cartões tortos
+   ============================================================ */
+body[data-l14="3"] .diario-mast.home37{border-bottom:0;padding-top:18px;overflow:visible}
+body[data-l14="3"] .diario-mast.home37::before{content:"";position:absolute;right:-14px;top:-6px;
+  width:118px;height:150px;background:#a794d8;opacity:.85;z-index:0;
+  clip-path:polygon(22% 0,100% 6%,92% 58%,100% 100%,30% 92%,8% 46%)}
+body[data-l14="3"] .diario-mast.home37::after{content:"↘";position:absolute;right:16px;bottom:34px;
+  font-family:Caveat,cursive;font-size:38px;color:var(--l14-ink);transform:rotate(8deg);z-index:0}
+body[data-l14="3"] .d37-main,body[data-l14="3"] .d37-date{position:relative;z-index:1}
+body[data-l14="3"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:900;
+  letter-spacing:-.04em;font-size:clamp(40px,12vw,56px);line-height:.95}
+body[data-l14="3"] .note-card{background:var(--l14-card);border:0;border-radius:4px;
+  box-shadow:0 10px 24px color-mix(in srgb,var(--l14-ink) 13%,transparent);
+  clip-path:polygon(0 1%,5% 0,40% .6%,75% 0,100% 1%,99.4% 60%,100% 99%,70% 100%,35% 99.4%,4% 100%,0 98%);
+  animation:l14Tilt .5s ease both}
+body[data-l14="3"] .note-card:nth-child(even){transform:rotate(.5deg)}
+body[data-l14="3"] .note-card:nth-child(odd){transform:rotate(-.4deg)}
+body[data-l14="3"] .nc-title,body[data-l14="3"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:800;letter-spacing:-.02em;font-size:20px}
+
+/* ============================================================
+   4 · PRETO E BRANCO — manchete enorme, grade fina,
+   menu miúdo à direita, rodapé tipográfico espaçado
+   ============================================================ */
+body[data-l14="4"] #side{background-image:
+  linear-gradient(color-mix(in srgb,var(--l14-ink) 7%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--l14-ink) 7%,transparent) 1px,transparent 1px);
+  background-size:26px 26px}
+body[data-l14="4"] .diario-mast.home37{border-bottom:2px solid var(--l14-ink);padding-top:14px}
+body[data-l14="4"] .d37-date{text-align:right;justify-content:flex-end;text-transform:uppercase;
+  letter-spacing:.18em;font-size:9.5px}
+body[data-l14="4"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:800;
+  text-transform:uppercase;font-size:clamp(38px,11.5vw,54px);line-height:.96;letter-spacing:-.02em}
+body[data-l14="4"] .d37-linhas{color:var(--l14-ink)}
+body[data-l14="4"] .note-card{background:transparent;border:0;
+  border-bottom:1px solid var(--l14-border);border-radius:0;box-shadow:none;margin:0;
+  padding:16px 2px;animation:l14Up .45s ease both}
+body[data-l14="4"] .nc-title,body[data-l14="4"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.01em;font-size:18px}
+body[data-l14="4"] .gcover{filter:grayscale(1);border-radius:0}
+body[data-l14="4"] .sidecount{text-transform:uppercase;letter-spacing:.3em;font-size:10px}
+body[data-l14="4"] .topbox{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+
+/* ============================================================
+   5 · PAINEL NUMERADO — dashboard denso, blocos coloridos,
+   números grandes, listas numeradas, faixa larga embaixo
+   ============================================================ */
+body[data-l14="5"] .diario-mast.home37{background:#161616;color:#fff;border:2.5px solid #161616;
+  border-radius:14px;padding:16px;margin-top:10px;box-shadow:5px 5px 0 var(--l14-accent)}
+body[data-l14="5"] .d37-title{color:#fff!important;font-family:Inter,system-ui,sans-serif;
+  font-weight:900;font-style:italic;letter-spacing:-.03em;font-size:clamp(34px,10.5vw,48px)}
+body[data-l14="5"] .d37-linhas{color:#ffe45c}
+body[data-l14="5"] .d37-date{color:#cfc9b8}
+body[data-l14="5"] .d37-under .modos-chip,body[data-l14="5"] .d37-under .l14-open{
+  border-color:#fff!important;color:#fff!important}
+body[data-l14="5"] .apoie-mini{color:#cfc9b8!important}
+body[data-l14="5"] #noteList{counter-reset:l14num}
+body[data-l14="5"] .note-card{background:var(--l14-card);border:2px solid var(--l14-ink);
+  border-radius:12px;box-shadow:3px 3px 0 var(--l14-ink);padding-left:58px;
+  counter-increment:l14num;animation:l14Up .4s ease both}
+body[data-l14="5"] .note-card::before{content:counter(l14num,decimal-leading-zero);
+  position:absolute;left:12px;top:14px;font-family:Inter,system-ui,sans-serif;font-weight:900;
+  font-size:20px;background:#ffe45c;color:#161616;border:2px solid #161616;border-radius:8px;
+  padding:2px 6px;z-index:2;line-height:1.15}
+body[data-l14="5"] #noteList .note-card:nth-child(4n+2)::before{background:#7dd3fc}
+body[data-l14="5"] #noteList .note-card:nth-child(4n+3)::before{background:#86efac}
+body[data-l14="5"] #noteList .note-card:nth-child(4n)::before{background:#fca5a5}
+body[data-l14="5"] .gcard{padding-left:58px}
+body[data-l14="5"] .nc-title,body[data-l14="5"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:800;font-size:18px}
+body[data-l14="5"] .sidecount{background:var(--l14-accent);color:#fff;border:2px solid var(--l14-ink);
+  border-radius:12px;padding:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+
+/* ============================================================
+   6 · NEON INGRESSO — neon ácido + preto, tipografia bolha,
+   cartão-ingresso com código de barras
+   ============================================================ */
+body[data-l14="6"] .diario-mast.home37{border-bottom:0;padding-top:18px}
+body[data-l14="6"] .d37-title{font-family:"Nunito Sans",system-ui,sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:-.03em;font-size:clamp(38px,11.5vw,54px);
+  line-height:.92;transform:rotate(-1.6deg);transform-origin:left center}
+body[data-l14="6"] .d37-date{text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:700}
+body[data-l14="6"] .note-card{background:var(--l14-card);color:#101204;
+  border:2.5px solid #101204;border-radius:18px;box-shadow:5px 5px 0 #101204;
+  padding-bottom:44px;animation:l14Scale .45s ease both}
+body[data-l14="6"] .note-card::after{content:"";position:absolute;left:16px;right:16px;bottom:12px;height:22px;
+  background:repeating-linear-gradient(90deg,#101204 0 3px,transparent 3px 6px,#101204 6px 7px,transparent 7px 12px,#101204 12px 16px,transparent 16px 19px)}
+body[data-l14="6"] .note-card .nc-title,body[data-l14="6"] .note-card .gtitle{
+  font-family:"Nunito Sans",system-ui,sans-serif;font-weight:900;text-transform:uppercase;
+  letter-spacing:-.01em;font-size:20px;color:#101204}
+body[data-l14="6"] .note-card .nc-prev,body[data-l14="6"] .note-card .gprev{color:#2c3008}
+body[data-l14="6"] .note-card .nc-meta,body[data-l14="6"] .note-card .gdate,
+body[data-l14="6"] .note-card .nc-rel{color:#454a12;text-transform:uppercase;
+  letter-spacing:.1em;font-size:10.5px;font-weight:700}
+body[data-l14="6"] .gcover{border-radius:15px 15px 0 0;border-bottom:2.5px solid #101204}
+body[data-l14="6"] .topbox{border:2.5px solid var(--l14-ink);border-radius:18px}
+
+/* ============================================================
+   7 · RESPIRO ARREDONDADO — muito respiro, cartões coloridos
+   arredondados, pílulas, setas em círculos, índice numerado
+   ============================================================ */
+body[data-l14="7"] .diario-mast.home37{border-bottom:0;padding:22px 4px 10px}
+body[data-l14="7"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:700;
+  letter-spacing:-.035em;font-size:clamp(38px,11.5vw,52px)}
+body[data-l14="7"] .d37-date{background:var(--l14-soft);border-radius:999px;
+  padding:5px 12px;width:fit-content;font-weight:700}
+body[data-l14="7"] .gallery{gap:18px}
+body[data-l14="7"] .note-card{background:var(--l14-card);border:1px solid var(--l14-border);
+  border-radius:26px;box-shadow:0 14px 34px color-mix(in srgb,var(--l14-ink) 10%,transparent);
+  padding:18px;animation:l14Up .55s cubic-bezier(.2,.9,.25,1) both}
+body[data-l14="7"] #noteList .note-card:nth-child(3n+1){border-top:7px solid #f97316}
+body[data-l14="7"] #noteList .note-card:nth-child(3n+2){border-top:7px solid #8b5cf6}
+body[data-l14="7"] #noteList .note-card:nth-child(3n){border-top:7px solid #84cc16}
+body[data-l14="7"] .note-card::after{content:"↗";position:absolute;right:14px;bottom:12px;
+  width:30px;height:30px;border:1.5px solid var(--l14-border);border-radius:50%;
+  display:grid;place-items:center;font-size:15px;color:var(--l14-ink2);
+  background:var(--l14-card)}
+body[data-l14="7"] .nc-title,body[data-l14="7"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:700;font-size:19px;letter-spacing:-.01em}
+body[data-l14="7"] .gcover{border-radius:20px}
+body[data-l14="7"] .topbox{border-radius:26px}
+
+/* ============================================================
+   8 · BORDÔ EDITORIAL — título condensado gigante, círculo,
+   grade com legenda itálica, faixas escuras de seção
+   ============================================================ */
+body[data-l14="8"] .diario-mast.home37{background:#5c0e2a;color:#f7ead9;border:0;
+  padding:20px 16px 18px;margin:10px -4px 14px;overflow:hidden}
+[data-theme="dark"] body[data-l14="8"] .diario-mast.home37{background:#1d0610}
+body[data-l14="8"] .diario-mast.home37::before{content:"";position:absolute;right:-64px;top:-8px;
+  width:118px;height:118px;border-radius:50%;background:#e8e33c;opacity:.92;z-index:0}
+body[data-l14="8"] .d37-main,body[data-l14="8"] .d37-date{position:relative;z-index:1}
+body[data-l14="8"] .d37-title{color:#f7ead9!important;font-family:Inter,system-ui,sans-serif;
+  font-weight:900;text-transform:uppercase;letter-spacing:-.045em;
+  font-size:clamp(34px,10.5vw,48px);line-height:.92}
+body[data-l14="8"] .d37-linhas,body[data-l14="8"] .d37-quote,body[data-l14="8"] .d37-linhas i{color:#e8e33c!important}
+body[data-l14="8"] .d37-date{color:#e8cfb8;text-transform:uppercase;letter-spacing:.16em;font-size:9.5px}
+body[data-l14="8"] .d37-under .modos-chip,body[data-l14="8"] .d37-under .l14-open{
+  border-color:#f7ead9!important;color:#f7ead9!important}
+body[data-l14="8"] .apoie-mini{color:#e8cfb8!important}
+body[data-l14="8"] .gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+body[data-l14="8"] .note-card{background:var(--l14-card);border:1px solid var(--l14-border);
+  border-radius:2px;box-shadow:none;animation:l14Up .5s ease both}
+body[data-l14="8"] .nc-title,body[data-l14="8"] .gtitle{font-family:"EB Garamond",Georgia,serif;
+  font-style:italic;font-weight:600;font-size:20px}
+body[data-l14="8"] .nc-meta,body[data-l14="8"] .gdate{text-transform:uppercase;
+  letter-spacing:.14em;font-size:9.5px}
+body[data-l14="8"] .gcover{border-radius:0;height:clamp(120px,36vw,170px)}
+body[data-l14="8"] .covertitle,body[data-l14="9"] .covertitle{font-size:19px!important;line-height:1.15;padding:0 8px}
+body[data-l14="8"] .gtitle{font-size:18px}
+body[data-l14="8"] .gfoot,body[data-l14="9"] .gfoot{padding:10px 10px 12px}
+body[data-l14="8"] .sidecount{background:#5c0e2a;color:#f7ead9;padding:12px 14px;
+  text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+[data-theme="dark"] body[data-l14="8"] .sidecount{background:#1d0610}
+
+/* ============================================================
+   9 · VERMELHO ESTRELA — título pesado gigante, estrelas,
+   selos ovais inclinados, mini-cartões numerados
+   ============================================================ */
+body[data-l14="9"] .diario-mast.home37{border:1.5px solid var(--l14-ink);border-radius:20px;
+  background:var(--l14-card);padding:20px 16px 16px;margin-top:10px;overflow:hidden}
+body[data-l14="9"] .diario-mast.home37::before{content:"✦";position:absolute;left:12px;top:8px;
+  color:var(--l14-accent);font-size:26px;transform:rotate(-14deg)}
+body[data-l14="9"] .diario-mast.home37::after{content:"✦";position:absolute;right:18px;bottom:12px;
+  color:var(--l14-ink);font-size:20px;transform:rotate(16deg)}
+body[data-l14="9"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:-.04em;color:var(--l14-accent)!important;
+  font-size:clamp(34px,10.5vw,48px);line-height:.92;text-align:center}
+body[data-l14="9"] .d37-linhas{color:var(--l14-accent)}
+body[data-l14="9"] .d37-date{justify-content:center}
+body[data-l14="9"] .d37-date .d37-wd{border:1.5px solid var(--l14-ink);border-radius:50%;
+  padding:4px 14px;transform:rotate(-3deg)}
+body[data-l14="9"] .d37-under{justify-content:center!important}
+body[data-l14="9"] .d37-under .apoie-mini{margin-left:0}
+body[data-l14="9"] #noteList{counter-reset:l14num}
+body[data-l14="9"] .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body[data-l14="9"] .note-card{background:var(--l14-card);border:1.5px solid var(--l14-border);
+  border-radius:16px;box-shadow:none;counter-increment:l14num;animation:l14Scale .45s ease both}
+body[data-l14="9"] .note-card::before{content:counter(l14num,decimal-leading-zero);
+  position:absolute;right:12px;bottom:10px;font-family:Inter,system-ui,sans-serif;font-weight:900;
+  font-size:22px;color:var(--l14-accent);z-index:2;line-height:1}
+body[data-l14="9"] .nc-title,body[data-l14="9"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:16px}
+body[data-l14="9"] .gcover{border-radius:14px 14px 0 0;height:clamp(110px,34vw,160px)}
+
+/* ============================================================
+   10 · REVISTA EM FAIXA — faixa vertical, título condensado,
+   texto vertical na margem, fotos P&B, número gigante
+   ============================================================ */
+body[data-l14="10"] .diario-mast.home37{border-bottom:0;padding:18px 8px 16px 52px;overflow:hidden}
+body[data-l14="10"] .diario-mast.home37::before{content:"ENTRELINHAS · NOTAS";
+  position:absolute;left:0;top:0;bottom:0;width:38px;background:var(--l14-accent);
+  color:var(--l14-onaccent);writing-mode:vertical-rl;transform:rotate(180deg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;letter-spacing:.34em}
+body[data-l14="10"] .diario-mast.home37::after{content:"10";position:absolute;right:2px;bottom:-22px;
+  font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:104px;line-height:1;
+  color:var(--l14-accent);opacity:.16;pointer-events:none}
+body[data-l14="10"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:800;
+  text-transform:uppercase;letter-spacing:-.03em;font-size:clamp(34px,10.5vw,48px);line-height:.95}
+body[data-l14="10"] .d37-date{text-transform:uppercase;letter-spacing:.14em;font-size:9.5px}
+body[data-l14="10"] .note-card{background:var(--l14-card);border:0;
+  border-left:6px solid var(--l14-accent);border-bottom:1px solid var(--l14-border);
+  border-radius:0;box-shadow:none;margin:0;padding:15px 14px;animation:l14Left .45s ease both}
+body[data-l14="10"] .nc-title,body[data-l14="10"] .gtitle{font-family:Inter,system-ui,sans-serif;
+  font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:18px}
+body[data-l14="10"] .nc-prev,body[data-l14="10"] .gprev{font-size:13.5px;line-height:1.5}
+body[data-l14="10"] .gcover{filter:grayscale(1);border-radius:0}
+body[data-l14="10"] .topbox{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+
+/* ============================================================
+   11 · DIÁRIO DE CAMPO — kraft rasgado, fita adesiva,
+   polaroides inclinadas, letra manuscrita, papel pautado
+   ============================================================ */
+body[data-l14="11"] .diario-mast.home37{background:var(--l14-soft);border:0;
+  padding:22px 18px 18px;margin-top:12px;transform:rotate(-.6deg);
+  clip-path:polygon(0 4%,5% 0,30% 2%,58% 0,84% 2%,100% 0,100% 96%,86% 100%,58% 98%,30% 100%,8% 98%,0 100%)}
+body[data-l14="11"] .d37-title{font-family:Caveat,cursive;font-weight:700;
+  font-size:clamp(44px,13vw,60px);line-height:1}
+body[data-l14="11"] .d37-date{font-family:Caveat,cursive;font-size:17px}
+body[data-l14="11"] .note-card{background:var(--l14-card);border:1px solid var(--l14-border);
+  border-radius:3px;box-shadow:0 10px 22px color-mix(in srgb,var(--l14-ink) 16%,transparent);
+  animation:l14Tilt .55s ease both}
+body[data-l14="11"] .note-card:nth-child(even){transform:rotate(.8deg)}
+body[data-l14="11"] .note-card:nth-child(odd){transform:rotate(-.7deg)}
+body[data-l14="11"] .note-card::before{content:"";position:absolute;left:50%;top:-9px;
+  width:76px;height:19px;transform:translateX(-50%) rotate(-3deg);z-index:3;
+  background:color-mix(in srgb,#e8d5a0 78%,transparent);
+  border-left:1px dashed color-mix(in srgb,var(--l14-ink) 25%,transparent);
+  border-right:1px dashed color-mix(in srgb,var(--l14-ink) 25%,transparent)}
+body[data-l14="11"] .nc-title,body[data-l14="11"] .gtitle{font-family:Caveat,cursive;
+  font-weight:700;font-size:25px;line-height:1.1}
+body[data-l14="11"] .nc-prev,body[data-l14="11"] .gprev{
+  background-image:repeating-linear-gradient(0deg,transparent 0 23px,
+  color-mix(in srgb,var(--l14-accent) 22%,transparent) 23px 24px);line-height:24px}
+body[data-l14="11"] .gcard{padding:10px 10px 16px}
+body[data-l14="11"] .gcover{border-radius:2px}
+body[data-l14="11"] .gfoot{text-align:center}
+
+/* ============================================================
+   12 · NATUREZA ORGÂNICA — formas orgânicas, círculos,
+   moldura fina deslocada, texto vertical, número no canto
+   ============================================================ */
+body[data-l14="12"] .diario-mast.home37{border-bottom:0;padding:20px 8px 16px 44px;overflow:hidden}
+body[data-l14="12"] .diario-mast.home37::before{content:"NOTAS";position:absolute;left:4px;top:14px;
+  writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:800;
+  letter-spacing:.4em;color:var(--l14-muted)}
+body[data-l14="12"] .diario-mast.home37::after{content:"";position:absolute;right:-54px;top:-28px;
+  width:140px;height:140px;background:#f0644a;opacity:.88;z-index:0;
+  border-radius:58% 42% 55% 45%/48% 56% 44% 52%}
+body[data-l14="12"] .d37-main,body[data-l14="12"] .d37-date{position:relative;z-index:1}
+body[data-l14="12"] .d37-title{font-family:"EB Garamond",Georgia,serif;font-weight:700;
+  font-size:clamp(40px,12vw,56px)}
+body[data-l14="12"] #noteList{counter-reset:l14num}
+body[data-l14="12"] .note-card{background:var(--l14-card);border:1px solid var(--l14-border);
+  border-radius:30px 8px 30px 8px;box-shadow:0 12px 28px color-mix(in srgb,var(--l14-ink) 12%,transparent);
+  counter-increment:l14num;animation:l14Up .55s ease both}
+body[data-l14="12"] .note-card::after{content:counter(l14num,decimal-leading-zero);
+  position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:800;
+  letter-spacing:.14em;color:var(--l14-muted)}
+body[data-l14="12"] .gcard{outline:1px solid var(--l14-accent);outline-offset:4px}
+body[data-l14="12"] .gcover{border-radius:26px 6px 0 0;position:relative}
+body[data-l14="12"] .nc-title,body[data-l14="12"] .gtitle{font-family:"EB Garamond",Georgia,serif;
+  font-weight:700;font-size:21px}
+
+/* ============================================================
+   13 · BLUEPRINT DE PROCESSO — azul vivo, nome creme gigante,
+   número vazado em círculo, régua na margem, papel quadriculado
+   ============================================================ */
+body[data-l14="13"] #side{padding-left:34px}
+body[data-l14="13"] .diario-mast.home37{border-bottom:1px solid var(--l14-border);
+  padding:20px 4px 16px;overflow:hidden}
+body[data-l14="13"] .diario-mast.home37::before{content:"13";position:absolute;right:2px;top:2px;
+  width:74px;height:74px;border:1.5px solid var(--l14-ink);border-radius:50%;
+  display:grid;place-items:center;font-family:Inter,system-ui,sans-serif;font-weight:800;
+  font-size:30px;color:transparent;-webkit-text-stroke:1.5px var(--l14-ink);opacity:.9}
+body[data-l14="13"] .diario-mast.home37::after{content:"NOTAS · RASCUNHO · PROCESSO";
+  display:block;margin-top:12px;padding-top:8px;border-top:1px solid var(--l14-border);
+  font-size:9px;font-weight:700;letter-spacing:.24em;color:var(--l14-muted)}
+body[data-l14="13"] .d37-title{font-family:Inter,system-ui,sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:-.04em;font-size:clamp(29px,9vw,42px);line-height:.92;max-width:calc(100% - 70px)}
+body[data-l14="13"] .d37-linhas{color:var(--l14-ink)}
+body[data-l14="13"] .d37-date{text-transform:uppercase;letter-spacing:.16em;font-size:9.5px}
+body[data-l14="13"] #noteList{background:#f3ead2;border-radius:3px;
+  padding:14px 12px;margin-top:6px;color:#33302a;
+  background-image:linear-gradient(color-mix(in srgb,#1673c8 16%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,#1673c8 16%,transparent) 1px,transparent 1px);
+  background-size:22px 22px;box-shadow:6px 6px 0 color-mix(in srgb,#000 35%,transparent)}
+body[data-l14="13"] .note-card{background:color-mix(in srgb,#f3ead2 82%,transparent);
+  border:1px solid #cbbd97;border-radius:3px;box-shadow:4px 4px 0 color-mix(in srgb,#000 22%,transparent);
+  color:#33302a;animation:l14Flip .5s ease both}
+body[data-l14="13"] .note-card .nc-title,body[data-l14="13"] .note-card .gtitle{
+  font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.015em;
+  font-size:19px;color:#26231d}
+body[data-l14="13"] .note-card .nc-prev,body[data-l14="13"] .note-card .gprev{color:#4c4638}
+body[data-l14="13"] .note-card .nc-meta,body[data-l14="13"] .note-card .gdate,
+body[data-l14="13"] .note-card .nc-rel,body[data-l14="13"] .note-card .nc-tags{font-family:Caveat,cursive;font-size:16px;color:#5f4f33}
+body[data-l14="13"] .topbox{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+/* régua vertical de medidas na margem esquerda */
+body[data-l14="13"]::before{content:"";position:fixed;left:8px;top:0;bottom:0;width:14px;z-index:1;
+  pointer-events:none;opacity:.75;
+  background:repeating-linear-gradient(0deg,var(--l14-ink) 0 1px,transparent 1px 12px),
+  repeating-linear-gradient(0deg,var(--l14-ink) 0 1px,transparent 1px 60px);
+  background-size:7px 100%,14px 100%;background-repeat:no-repeat}
+
+
+/* ============================================================
+   14 · AQUA E VERMELHO — colunas verticais numeradas da paleta,
+   serifada itálica, cartões com faixa de cor à esquerda
+   ============================================================ */
+body[data-l14="14"] .diario-mast.home37{border-bottom:0;padding:20px 76px 16px 4px;overflow:hidden}
+body[data-l14="14"] .diario-mast.home37::before{content:"1  2  3  4";position:absolute;right:0;top:0;bottom:0;width:64px;
+  background:linear-gradient(90deg,#a8dadc 0 25%,#457b9d 25% 50%,#f1faee 50% 75%,#e63946 75%);
+  color:#1d3557;font-size:10px;font-weight:800;letter-spacing:.32em;text-align:center;padding-top:12px}
+body[data-l14="14"] .d37-title{font-family:"EB Garamond",Georgia,serif;font-style:italic;
+  font-weight:600;font-size:clamp(38px,11.5vw,52px);line-height:1}
+body[data-l14="14"] .d37-linhas{color:var(--l14-accent)}
+body[data-l14="14"] .d37-date{text-transform:uppercase;letter-spacing:.16em;font-size:9.5px}
+body[data-l14="14"] .note-card{background:var(--l14-card);border:1px solid var(--l14-border);
+  border-left:10px solid #457b9d;border-radius:14px;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--l14-ink) 10%,transparent);
+  animation:l14Up .5s cubic-bezier(.2,.9,.25,1) both}
+body[data-l14="14"] #noteList .note-card:nth-child(4n+2){border-left-color:#a8dadc}
+body[data-l14="14"] #noteList .note-card:nth-child(4n+3){border-left-color:#e63946}
+body[data-l14="14"] #noteList .note-card:nth-child(4n){border-left-color:#1d3557}
+body[data-l14="14"] .nc-title,body[data-l14="14"] .gtitle{font-family:"EB Garamond",Georgia,serif;
+  font-weight:700;font-size:21px}
+body[data-l14="14"] .gcover{border-radius:10px}
+body[data-l14="14"] .sidecount{text-transform:uppercase;letter-spacing:.24em;font-size:10.5px}
+
+/* ============================================================
+   15 · VERDE FLORESTA — blocos arredondados empilhados e
+   deslocados: verde, marfim e carvão, serifada à direita
+   ============================================================ */
+body[data-l14="15"] .diario-mast.home37{background:#3d634d;color:#f3ecda;border:0;
+  border-radius:26px;padding:22px 20px 18px;margin-top:12px;text-align:right;
+  box-shadow:0 16px 34px color-mix(in srgb,#272928 28%,transparent)}
+body[data-l14="15"] .d37-title{color:#f3ecda!important;font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(34px,10.5vw,46px)}
+body[data-l14="15"] .d37-linhas,body[data-l14="15"] .d37-quote,body[data-l14="15"] .d37-linhas i{color:#cfe3d4!important}
+body[data-l14="15"] .d37-date{color:#d8e6da;justify-content:flex-end}
+body[data-l14="15"] .d37-under{justify-content:flex-end!important}
+body[data-l14="15"] .d37-under .modos-chip,body[data-l14="15"] .d37-under .l14-open{
+  border-color:#f3ecda!important;color:#f3ecda!important}
+body[data-l14="15"] .apoie-mini{color:#d8e6da!important}
+body[data-l14="15"] .note-card{border:0;border-radius:24px;padding:18px;
+  box-shadow:0 14px 30px color-mix(in srgb,#272928 18%,transparent);
+  animation:l14Up .55s cubic-bezier(.2,.9,.25,1) both}
+body[data-l14="15"] #noteList .note-card:nth-child(3n+1){background:#3d634d;color:#f3ecda;margin-right:18px}
+body[data-l14="15"] #noteList .note-card:nth-child(3n+2){background:#fdf8ec;color:#272928;margin-left:18px}
+body[data-l14="15"] #noteList .note-card:nth-child(3n){background:#272928;color:#f3ecda;margin-right:18px}
+body[data-l14="15"] .note-card .nc-title,body[data-l14="15"] .note-card .gtitle{
+  font-family:"Playfair Display",Georgia,serif;font-size:20px;color:inherit}
+body[data-l14="15"] .note-card .nc-prev,body[data-l14="15"] .note-card .gprev{color:inherit;opacity:.88}
+body[data-l14="15"] .note-card .nc-meta,body[data-l14="15"] .note-card .gdate,
+body[data-l14="15"] .note-card .nc-rel{color:inherit;opacity:.75}
+body[data-l14="15"] .gcover{border-radius:18px}
+body[data-l14="15"] .gallery .note-card{margin-left:0;margin-right:0}
+
+/* ---------- seletor de layouts (organizado, sem bagunça) ---------- */
+.l14-backdrop{position:fixed;inset:0;background:rgba(10,12,10,.48);z-index:200;
+  animation:l14Fade .2s ease both}
+.l14-sheet{position:fixed;left:0;right:0;bottom:0;z-index:201;max-height:88dvh;
+  display:flex;flex-direction:column;background:#fdfcf8;color:#22241f;
+  border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.3);
+  animation:l14SheetUp .32s cubic-bezier(.2,.9,.25,1) both;
+  padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+[data-theme="dark"] .l14-sheet{background:#1d1f22;color:#f2f2ee}
+.l14-sheet.l14-closing,.l14-backdrop.l14-closing{opacity:0;transition:opacity .18s ease}
+@keyframes l14Fade{from{opacity:0}to{opacity:1}}
+@keyframes l14SheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.l14-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.l14-head h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.l14-sub{margin:3px 0 0;font-size:12.5px;opacity:.72}
+.l14-close{width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 25%,transparent);
+  background:transparent;color:inherit;font-size:15px;cursor:pointer;flex:none}
+.l14-tools{display:flex;gap:10px;align-items:center;margin:14px 0 12px;flex-wrap:wrap}
+.l14-search{flex:1;min-width:170px;display:flex;align-items:center;gap:8px;
+  border:1.5px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:999px;
+  padding:8px 14px}
+.l14-search input{border:0;background:transparent;color:inherit;font:inherit;font-size:14px;
+  width:100%;outline:none}
+.l14-seg{display:flex;border:1.5px solid color-mix(in srgb,currentColor 22%,transparent);
+  border-radius:999px;overflow:hidden}
+.l14-fam{border:0;background:transparent;color:inherit;font:inherit;font-size:12.5px;
+  font-weight:700;padding:8px 14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.l14-fam.on{background:#22241f;color:#fdfcf8}
+[data-theme="dark"] .l14-fam.on{background:#f2f2ee;color:#1d1f22}
+.l14-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;overflow-y:auto;
+  padding:4px 2px 8px;overscroll-behavior:contain}
+.l14-cardwrap{min-width:0}
+.l14-card{display:block;width:100%;padding:0;border:2px solid transparent;border-radius:16px;
+  background:transparent;cursor:pointer;text-align:left}
+.l14-cardwrap.on .l14-card{border-color:#b8860b}
+.l14-prev{position:relative;height:118px;border-radius:14px;overflow:hidden;
+  padding:10px;display:flex;flex-direction:column;gap:6px;
+  border:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.l14-p-date{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.l14-p-title{font-size:17px;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+.l14-p-italic{font-family:"EB Garamond",serif;font-style:italic;font-size:16px}
+.l14-p-quote{font-family:"EB Garamond",serif;font-style:italic;font-size:12.5px;line-height:1.3}
+.l14-p-rule{text-align:center;font-size:13px}
+.l14-p-bar{height:5px;border-radius:99px;opacity:.55}
+.l14-p-row{display:flex;gap:6px}
+.l14-p-box{flex:1;min-height:26px;border-radius:8px}
+.l14-p-pill{font-size:8.5px;font-weight:800;letter-spacing:.08em;border:1px solid currentColor;
+  border-radius:999px;padding:3px 8px}
+.l14-p-foot{font-size:8.5px;letter-spacing:.26em;font-weight:700;margin-top:auto}
+.l14-p-spray{position:absolute;left:-24px;top:-24px;width:76px;height:76px;border-radius:50%;
+  background:radial-gradient(circle,#b7e62e 0,transparent 70%);opacity:.85}
+.l14-p-collage{position:absolute;right:0;top:0;width:56px;height:84px}
+.l14-p-shape{position:absolute;inset:0;clip-path:polygon(24% 0,100% 8%,90% 60%,100% 100%,26% 90%,6% 44%)}
+.l14-p-circle{position:absolute;right:10px;top:12px;width:26px;height:26px;border-radius:50%}
+.l14-p-band{display:flex;align-items:center;gap:8px;height:24px;padding:0 8px;color:#141414}
+.l14-p-bandc{width:16px;height:16px;border-radius:50%;background:currentColor;
+  box-shadow:0 0 0 4px #141414;flex:none}
+.l14-p-bandt{font-family:Inter,sans-serif;font-weight:900;font-size:13px;letter-spacing:-.02em}
+.l14-p-grid{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(color-mix(in srgb,currentColor 12%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,currentColor 12%,transparent) 1px,transparent 1px);
+  background-size:16px 16px}
+.l14-p-dots{position:absolute;inset:0;
+  background-image:radial-gradient(color-mix(in srgb,currentColor 24%,transparent) 1.2px,transparent 1.3px);
+  background-size:14px 14px}
+.l14-p-brutal{width:fit-content;font-weight:900;font-size:12px;padding:5px 10px;
+  border:2px solid #191919;border-radius:8px;box-shadow:3px 3px 0 #191919;position:relative}
+.l14-p-dash{font-family:Inter,sans-serif;font-weight:900;font-style:italic;font-size:15px;
+  padding:7px 10px;border-radius:8px}
+.l14-p-ticket{border-radius:10px;padding:8px 10px;font-weight:900;text-transform:uppercase;
+  font-size:12px;margin-top:auto}
+.l14-p-barcode{height:16px;margin-top:6px;
+  background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px,currentColor 5px 6px,transparent 6px 10px,currentColor 10px 13px,transparent 13px 16px)}
+.l14-p-bordo{position:relative;overflow:hidden;color:#f7ead9;font-family:Inter,sans-serif;
+  font-weight:900;letter-spacing:-.03em;font-size:16px;padding:12px 10px;margin:-10px -10px 2px}
+.l14-p-sun{position:absolute;right:-14px;top:-16px;width:62px;height:62px;border-radius:50%;background:#e8e33c}
+.l14-p-star{position:absolute;left:8px;top:6px;font-size:18px}
+.l14-p-oval{width:fit-content;border:1.5px solid;border-radius:50%;padding:2px 12px;
+  font-size:11px;transform:rotate(-4deg)}
+.l14-p-rail{position:absolute;left:0;top:0;bottom:0;width:12px}
+.l14-p-bignum{position:absolute;right:8px;bottom:0;font-family:Inter,sans-serif;
+  font-weight:900;font-size:40px;opacity:.22;line-height:1}
+.l14-p-kraft{padding:8px 10px;transform:rotate(-1deg);
+  clip-path:polygon(0 6%,6% 0,50% 3%,94% 0,100% 8%,98% 94%,60% 100%,10% 97%,0 100%)}
+.l14-p-polaroid{background:#fff;padding:6px 6px 14px;width:58%;transform:rotate(2deg);
+  box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.l14-p-polaroid span{display:block;height:34px}
+.l14-p-blob{position:absolute;right:-16px;top:-18px;width:70px;height:70px;
+  border-radius:58% 42% 55% 45%/48% 56% 44% 52%}
+.l14-p-blob2{position:absolute;left:-20px;bottom:-26px;width:64px;height:64px;
+  border-radius:45% 55% 48% 52%/56% 44% 58% 42%;opacity:.85}
+.l14-p-blue{position:relative;margin:-10px -10px 0;padding:12px 10px 10px 24px;color:#fdf6e0;overflow:hidden}
+.l14-p-ruler{position:absolute;left:6px;top:0;bottom:0;width:9px;opacity:.8;
+  background:repeating-linear-gradient(0deg,#fdf6e0 0 1px,transparent 1px 7px),
+  repeating-linear-gradient(0deg,#fdf6e0 0 1px,transparent 1px 28px);
+  background-size:5px 100%,9px 100%;background-repeat:no-repeat}
+.l14-p-num{position:absolute;right:8px;top:6px;width:34px;height:34px;border:1.5px solid #fdf6e0;
+  border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;
+  color:transparent;-webkit-text-stroke:1.2px #fdf6e0}
+.l14-p-bluet{font-family:Inter,sans-serif;font-weight:900;letter-spacing:-.03em;
+  font-size:19px;line-height:.95}
+.l14-p-graph{flex:1;padding:8px;
+  background-image:linear-gradient(color-mix(in srgb,#1673c8 20%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,#1673c8 20%,transparent) 1px,transparent 1px);
+  background-size:14px 14px}
+.l14-p-hand{font-family:Caveat,cursive;font-size:16px;color:#4c4638}
+.l14-p-cols{position:absolute;right:0;top:0;bottom:0;width:44px;display:flex}
+.l14-p-cols i{flex:1}
+.l14-p-forest,.l14-p-ivory,.l14-p-char{border-radius:12px;padding:9px 12px;
+  font-family:"Playfair Display",Georgia,serif;font-size:14px;text-align:right}
+.l14-p-ivory{margin-left:16px}.l14-p-char{margin-right:16px}
+.l14-namerow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.l14-name{flex:1;min-width:0;font-size:13.5px;font-weight:800;line-height:1.25}
+.l14-fav{width:32px;height:32px;flex:none;border-radius:50%;cursor:pointer;
+  border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:transparent;
+  color:inherit;display:grid;place-items:center}
+.l14-fav.on{color:#c2150c;border-color:#c2150c}
+.l14-fav.on svg{fill:#c2150c}
+.l14-sublabel{display:flex;gap:8px;align-items:center;margin-top:2px;
+  font-size:11.5px;opacity:.72;line-height:1.3}
+.l14-now{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  color:#8a6200;border:1px solid #b8860b;border-radius:999px;padding:2px 7px;opacity:1}
+.l14-empty{grid-column:1/-1;text-align:center;padding:34px 16px;font-size:14px;opacity:.75;line-height:1.6}
+
+/* ---------- reforço de superfícies (claro e noturno legíveis) ---------- */
+body[data-l14] #noteList .note-card:not([style*="background:"]){
+  background:var(--l14-card)!important;color:var(--l14-ink)}
+body[data-l14] #noteList .note-card :is(.gfoot,.nc-foot){background:transparent!important}
+body[data-l14="1"] #noteList .note-card:not([style*="background:"]){border:0!important;border-top:3px solid var(--l14-ink)!important;border-radius:2px!important;box-shadow:none!important}
+body[data-l14="2"] #noteList .note-card:not([style*="background:"]){border:1px solid var(--l14-border)!important;border-radius:2px!important}
+body[data-l14="3"] #noteList .note-card:not([style*="background:"]){border:0!important;border-radius:4px!important}
+body[data-l14="4"] #noteList .note-card:not([style*="background:"]){background:transparent!important;border:0!important;border-bottom:1px solid var(--l14-border)!important;border-radius:0!important;box-shadow:none!important}
+body[data-l14="5"] #noteList .note-card:not([style*="background:"]){border:2px solid var(--l14-ink)!important;border-radius:12px!important}
+body[data-l14="6"] #noteList .note-card:not([style*="background:"]){background:var(--l14-card)!important;color:#101204;border:2.5px solid #101204!important;border-radius:18px!important}
+body[data-l14="7"] #noteList .note-card:not([style*="background:"]){border:1px solid var(--l14-border)!important;border-radius:26px!important}
+body[data-l14="7"] #noteList .note-card:nth-child(3n+1):not([style*="background:"]){border-top:7px solid #f97316!important}
+body[data-l14="7"] #noteList .note-card:nth-child(3n+2):not([style*="background:"]){border-top:7px solid #8b5cf6!important}
+body[data-l14="7"] #noteList .note-card:nth-child(3n):not([style*="background:"]){border-top:7px solid #84cc16!important}
+body[data-l14="8"] #noteList .note-card:not([style*="background:"]){border:1px solid var(--l14-border)!important;border-radius:2px!important;box-shadow:none!important}
+body[data-l14="9"] #noteList .note-card:not([style*="background:"]){border:1.5px solid var(--l14-border)!important;border-radius:16px!important;box-shadow:none!important}
+body[data-l14="10"] #noteList .note-card:not([style*="background:"]){border:0!important;border-left:6px solid var(--l14-accent)!important;border-bottom:1px solid var(--l14-border)!important;border-radius:0!important;box-shadow:none!important}
+body[data-l14="11"] #noteList .note-card:not([style*="background:"]){border:1px solid var(--l14-border)!important;border-radius:3px!important}
+body[data-l14="12"] #noteList .note-card:not([style*="background:"]){border:1px solid var(--l14-border)!important;border-radius:30px 8px 30px 8px!important}
+body[data-l14="13"] #noteList .note-card:not([style*="background:"]){
+  background:color-mix(in srgb,#f3ead2 85%,transparent)!important;color:#33302a;
+  border:1px solid #cbbd97!important;border-radius:3px!important}
+/* Rever hoje sem espremer o título (todos os layouts e Original) */
+.reviewrow{flex-wrap:wrap}
+.reviewrow .grow{min-width:150px;flex:1 1 150px}
+
+body[data-l14="14"] #noteList .note-card:not([style*="background:"]){border:1px solid var(--l14-border)!important;border-left:10px solid #457b9d!important;border-radius:14px!important}
+body[data-l14="14"] #noteList .note-card:nth-child(4n+2):not([style*="background:"]){border-left-color:#a8dadc!important}
+body[data-l14="14"] #noteList .note-card:nth-child(4n+3):not([style*="background:"]){border-left-color:#e63946!important}
+body[data-l14="14"] #noteList .note-card:nth-child(4n):not([style*="background:"]){border-left-color:#1d3557!important}
+body[data-l14="15"] #noteList .note-card{border:0!important;border-radius:24px!important}
+body[data-l14="15"] #noteList .note-card:nth-child(3n+1):not([style*="background:"]){background:#3d634d!important;color:#f3ecda}
+body[data-l14="15"] #noteList .note-card:nth-child(3n+2):not([style*="background:"]){background:#fdf8ec!important;color:#272928}
+body[data-l14="15"] #noteList .note-card:nth-child(3n):not([style*="background:"]){background:#272928!important;color:#f3ecda}
+/* marcadores legíveis em todos os layouts: seguem a cor do cartão,
+   nunca o muted do fundo (branco sobre creme no Blueprint) */
+body[data-l14] .note-card :is(.nc-tags,.tagmini,.tagchip,.tagpill){
+  color:color-mix(in srgb,currentColor 82%,transparent)!important}
+body[data-l14] .note-card.card-dark :is(.nc-tags,.nc-meta,.gdate,.nc-rel,.tagmini,.tagchip){
+  color:rgba(247,247,242,.9)!important}
+body[data-l14] .note-card.card-light :is(.nc-tags,.nc-meta,.gdate,.nc-rel,.tagmini,.tagchip){
+  color:rgba(29,33,38,.82)!important}
+body[data-l14] .note-card .linkout{
+  background:color-mix(in srgb,currentColor 9%,transparent);color:inherit}
+body[data-l14] .note-card .linkout-tx small,body[data-l14] .note-card .linkout-ext{
+  color:color-mix(in srgb,currentColor 78%,transparent)}
+body[data-l14] .note-card.card-dark .linkout{background:rgba(255,255,255,.16);color:#f7f7f2}
+body[data-l14] .note-card.card-light .linkout{background:rgba(29,33,38,.08);color:#1d2126}
+/* neon noturno: cartão continua neon, superfícies escuras */
+[data-theme="dark"] body[data-l14="6"] #noteList .note-card:not([style*="background:"]){
+  background:#d9f527!important;color:#101204}
+body[data-l14="13"] #noteList .empty,body[data-l14="13"] #noteList .empty :not(button){color:#4c4638!important}
+/* blueprint noturno: papel um tom abaixo, texto escuro legível */
+[data-theme="dark"] body[data-l14="13"] #noteList{background:#efe3c2}
+[data-theme="dark"] body[data-l14="13"] #noteList .note-card:not([style*="background:"]){
+  background:color-mix(in srgb,#efe3c2 88%,transparent)!important}
+
+@media (prefers-reduced-motion:reduce){
+  body[data-l14] .note-card,body[data-l14] .diario-mast.home37,
+  .l14-sheet,.l14-backdrop,body.l14-switching #side{animation:none!important;transition:none!important}
+}
