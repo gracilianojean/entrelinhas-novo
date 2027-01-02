@@ -1,9 +1,10 @@
-/* Entrelinhas — Principal, Ultra e Menta ameixa (Jean, 3.56): o Principal
+/* Entrelinhas — Principal e Ultra (Jean, 3.57): o Principal
    (branco/cinza no claro, cinzas no noturno, nome dourado)
-   e o Ultra minimalista sofisticado. O layout anterior saiu
-   por completo; quem estava nele ou em qualquer removido cai
-   para o Principal. Favoritos podados só para os dois, sem
-   apagar notas/dados/marcadores/capas. Sem números. */
+   e o Ultra minimalista sofisticado. O Menta ameixa saiu
+   por completo (Jean: "não ficou bom, tira"); quem estava
+   nele ou em qualquer removido cai para o Principal.
+   Favoritos podados só para os dois, sem apagar
+   notas/dados/marcadores/capas. Sem números. */
 const LAY_KEY = "entrelinhas-layout15-v1";
 const LAY_FAV_KEY = "entrelinhas-layout15-favs-v1";
 try {
@@ -18,9 +19,6 @@ const LAY = [
   { id: "ultra", name: "Ultra minimalista", ref: "respiro, linhas finas, serifada contida",
     light: { bg: "#f7f6f2", panel: "#fbfaf7", card: "#fbfaf7", ink: "#232422", muted: "#6a6c64", accent: "#9a8a5f", border: "#e2dfd5" },
     dark: { bg: "#111211", panel: "#171817", card: "#171817", ink: "#ecebe6", muted: "#a3a49d", accent: "#c2b28a", border: "#2b2c2a" } },
-  { id: "menta", name: "Menta ameixa", ref: "menta clara de dia, ameixa funda à noite",
-    light: { bg: "#C6F0E4", panel: "#A7E8D7", card: "#C6F0E4", ink: "#171317", muted: "#64165D", accent: "#64165D", border: "#8A176E" },
-    dark: { bg: "#171317", panel: "#64165D", card: "#64165D", ink: "#C6F0E4", muted: "#A7E8D7", accent: "#A7E8D7", border: "#8A176E" } },
 ];
 const layById = id => LAY.find(x => x.id === id) || null;
 let layCurrent = null;
